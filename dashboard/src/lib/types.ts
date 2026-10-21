@@ -122,7 +122,9 @@ export interface Status {
   storage: { frames: number; oldest_at: string | null; newest_at: string | null };
   retention_seconds: number;
   last_cleanup: { at: string; deleted: number } | null;
-  workers: Partial<Record<"ingest" | "ocr" | "objects" | "embed", string | null>>;
+  /** Last heartbeat per service. API.md names them ingest/ocr/objects/embed; the server
+   *  currently sends ingest/worker-ocr/worker-objects/worker-embed/cleanup. Both are read. */
+  workers: Record<string, string | null | undefined>;
 }
 
 export interface Alert {

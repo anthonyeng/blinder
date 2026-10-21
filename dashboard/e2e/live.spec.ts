@@ -29,10 +29,21 @@ test("the live page shows status pushed over the WebSocket", async ({ page, requ
     },
     retention_seconds: 600,
     last_cleanup: null,
-    workers: {},
+    // The server names its heartbeats like this (API.md says ocr/objects/embed); both must work.
+    workers: {
+      ingest: new Date().toISOString(),
+      "worker-ocr": new Date().toISOString(),
+      "worker-objects": new Date().toISOString(),
+      "worker-embed": new Date().toISOString(),
+      cleanup: new Date().toISOString(),
+    },
   });
   await expect(phone).toContainText("Not connected");
-  await expect(page.getByTestId("status-pipeline")).toContainText("Lag 7");
+  const pipeline = page.getByTestId("status-pipeline");
+  await expect(pipeline).toContainText("Lag 7");
+  for (const w of ["ingest", "ocr", "objects", "embed", "cleanup"]) {
+    await expect(pipeline.getByRole("listitem").filter({ hasText: new RegExp(`^${w} ✓$`) })).toHaveCount(1);
+  }
   await expect(page.getByTestId("status-memory")).toContainText("not yet");
 });
 

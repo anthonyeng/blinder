@@ -140,8 +140,10 @@ function StatusGrid({ status, now }: { status: Status; now: number }) {
           <Line label="Waiting · embedding">{lag.embed ?? "—"}</Line>
         </dl>
         <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="Worker heartbeats">
-          {(["ingest", "ocr", "objects", "embed"] as const).map((w) => {
-            const age = workerAge(status.workers[w], now);
+          {(["ingest", "ocr", "objects", "embed", "cleanup"] as const).map((w) => {
+            const beat = status.workers[w] ?? status.workers[`worker-${w}`];
+            if (w === "cleanup" && beat === undefined) return null;
+            const age = workerAge(beat, now);
             return (
               <li
                 key={w}
@@ -149,7 +151,7 @@ function StatusGrid({ status, now }: { status: Status; now: number }) {
                   "rounded-sm border px-1.5 py-0.5 text-[0.72rem]",
                   age === "ok" ? "border-border text-muted-foreground" : "border-warn/60 text-foreground",
                 )}
-                title={`Last heartbeat: ${clock(status.workers[w])}`}
+                title={`Last heartbeat: ${clock(beat)}`}
               >
                 {w} {age === "ok" ? "✓" : `· ${age}`}
               </li>

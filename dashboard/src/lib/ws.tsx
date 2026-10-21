@@ -125,10 +125,12 @@ class WsHub {
       this.listeners.get("*")?.forEach((l) => l(msg));
     };
 
-    socket.onclose = () => {
+    socket.onclose = (event) => {
       if (this.pingTimer) clearInterval(this.pingTimer);
       this.pingTimer = null;
       this.socket = null;
+      // 4401 = "login required" from the server; apiFetch sends the browser to /login.
+      if (event.code === 4401) void apiFetch("/api/auth/me").catch(() => undefined);
       this.scheduleRetry();
     };
     socket.onerror = () => {
