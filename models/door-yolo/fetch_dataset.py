@@ -221,15 +221,30 @@ def save_image(image_bytes: bytes, dest: Path) -> tuple[int, int]:
         return im.size
 
 
+def fetch_original(subset: str, image_id: str) -> Path:
+    """Download the full-size original once into data/originals/ (a resumable cache)."""
+    path = DATA / "originals" / subset / f"{image_id}.jpg"
+    if not path.exists():
+        payload = fetch_bytes(IMAGE_URL.format(subset=subset, image_id=image_id))
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(".part")
+        tmp.write_bytes(payload)
+        tmp.replace(path)
+    return path
+
+
 def materialize(
-    split: str, subset: str, image_id: str, boxes: list[tuple[float, float, float, float]]
+    split: str, subset: str, image_id: str, boxes: list[tuple[float, float, float, float]], download_only: bool = False
 ) -> tuple[str, bool]:
     image_path = DATA / "images" / split / f"{image_id}.jpg"
     label_path = DATA / "labels" / split / f"{image_id}.txt"
     if image_path.exists() and label_path.exists():
         return image_id, True
     try:
-        save_image(fetch_bytes(IMAGE_URL.format(subset=subset, image_id=image_id)), image_path)
+        original = fetch_original(subset, image_id)
+        if download_only:
+            return image_id, True
+        save_image(original.read_bytes(), image_path)
     except Exception as exc:
         print(f"  skip {subset}/{image_id}: {exc}", file=sys.stderr)
         return image_id, False
@@ -248,6 +263,9 @@ def main() -> None:
     ap.add_argument("--max-val", type=int, default=None, help="cap on positive val images")
     ap.add_argument("--workers", type=int, default=32)
     ap.add_argument("--count-only", action="store_true", help="print what would be downloaded and stop")
+    ap.add_argument(
+        "--download-only", action="store_true", help="only fetch the original JPEGs (no Pillow needed)"
+    )
     args = ap.parse_args()
 
     RAW.mkdir(parents=True, exist_ok=True)
@@ -325,7 +343,7 @@ def main() -> None:
     failed_ids: dict[str, list[str]] = defaultdict(list)
     started = time.time()
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
-        futures = {pool.submit(materialize, *job): job for job in jobs}
+        futures = {pool.submit(materialize, *job, args.download_only): job for job in jobs}
         for n, fut in enumerate(as_completed(futures), 1):
             image_id, success = fut.result()
             if success:
@@ -336,6 +354,10 @@ def main() -> None:
             if n % 250 == 0 or n == len(jobs):
                 rate = n / max(1e-6, time.time() - started)
                 print(f"  {n}/{len(jobs)}  ok={ok} failed={failed}  {rate:.1f} img/s", flush=True)
+
+    if args.download_only:
+        print("Originals downloaded; run again without --download-only to build images and labels.")
+        return
 
     # Final counts come from what is actually on disk.
     for split in SPLITS:

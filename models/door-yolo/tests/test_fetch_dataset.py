@@ -38,7 +38,7 @@ def test_negative_share_is_twenty_percent() -> None:
 
 def test_selection_rules() -> None:
     idx = SubsetIndex()
-    idx.upright = {"door", "group", "rotated-door", "plain", "door-label-only", "plain2"}
+    idx.upright = {"door", "group", "plain", "door-label-only", "plain2"}  # "rotated-door" needs rotation
     idx.door_boxes["door"].append((0.5, 0.5, 0.2, 0.6))
     idx.door_boxes["rotated-door"].append((0.5, 0.5, 0.2, 0.6))  # not upright -> skipped
     idx.excluded = {"group"}

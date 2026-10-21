@@ -1,0 +1,33 @@
+{
+  "source": "Open Images V7 (boxable annotations); test subset -> train, validation subset -> val",
+  "door_label": "/m/02dgv",
+  "class_names": [
+    "door"
+  ],
+  "max_side_px": 640,
+  "negative_fraction_target": 0.2,
+  "splits": {
+    "train": {
+      "open_images_subset": "test",
+      "positive_images": 530,
+      "negative_images": 132,
+      "door_boxes": 770,
+      "on_disk_images": 662,
+      "on_disk_positive": 530,
+      "on_disk_negative": 132,
+      "on_disk_boxes": 770,
+      "failed_downloads": 0
+    },
+    "val": {
+      "open_images_subset": "validation",
+      "positive_images": 195,
+      "negative_images": 49,
+      "door_boxes": 275,
+      "on_disk_images": 244,
+      "on_disk_positive": 195,
+      "on_disk_negative": 49,
+      "on_disk_boxes": 275,
+      "failed_downloads": 0
+    }
+  }
+}

@@ -75,6 +75,19 @@ def train(base: Path, epochs: int, name: str, args: argparse.Namespace) -> tuple
     return RUNS / name, time.time() - started
 
 
+def epoch_time(run_dir: Path) -> float | None:
+    """Seconds the first epoch took (Ultralytics writes cumulative seconds in the 'time' column)."""
+    results = run_dir / "results.csv"
+    if not results.exists():
+        return None
+    with open(results, newline="") as f:
+        rows = list(csv.DictReader(f))
+    try:
+        return float(rows[0]["time"]) if rows else None
+    except (KeyError, ValueError):
+        return None
+
+
 def epochs_run(run_dir: Path) -> int:
     results = run_dir / "results.csv"
     if not results.exists():
@@ -103,10 +116,14 @@ def main() -> None:
     print(f"Base model: {base.name}  device: {args.device}")
 
     if args.measure:
-        run_dir, seconds = train(base, 1, "measure", args)
+        run_dir, wall = train(base, 1, "measure", args)
+        # results.csv holds the epoch's own time (train + val); the wall time also includes one-time
+        # setup and the final validation of the best model.
+        epoch_seconds = epoch_time(run_dir) or wall
         # Leave ~10 % of the budget for the final validation pass and the plots.
-        suggested = max(10, min(150, math.floor(args.budget_min * 60 * 0.9 / seconds)))
-        info = {"base_model": base.name, "seconds_per_epoch": round(seconds, 1), "suggested_epochs": suggested,
+        suggested = max(10, min(150, math.floor(args.budget_min * 60 * 0.9 / epoch_seconds)))
+        info = {"base_model": base.name, "seconds_per_epoch": round(epoch_seconds, 1),
+                "wall_seconds_incl_setup": round(wall, 1), "suggested_epochs": suggested,
                 "budget_min": args.budget_min}
         (run_dir / "timing.json").write_text(json.dumps(info, indent=2))
         print(json.dumps(info, indent=2))
