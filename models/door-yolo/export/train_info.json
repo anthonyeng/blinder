@@ -1,0 +1,15 @@
+{
+  "base_model": "yolo26n.pt",
+  "epochs_requested": 63,
+  "epochs_run": 49,
+  "early_stopping_patience": 15,
+  "train_minutes": 75.7,
+  "imgsz": 640,
+  "batch": 16,
+  "device": "mps",
+  "machine": "arm64 macOS-26.6-arm64-arm-64bit-Mach-O",
+  "torch": "2.7.1",
+  "ultralytics": "8.4.183",
+  "finished_at": "2026-10-21T21:13:36+00:00",
+  "note": "interrupted at epoch 46 and resumed with --resume; early stopping ended it at epoch 49 (best epoch 34)"
+}

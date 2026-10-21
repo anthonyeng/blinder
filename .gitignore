@@ -32,7 +32,7 @@ xcuserdata/
 
 # models and data (downloaded or produced by scripts)
 models/**/weights/
-models/**/data/
+models/*/data/
 models/**/runs/
 *.pt
 *.onnx

@@ -74,7 +74,14 @@ def main() -> None:
     model.license = "Model: AGPL-3.0 (Ultralytics). Data: Open Images annotations CC BY 4.0, images CC BY 2.0."
     model.user_defined_metadata["blinder.class"] = "door"
     model.user_defined_metadata["blinder.imgsz"] = str(args.imgsz)
-    model.save(str(PACKAGE))
+    # Save next to it, then swap: MLModel.save() deletes the destination first, which here
+    # would also be the package the model was loaded from.
+    staged = PACKAGE.with_name(PACKAGE.stem + ".staged.mlpackage")
+    if staged.exists():
+        shutil.rmtree(staged)
+    model.save(str(staged))
+    shutil.rmtree(PACKAGE)
+    staged.rename(PACKAGE)
 
     # ---- smoke test: load the saved package and run it on a held-out image
     model = ct.models.MLModel(str(PACKAGE), compute_units=ct.ComputeUnit.ALL)

@@ -4,9 +4,11 @@ import { MOCK_URL } from "../playwright.config";
 
 export const PASSWORD = "blinder-test";
 
-/** Restore the mock server's seed data (and stop any demo activity). */
-export async function resetMock(request: APIRequestContext) {
-  const res = await request.post(`${MOCK_URL}/__test/reset`, { data: { live: false } });
+/** Restore the mock server's seed data (and stop any demo activity). `lite`: lite-mode config. */
+export async function resetMock(request: APIRequestContext, options: { lite?: boolean } = {}) {
+  const res = await request.post(`${MOCK_URL}/__test/reset`, {
+    data: { live: false, lite: options.lite === true },
+  });
   expect(res.ok()).toBeTruthy();
 }
 

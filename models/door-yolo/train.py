@@ -97,9 +97,16 @@ def cumulative_seconds(run_dir: Path) -> float | None:
     with open(results, newline="") as f:
         rows = list(csv.DictReader(f))
     try:
-        return float(rows[-1]["time"]) if rows else None
+        times = [float(r["time"]) for r in rows]
     except (KeyError, ValueError):
         return None
+    # Ultralytics restarts the 'time' column when a run is resumed: add up each segment.
+    total, previous = 0.0, 0.0
+    for t in times:
+        if t < previous:
+            total += previous
+        previous = t
+    return total + previous if times else None
 
 
 def epochs_run(run_dir: Path) -> int:
@@ -153,7 +160,7 @@ def main() -> None:
         run_dir = RUNS / "door"
         saved = yaml.safe_load((run_dir / "args.yaml").read_text())
         args.epochs, args.patience = int(saved["epochs"]), int(saved["patience"])
-        base = Path(str(saved["model"]))
+        base = Path(f"{Path(str(saved['model'])).name} (resumed run)")
         seconds = cumulative_seconds(run_dir) or 0.0
     else:
         run_dir, seconds = train(base, args.epochs, "door", args)

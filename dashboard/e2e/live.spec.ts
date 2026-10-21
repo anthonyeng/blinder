@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { emit, resetMock, signIn, waitForSocket } from "./helpers";
+import { emit, makeFrame, resetMock, signIn, waitForSocket } from "./helpers";
 
 test.beforeEach(async ({ request, context }) => {
   await resetMock(request);
@@ -94,4 +94,23 @@ test("live video explains when the video server is unavailable", async ({ page }
   // The mock has no LiveKit, so the token request fails and the panel says so.
   await expect(page.getByTestId("live-video")).toContainText("Live video unavailable");
   await expect(page.getByRole("button", { name: "Retry now" })).toBeVisible();
+});
+
+test("lite mode shows the newest uploaded frame instead of a video", async ({ page, request }) => {
+  await resetMock(request, { lite: true });
+  await page.goto("/live");
+  await waitForSocket(page);
+
+  const view = page.getByTestId("latest-frame");
+  await expect(view).toContainText("LITE MODE");
+  await expect(page.getByTestId("live-video")).toHaveCount(0);
+
+  // A newly kept frame replaces the picture at once.
+  const frame = makeFrame({ captured_at: "2026-10-21T12:34:56.000Z" });
+  await emit(request, {
+    type: "frame.kept",
+    frame: { id: frame.id, captured_at: frame.captured_at, image_url: frame.image_url },
+  });
+  await expect(view.getByRole("img")).toHaveAttribute("alt", /Newest frame from the phone/);
+  await expect(view).toContainText("faces blurred");
 });

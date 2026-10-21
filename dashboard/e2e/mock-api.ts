@@ -6,7 +6,7 @@
  *   MOCK_LIVE=1 npx tsx e2e/mock-api.ts  # also emits frames/alerts/questions every few seconds
  *
  * Test-only control routes (no auth):
- *   POST /__test/reset {live?: boolean}   restore the seed data
+ *   POST /__test/reset {live?, lite?}     restore the seed data (lite: config says stream "http")
  *   POST /__test/emit  <ws message>       push one message to every dashboard socket
  *   GET  /__test/state                     counters the tests assert on
  *
@@ -482,6 +482,8 @@ setInterval(() => broadcast({ type: "status", ...status() }), 2000);
 
 // Optional activity for demos (MOCK_LIVE=1 or /__test/reset {live:true}).
 let live = process.env.MOCK_LIVE === "1";
+// Lite mode (/__test/reset {lite: true}): the phone uploads frames over HTTP, no LiveKit.
+let lite = false;
 let tick = 0;
 setInterval(() => {
   if (!live) return;
@@ -520,6 +522,7 @@ const server = createServer(async (req, res) => {
       const body = await readJson(req);
       state = seed();
       live = body.live === true;
+      lite = body.lite === true;
       return send(res, 200, { ok: true });
     }
     if (path === "/__test/emit" && method === "POST") {
@@ -573,8 +576,8 @@ const server = createServer(async (req, res) => {
     if (path === "/api/auth/me") return send(res, 200, { role: "admin" });
     if (path === "/api/config") {
       return send(res, 200, {
-        mode: "full",
-        stream: "livekit",
+        mode: lite ? "lite" : "full",
+        stream: lite ? "http" : "livekit",
         livekit_url: process.env.MOCK_LIVEKIT_URL ?? "ws://localhost:7880",
         room: "blinder",
         languages: ["en", "fr", "ar"],
