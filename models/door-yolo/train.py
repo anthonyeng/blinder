@@ -72,6 +72,9 @@ def train(base: Path, epochs: int, name: str, args: argparse.Namespace) -> tuple
         seed=0,
         cos_lr=True,
         close_mosaic=max(1, min(10, epochs // 4)),
+        optimizer=args.optimizer,  # "auto" picks AdamW and IGNORES lr0 on short runs
+        lr0=args.lr0,
+        warmup_epochs=args.warmup,
         plots=True,
         verbose=True,
     )
@@ -131,6 +134,9 @@ def main() -> None:
     ap.add_argument("--patience", type=int, default=12, help="early stopping: epochs without val improvement")
     ap.add_argument("--device", default="mps" if torch.backends.mps.is_available() else "cpu")
     ap.add_argument("--name", default="door", help="run folder under runs/ (keep earlier runs apart)")
+    ap.add_argument("--optimizer", default="auto", help="auto | SGD | AdamW (set it explicitly for --lr0 to apply)")
+    ap.add_argument("--lr0", type=float, default=0.01, help="start learning rate (lower it to fine-tune a trained model)")
+    ap.add_argument("--warmup", type=float, default=3.0, help="warm-up epochs (0 when fine-tuning a trained model)")
     ap.add_argument("--resume", action="store_true",
                     help="continue the interrupted run in runs/door from its last.pt (same settings)")
     args = ap.parse_args()

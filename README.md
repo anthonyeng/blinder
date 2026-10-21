@@ -205,11 +205,12 @@ Everything is an environment variable; see [`.env.example`](.env.example). The o
   clock) until the team's recorded walks are added; re-run `make eval && make report` then.
 - **The "safe" rule is absolute**: a sign that literally says "Safe Exit" is not read out (the sentence is
   dropped). Arabic words sharing the root أمن (e.g. "الأمن العام") are also filtered.
-- **Door warnings are a hint, not a guarantee**: the fine-tuned YOLO26n reaches precision 0.63 /
-  recall 0.43 (mAP50 0.50) on 244 held-out Open Images photos — it misses more than half of the doors
-  ([`models/door-yolo/README.md`](models/door-yolo/README.md)). It also "sees" doors in blank walls,
-  so the phone ignores flat frames (sharpness < 40) and boxes that fill the whole view; a hard-negative
-  fine-tuning round targets the same weakness in the model itself.
+- **Door warnings are a hint, not a guarantee**: the fine-tuned YOLO26n reaches precision 0.64 /
+  recall 0.38 at the app's confidence (mAP50 0.47) on 244 held-out Open Images photos — it misses
+  most doors ([`models/door-yolo/README.md`](models/door-yolo/README.md)). A first version also "saw"
+  doors in blank walls; a hard-negative round cut false alarms on real door-free photos from 14 % to
+  10 % (and to 0 % on synthetic walls), and the phone additionally ignores flat frames and boxes that
+  fill the whole view.
 - **OCR is the slowest worker** on a Mac CPU: median 0.4 s per kept frame, p95 1.7 s on text-heavy
   frames, so a long run of busy signs queues up briefly (visible as "lag" on the dashboard).
 - **Rate limits are per process** (in memory) — fine for one server, not for a fleet.

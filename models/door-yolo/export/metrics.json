@@ -6,30 +6,42 @@
   "val_images_with_doors": 195,
   "val_door_instances": 275,
   "imgsz": 640,
-  "precision": 0.6315,
-  "recall": 0.4255,
-  "mAP50": 0.4952,
-  "mAP50_95": 0.3394,
+  "precision": 0.5297,
+  "recall": 0.4751,
+  "mAP50": 0.4687,
+  "mAP50_95": 0.329,
   "best_f1": {
-    "confidence": 0.52,
-    "f1": 0.5165,
-    "precision": 0.6752,
-    "recall": 0.4182
+    "confidence": 0.314,
+    "f1": 0.5112,
+    "precision": 0.529,
+    "recall": 0.4945
   },
   "at_app_confidence": {
     "confidence": 0.5,
-    "precision": 0.6527,
-    "recall": 0.4255
+    "precision": 0.6382,
+    "recall": 0.3782
+  },
+  "false_alarm_rate_on_door_free_scenes": {
+    "flat": 0.0,
+    "blurred_photo": 0.0,
+    "textured": 0.0,
+    "images_per_kind": 40,
+    "real_door_free_val_photos": {
+      "fired": 5,
+      "of": 49,
+      "rate": 0.102
+    },
+    "confidence": 0.5
   },
   "latency_ms": {
-    "pytorch_mps_batch16_per_image": 13.17,
-    "pytorch_mps_batch1_median": 21.65,
-    "coreml_mac_all_units_median": null,
+    "pytorch_mps_batch16_per_image": 8.98,
+    "pytorch_mps_batch1_median": 19.33,
+    "coreml_mac_all_units_median": 1.7,
     "note": "Measured on this Mac (arm64), not on an iPhone."
   },
   "versions": {
     "torch": "2.7.1",
     "ultralytics": "8.4.183"
   },
-  "measured_at": "2026-10-21T21:15:01+00:00"
+  "measured_at": "2026-10-21T22:03:57+00:00"
 }

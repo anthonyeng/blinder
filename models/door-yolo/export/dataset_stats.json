@@ -29,5 +29,12 @@
       "on_disk_boxes": 275,
       "failed_downloads": 0
     }
+  },
+  "hard_negatives_train": {
+    "flat": 60,
+    "blurred_photo": 60,
+    "wood": 60,
+    "bricks": 60,
+    "tiles": 60
   }
 }

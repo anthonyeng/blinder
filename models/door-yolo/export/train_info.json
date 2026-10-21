@@ -1,15 +1,32 @@
 {
-  "base_model": "yolo26n.pt",
-  "epochs_requested": 63,
-  "epochs_run": 49,
-  "early_stopping_patience": 15,
-  "train_minutes": 75.7,
+  "rounds": [
+    {
+      "round": 1,
+      "base_model": "yolo26n.pt",
+      "data": "662 Open Images train images (530 with doors, 132 without)",
+      "epochs_run": 49,
+      "best_epoch": 34,
+      "early_stopping_patience": 15,
+      "train_minutes": 75.7,
+      "note": "interrupted at epoch 46 and resumed with --resume"
+    },
+    {
+      "round": 2,
+      "base_model": "round-1 best weights",
+      "data": "the same + 300 hard negatives (add_hard_negatives.py)",
+      "epochs_run": 15,
+      "early_stopping_patience": 10,
+      "train_minutes": 21.5,
+      "warmup_epochs": 0,
+      "why": "round 1 reported doors in 100% of blank walls and ~37% of textured walls at confidence 0.5"
+    }
+  ],
+  "shipped": "round 2",
   "imgsz": 640,
   "batch": 16,
   "device": "mps",
   "machine": "arm64 macOS-26.6-arm64-arm-64bit-Mach-O",
   "torch": "2.7.1",
   "ultralytics": "8.4.183",
-  "finished_at": "2026-10-21T21:13:36+00:00",
-  "note": "interrupted at epoch 46 and resumed with --resume; early stopping ended it at epoch 49 (best epoch 34)"
+  "finished_at": "2026-10-21T22:01:32+00:00"
 }

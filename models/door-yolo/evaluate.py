@@ -55,6 +55,40 @@ def coreml_latency(mlpackage: Path, image: Path, runs: int = 30) -> float | None
     return round(statistics.median(times), 2)
 
 
+def false_alarms(model: YOLO, device: str, per_kind: int = 40, seed: int = 99) -> dict[str, object]:
+    """Share of door-FREE scenes (walls, blurred views, wood/brick/tile) where the model reports a
+    door at the app's confidence. Same generators as add_hard_negatives.py, different seed, so
+    none of these images were used in training."""
+    import add_hard_negatives as hn
+
+    rng = np.random.default_rng(seed)
+    negatives = sorted((DATA / "images" / "val").glob("*.jpg"))
+    labels = DATA / "labels" / "val"
+    door_free = [p for p in negatives if (labels / f"{p.stem}.txt").exists() and (labels / f"{p.stem}.txt").stat().st_size == 0]
+    kinds = {
+        "flat": lambda: hn.flat(rng),
+        "blurred_photo": lambda: hn.blurred_photo(rng, door_free),
+        "textured": lambda: [hn.wood, hn.bricks, hn.tiles][int(rng.integers(3))](rng),
+    }
+    result: dict[str, object] = {}
+    for kind, make in kinds.items():
+        images = [img for img in (make() for _ in range(per_kind)) if img is not None]
+        fired = 0
+        for img in images:
+            boxes = model.predict(img, conf=APP_CONFIDENCE, device=device, verbose=False)[0].boxes
+            fired += int(len(boxes) > 0)
+        result[kind] = round(fired / max(1, len(images)), 3)
+    result["images_per_kind"] = per_kind
+    # and the real thing: the Open Images validation photos that have no door (never trained on)
+    fired = sum(
+        int(len(model.predict(str(p), conf=APP_CONFIDENCE, device=device, verbose=False)[0].boxes) > 0)
+        for p in door_free
+    )
+    result["real_door_free_val_photos"] = {"fired": fired, "of": len(door_free), "rate": round(fired / max(1, len(door_free)), 3)}
+    result["confidence"] = APP_CONFIDENCE
+    return result
+
+
 def main() -> None:
     weights = EXPORT / "door-yolo.pt"
     if not weights.exists():
@@ -118,6 +152,7 @@ def main() -> None:
             "precision": round(at_confidence(px, p_curve, APP_CONFIDENCE), 4),
             "recall": round(at_confidence(px, r_curve, APP_CONFIDENCE), 4),
         },
+        "false_alarm_rate_on_door_free_scenes": false_alarms(model, device),
         "latency_ms": {
             "pytorch_mps_batch16_per_image": round(float(m.speed["inference"]), 2),
             "pytorch_mps_batch1_median": round(statistics.median(single), 2),
