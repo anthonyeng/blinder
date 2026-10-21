@@ -47,6 +47,10 @@ targets:
       - path: ../shared/safety_terms.json
         buildPhase: resources
         group: Shared
+      # The door detector straight from models/ (trained and exported there; Xcode compiles
+      # the .mlpackage into DoorYOLO.mlmodelc, loaded by name in Warnings/DoorDetector.swift).
+      - path: ../models/door-yolo/export/DoorYOLO.mlpackage
+        group: Models
     dependencies:
       - package: LiveKit
     settings:
@@ -94,6 +98,8 @@ targets:
     platform: iOS
     sources:
       - path: BlinderTests
+        excludes:
+          - "Resources/README.md"
       - path: ../shared/safety_cases.json
         buildPhase: resources
         group: Shared

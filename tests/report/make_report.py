@@ -276,6 +276,10 @@ def main() -> None:
     parser.add_argument("--confirm", type=Path, default=None)
     parser.add_argument("--out", type=Path, default=HERE / "results.md")
     args = parser.parse_args()
+    args.calibration = args.calibration.resolve()
+    args.out = args.out.resolve()
+    if args.confirm:
+        args.confirm = args.confirm.resolve()
 
     cal_meta, rows = load(args.calibration)
     if cal_meta["threshold"] > 0:
@@ -549,7 +553,8 @@ def main() -> None:
     w(json.dumps({"calibration": cal_meta, "confirm": confirm_meta}, indent=2))
     w("```")
     args.out.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(f"wrote {args.out.relative_to(REPO)} (threshold {chosen:.2f})")
+    shown = args.out.relative_to(REPO) if args.out.is_relative_to(REPO) else args.out
+    print(f"wrote {shown} (threshold {chosen:.2f})")
     _ = defaultdict
 
 

@@ -155,7 +155,7 @@ async def build(args: argparse.Namespace, out: Path) -> dict[str, Any]:
 
     base = Settings()  # reads the repo .env (API keys, model names)
     url = await recreate_db(base.database_url)
-    migrate(url)
+    await asyncio.to_thread(migrate, url)  # Alembic runs its own event loop: keep it off ours
     settings = base.model_copy(
         update={
             "database_url": url,
@@ -351,7 +351,7 @@ async def main() -> None:
             "no walks found: build the synthetic set (tests/testset/synthetic/build.py) or add recorded walks"
         )
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
-    out = args.out or REPO / "tests" / "eval" / "runs" / f"{stamp}-t{args.threshold:.2f}"
+    out = (args.out or REPO / "tests" / "eval" / "runs" / f"{stamp}-t{args.threshold:.2f}").resolve()
     out.mkdir(parents=True, exist_ok=True)
     s = await build(args, out)
     audio = s["tts"].available and not args.no_tts

@@ -18,7 +18,7 @@ from typing import Any, Protocol
 
 from sqlalchemy import text
 
-from blinder.ask.confidence import FrameSignals
+from blinder.ask.confidence import FrameSignals, text_quality
 from blinder.ask.intent import QuestionAnalysis
 from blinder.ask.timewords import TimeWindow
 from blinder.db.session import Database
@@ -108,14 +108,9 @@ def rank_frame(intent: str, s: FrameSignals, needs_subject: bool = False) -> flo
     if intent == "describe":
         return 0.55 * s.recency + 0.45 * s.quality
     if intent == "read" and needs_subject:
-        return (
-            0.5 * s.text_match
-            + 0.2 * ((s.ocr_confidence or 0.5) if s.has_text else 0.0)
-            + 0.1 * s.semantic
-            + 0.2 * s.recency
-        )
+        return 0.5 * s.text_match + 0.2 * s.text_quality + 0.1 * s.semantic + 0.2 * s.recency
     if intent == "read":
-        text_score = (s.ocr_confidence or 0.5) if s.has_text else 0.0
+        text_score = s.text_quality
         return 0.35 * text_score + 0.25 * s.text_match + 0.15 * s.semantic + 0.25 * s.recency
     match = max(s.semantic, s.object_match, s.text_match)
     return 0.6 * match + 0.15 * s.quality + 0.25 * s.recency
@@ -198,6 +193,7 @@ class Retriever:
                 object_match=object_match,
                 has_text=bool(frame.ocr_text.strip()),
                 ocr_confidence=float(frame.ocr_confidence or 0.0),
+                text_quality=text_quality(frame.ocr_text, frame.ocr_confidence),
                 quality=frame_quality(frame.sharpness, frame.brightness),
                 recency=recency_score(frame.captured_at, window),
             )

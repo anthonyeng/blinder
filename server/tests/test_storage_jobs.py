@@ -211,8 +211,18 @@ async def test_retention_works_before_anything_was_embedded(settings: Any, db: A
     await images.put("old.jpg", b"\xff\xd8\xff")
     vectors = VectorStore(None, tmp_path / "fresh-qdrant")  # no collection created
     async with db.session() as s:
-        s.add(Frame(session_id="x", captured_at=datetime.now(UTC) - timedelta(seconds=900), image_key="old.jpg",
-                    width=1, height=1, sharpness=1, brightness=0.5, novelty=0.1))
+        s.add(
+            Frame(
+                session_id="x",
+                captured_at=datetime.now(UTC) - timedelta(seconds=900),
+                image_key="old.jpg",
+                width=1,
+                height=1,
+                sharpness=1,
+                brightness=0.5,
+                novelty=0.1,
+            )
+        )
     job = RetentionJob(settings, db, images, vectors, MemoryBus())
     assert await job.run_once() == 1
     assert await images.get("old.jpg") is None

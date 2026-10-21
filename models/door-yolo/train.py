@@ -40,6 +40,8 @@ CANDIDATES = ("yolo26n.pt", "yolo11n.pt")
 def pick_base_model(preferred: str | None) -> Path:
     """Return the newest nano detector whose weights actually download."""
     WEIGHTS.mkdir(exist_ok=True)
+    if preferred and Path(preferred).exists():
+        return Path(preferred)  # a local checkpoint, e.g. export/door-yolo.pt for a fine-tune round
     for name in [preferred] if preferred else CANDIDATES:
         path = WEIGHTS / name
         try:
@@ -128,6 +130,7 @@ def main() -> None:
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--patience", type=int, default=12, help="early stopping: epochs without val improvement")
     ap.add_argument("--device", default="mps" if torch.backends.mps.is_available() else "cpu")
+    ap.add_argument("--name", default="door", help="run folder under runs/ (keep earlier runs apart)")
     ap.add_argument("--resume", action="store_true",
                     help="continue the interrupted run in runs/door from its last.pt (same settings)")
     args = ap.parse_args()
@@ -163,7 +166,7 @@ def main() -> None:
         base = Path(f"{Path(str(saved['model'])).name} (resumed run)")
         seconds = cumulative_seconds(run_dir) or 0.0
     else:
-        run_dir, seconds = train(base, args.epochs, "door", args)
+        run_dir, seconds = train(base, args.epochs, args.name, args)
     best = run_dir / "weights" / "best.pt"
     if not best.exists():
         raise SystemExit(f"training produced no {best}")

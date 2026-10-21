@@ -145,7 +145,7 @@ actor FramePipeline {
         capturer?.capture(output, timeStampNs: Int64(time * 1_000_000_000), rotation: ._0)
         uploadIfDue(output, scores: scores, at: time)
         record(output, pts: pts, scores: scores, faces: faces.count)
-        checkForDoors(in: output, at: time)
+        checkForDoors(in: output, sharpness: scores.sharpness, at: time)
     }
 
     // MARK: - Steps
@@ -185,12 +185,12 @@ actor FramePipeline {
         recorder?.append(output, pts: pts, scores: scores, facesBlurred: faces)
     }
 
-    private func checkForDoors(in output: CVPixelBuffer, at time: Double) {
+    private func checkForDoors(in output: CVPixelBuffer, sharpness: Double, at time: Double) {
         guard let doorDetector, let onDoorAlert = callbacks.onDoorAlert, time - lastDoorCheckAt >= doorCheckInterval
         else { return }
         lastDoorCheckAt = time
         let detections = doorDetector.detect(in: output)
-        if let door = doorPolicy.update(detections: detections, at: time) {
+        if let door = doorPolicy.update(detections: detections, sharpness: sharpness, at: time) {
             onDoorAlert(DoorAlert(detection: door, at: Date()))
         }
     }

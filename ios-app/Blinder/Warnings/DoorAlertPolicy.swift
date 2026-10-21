@@ -14,6 +14,12 @@ nonisolated struct DoorAlertPolicy: Sendable {
         var centerRange: ClosedRange<Double> = 0.3...0.7
         /// Box area as a fraction of the frame; big = close.
         var minArea = 0.12
+        /// A box this big fills the whole view: from that close a door and a blank wall look the
+        /// same to the model (and the cane already touches it), so it never counts.
+        var maxArea = 0.9
+        /// Frames flatter than this (Laplacian variance, same scale as the keep filter) cannot
+        /// show a door frame or handle; the model sees "doors" in blank walls, so they never count.
+        var minSharpness = 40.0
         var consecutiveFrames = 4
         /// Seconds of silence after an alert.
         var cooldown = 10.0
@@ -37,10 +43,12 @@ nonisolated struct DoorAlertPolicy: Sendable {
     }
 
     /// Feeds the detections of one processed frame. Returns the door to announce, or nil.
-    mutating func update(detections: [Detection], at time: Double) -> Detection? {
-        let candidate = detections
-            .filter(qualifies)
-            .max { $0.area < $1.area }
+    /// `sharpness` is the frame's Metal score; a flat frame (wall, ceiling, covered lens) breaks
+    /// the streak whatever the model says.
+    mutating func update(detections: [Detection], sharpness: Double, at time: Double) -> Detection? {
+        let candidate = sharpness < configuration.minSharpness
+            ? nil
+            : detections.filter(qualifies).max { $0.area < $1.area }
 
         guard let candidate else {
             streak = 0
@@ -60,5 +68,6 @@ nonisolated struct DoorAlertPolicy: Sendable {
         detection.confidence >= configuration.minConfidence
             && configuration.centerRange.contains(detection.centerX)
             && detection.area >= configuration.minArea
+            && detection.area <= configuration.maxArea
     }
 }

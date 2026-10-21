@@ -73,7 +73,16 @@ def test_user_content_has_images_captions_and_question() -> None:
         informativeness=0.1,
         ready=True,
     )
-    signals = FrameSignals(0, 0, 0, True, 0.95, 0.8, 1.0)
+    signals = FrameSignals(
+        semantic=0,
+        text_match=0,
+        object_match=0,
+        has_text=True,
+        ocr_confidence=0.95,
+        text_quality=0.95,
+        quality=0.8,
+        recency=1.0,
+    )
     content = build_user_content(
         "Qu'est-ce qui est écrit ?", "fr", [(RankedFrame(frame, signals, 1.0), "QUJD")], NOW
     )

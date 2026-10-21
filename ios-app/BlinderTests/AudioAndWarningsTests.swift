@@ -35,27 +35,27 @@ final class DoorAlertPolicyTests: XCTestCase {
 
     func testNeedsFourFramesInARow() {
         var policy = DoorAlertPolicy()
-        XCTAssertNil(policy.update(detections: [closeCentredDoor], at: 0.0))
-        XCTAssertNil(policy.update(detections: [closeCentredDoor], at: 0.2))
-        XCTAssertNil(policy.update(detections: [closeCentredDoor], at: 0.4))
-        XCTAssertEqual(policy.update(detections: [closeCentredDoor], at: 0.6), closeCentredDoor)
+        XCTAssertNil(policy.update(detections: [closeCentredDoor], sharpness: 200, at: 0.0))
+        XCTAssertNil(policy.update(detections: [closeCentredDoor], sharpness: 200, at: 0.2))
+        XCTAssertNil(policy.update(detections: [closeCentredDoor], sharpness: 200, at: 0.4))
+        XCTAssertEqual(policy.update(detections: [closeCentredDoor], sharpness: 200, at: 0.6), closeCentredDoor)
     }
 
     func testAMissedFrameResetsTheStreak() {
         var policy = DoorAlertPolicy()
-        _ = policy.update(detections: [closeCentredDoor], at: 0.0)
-        _ = policy.update(detections: [closeCentredDoor], at: 0.2)
-        _ = policy.update(detections: [closeCentredDoor], at: 0.4)
-        XCTAssertNil(policy.update(detections: [], at: 0.6))
+        _ = policy.update(detections: [closeCentredDoor], sharpness: 200, at: 0.0)
+        _ = policy.update(detections: [closeCentredDoor], sharpness: 200, at: 0.2)
+        _ = policy.update(detections: [closeCentredDoor], sharpness: 200, at: 0.4)
+        XCTAssertNil(policy.update(detections: [], sharpness: 200, at: 0.6))
         XCTAssertEqual(policy.streak, 0)
-        XCTAssertNil(policy.update(detections: [closeCentredDoor], at: 0.8))
+        XCTAssertNil(policy.update(detections: [closeCentredDoor], sharpness: 200, at: 0.8))
     }
 
     func testCooldownStopsRepeats() {
         var policy = DoorAlertPolicy()
         var alerts = 0
         // The same door in view for 25 s at 5 checks per second.
-        for step in 0..<125 where policy.update(detections: [closeCentredDoor], at: Double(step) * 0.2) != nil {
+        for step in 0..<125 where policy.update(detections: [closeCentredDoor], sharpness: 200, at: Double(step) * 0.2) != nil {
             alerts += 1
         }
         XCTAssertEqual(alerts, 3) // at ~0.6 s, ~10.6 s and ~20.6 s
@@ -70,6 +70,22 @@ final class DoorAlertPolicyTests: XCTestCase {
         XCTAssertFalse(policy.qualifies(left))
         XCTAssertFalse(policy.qualifies(unsure))
         XCTAssertTrue(policy.qualifies(closeCentredDoor))
+    }
+
+    func testBlankWallsNeverTriggerAWarning() {
+        // The model sees a confident "door" in a flat wall or a covered lens (measured: 0.57-0.76
+        // on uniform frames). Such frames are textureless, so the policy ignores them.
+        var policy = DoorAlertPolicy()
+        for step in 0..<20 {
+            XCTAssertNil(policy.update(detections: [closeCentredDoor], sharpness: 3, at: Double(step) * 0.2))
+        }
+        XCTAssertEqual(policy.streak, 0)
+    }
+
+    func testABoxFillingTheWholeViewIsIgnored() {
+        let policy = DoorAlertPolicy()
+        let wholeView = DoorAlertPolicy.Detection(confidence: 0.9, box: CGRect(x: 0.0, y: 0.0, width: 0.98, height: 0.97))
+        XCTAssertFalse(policy.qualifies(wholeView))
     }
 
     func testVisionBoxesAreFlippedToTopLeft() {

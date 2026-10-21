@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 
-from blinder.ask.confidence import FrameSignals, compute_confidence
+from blinder.ask.confidence import FrameSignals, compute_confidence, text_quality
 from blinder.ask.search import frame_quality, rank_frame, recency_score
 from blinder.ask.timewords import TimeWindow
 
@@ -18,6 +18,7 @@ def signals(**kw: float | bool) -> FrameSignals:
         object_match=0.0,
         has_text=False,
         ocr_confidence=0.0,
+        text_quality=0.0,
         quality=0.8,
         recency=1.0,
     )
@@ -38,7 +39,9 @@ def test_read_without_any_text_is_not_sure() -> None:
 
 
 def test_read_with_clear_text_is_confident_even_20s_later() -> None:
-    c = compute_confidence("read", signals(has_text=True, ocr_confidence=0.92, recency=0.37))
+    c = compute_confidence(
+        "read", signals(has_text=True, ocr_confidence=0.92, text_quality=0.92, recency=0.37)
+    )
     assert c.value > THRESHOLD
 
 
@@ -76,6 +79,23 @@ def test_quality_penalizes_dark_frames() -> None:
 
 
 def test_rank_read_prefers_frames_with_text() -> None:
-    with_text = rank_frame("read", signals(has_text=True, ocr_confidence=0.9, recency=0.5))
+    with_text = rank_frame("read", signals(has_text=True, ocr_confidence=0.9, text_quality=0.9, recency=0.5))
     without = rank_frame("read", signals(recency=1.0))
     assert with_text > without
+
+
+def test_text_quality_prefers_real_words_over_ocr_fragments() -> None:
+    assert text_quality("PHARMACY", 0.95) == 0.95
+    assert text_quality("صيدلية", 0.9) == 0.9  # Arabic letters count too
+    assert text_quality("K / N / C / A", 0.9) == 0.0  # fragments from a busy texture
+    assert text_quality("1 / 2", 0.99) == 0.0
+    assert 0 < text_quality("EXIT", 0.9) < 0.9  # a short word: some, not full, strength
+    assert text_quality("", None) == 0.0
+
+
+def test_garbage_ocr_does_not_make_a_read_question_confident() -> None:
+    junk = signals(has_text=True, ocr_confidence=0.9, text_quality=0.0, recency=1.0)
+    real = signals(has_text=True, ocr_confidence=0.9, text_quality=0.9, recency=0.5)
+    assert compute_confidence("read", junk).value < THRESHOLD
+    assert compute_confidence("read", real).value > THRESHOLD
+    assert rank_frame("read", real) > rank_frame("read", junk)
