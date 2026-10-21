@@ -27,7 +27,8 @@ final class StreamController {
     @ObservationIgnored let pipeline = FramePipeline()
     @ObservationIgnored private let camera = CameraController()
     @ObservationIgnored private let publisher = LiveKitPublisher()
-    @ObservationIgnored private lazy var frameDelegate = FrameDelegate(pipeline: pipeline)
+    /// Receives camera frames for the pipeline. Owned here so it lives as long as the stream.
+    @ObservationIgnored private lazy var frameReceiver = FrameDelegate(pipeline: pipeline)
     @ObservationIgnored private var uploadInFlight = false
     @ObservationIgnored private var api: APIClient?
 
@@ -74,7 +75,7 @@ final class StreamController {
         doorDetectionActive = await pipeline.doorDetectionAvailable
 
         do {
-            try await camera.start(delegate: frameDelegate, frameQueue: pipeline.queue)
+            try await camera.start(delegate: frameReceiver, frameQueue: pipeline.queue)
             state = .running(transport)
         } catch {
             state = .failed(error.localizedDescription)

@@ -50,6 +50,18 @@ final class SafetyFilterTests: XCTestCase {
         XCTAssertEqual(result.hits, 3)
     }
 
+    /// Same word boundaries as the server's `(?<!\w)` / `(?!\w)`: a hyphen separates words,
+    /// an underscore does not.
+    func testWordBoundariesMatchTheServer() throws {
+        let filter = try TestSupport.safetyFilter()
+        XCTAssertTrue(filter.isBlocked("That looks safe-ish."))
+        XCTAssertTrue(filter.isBlocked("A safe-looking path is ahead."))
+        XCTAssertTrue(filter.isBlocked("It is risk-free."))
+        XCTAssertFalse(filter.isBlocked("The screen shows safe_mode."), "underscore joins words, like \\w")
+        XCTAssertFalse(filter.isBlocked("unsafely2"), "digits join words too")
+        XCTAssertFalse(filter.isBlocked("He vouchsafed nothing."), "no match inside a longer word")
+    }
+
     func testFrenchAccentMatters() throws {
         let filter = try TestSupport.safetyFilter()
         XCTAssertFalse(filter.isBlocked("La clé est sur la table."), "sur (on) is fine")

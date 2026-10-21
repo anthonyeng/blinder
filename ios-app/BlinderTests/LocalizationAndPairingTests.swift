@@ -30,8 +30,7 @@ final class LocalizationTests: XCTestCase {
     func testEveryUserFacingLiteralIsInTheCatalog() throws {
         guard let folder = TestSupport.iosAppFolder else { throw XCTSkip("Sources are not readable on this device") }
         let catalog = try loadCatalog("Localizable")
-        // (pattern, only in UI/ files, must start with a capital letter)
-        let rules: [(NSRegularExpression, Bool, Bool)] = try [
+        let rules: [ScanRule] = try [
             (#"Text\("((?:[^"\\]|\\.)+)"\)"#, false, false),
             (#"(?:Button|Label|Section|Toggle|TextField|LabeledContent)\("((?:[^"\\]|\\.)+)""#, false, false),
             (#"L10n\.string\("((?:[^"\\]|\\.)+)""#, false, false),
@@ -40,7 +39,8 @@ final class LocalizationTests: XCTestCase {
             // `case .idle: "Ask"` in views that return LocalizedStringKey (symbol names are lowercase)
             (#"case \.[a-zA-Z]+(?:, \.[a-zA-Z]+)*: "((?:[^"\\]|\\.)+)"$"#, true, true),
         ].map { pattern, onlyUI, capital in
-            (try NSRegularExpression(pattern: pattern, options: [.anchorsMatchLines]), onlyUI, capital)
+            ScanRule(regex: try NSRegularExpression(pattern: pattern, options: [.anchorsMatchLines]),
+                     onlyUI: onlyUI, mustBeCapitalized: capital)
         }
 
         var missing: Set<String> = []
@@ -50,11 +50,11 @@ final class LocalizationTests: XCTestCase {
             guard file.pathExtension == "swift", file.lastPathComponent != "Log.swift" else { continue }
             let isUI = file.deletingLastPathComponent().lastPathComponent == "UI"
             let text = try String(contentsOf: file, encoding: .utf8)
-            for (pattern, onlyUI, capital) in rules where isUI || !onlyUI {
-                for match in pattern.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
+            for rule in rules where isUI || !rule.onlyUI {
+                for match in rule.regex.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
                     guard let range = Range(match.range(at: 1), in: text) else { continue }
                     let key = Self.catalogKey(String(text[range]))
-                    if capital, key.first?.isUppercase != true { continue }
+                    if rule.mustBeCapitalized, key.first?.isUppercase != true { continue }
                     guard Self.isUserFacing(key) else { continue }
                     checked += 1
                     if catalog[key] == nil {
@@ -76,6 +76,15 @@ final class LocalizationTests: XCTestCase {
     }
 
     // MARK: - Helpers
+
+    /// One way a user-facing string literal appears in the source.
+    private struct ScanRule {
+        let regex: NSRegularExpression
+        /// Only scan files in Blinder/UI.
+        let onlyUI: Bool
+        /// Skip literals that start lowercase (SF Symbol names, identifiers).
+        let mustBeCapitalized: Bool
+    }
 
     private func loadCatalog(_ name: String) throws -> [String: Any] {
         guard let folder = TestSupport.iosAppFolder else { throw XCTSkip("Sources are not readable on this device") }

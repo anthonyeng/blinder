@@ -8,8 +8,10 @@ import Foundation
 /// `shared/safety_terms.json` and are tested against the same `shared/safety_cases.json`.
 ///
 /// How a sentence is checked:
-/// - English and French: case-insensitive whole-word / whole-phrase match. Accents matter, so
-///   French "sur" (on) is allowed while "sûr" (safe, sure) is not.
+/// - English and French: case-insensitive whole-word / whole-phrase match. A word boundary is
+///   anything that is not a letter, digit or underscore — the same as `\w` on the server — so
+///   a hyphen is a boundary ("safe-ish" is blocked) while an underscore is not. Accents
+///   matter, so French "sur" (on) is allowed while "sûr" (safe, sure) is not.
 /// - Arabic: the text is normalized (diacritics and tatweel removed, أ/إ/آ/ٱ → ا, ة → ه,
 ///   ى → ي), every word has common prefixes stripped (و، ف، ب، ك، ل، ال …), and the result is
 ///   compared with a list of stems (آمن، أمان …). Arabic phrases are matched after the same
@@ -98,8 +100,10 @@ nonisolated struct SafetyFilter: Sendable {
                     .replacingOccurrences(of: " ", with: "\\s+")
             }
         guard !alternatives.isEmpty else { return nil }
-        // Not preceded or followed by a letter or digit: whole words only.
-        let pattern = "(?<![\\p{L}\\p{N}])(?:" + alternatives.joined(separator: "|") + ")(?![\\p{L}\\p{N}])"
+        // Whole words only: not preceded or followed by a word character. `[\p{L}\p{N}_]` is
+        // what Python's `\w` matches on the server (letters, digits, underscore — not "-").
+        let word = "[\\p{L}\\p{N}_]"
+        let pattern = "(?<!" + word + ")(?:" + alternatives.joined(separator: "|") + ")(?!" + word + ")"
         return try NSRegularExpression(pattern: pattern, options: [.caseInsensitive])
     }
 

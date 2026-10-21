@@ -35,8 +35,6 @@ final class AskCoordinator {
     @ObservationIgnored private let sessionID: String
     @ObservationIgnored private let player = PCMStreamPlayer()
     @ObservationIgnored private var input: (any SpeechInput)?
-    @ObservationIgnored private var currentAnswer: Task<String, Never>?
-
 
     init(settings: AppSettings, phrases: Phrases, voice: LocalVoice, feedback: WarningFeedback, sessionID: String) {
         self.settings = settings

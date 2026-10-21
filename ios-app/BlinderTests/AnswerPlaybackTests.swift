@@ -6,7 +6,8 @@ import XCTest
 final class AnswerPlaybackTests: XCTestCase {
     @MainActor
     func testServerAudioIsPlayedAndThePhoneStaysQuiet() async {
-        let (playback, audio, voice) = makePlayback()
+        let test = makePlayback()
+        let (playback, audio, voice) = (test.playback, test.audio, test.voice)
         playback.receivedText("A door is ahead.")
         playback.receivedAudio(Data([0, 1]))
         playback.receivedAudio(Data([2, 3]))
@@ -18,7 +19,8 @@ final class AnswerPlaybackTests: XCTestCase {
 
     @MainActor
     func testNoServerVoiceMeansThePhoneSpeaksEverything() async {
-        let (playback, audio, voice) = makePlayback()
+        let test = makePlayback()
+        let (playback, audio, voice) = (test.playback, test.audio, test.voice)
         playback.useLocalVoiceForEverything() // meta.tts == false
         playback.receivedText("A door is ahead.")
         playback.receivedText("It is on your left.")
@@ -30,7 +32,8 @@ final class AnswerPlaybackTests: XCTestCase {
 
     @MainActor
     func testTTSUnavailableSpeaksTheRestAfterTheReceivedAudio() async {
-        let (playback, audio, voice) = makePlayback()
+        let test = makePlayback()
+        let (playback, audio, voice) = (test.playback, test.audio, test.voice)
         playback.receivedText("A door is ahead.")       // text event 0, has audio
         playback.receivedAudio(Data([0, 1]))
         playback.receivedText("It is about two meters away.") // text event 1, no audio
@@ -51,7 +54,8 @@ final class AnswerPlaybackTests: XCTestCase {
 
     @MainActor
     func testTTSUnavailableCountsOnlyTextEvents() async {
-        let (playback, audio, voice) = makePlayback()
+        let test = makePlayback()
+        let (playback, audio, voice) = (test.playback, test.audio, test.voice)
         playback.receivedText("Sorry.", isTextEvent: false) // an error apology is not a text event
         playback.receivedText("First.")
         playback.receivedText("Second.")
@@ -63,7 +67,8 @@ final class AnswerPlaybackTests: XCTestCase {
 
     @MainActor
     func testTTSUnavailableFromZeroWithNoAudioSpeaksEverything() async {
-        let (playback, audio, voice) = makePlayback()
+        let test = makePlayback()
+        let (playback, audio, voice) = (test.playback, test.audio, test.voice)
         playback.receivedText("One.")
         playback.ttsUnavailable(fromTextIndex: 0)
         playback.receivedText("Two.")
@@ -74,7 +79,8 @@ final class AnswerPlaybackTests: XCTestCase {
 
     @MainActor
     func testFallbackWhenNoAudioArrivesInTime() async {
-        let (playback, _, voice) = makePlayback(fallbackDelay: .milliseconds(20))
+        let test = makePlayback(fallbackDelay: .milliseconds(20))
+        let (playback, voice) = (test.playback, test.voice)
         playback.receivedText("A chair is on your right.")
         try? await Task.sleep(for: .milliseconds(120))
         XCTAssertTrue(playback.localVoice)
@@ -84,7 +90,8 @@ final class AnswerPlaybackTests: XCTestCase {
 
     @MainActor
     func testBlockedSentencesAreNeverSpokenAndNotSureReplacesSilence() async {
-        let (playback, _, voice) = makePlayback()
+        let test = makePlayback()
+        let (playback, voice) = (test.playback, test.voice)
         playback.useLocalVoiceForEverything()
         playback.receivedText("The way is clear.")
         playback.receivedText("You can cross now.")
@@ -110,13 +117,21 @@ final class AnswerPlaybackTests: XCTestCase {
     // MARK: - Helpers
 
     @MainActor
-    private func makePlayback(fallbackDelay: Duration = .seconds(30)) -> (AnswerPlayback, FakeAudio, FakeVoice) {
+    private func makePlayback(fallbackDelay: Duration = .seconds(30)) -> Harness {
         let audio = FakeAudio()
         let voice = FakeVoice()
         let playback = AnswerPlayback(language: .english, speakAloud: true, audio: audio, voice: voice,
                                       phrases: .bundled, safety: SafetyFilter.bundled, fallbackDelay: fallbackDelay)
-        return (playback, audio, voice)
+        return Harness(playback: playback, audio: audio, voice: voice)
     }
+}
+
+/// One playback under test with its fake outputs.
+@MainActor
+private struct Harness {
+    let playback: AnswerPlayback
+    let audio: FakeAudio
+    let voice: FakeVoice
 }
 
 /// Records audio chunks; "plays" them until the test calls `drain()`.

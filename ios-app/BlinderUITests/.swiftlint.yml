@@ -1,0 +1,7 @@
+# Tests may force-unwrap fixed URLs and fixtures: a crash there is a clear test failure.
+disabled_rules:
+  - force_unwrapping
+  - force_try
+  - function_body_length
+  - type_body_length
+  - file_length

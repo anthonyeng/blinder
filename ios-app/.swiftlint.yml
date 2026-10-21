@@ -1,0 +1,61 @@
+# SwiftLint for the Blinder app. CI runs `swiftlint --strict` (warnings fail the build).
+included:
+  - Blinder
+  - BlinderTests
+  - BlinderUITests
+excluded:
+  - build
+  - Blinder.xcodeproj
+
+opt_in_rules:
+  - force_unwrapping          # no `!` in production paths (tests opt out, see BlinderTests/.swiftlint.yml)
+  - empty_count
+  - first_where
+  - contains_over_first_not_nil
+  - closure_spacing
+  - implicit_return
+  - modifier_order
+  - redundant_nil_coalescing
+  - sorted_first_last
+  - toggle_bool
+  - unneeded_parentheses_in_closure_argument
+  - vertical_parameter_alignment_on_call
+  - weak_delegate
+  - accessibility_label_for_image
+
+disabled_rules:
+  - todo
+  - trailing_comma            # trailing commas make diffs cleaner
+
+line_length:
+  warning: 160
+  error: 200
+  ignores_comments: true
+  ignores_urls: true
+
+identifier_name:
+  min_length: 1
+  max_length: 50
+  excluded: [id, x, y, ar, fr, en, t]
+
+type_name:
+  max_length: 50
+
+function_body_length:
+  warning: 70
+  error: 100
+
+type_body_length:
+  warning: 300
+  error: 400
+
+file_length:
+  warning: 450
+  error: 600
+
+cyclomatic_complexity:
+  warning: 15
+  error: 25
+
+nesting:
+  type_level: 2

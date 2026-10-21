@@ -6,7 +6,9 @@ final class AskStreamTests: XCTestCase {
     // MARK: Event decoding
 
     func testDecodesMeta() throws {
-        let line = Data(#"{"type":"meta","question_id":"q1","language":"fr","intent":"read","window":{"from":"a","to":"b"},"confidence":0.71,"said_not_sure":false,"frame_ids":["f1","f2"],"model":"claude-sonnet-5-5","tts":true}"#.utf8)
+        let json = #"{"type":"meta","question_id":"q1","language":"fr","intent":"read","window":{"from":"a","to":"b"},"#
+            + #""confidence":0.71,"said_not_sure":false,"frame_ids":["f1","f2"],"model":"claude-sonnet-5-5","tts":true}"#
+        let line = Data(json.utf8)
         let event = try AskEvent.decode(line: line)
         XCTAssertEqual(event, .meta(.init(
             questionId: "q1", language: "fr", intent: "read", confidence: 0.71, saidNotSure: false,
@@ -152,7 +154,7 @@ final class AskStreamTests: XCTestCase {
         var request = URLRequest(url: URL(string: "http://x")!)
         form.apply(to: &request)
         let body = try XCTUnwrap(request.httpBody)
-        let text = String(decoding: body, as: UTF8.self)
+        let text = try XCTUnwrap(String(bytes: body, encoding: .utf8))
         XCTAssertTrue(text.contains("name=\"language\"\r\n\r\nar\r\n"))
         XCTAssertTrue(text.contains("filename=\"q.wav\"\r\nContent-Type: audio/wav"))
         XCTAssertTrue(text.hasSuffix("--\(form.boundary)--\r\n"))
@@ -180,8 +182,8 @@ final class StubProtocol: URLProtocol, @unchecked Sendable {
         return URLSession(configuration: configuration)
     }
 
-    override class func canInit(with request: URLRequest) -> Bool { true }
-    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override static func canInit(with request: URLRequest) -> Bool { true }
+    override static func canonicalRequest(for request: URLRequest) -> URLRequest { request }
 
     override func startLoading() {
         Self.lastRequest = request

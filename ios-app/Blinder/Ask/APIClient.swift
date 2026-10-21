@@ -220,7 +220,8 @@ nonisolated struct MultipartForm: Sendable {
     }
 
     mutating func addFile(name: String, filename: String, mimeType: String, data: Data) {
-        body.append(Data("--\(boundary)\r\nContent-Disposition: form-data; name=\"\(name)\"; filename=\"\(filename)\"\r\nContent-Type: \(mimeType)\r\n\r\n".utf8))
+        let header = "--\(boundary)\r\nContent-Disposition: form-data; name=\"\(name)\"; filename=\"\(filename)\"\r\n"
+        body.append(Data((header + "Content-Type: \(mimeType)\r\n\r\n").utf8))
         body.append(data)
         body.append(Data("\r\n".utf8))
     }
