@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: blinder
+    folder: Blinder
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards

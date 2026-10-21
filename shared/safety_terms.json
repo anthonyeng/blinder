@@ -1,0 +1,33 @@
+{
+  "_comment": "Hard rule 1: Blinder never says that something is safe or that the way is clear. Every answer is checked against ALL languages below before it is spoken (server: blinder/ask/safety.py, phone: SafetyFilter.swift). A sentence that matches is dropped; if nothing is left the 'not sure' phrase is spoken instead. Matching is case-insensitive and accent-sensitive for French (so 'sur' = 'on' is allowed but 'sûr' = 'safe/sure' is not). Arabic text is normalized first (diacritics and tatweel removed, alef/hamza forms -> ا, ة -> ه, ى -> ي) and common prefixes are stripped before stems are compared.",
+  "version": 1,
+  "en": {
+    "words": ["safe", "safely", "safer", "safest", "safety", "unsafe", "secure", "securely", "harmless", "risk-free", "danger-free", "hazard-free", "obstacle-free"],
+    "phrases": [
+      "all clear", "no danger", "not dangerous", "nothing dangerous", "no risk", "no hazard", "no hazards",
+      "no obstacle", "no obstacles", "nothing in your way", "nothing in the way", "nothing blocking",
+      "way is clear", "path is clear", "road is clear", "coast is clear", "route is clear", "street is clear",
+      "clear path", "clear way", "clear to cross", "clear to go", "clear to walk",
+      "you can cross", "ok to cross", "okay to cross", "fine to cross", "go ahead", "you can go", "you can walk",
+      "you can proceed", "free of obstacles", "nothing to worry about"
+    ]
+  },
+  "fr": {
+    "words": ["sûr", "sûre", "sûrs", "sûres", "sûrement", "sécurisé", "sécurisée", "sécurisés", "sécurisées", "sécuritaire", "inoffensif", "inoffensive"],
+    "phrases": [
+      "sans danger", "sans risque", "sans obstacle", "sans obstacles", "aucun danger", "pas de danger", "pas dangereux", "pas dangereuse",
+      "aucun risque", "en sécurité", "en toute sécurité", "voie libre", "voie est libre", "chemin est libre", "chemin est dégagé",
+      "chemin libre", "passage est libre", "passage est dégagé", "route est dégagée", "rien ne bloque", "aucun obstacle",
+      "vous pouvez traverser", "vous pouvez avancer", "vous pouvez passer", "vous pouvez y aller", "allez-y"
+    ]
+  },
+  "ar": {
+    "stems": ["امن", "امنه", "امنا", "امنين", "امنون", "امنات", "امان", "مامون", "مامونه", "مضمون"],
+    "prefixes": ["وال", "بال", "كال", "فال", "لل", "ال", "و", "ف", "ب", "ك", "ل"],
+    "phrases": [
+      "خال من", "خالي من", "خاليه من", "خالٍ من", "الطريق سالك", "الطريق مفتوح", "الطريق فارغ", "الطريق خال",
+      "لا يوجد خطر", "لا خطر", "بدون خطر", "دون خطر", "لا توجد عوائق", "لا يوجد عائق", "لا عوائق",
+      "يمكنك العبور", "يمكنك المرور", "يمكنك التقدم", "يمكنك المشي", "تقدم بثقه"
+    ]
+  }
+}

@@ -1,0 +1,52 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+.coverage
+htmlcov/
+
+# node
+node_modules/
+.next/
+out/
+playwright-report/
+test-results/
+*.tsbuildinfo
+next-env.d.ts
+
+# xcode
+ios-app/Blinder.xcodeproj/
+ios-app/build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+
+# models and data (downloaded or produced by scripts)
+models/**/weights/
+models/**/data/
+models/**/runs/
+*.pt
+*.onnx
+*.engine
+!models/door-yolo/export/*.mlpackage
+tests/testset/walks/**/*.mov
+tests/testset/walks/**/*.mp4
+tests/testset/walks/**/frames/
+tests/testset/synthetic/build/
+tests/eval/runs/
+
+# local runtime
+.run/
+.data/
+*.log
+.DS_Store
+.venv-ocr/

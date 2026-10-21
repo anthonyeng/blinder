@@ -1,0 +1,293 @@
+# Blinder: one command starts everything (`make up`, or `docker compose up -d --build`).
+#
+# Profiles:
+#   (default)  infrastructure + API + ingest + object/embedding workers + cleanup + dashboard
+#   ocr        the PaddleOCR worker as a container. Paddle ships no Linux ARM build, so on an
+#              Apple-silicon Mac `make up` runs the OCR worker natively instead (see Makefile).
+#   gpu        object worker with NVIDIA TensorRT (needs the NVIDIA container toolkit)
+#   lite       fallback mode: Postgres + one API process (no Kafka, no LiveKit, CPU only)
+name: blinder
+
+x-server-env: &server-env
+  BLINDER_MODE: full
+  PUBLIC_HOST: ${PUBLIC_HOST:-127.0.0.1}
+  DATABASE_URL: postgresql+asyncpg://blinder:${POSTGRES_PASSWORD:-blinder}@postgres:5432/blinder
+  QDRANT_URL: http://qdrant:6333
+  S3_ENDPOINT: http://minio:9000
+  S3_BUCKET: frames
+  S3_ACCESS_KEY: ${MINIO_ROOT_USER:-blinder}
+  S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-change-me-minio-secret}
+  KAFKA_BOOTSTRAP: redpanda:9092
+  LIVEKIT_URL: ws://livekit:7880
+  LIVEKIT_PUBLIC_URL: ws://${PUBLIC_HOST:-127.0.0.1}:7880
+  LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-blinder}
+  LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-change-me-at-least-32-characters-long-secret}
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
+  HF_HOME: /models/hf
+  YOLO_CONFIG_DIR: /models/ultralytics
+  BLINDER_MODELS_DIR: /models
+
+x-server: &server
+  build:
+    context: ./server
+  image: blinder-server:dev
+  env_file:
+    - path: .env
+      required: false
+  environment: *server-env
+  restart: unless-stopped
+  volumes:
+    - models:/models
+  depends_on:
+    postgres: { condition: service_healthy }
+    qdrant: { condition: service_started }
+    minio: { condition: service_healthy }
+    redpanda-init: { condition: service_completed_successfully }
+
+services:
+  # ------------------------------------------------------------------ storage
+  postgres:
+    image: postgres:17.11-alpine
+    environment:
+      POSTGRES_USER: blinder
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-blinder}
+      POSTGRES_DB: blinder
+    ports: ["55435:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U blinder -d blinder"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  qdrant:
+    image: qdrant/qdrant:v1.19.2
+    ports: ["6333:6333", "6334:6334"]
+    volumes:
+      - qdrant:/qdrant/storage
+    restart: unless-stopped
+
+  minio:
+    # MinIO stopped publishing images in 2025, so we build the last official release from source.
+    build: ./infra/minio
+    image: blinder-minio:2025-10-15
+    command: server /data --console-address :9001
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-blinder}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-change-me-minio-secret}
+    ports: ["9000:9000", "9001:9001"]
+    volumes:
+      - minio:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:9000/minio/health/live"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  # ------------------------------------------------------------------ messaging
+  redpanda:
+    image: redpandadata/redpanda:v26.2.5
+    command:
+      - redpanda
+      - start
+      - --mode=dev-container
+      - --smp=1
+      - --memory=512M
+      - --overprovisioned
+      - --kafka-addr=internal://0.0.0.0:9092,external://0.0.0.0:19092
+      - --advertise-kafka-addr=internal://redpanda:9092,external://localhost:19092
+      - --rpc-addr=redpanda:33145
+      - --advertise-rpc-addr=redpanda:33145
+    ports: ["19092:19092", "9644:9644"]
+    volumes:
+      - redpanda:/var/lib/redpanda/data
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health | grep -E 'Healthy:.+true' || exit 1"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  redpanda-init:
+    image: redpandadata/redpanda:v26.2.5
+    depends_on:
+      redpanda: { condition: service_healthy }
+    entrypoint: ["/bin/bash", "/init/create-topics.sh"]
+    volumes:
+      - ./infra/redpanda:/init:ro
+    restart: "no"
+
+  # ------------------------------------------------------------------ streaming
+  livekit:
+    image: livekit/livekit-server:v1.13.10
+    command: --config /etc/livekit.yaml --node-ip ${PUBLIC_HOST:-127.0.0.1}
+    environment:
+      LIVEKIT_KEYS: "${LIVEKIT_API_KEY:-blinder}: ${LIVEKIT_API_SECRET:-change-me-at-least-32-characters-long-secret}"
+    ports:
+      - "7880:7880"        # signalling (WebSocket)
+      - "7881:7881"        # WebRTC over TCP (fallback)
+      - "7882:7882/udp"    # WebRTC over UDP (single muxed port)
+    volumes:
+      - ./infra/livekit/livekit.yaml:/etc/livekit.yaml:ro
+    restart: unless-stopped
+
+  # ------------------------------------------------------------------ Blinder services
+  api:
+    <<: *server
+    command: ["blinder", "api", "--migrate"]
+    ports: ["8000:8000"]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  ingest:
+    <<: *server
+    command: ["blinder", "ingest"]
+    depends_on:
+      api: { condition: service_healthy }
+
+  worker-objects:
+    <<: *server
+    command: ["blinder", "worker", "objects"]
+    depends_on:
+      api: { condition: service_healthy }
+
+  worker-embed:
+    <<: *server
+    command: ["blinder", "worker", "embed"]
+    depends_on:
+      api: { condition: service_healthy }
+
+  worker-ocr:
+    <<: *server
+    profiles: ["ocr"]
+    build:
+      context: ./server
+      dockerfile: Dockerfile.ocr
+    image: blinder-server-ocr:dev
+    platform: linux/amd64
+    command: ["blinder", "worker", "ocr"]
+    depends_on:
+      api: { condition: service_healthy }
+
+  worker-objects-gpu:
+    <<: *server
+    profiles: ["gpu"]
+    command: ["blinder", "worker", "objects"]
+    environment:
+      <<: *server-env
+      YOLO_DEVICE: "cuda"
+      YOLO_TENSORRT: "true"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    depends_on:
+      api: { condition: service_healthy }
+
+  cleanup:
+    <<: *server
+    command: ["blinder", "cleanup", "--loop"]
+    depends_on:
+      api: { condition: service_healthy }
+
+  dashboard:
+    build: ./dashboard
+    image: blinder-dashboard:dev
+    ports: ["3000:3000"]
+    environment:
+      # empty = the browser talks to <same host>:8000
+      NEXT_PUBLIC_API_URL: ${DASHBOARD_API_URL:-}
+    depends_on:
+      api: { condition: service_healthy }
+    restart: unless-stopped
+
+  # ------------------------------------------------------------------ lite fallback
+  api-lite:
+    profiles: ["lite"]
+    build:
+      context: ./server
+    image: blinder-server:dev
+    command: ["blinder", "api", "--migrate"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      BLINDER_MODE: lite
+      PUBLIC_HOST: ${PUBLIC_HOST:-127.0.0.1}
+      DATABASE_URL: postgresql+asyncpg://blinder:${POSTGRES_PASSWORD:-blinder}@postgres:5432/blinder
+      HF_HOME: /models/hf
+      YOLO_CONFIG_DIR: /models/ultralytics
+      BLINDER_MODELS_DIR: /models
+      BLINDER_DATA_DIR: /data
+    ports: ["8000:8000"]
+    volumes:
+      - models:/models
+      - litedata:/data
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  # ------------------------------------------------------------------ observability
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.163.2
+    command: ["--config=/etc/otel/collector.yaml"]
+    volumes:
+      - ./infra/otel/collector.yaml:/etc/otel/collector.yaml:ro
+    ports: ["4317:4317", "4318:4318"]
+    depends_on: [tempo]
+    restart: unless-stopped
+
+  tempo:
+    image: grafana/tempo:2.10.10
+    command: ["-config.file=/etc/tempo.yaml"]
+    volumes:
+      - ./infra/tempo/tempo.yaml:/etc/tempo.yaml:ro
+      - tempo:/var/tempo
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.15.1
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=7d
+      - --web.enable-remote-write-receiver
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus:/prometheus
+    ports: ["9090:9090"]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:13.2.4
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+    volumes:
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana:/var/lib/grafana
+    ports: ["3001:3000"]
+    depends_on: [prometheus, tempo]
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  qdrant:
+  minio:
+  redpanda:
+  models:
+  litedata:
+  tempo:
+  prometheus:
+  grafana:

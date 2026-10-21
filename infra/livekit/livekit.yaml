@@ -1,0 +1,12 @@
+# Self-hosted LiveKit for Blinder. API keys come from the LIVEKIT_KEYS env var;
+# the advertised IP comes from --node-ip (the Mac's LAN address, set by `make env`).
+port: 7880
+log_level: info
+rtc:
+  tcp_port: 7881
+  udp_port: 7882          # one muxed UDP port, easy to forward
+  use_external_ip: false
+room:
+  auto_create: true
+  empty_timeout: 300
+  max_participants: 10

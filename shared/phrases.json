@@ -1,0 +1,33 @@
+{
+  "_comment": "Fixed sentences spoken by Blinder. Used by the server (blinder/i18n.py) and bundled into the iPhone app. Keep the three languages in sync. None of them may contain a word from safety_terms.json.",
+  "not_sure": {
+    "en": "I'm not sure. I didn't see that clearly.",
+    "fr": "Je ne suis pas certain. Je ne l'ai pas vu clairement.",
+    "ar": "لست متأكدًا. لم أرَ ذلك بوضوح."
+  },
+  "nothing_seen_yet": {
+    "en": "I haven't seen anything yet. Point the camera ahead and ask again.",
+    "fr": "Je n'ai encore rien vu. Orientez la caméra devant vous et posez à nouveau la question.",
+    "ar": "لم أرَ شيئًا بعد. وجّه الكاميرا إلى الأمام واسأل مرة أخرى."
+  },
+  "error": {
+    "en": "Sorry, I can't answer right now. Please try again.",
+    "fr": "Désolé, je ne peux pas répondre pour le moment. Veuillez réessayer.",
+    "ar": "عذرًا، لا أستطيع الإجابة الآن. حاول مرة أخرى."
+  },
+  "door_ahead": {
+    "en": "Door ahead.",
+    "fr": "Porte devant vous.",
+    "ar": "باب أمامك."
+  },
+  "listening": {
+    "en": "Listening.",
+    "fr": "Je vous écoute.",
+    "ar": "أنا أستمع."
+  },
+  "disclaimer": {
+    "en": "Blinder is a helper, not a replacement for your white cane or guide dog. It can make mistakes. Always rely on your own judgment before you move.",
+    "fr": "Blinder est une aide, pas un remplaçant de votre canne blanche ou de votre chien guide. Il peut se tromper. Fiez-vous toujours à votre propre jugement avant d'avancer.",
+    "ar": "بليندر أداة مساعدة، وليس بديلًا عن عصاك البيضاء أو كلبك المرشد. قد يخطئ. اعتمد دائمًا على تقديرك الخاص قبل أن تتحرك."
+  }
+}
