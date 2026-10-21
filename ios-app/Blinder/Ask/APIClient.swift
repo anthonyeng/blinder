@@ -1,0 +1,233 @@
+import Foundation
+
+/// Errors from talking to the Blinder server.
+nonisolated enum APIError: Error, Equatable, LocalizedError {
+    case notPaired
+    case invalidServerURL
+    case http(status: Int, detail: String)
+    case badResponse
+
+    var errorDescription: String? {
+        switch self {
+        case .notPaired: "This phone is not paired with a Blinder server."
+        case .invalidServerURL: "The server address is not valid."
+        case let .http(status, detail): "Server error \(status): \(detail)"
+        case .badResponse: "The server sent an unexpected response."
+        }
+    }
+}
+
+/// Every call the app makes to the Blinder server (docs/API.md).
+///
+/// A value type: when the server address or the device token changes, the app makes a new
+/// client. It carries no third-party API keys — only this phone's own device token.
+nonisolated struct APIClient: Sendable {
+    let baseURL: URL
+    let deviceToken: String?
+    private let session: URLSession
+
+    init(baseURL: URL, deviceToken: String?, session: URLSession = .shared) {
+        self.baseURL = baseURL
+        self.deviceToken = deviceToken
+        self.session = session
+    }
+
+    /// Builds a client from the address typed by the user or read from the pairing QR code.
+    init(serverAddress: String, deviceToken: String?) throws {
+        let trimmed = serverAddress.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let url = URL(string: trimmed), let scheme = url.scheme, ["http", "https"].contains(scheme),
+              url.host != nil
+        else { throw APIError.invalidServerURL }
+        self.init(baseURL: url, deviceToken: deviceToken)
+    }
+
+    // MARK: - JSON endpoints
+
+    func config() async throws -> ServerConfig {
+        try await send(request("GET", "/api/config"))
+    }
+
+    func claimPairing(code: String, deviceName: String) async throws -> PairClaimResponse {
+        var request = try request("POST", "/api/pair/claim", authenticated: false)
+        request.httpBody = try JSONEncoder.api.encode(PairClaimRequest(code: code, deviceName: deviceName))
+        return try await send(request)
+    }
+
+    func liveKitToken() async throws -> LiveKitTokenResponse {
+        try await send(request("POST", "/api/livekit/token"))
+    }
+
+    func sendAlert(_ alert: AlertRequest) async throws -> AlertResponse {
+        var request = try request("POST", "/api/alerts")
+        request.httpBody = try JSONEncoder.api.encode(alert)
+        return try await send(request)
+    }
+
+    func sendClientTiming(questionID: String, timing: ClientTiming) async throws {
+        var request = try request("POST", "/api/questions/\(questionID)/client-timing")
+        request.httpBody = try JSONEncoder.api.encode(timing)
+        let (data, response) = try await session.data(for: request)
+        try Self.check(response, data)
+    }
+
+    // MARK: - Multipart uploads
+
+    /// Lite mode: one blurred JPEG frame (faces were blurred before this point).
+    func uploadFrame(jpeg: Data, capturedAt: Date, sessionID: String, scores: FrameScores?) async throws
+        -> FrameUploadResponse {
+        var form = MultipartForm()
+        form.addFile(name: "image", filename: "frame.jpg", mimeType: "image/jpeg", data: jpeg)
+        form.addField(name: "captured_at", value: APITime.string(from: capturedAt))
+        form.addField(name: "session_id", value: sessionID)
+        if let scores {
+            form.addField(name: "sharpness", value: String(scores.sharpness))
+            form.addField(name: "brightness", value: String(scores.brightness))
+            form.addField(name: "novelty", value: String(scores.novelty))
+        }
+        var request = try request("POST", "/api/frames")
+        form.apply(to: &request)
+        return try await send(request)
+    }
+
+    /// Speech-to-text fallback when on-device recognition is unavailable for the language.
+    func transcribe(audio: Data, filename: String, mimeType: String, language: AppLanguage) async throws -> STTResponse {
+        var form = MultipartForm()
+        form.addFile(name: "audio", filename: filename, mimeType: mimeType, data: audio)
+        form.addField(name: "language", value: language.rawValue)
+        var request = try request("POST", "/api/stt")
+        request.timeoutInterval = 20
+        form.apply(to: &request)
+        return try await send(request)
+    }
+
+    // MARK: - Asking (streamed NDJSON)
+
+    /// Sends a question and streams the answer events as they arrive.
+    ///
+    /// Connection failures are retried (twice, with backoff) only while nothing has been
+    /// received yet; once the answer started streaming, a failure ends the stream.
+    func ask(_ body: AskRequest) -> AsyncThrowingStream<AskEvent, any Error> {
+        AsyncThrowingStream { continuation in
+            let task = Task {
+                do {
+                    var request = try request("POST", "/api/ask")
+                    request.httpBody = try JSONEncoder.api.encode(body)
+                    request.setValue("application/x-ndjson", forHTTPHeaderField: "Accept")
+                    request.timeoutInterval = 30
+                    try await streamWithRetry(request, into: continuation)
+                    continuation.finish()
+                } catch {
+                    continuation.finish(throwing: error)
+                }
+            }
+            continuation.onTermination = { _ in task.cancel() }
+        }
+    }
+
+    private func streamWithRetry(
+        _ request: URLRequest,
+        into continuation: AsyncThrowingStream<AskEvent, any Error>.Continuation
+    ) async throws {
+        var attempt = 0
+        while true {
+            var received = false
+            do {
+                try await stream(request) { event in
+                    received = true
+                    continuation.yield(event)
+                }
+                return
+            } catch let error as URLError where !received && attempt < 2 {
+                attempt += 1
+                Log.network.notice("ask failed before streaming (\(error.code.rawValue, privacy: .public)), retry \(attempt)")
+                try await Task.sleep(for: .milliseconds(300 * attempt))
+            }
+        }
+    }
+
+    /// Reads the response in chunks and turns complete lines into events.
+    private func stream(_ request: URLRequest, onEvent: (AskEvent) -> Void) async throws {
+        let (bytes, response) = try await session.bytes(for: request)
+        guard let http = response as? HTTPURLResponse else { throw APIError.badResponse }
+        guard (200..<300).contains(http.statusCode) else {
+            var body = Data()
+            for try await byte in bytes.prefix(4096) { body.append(byte) }
+            try Self.check(response, body)
+            return
+        }
+
+        var lines = NDJSONLineBuffer()
+        var chunk = Data()
+        chunk.reserveCapacity(16 * 1024)
+        for try await byte in bytes {
+            chunk.append(byte)
+            // A newline ends at least one line; hand the chunk to the line buffer then.
+            if byte == UInt8(ascii: "\n") {
+                for line in lines.append(chunk) {
+                    try onEvent(AskEvent.decode(line: line))
+                }
+                chunk.removeAll(keepingCapacity: true)
+            }
+        }
+        for line in lines.append(chunk) {
+            try onEvent(AskEvent.decode(line: line))
+        }
+        if let last = lines.finish() {
+            try onEvent(AskEvent.decode(line: last))
+        }
+    }
+
+    // MARK: - Plumbing
+
+    private func request(_ method: String, _ path: String, authenticated: Bool = true) throws -> URLRequest {
+        guard let url = URL(string: path, relativeTo: baseURL)?.absoluteURL else { throw APIError.invalidServerURL }
+        var request = URLRequest(url: url, timeoutInterval: 10)
+        request.httpMethod = method
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        if authenticated {
+            guard let deviceToken else { throw APIError.notPaired }
+            request.setValue("Bearer \(deviceToken)", forHTTPHeaderField: "Authorization")
+        }
+        return request
+    }
+
+    private func send<Response: Decodable>(_ request: URLRequest) async throws -> Response {
+        let (data, response) = try await session.data(for: request)
+        try Self.check(response, data)
+        return try JSONDecoder.api.decode(Response.self, from: data)
+    }
+
+    /// Turns a non-2xx response into `APIError.http` with FastAPI's `detail` message.
+    static func check(_ response: URLResponse, _ body: Data) throws {
+        guard let http = response as? HTTPURLResponse else { throw APIError.badResponse }
+        guard (200..<300).contains(http.statusCode) else {
+            struct Detail: Decodable { let detail: String? }
+            let detail = (try? JSONDecoder().decode(Detail.self, from: body))?.detail
+                ?? String(data: body, encoding: .utf8) ?? ""
+            throw APIError.http(status: http.statusCode, detail: detail)
+        }
+    }
+}
+
+/// A minimal multipart/form-data body builder.
+nonisolated struct MultipartForm: Sendable {
+    let boundary = "blinder-\(UUID().uuidString)"
+    private(set) var body = Data()
+
+    mutating func addField(name: String, value: String) {
+        body.append(Data("--\(boundary)\r\nContent-Disposition: form-data; name=\"\(name)\"\r\n\r\n\(value)\r\n".utf8))
+    }
+
+    mutating func addFile(name: String, filename: String, mimeType: String, data: Data) {
+        body.append(Data("--\(boundary)\r\nContent-Disposition: form-data; name=\"\(name)\"; filename=\"\(filename)\"\r\nContent-Type: \(mimeType)\r\n\r\n".utf8))
+        body.append(data)
+        body.append(Data("\r\n".utf8))
+    }
+
+    func apply(to request: inout URLRequest) {
+        var finished = body
+        finished.append(Data("--\(boundary)--\r\n".utf8))
+        request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
+        request.httpBody = finished
+    }
+}

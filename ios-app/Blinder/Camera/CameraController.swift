@@ -1,0 +1,90 @@
+import AVFoundation
+
+/// Owns the AVCaptureSession: back wide camera, 1280x720 at 30 fps, BGRA frames, rotated to
+/// portrait so every later step (Vision, Core ML, the server) sees an upright image.
+///
+/// An actor whose executor is a private serial queue, because `startRunning()` blocks and
+/// must never run on the main thread.
+actor CameraController {
+    enum CameraError: Error, LocalizedError {
+        case permissionDenied
+        case noCamera
+        case configurationFailed
+
+        var errorDescription: String? {
+            switch self {
+            case .permissionDenied: "Camera access is off. Turn it on in Settings."
+            case .noCamera: "This device has no back camera."
+            case .configurationFailed: "The camera could not be configured."
+            }
+        }
+    }
+
+    nonisolated let sessionQueue = DispatchSerialQueue(label: "edu.blinder.camera.session", qos: .userInitiated)
+    nonisolated var unownedExecutor: UnownedSerialExecutor { sessionQueue.asUnownedSerialExecutor() }
+
+    private let session = AVCaptureSession()
+    private let output = AVCaptureVideoDataOutput()
+    private var isConfigured = false
+
+    /// Frames are delivered to `delegate` on `frameQueue` (the frame pipeline's queue).
+    func start(delegate: any AVCaptureVideoDataOutputSampleBufferDelegate, frameQueue: DispatchQueue) async throws {
+        guard await AVCaptureDevice.requestAccess(for: .video) else { throw CameraError.permissionDenied }
+        if !isConfigured {
+            try configure()
+            isConfigured = true
+        }
+        output.setSampleBufferDelegate(delegate, queue: frameQueue)
+        if !session.isRunning {
+            session.startRunning()
+        }
+        Log.camera.info("Camera running")
+    }
+
+    func stop() {
+        if session.isRunning {
+            session.stopRunning()
+        }
+        output.setSampleBufferDelegate(nil, queue: nil)
+    }
+
+    private func configure() throws {
+        guard let camera = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back) else {
+            throw CameraError.noCamera
+        }
+        session.beginConfiguration()
+        defer { session.commitConfiguration() }
+        session.sessionPreset = .hd1280x720
+
+        let input = try AVCaptureDeviceInput(device: camera)
+        guard session.canAddInput(input) else { throw CameraError.configurationFailed }
+        session.addInput(input)
+
+        output.videoSettings = [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA]
+        // A late frame is useless for a live description: drop it rather than queue it.
+        output.alwaysDiscardsLateVideoFrames = true
+        guard session.canAddOutput(output) else { throw CameraError.configurationFailed }
+        session.addOutput(output)
+
+        if let connection = output.connection(with: .video) {
+            // Portrait: the hardware rotates the buffers, so frames arrive 720x1280.
+            if connection.isVideoRotationAngleSupported(90) {
+                connection.videoRotationAngle = 90
+            }
+            if connection.isVideoStabilizationSupported {
+                connection.preferredVideoStabilizationMode = .standard
+            }
+        }
+
+        try camera.lockForConfiguration()
+        camera.activeVideoMinFrameDuration = CMTime(value: 1, timescale: 30)
+        camera.activeVideoMaxFrameDuration = CMTime(value: 1, timescale: 30)
+        if camera.isFocusModeSupported(.continuousAutoFocus) {
+            camera.focusMode = .continuousAutoFocus
+        }
+        if camera.isLowLightBoostSupported {
+            camera.automaticallyEnablesLowLightBoostWhenAvailable = true
+        }
+        camera.unlockForConfiguration()
+    }
+}

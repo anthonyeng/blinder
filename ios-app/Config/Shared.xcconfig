@@ -1,0 +1,9 @@
+// Shared build settings for every configuration.
+// Personal values (your Apple team ID, a unique bundle ID) go in Config/Local.xcconfig,
+// which is gitignored. Copy Local.xcconfig.example to start.
+
+BLINDER_BUNDLE_ID = edu.blinder.app
+DEVELOPMENT_TEAM =
+
+// Optional include: the build works without it (simulator), a device build needs a team.
+#include? "Local.xcconfig"

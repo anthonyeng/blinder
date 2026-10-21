@@ -1,0 +1,4 @@
+Config/Local.xcconfig
+Blinder.xcodeproj/
+build/
+*.xcresult

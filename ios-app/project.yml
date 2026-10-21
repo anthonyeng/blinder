@@ -1,0 +1,134 @@
+# XcodeGen spec for the Blinder iPhone app.
+# `xcodegen generate` (or scripts/build.sh) creates Blinder.xcodeproj, which is not committed:
+# four people editing one .pbxproj means merge conflicts, a YAML file does not.
+name: Blinder
+
+options:
+  bundleIdPrefix: edu.blinder
+  deploymentTarget:
+    iOS: "26.0"
+  developmentLanguage: en
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+configFiles:
+  Debug: Config/Shared.xcconfig
+  Release: Config/Shared.xcconfig
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    SWIFT_APPROACHABLE_CONCURRENCY: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    SWIFT_EMIT_LOC_STRINGS: YES
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    DEAD_CODE_STRIPPING: YES
+    MTL_FAST_MATH: YES
+
+packages:
+  LiveKit:
+    url: https://github.com/livekit/client-sdk-swift
+    exactVersion: 2.18.0
+
+targets:
+  Blinder:
+    type: application
+    platform: iOS
+    sources:
+      - path: Blinder
+        excludes:
+          - "Info.plist"
+      # One source of truth for spoken phrases and the "safe" word lists: the files in
+      # ../shared are bundled as-is, the server reads the very same files.
+      - path: ../shared/phrases.json
+        buildPhase: resources
+        group: Shared
+      - path: ../shared/safety_terms.json
+        buildPhase: resources
+        group: Shared
+    dependencies:
+      - package: LiveKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BLINDER_BUNDLE_ID)
+        PRODUCT_NAME: Blinder
+        TARGETED_DEVICE_FAMILY: "1"
+        # The app module runs on the main actor by default; the camera pipeline opts out
+        # explicitly with `nonisolated` (see Pipeline/FramePipeline.swift).
+        SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_ENTITLEMENTS: Blinder/Blinder.entitlements
+    info:
+      path: Blinder/Info.plist
+      properties:
+        CFBundleDisplayName: Blinder
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        CFBundleLocalizations: [en, fr, ar]
+        CFBundleURLTypes:
+          - CFBundleURLName: edu.blinder.pair
+            CFBundleURLSchemes: [blinder]
+        UILaunchScreen: {}
+        UIApplicationSupportsIndirectInputEvents: true
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIRequiredDeviceCapabilities: [arm64, metal]
+        UIBackgroundModes: [audio]
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        # English values; fr/ar translations live in Resources/InfoPlist.xcstrings
+        NSCameraUsageDescription: Blinder uses the camera to see what is in front of you and describe it out loud. Faces are blurred on your phone before anything is sent.
+        NSMicrophoneUsageDescription: Blinder listens to your question when you hold the Ask button.
+        NSSpeechRecognitionUsageDescription: Blinder turns your spoken question into text on your phone.
+        NSLocalNetworkUsageDescription: Blinder connects to your Blinder server on this Wi-Fi network.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+
+  BlinderTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: BlinderTests
+      - path: ../shared/safety_cases.json
+        buildPhase: resources
+        group: Shared
+    dependencies:
+      - target: Blinder
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BLINDER_BUNDLE_ID).tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/Blinder.app/Blinder
+        BUNDLE_LOADER: $(TEST_HOST)
+        SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+
+  BlinderUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: BlinderUITests
+    dependencies:
+      - target: Blinder
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BLINDER_BUNDLE_ID).uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Blinder
+
+schemes:
+  Blinder:
+    build:
+      targets:
+        Blinder: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      gatherCoverageData: true
+      coverageTargets:
+        - Blinder
+      targets:
+        - BlinderTests
+        - BlinderUITests

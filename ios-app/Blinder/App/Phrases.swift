@@ -1,0 +1,63 @@
+import Foundation
+
+/// The fixed sentences Blinder speaks ("I'm not sure", "Door ahead", the disclaimer, ...).
+///
+/// They come from `shared/phrases.json`, the same file the server reads, so the phone and the
+/// server can never disagree about what "not sure" sounds like in French or Arabic.
+nonisolated struct Phrases: Sendable {
+    enum Key: String, CaseIterable, Sendable {
+        case notSure = "not_sure"
+        case nothingSeenYet = "nothing_seen_yet"
+        case error
+        case doorAhead = "door_ahead"
+        case listening
+        case disclaimer
+    }
+
+    /// key -> language code -> sentence
+    private let table: [String: [String: String]]
+
+    init(table: [String: [String: String]]) {
+        self.table = table
+    }
+
+    /// Decodes the JSON, ignoring keys that start with "_" (comments).
+    init(jsonData: Data) throws {
+        let raw = try JSONSerialization.jsonObject(with: jsonData) as? [String: Any] ?? [:]
+        var table: [String: [String: String]] = [:]
+        for (key, value) in raw where !key.hasPrefix("_") {
+            if let byLanguage = value as? [String: String] {
+                table[key] = byLanguage
+            }
+        }
+        self.table = table
+    }
+
+    /// The bundled copy of shared/phrases.json.
+    static let bundled: Phrases = {
+        guard let url = Bundle.main.url(forResource: "phrases", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let phrases = try? Phrases(jsonData: data)
+        else {
+            // The file is part of the app target; reaching this means a broken build.
+            assertionFailure("phrases.json missing from the app bundle")
+            return Phrases(table: [:])
+        }
+        return phrases
+    }()
+
+    func text(_ key: Key, _ language: AppLanguage) -> String {
+        table[key.rawValue]?[language.rawValue]
+            ?? table[key.rawValue]?[AppLanguage.english.rawValue]
+            ?? ""
+    }
+
+    /// Every (key, language) pair that is missing — used by the localization test.
+    func missingEntries() -> [String] {
+        Key.allCases.flatMap { key in
+            AppLanguage.allCases.compactMap { language in
+                (table[key.rawValue]?[language.rawValue] ?? "").isEmpty ? "\(key.rawValue).\(language.rawValue)" : nil
+            }
+        }
+    }
+}

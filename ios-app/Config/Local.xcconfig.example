@@ -1,0 +1,7 @@
+// Copy to Config/Local.xcconfig (gitignored) and fill in your own values.
+// Your team ID is in Xcode → Settings → Accounts, or at developer.apple.com → Membership.
+
+DEVELOPMENT_TEAM = ABCDE12345
+
+// Bundle IDs are unique per Apple account; change this if signing complains it is taken.
+BLINDER_BUNDLE_ID = edu.blinder.app.yourname

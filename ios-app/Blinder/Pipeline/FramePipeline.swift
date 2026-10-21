@@ -1,0 +1,237 @@
+import AVFoundation
+import CoreImage
+import LiveKit
+
+/// A processed frame for lite mode (HTTP upload, about once per second).
+nonisolated struct FrameUpload: Sendable {
+    let jpeg: Data
+    let capturedAt: Date
+    let scores: FrameScores
+}
+
+/// A door that passed `DoorAlertPolicy`.
+nonisolated struct DoorAlert: Sendable {
+    let detection: DoorAlertPolicy.Detection
+    let at: Date
+}
+
+/// Where the pipeline reports to. All closures are called on the pipeline's queue and must
+/// hop to the main actor themselves.
+nonisolated struct PipelineCallbacks: Sendable {
+    var onStats: @Sendable (StreamStatsPacket) -> Void = { _ in }
+    var onUpload: (@Sendable (FrameUpload) -> Void)?
+    var onDoorAlert: (@Sendable (DoorAlert) -> Void)?
+}
+
+/// Everything that happens to a camera frame on the phone, in order:
+///
+///  1. Metal quick filter → sharpness, brightness, novelty           (Filters/)
+///  2. Keep policy → drop blurry and repeated frames, keep ≥ 5 fps    (D2)
+///  3. Vision face detection → drop the frame if it fails             (Privacy/, fail closed)
+///  4. Core Image: brighten / sharpen, then blur every face           (rule 4)
+///  5. Render into a fresh buffer — the raw camera buffer never leaves this function
+///  6. Hand the processed frame to LiveKit, the HTTP uploader, the walk recorder and the
+///     door detector.
+///
+/// The actor runs on its own serial dispatch queue, which is also the queue the camera
+/// delivers frames on — so the capture callback can enter the actor synchronously with
+/// `assumeIsolated`, without copying or hopping threads 30 times a second.
+actor FramePipeline {
+    nonisolated let queue = DispatchSerialQueue(label: "edu.blinder.frames", qos: .userInitiated)
+    nonisolated var unownedExecutor: UnownedSerialExecutor { queue.asUnownedSerialExecutor() }
+
+    private let filter: MetalQuickFilter?
+    private let context: CIContext
+    private let enhancer = ImageEnhancer()
+    private let blurrer = FaceBlurrer()
+    private var policy = KeepPolicy()
+    private var stats = StreamStatsCollector()
+
+    private var pool: CVPixelBufferPool?
+    private var poolWidth = 0
+    private var poolHeight = 0
+
+    private var capturer: BufferCapturer?
+    private var callbacks = PipelineCallbacks()
+    private var uploadInterval: Double?
+    private var lastUploadAt = -Double.infinity
+
+    private var doorDetector: DoorDetector?
+    private var doorPolicy = DoorAlertPolicy()
+    private var lastDoorCheckAt = -Double.infinity
+    /// Door detection rate: about 5 times per second is plenty at walking speed.
+    private let doorCheckInterval = 0.2
+
+    private var wantsRecording = false
+    private var recorder: WalkRecorder?
+
+    init() {
+        let filter = MetalQuickFilter()
+        self.filter = filter
+        if let device = filter?.device {
+            context = CIContext(mtlDevice: device)
+        } else {
+            context = CIContext()
+        }
+    }
+
+    /// "Metal 4", "Metal 3" or "none" — shown on the status screen.
+    var gpuAPIName: String { filter?.apiName ?? "none" }
+
+    var doorDetectionAvailable: Bool { doorDetector != nil }
+
+    /// Connects the outputs. `uploadInterval` is nil when frames go to LiveKit instead.
+    func configure(capturer: BufferCapturer?, uploadInterval: Double?, doorWarnings: Bool, callbacks: PipelineCallbacks) {
+        self.capturer = capturer
+        self.uploadInterval = uploadInterval
+        self.callbacks = callbacks
+        if doorWarnings, doorDetector == nil {
+            doorDetector = DoorDetector()
+        } else if !doorWarnings {
+            doorDetector = nil
+        }
+        doorPolicy = DoorAlertPolicy()
+        policy = KeepPolicy()
+        filter?.reset()
+    }
+
+    /// Test mode: start or stop recording processed frames. Returns the finished file.
+    func setRecording(_ enabled: Bool) async -> URL? {
+        wantsRecording = enabled
+        guard !enabled, let recorder else { return nil }
+        self.recorder = nil
+        return await recorder.finish()
+    }
+
+    /// Called for every camera frame (30 per second) on `queue`.
+    func process(_ sampleBuffer: CMSampleBuffer) {
+        guard let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
+        let pts = CMSampleBufferGetPresentationTimeStamp(sampleBuffer)
+        let time = pts.seconds
+        stats.cameraFrame(at: time)
+        defer { reportStatsIfDue(at: time) }
+
+        // 1–2. Quick filter on the GPU, then the keep/drop decision.
+        let scores = filter?.analyze(pixelBuffer) ?? FrameScores(sharpness: 1000, brightness: 0.5, novelty: 1)
+        let decision = policy.decide(scores, at: time)
+        guard decision.shouldSend else {
+            if case let .drop(reason) = decision { stats.dropped(reason) }
+            return
+        }
+
+        // 3. Faces. If detection fails we cannot promise the frame is anonymous: drop it.
+        let faces: [CGRect]
+        do {
+            faces = try blurrer.detectFaces(in: pixelBuffer)
+        } catch {
+            stats.droppedForPrivacy()
+            Log.pipeline.error("Face detection failed, frame dropped: \(String(describing: error), privacy: .public)")
+            return
+        }
+
+        // 4. Enhance, then blur faces (blur last, so enhancement can never undo it).
+        let plan = enhancer.plan(for: scores)
+        var image = CIImage(cvPixelBuffer: pixelBuffer)
+        image = enhancer.apply(plan, to: image)
+        image = blurrer.blur(faces, in: image)
+
+        // 5. Render into our own buffer.
+        guard let output = render(image, width: CVPixelBufferGetWidth(pixelBuffer), height: CVPixelBufferGetHeight(pixelBuffer))
+        else { return }
+        filter?.markKept()
+        stats.sent(scores, faces: faces.count, enhanced: !plan.isNone)
+
+        // 6. Outputs.
+        capturer?.capture(output, timeStampNs: Int64(time * 1_000_000_000), rotation: ._0)
+        uploadIfDue(output, scores: scores, at: time)
+        record(output, pts: pts, scores: scores, faces: faces.count)
+        checkForDoors(in: output, at: time)
+    }
+
+    // MARK: - Steps
+
+    private func render(_ image: CIImage, width: Int, height: Int) -> CVPixelBuffer? {
+        if pool == nil || poolWidth != width || poolHeight != height {
+            pool = Self.makePool(width: width, height: height)
+            poolWidth = width
+            poolHeight = height
+        }
+        guard let pool else { return nil }
+        var buffer: CVPixelBuffer?
+        CVPixelBufferPoolCreatePixelBuffer(kCFAllocatorDefault, pool, &buffer)
+        guard let buffer else { return nil }
+        context.render(image, to: buffer, bounds: CGRect(x: 0, y: 0, width: width, height: height),
+                       colorSpace: CGColorSpace(name: CGColorSpace.sRGB))
+        return buffer
+    }
+
+    private func uploadIfDue(_ output: CVPixelBuffer, scores: FrameScores, at time: Double) {
+        guard let uploadInterval, let onUpload = callbacks.onUpload, time - lastUploadAt >= uploadInterval,
+              let colorSpace = CGColorSpace(name: CGColorSpace.sRGB),
+              let jpeg = context.jpegRepresentation(
+                  of: CIImage(cvPixelBuffer: output), colorSpace: colorSpace,
+                  options: [kCGImageDestinationLossyCompressionQuality as CIImageRepresentationOption: 0.7]
+              )
+        else { return }
+        lastUploadAt = time
+        onUpload(FrameUpload(jpeg: jpeg, capturedAt: Date(), scores: scores))
+    }
+
+    private func record(_ output: CVPixelBuffer, pts: CMTime, scores: FrameScores, faces: Int) {
+        guard wantsRecording else { return }
+        if recorder == nil {
+            recorder = try? WalkRecorder(width: CVPixelBufferGetWidth(output), height: CVPixelBufferGetHeight(output))
+        }
+        recorder?.append(output, pts: pts, scores: scores, facesBlurred: faces)
+    }
+
+    private func checkForDoors(in output: CVPixelBuffer, at time: Double) {
+        guard let doorDetector, let onDoorAlert = callbacks.onDoorAlert, time - lastDoorCheckAt >= doorCheckInterval
+        else { return }
+        lastDoorCheckAt = time
+        let detections = doorDetector.detect(in: output)
+        if let door = doorPolicy.update(detections: detections, at: time) {
+            onDoorAlert(DoorAlert(detection: door, at: Date()))
+        }
+    }
+
+    private func reportStatsIfDue(at time: Double) {
+        let thermal = ProcessInfo.processInfo.thermalState
+        // A hot phone sends fewer frames rather than shutting the camera down.
+        policy.configuration.maxFPS = thermal.rawValue >= ProcessInfo.ThermalState.serious.rawValue ? 8 : 15
+        if let packet = stats.snapshotIfDue(at: time, thermal: thermal.apiName) {
+            callbacks.onStats(packet)
+        }
+    }
+
+    private static func makePool(width: Int, height: Int) -> CVPixelBufferPool? {
+        let attributes: [String: Any] = [
+            kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
+            kCVPixelBufferWidthKey as String: width,
+            kCVPixelBufferHeightKey as String: height,
+            kCVPixelBufferIOSurfacePropertiesKey as String: [String: Any](),
+            kCVPixelBufferMetalCompatibilityKey as String: true,
+        ]
+        var pool: CVPixelBufferPool?
+        CVPixelBufferPoolCreate(kCFAllocatorDefault, [kCVPixelBufferPoolMinimumBufferCountKey: 6] as CFDictionary,
+                                attributes as CFDictionary, &pool)
+        return pool
+    }
+}
+
+/// Receives camera frames on the pipeline's queue and enters the pipeline actor directly.
+nonisolated final class FrameDelegate: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, Sendable {
+    let pipeline: FramePipeline
+
+    init(pipeline: FramePipeline) {
+        self.pipeline = pipeline
+    }
+
+    func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
+        // The camera was given `pipeline.queue`, which is the actor's executor, so we are
+        // already isolated to the actor here; assumeIsolated checks that and runs synchronously.
+        pipeline.assumeIsolated { pipeline in
+            pipeline.process(sampleBuffer)
+        }
+    }
+}
