@@ -1,0 +1,14 @@
+# The root .gitignore ignores *.pt and every `weights/` folder under models/.
+# Re-include the two artifacts the rest of the project depends on:
+
+# best door checkpoint, loaded by the server's object worker
+!door-yolo/export/door-yolo.pt
+# a Core ML package keeps its weights in Data/com.apple.CoreML/weights/ — without this line
+# the committed DoorYOLO.mlpackage would be missing its weights
+!door-yolo/export/DoorYOLO.mlpackage/Data/com.apple.CoreML/weights/
+
+# local caches
+door-yolo/.venv/
+door-yolo/__pycache__/
+door-yolo/tests/__pycache__/
+door-yolo/.pytest_cache/

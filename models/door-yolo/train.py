@@ -1,0 +1,142 @@
+"""Fine-tune a small Ultralytics YOLO detector on the Open Images door dataset.
+
+Runs on the Apple-silicon GPU (PyTorch MPS). Two steps:
+
+    uv run python train.py --measure        # 1 epoch, times it and suggests an epoch count
+    uv run python train.py --epochs 40      # the real run, with early stopping (--patience)
+
+The best checkpoint is copied to export/door-yolo.pt (used by the server's object worker and
+by export_coreml.py) and the run's facts are written to export/train_info.json.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import math
+import platform
+import shutil
+import time
+from datetime import UTC, datetime
+from pathlib import Path
+
+import torch
+import ultralytics
+from ultralytics import YOLO
+from ultralytics.utils.downloads import attempt_download_asset
+
+HERE = Path(__file__).resolve().parent
+DATA_YAML = HERE / "data" / "data.yaml"
+RUNS = HERE / "runs"
+EXPORT = HERE / "export"
+WEIGHTS = HERE / "weights"  # downloaded base checkpoints (gitignored)
+
+# Newest first; nano models because the detector runs on the phone's Neural Engine.
+CANDIDATES = ("yolo26n.pt", "yolo11n.pt")
+
+
+def pick_base_model(preferred: str | None) -> Path:
+    """Return the newest nano detector whose weights actually download."""
+    WEIGHTS.mkdir(exist_ok=True)
+    for name in [preferred] if preferred else CANDIDATES:
+        path = WEIGHTS / name
+        try:
+            attempt_download_asset(path)
+        except Exception as exc:
+            print(f"  {name}: not available ({exc})")
+            continue
+        if path.exists() and path.stat().st_size > 1_000_000:
+            return path
+        print(f"  {name}: download produced no usable file")
+    raise SystemExit("No base model could be downloaded")
+
+
+def train(base: Path, epochs: int, name: str, args: argparse.Namespace) -> tuple[Path, float]:
+    model = YOLO(str(base))
+    started = time.time()
+    model.train(
+        data=str(DATA_YAML),
+        epochs=epochs,
+        imgsz=args.imgsz,
+        batch=args.batch,
+        device=args.device,
+        workers=args.workers,
+        patience=args.patience,
+        project=str(RUNS),
+        name=name,
+        exist_ok=True,
+        seed=0,
+        cos_lr=True,
+        close_mosaic=max(1, min(10, epochs // 4)),
+        plots=True,
+        verbose=True,
+    )
+    return RUNS / name, time.time() - started
+
+
+def epochs_run(run_dir: Path) -> int:
+    results = run_dir / "results.csv"
+    if not results.exists():
+        return 0
+    with open(results, newline="") as f:
+        return sum(1 for _ in csv.DictReader(f))
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--model", default=None, help="base checkpoint (default: newest available nano model)")
+    ap.add_argument("--epochs", type=int, default=40)
+    ap.add_argument("--measure", action="store_true", help="train 1 epoch only and suggest an epoch count")
+    ap.add_argument("--budget-min", type=float, default=90, help="time budget used for the suggestion")
+    ap.add_argument("--imgsz", type=int, default=640)
+    ap.add_argument("--batch", type=int, default=16)
+    ap.add_argument("--workers", type=int, default=6)
+    ap.add_argument("--patience", type=int, default=12, help="early stopping: epochs without val improvement")
+    ap.add_argument("--device", default="mps" if torch.backends.mps.is_available() else "cpu")
+    args = ap.parse_args()
+
+    if not DATA_YAML.exists():
+        raise SystemExit("data/data.yaml is missing: run fetch_dataset.py first")
+
+    base = pick_base_model(args.model)
+    print(f"Base model: {base.name}  device: {args.device}")
+
+    if args.measure:
+        run_dir, seconds = train(base, 1, "measure", args)
+        # Leave ~10 % of the budget for the final validation pass and the plots.
+        suggested = max(10, min(150, math.floor(args.budget_min * 60 * 0.9 / seconds)))
+        info = {"base_model": base.name, "seconds_per_epoch": round(seconds, 1), "suggested_epochs": suggested,
+                "budget_min": args.budget_min}
+        (run_dir / "timing.json").write_text(json.dumps(info, indent=2))
+        print(json.dumps(info, indent=2))
+        return
+
+    run_dir, seconds = train(base, args.epochs, "door", args)
+    best = run_dir / "weights" / "best.pt"
+    if not best.exists():
+        raise SystemExit(f"training produced no {best}")
+    EXPORT.mkdir(exist_ok=True)
+    shutil.copy2(best, EXPORT / "door-yolo.pt")
+
+    info = {
+        "base_model": base.name,
+        "epochs_requested": args.epochs,
+        "epochs_run": epochs_run(run_dir),
+        "early_stopping_patience": args.patience,
+        "train_minutes": round(seconds / 60, 1),
+        "imgsz": args.imgsz,
+        "batch": args.batch,
+        "device": args.device,
+        "machine": f"{platform.machine()} {platform.platform()}",
+        "torch": torch.__version__,
+        "ultralytics": ultralytics.__version__,
+        "finished_at": datetime.now(UTC).isoformat(timespec="seconds"),
+    }
+    (EXPORT / "train_info.json").write_text(json.dumps(info, indent=2) + "\n")
+    print(json.dumps(info, indent=2))
+    print(f"Best weights copied to {EXPORT / 'door-yolo.pt'}")
+
+
+if __name__ == "__main__":
+    main()
