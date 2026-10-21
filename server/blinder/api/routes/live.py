@@ -66,12 +66,11 @@ async def status_snapshot(_: Admin, services: ServicesDep) -> dict[str, Any]:
 @router.websocket("/ws")
 async def websocket(ws: WebSocket) -> None:
     services = ws.app.state.services
-    if not verify_session(
-        ws.cookies.get(SESSION_COOKIE), services.settings.session_secret.get_secret_value()
-    ):
+    await ws.accept()
+    if not verify_session(ws.cookies.get(SESSION_COOKIE), services.settings.session_secret.get_secret_value()):
+        # Accept first, then close with 4401 so the browser sees the code (a refused handshake is only "1006")
         await ws.close(code=4401, reason="login required")
         return
-    await ws.accept()
     hub = ws.app.state.hub
     queue = hub.subscribe()
 

@@ -26,6 +26,7 @@ from blinder.db.models import Frame
 from blinder.db.session import Database
 from blinder.logs import get_logger
 from blinder.storage.images import ImageStore
+from blinder.telemetry import span
 from blinder.vision.enhance import enhance_dark, needs_enhancement
 from blinder.vision.faces import FaceBlurrer
 from blinder.vision.picker import Candidate, FramePicker, PickerConfig
@@ -91,6 +92,10 @@ class IngestService:
                 await self._store(kept, session_id, source)
 
     async def _store(self, cand: Candidate, session_id: str, source: str) -> uuid.UUID:
+        with span("ingest.store", source=source):
+            return await self._store_traced(cand, session_id, source)
+
+    async def _store_traced(self, cand: Candidate, session_id: str, source: str) -> uuid.UUID:
         frame_id = uuid.uuid4()
         t0 = time.perf_counter()
         jpeg, enhanced, faces = await asyncio.to_thread(self._prepare, cand.image, cand.quality.brightness)

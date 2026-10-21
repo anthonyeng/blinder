@@ -99,9 +99,12 @@ fmt: ## Auto-format Python and TypeScript
 	cd server && uv run ruff format . && uv run ruff check --fix .
 	cd dashboard && npm run format
 
-models: ## Download model weights (SigLIP 2, YOLO, PaddleOCR) into models/weights (and the Docker volume)
+models: ## Download model weights (SigLIP 2, YOLO, PaddleOCR) once, then copy them into the Docker volume
 	cd server && uv run $(UV_EXTRAS) blinder models
-	-$(COMPOSE) run --rm --no-deps api blinder models
+	docker volume create blinder_models >/dev/null
+	docker run --rm -v blinder_models:/models -v "$(CURDIR)/models/weights:/src:ro" alpine:3.22 \
+	  sh -c 'cp -a /src/. /models/ && chown -R 10001:10001 /models'
+	@echo "models ready in models/weights and in the blinder_models Docker volume"
 
 ios: ## Generate the Xcode project (XcodeGen) and build for the simulator
 	cd ios-app && xcodegen generate && ./scripts/build.sh

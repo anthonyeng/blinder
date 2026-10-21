@@ -22,6 +22,7 @@ from blinder.db.session import Database
 from blinder.logs import get_logger
 from blinder.metrics import WORKER_FRAMES, WORKER_SECONDS
 from blinder.storage.images import ImageStore
+from blinder.telemetry import span
 from blinder.vision.quality import Image
 
 log = get_logger(__name__)
@@ -66,7 +67,8 @@ class FrameWorker(ABC):
 
         started = time.perf_counter()
         try:
-            updates = await self.process(image, message)
+            with span(f"worker.{self.kind}", frame_id=str(frame_id)):
+                updates = await self.process(image, message)
         except Exception:
             self.failed += 1
             WORKER_FRAMES.labels(worker=self.kind, outcome="error").inc()

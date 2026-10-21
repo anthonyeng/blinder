@@ -340,38 +340,44 @@ class AskPipeline:
 
         async def run_llm() -> None:
             try:
-                await self.llm.produce_answer(
-                    model=out.model_used or self.settings.claude_model_main,
-                    system=SYSTEM_PROMPT,
-                    content=content,
-                    sink=deltas.put_nowait,
-                    result=llm_result,
-                )
+                with span("ask.claude", model=out.model_used, frames=len(frames)):
+                    await self.llm.produce_answer(
+                        model=out.model_used or self.settings.claude_model_main,
+                        system=SYSTEM_PROMPT,
+                        content=content,
+                        sink=deltas.put_nowait,
+                        result=llm_result,
+                    )
             finally:
                 deltas.put_nowait(None)
 
         async def run_tts() -> None:
             """Speak sentences one after another; audio chunks go out as soon as they arrive."""
             seq = 0
-            text_index = 0
-            failed = False
-            while (sentence := await sentences.get()) is not None:
-                if failed or self.tts is None:
-                    text_index += 1
-                    continue
-                first_chunk = time.perf_counter()
-                try:
+
+            async def speak(sentence: str) -> None:
+                nonlocal seq
+                assert self.tts is not None
+                started = time.perf_counter()
+                with span("ask.tts", language=out.language, chars=len(sentence)):
                     async for pcm in self.tts.stream_pcm(sentence, out.language):
                         if "first_audio" not in out.latency_ms:
-                            out.latency_ms["tts_first_audio"] = _ms(first_chunk)
+                            out.latency_ms["tts_first_audio"] = _ms(started)
                             out.latency_ms["first_audio"] = _ms(req.started)
                         for start in range(0, len(pcm), AUDIO_EVENT_BYTES):
                             events.put_nowait(_audio_event(seq, pcm[start : start + AUDIO_EVENT_BYTES]))
                             seq += 1
-                except Exception as exc:
-                    log.warning("ask.tts_failed", error=str(exc)[:200])
-                    failed = True
-                    events.put_nowait({"type": "tts_unavailable", "from_text_index": text_index})
+
+            text_index = 0
+            failed = False
+            while (sentence := await sentences.get()) is not None:
+                if not failed and self.tts is not None:
+                    try:
+                        await speak(sentence)
+                    except Exception as exc:
+                        log.warning("ask.tts_failed", error=str(exc)[:200])
+                        failed = True  # the phone speaks this sentence and the rest itself
+                        events.put_nowait({"type": "tts_unavailable", "from_text_index": text_index})
                 text_index += 1
 
         llm_task = asyncio.create_task(run_llm())
