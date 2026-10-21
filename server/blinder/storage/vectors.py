@@ -1,0 +1,109 @@
+"""Qdrant vector search ("search by meaning").
+
+Collection "frames": one point per kept frame. Point id = frame id, vector = SigLIP 2
+image embedding (cosine), payload = {frame_id, captured_at (epoch seconds), session_id}.
+Full mode talks to the Qdrant server; lite mode uses Qdrant's embedded on-disk mode.
+"""
+
+from __future__ import annotations
+
+import uuid
+from dataclasses import dataclass
+from datetime import datetime
+from pathlib import Path
+
+from qdrant_client import AsyncQdrantClient, models
+
+COLLECTION = "frames"
+
+
+@dataclass(frozen=True)
+class VectorHit:
+    frame_id: uuid.UUID
+    cosine: float
+
+
+class VectorStore:
+    def __init__(self, url: str | None, local_path: Path | None = None) -> None:
+        self.embedded = not url
+        if url:
+            self.client = AsyncQdrantClient(url=url, timeout=10)
+        else:
+            assert local_path is not None, "lite mode needs a local path for embedded Qdrant"
+            local_path.mkdir(parents=True, exist_ok=True)
+            self.client = AsyncQdrantClient(path=str(local_path))
+
+    async def ensure_collection(self, dim: int) -> None:
+        if not await self.client.collection_exists(COLLECTION):
+            await self.client.create_collection(
+                COLLECTION, vectors_config=models.VectorParams(size=dim, distance=models.Distance.COSINE)
+            )
+            # Range filter on time is used by every search (embedded Qdrant has no payload indexes)
+            if not self.embedded:
+                await self.client.create_payload_index(
+                    COLLECTION, "captured_at", models.PayloadSchemaType.FLOAT
+                )
+
+    async def upsert(
+        self, frame_id: uuid.UUID, vector: list[float], captured_at: datetime, session_id: str
+    ) -> None:
+        await self.client.upsert(
+            COLLECTION,
+            points=[
+                models.PointStruct(
+                    id=str(frame_id),
+                    vector=vector,
+                    payload={
+                        "frame_id": str(frame_id),
+                        "captured_at": captured_at.timestamp(),
+                        "session_id": session_id,
+                    },
+                )
+            ],
+        )
+
+    async def search(
+        self, vector: list[float], since: datetime, until: datetime, limit: int = 50
+    ) -> list[VectorHit]:
+        time_filter = models.Filter(
+            must=[
+                models.FieldCondition(
+                    key="captured_at", range=models.Range(gte=since.timestamp(), lte=until.timestamp())
+                )
+            ]
+        )
+        result = await self.client.query_points(
+            COLLECTION, query=vector, query_filter=time_filter, limit=limit, with_payload=False
+        )
+        return [VectorHit(uuid.UUID(str(p.id)), float(p.score)) for p in result.points]
+
+    async def delete(self, frame_ids: list[uuid.UUID]) -> None:
+        if frame_ids:
+            await self.client.delete(
+                COLLECTION, points_selector=models.PointIdsList(points=[str(i) for i in frame_ids])
+            )
+
+    async def delete_older_than(self, cutoff: datetime) -> None:
+        """Also removes orphan points whose database row is already gone."""
+        await self.client.delete(
+            COLLECTION,
+            points_selector=models.FilterSelector(
+                filter=models.Filter(
+                    must=[models.FieldCondition(key="captured_at", range=models.Range(lt=cutoff.timestamp()))]
+                )
+            ),
+        )
+
+    async def count(self) -> int:
+        result = await self.client.count(COLLECTION, exact=True)
+        return int(result.count)
+
+    async def ping(self) -> bool:
+        try:
+            await self.client.get_collections()
+            return True
+        except Exception:
+            return False
+
+    async def close(self) -> None:
+        await self.client.close()

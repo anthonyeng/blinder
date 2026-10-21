@@ -12,7 +12,16 @@ ifeq ($(UNAME_S)-$(UNAME_M),Darwin-arm64)
 endif
 
 .PHONY: help env infra up down lite dev dev-stop ocr-native ocr-stop logs ps migrate \
-        test test-server test-dashboard test-ios lint fmt models ios eval report clean-data
+        test test-server test-dashboard test-ios lint fmt models ios testset eval report clean-data
+
+# On the Mac one virtualenv holds everything (vision + PaddleOCR); Linux ARM has no Paddle wheel.
+ifeq ($(UNAME_S),Darwin)
+  UV_EXTRAS := --extra vision --extra ocr
+else ifeq ($(UNAME_M),x86_64)
+  UV_EXTRAS := --extra vision --extra ocr
+else
+  UV_EXTRAS := --extra vision
+endif
 
 help:
 	@grep -E '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | sed 's/:.*## /\t/' | column -t -s $$'\t'
@@ -35,7 +44,12 @@ down: ## Stop everything (data volumes are kept)
 	-@$(MAKE) --no-print-directory ocr-stop dev-stop
 	$(COMPOSE) --profile ocr --profile gpu --profile lite down
 
-lite: ## Fallback mode: Postgres + one API process, no Kafka/LiveKit/GPU
+lite: ## Fallback mode: Postgres + ONE native API process (no Kafka/LiveKit/GPU, CPU models)
+	@test -f .env || ./scripts/make-env.sh
+	$(COMPOSE) up -d postgres
+	cd server && BLINDER_MODE=lite uv run $(UV_EXTRAS) blinder api --migrate
+
+lite-docker: ## Fallback mode fully in Docker (x86 hosts: OCR included; ARM: no OCR)
 	@test -f .env || ./scripts/make-env.sh
 	$(COMPOSE) --profile lite up -d --build postgres api-lite
 
@@ -64,8 +78,11 @@ migrate: ## Apply database migrations (host)
 
 test: test-server test-dashboard test-ios ## Run every test suite
 
-test-server: ## pytest (unit); `make test-server ARGS="-m integration"` for the DB-backed ones
-	cd server && uv run --extra vision pytest $(ARGS)
+test-server: ## pytest: unit + integration (needs `make infra` for Postgres)
+	cd server && uv run $(UV_EXTRAS) pytest -m "not models and not live" $(ARGS)
+
+test-models: ## slow tests that load the real models (SigLIP 2, YOLO, PaddleOCR)
+	cd server && uv run $(UV_EXTRAS) pytest -m models $(ARGS)
 
 test-dashboard: ## Playwright end-to-end tests against a mock API
 	cd dashboard && npm run test:e2e
@@ -74,7 +91,7 @@ test-ios: ## XCTest on the iOS simulator
 	cd ios-app && ./scripts/test.sh
 
 lint: ## ruff + mypy + eslint + prettier + swiftlint
-	cd server && uv run ruff check . && uv run ruff format --check . && uv run mypy
+	cd server && uv run ruff check . ../tests/eval ../tests/report ../tests/testset && uv run ruff format --check . && uv run mypy
 	cd dashboard && npm run lint && npm run format:check
 	cd ios-app && swiftlint --strict
 
@@ -82,17 +99,22 @@ fmt: ## Auto-format Python and TypeScript
 	cd server && uv run ruff format . && uv run ruff check --fix .
 	cd dashboard && npm run format
 
-models: ## Download model weights (SigLIP 2, YOLO, YuNet) into models/
-	cd server && uv run --extra vision python -m blinder.models_download
+models: ## Download model weights (SigLIP 2, YOLO, PaddleOCR) into models/weights (and the Docker volume)
+	cd server && uv run $(UV_EXTRAS) blinder models
+	-$(COMPOSE) run --rm --no-deps api blinder models
 
 ios: ## Generate the Xcode project (XcodeGen) and build for the simulator
 	cd ios-app && xcodegen generate && ./scripts/build.sh
 
-eval: ## Replay the test set through the running pipeline and score it
-	cd server && uv run --extra vision python -m tests_eval.run --testset ../tests/testset
+testset: ## Build the synthetic proxy walks (until the recorded walks exist)
+	cd server && uv run $(UV_EXTRAS) python ../tests/testset/synthetic/build.py
 
-report: ## Build tests/report/results.md + charts from the latest eval run
-	cd server && uv run --extra vision python -m tests_eval.report
+eval: ## Calibration run (threshold 0) over the whole test set; ARGS="--no-tts" to save credits
+	cd server && uv run $(UV_EXTRAS) python ../tests/eval/run.py --threshold 0 $(ARGS)
+
+report: ## results.md + charts from the newest calibration run (CONFIRM=<run dir> optional)
+	cd server && uv run $(UV_EXTRAS) python ../tests/report/make_report.py \
+	  --calibration "$$(ls -d ../tests/eval/runs/*-t0.00 | tail -1)" $(if $(CONFIRM),--confirm $(CONFIRM),)
 
 clean-data: ## Delete ALL stored frames, vectors and images (keeps question history)
 	cd server && uv run blinder cleanup --all

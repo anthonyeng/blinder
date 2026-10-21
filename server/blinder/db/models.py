@@ -1,0 +1,172 @@
+"""Database tables (SQLAlchemy 2, typed ORM). The schema itself is created by Alembic migrations."""
+
+from __future__ import annotations
+
+import uuid
+from datetime import datetime
+from typing import Any
+
+from sqlalchemy import (
+    ARRAY,
+    Boolean,
+    Computed,
+    DateTime,
+    Float,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+    func,
+)
+from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR, UUID
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+class Frame(Base):
+    """One kept camera frame. The image lives in MinIO (image_key), its vector in Qdrant (same id)."""
+
+    __tablename__ = "frames"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    session_id: Mapped[str] = mapped_column(String(96), index=True)
+    captured_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    image_key: Mapped[str] = mapped_column(String(256))
+    width: Mapped[int] = mapped_column(Integer)
+    height: Mapped[int] = mapped_column(Integer)
+
+    # OCR worker
+    ocr_text: Mapped[str] = mapped_column(Text, default="", server_default="")
+    ocr_confidence: Mapped[float | None] = mapped_column(Float)
+    ocr_lines: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list, server_default="[]")
+    # Generated column for full-text search (multilingual "blinder_multi" config: simple + unaccent)
+    ocr_tsv: Mapped[Any] = mapped_column(
+        TSVECTOR, Computed("to_tsvector('blinder_multi'::regconfig, coalesce(ocr_text, ''))", persisted=True)
+    )
+
+    # Object worker: [{"label", "confidence", "box": [x1, y1, x2, y2] normalized}]
+    objects: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list, server_default="[]")
+
+    # Frame-picker scores (OpenCV, server side)
+    sharpness: Mapped[float] = mapped_column(Float)
+    brightness: Mapped[float] = mapped_column(Float)
+    novelty: Mapped[float] = mapped_column(Float)
+    informativeness: Mapped[float] = mapped_column(Float, default=0.0, server_default="0")
+    enhanced: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    faces_blurred: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    # Scores sent by the phone's Metal filter (optional)
+    phone_scores: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+
+    # Which workers are done; the last one to finish publishes frames.ready
+    ocr_done: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    objects_done: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    embed_done: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    ready_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    __table_args__ = (
+        Index("ix_frames_ocr_tsv", "ocr_tsv", postgresql_using="gin"),
+        Index(
+            "ix_frames_ocr_text_trgm",
+            "ocr_text",
+            postgresql_using="gin",
+            postgresql_ops={"ocr_text": "gin_trgm_ops"},
+        ),
+    )
+
+
+class Device(Base):
+    """A paired phone. Only a SHA-256 hash of its token is stored."""
+
+    __tablename__ = "devices"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    name: Mapped[str] = mapped_column(String(120))
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    last_seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class PairingCode(Base):
+    """A one-time 6-digit code shown as a QR code on the dashboard (stored hashed)."""
+
+    __tablename__ = "pairing_codes"
+
+    code_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class Question(Base):
+    """One question and its answer, with everything needed for the results report."""
+
+    __tablename__ = "questions"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    asked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    device_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("devices.id", ondelete="SET NULL")
+    )
+    session_id: Mapped[str | None] = mapped_column(String(96))
+    language: Mapped[str] = mapped_column(String(2))
+    question: Mapped[str] = mapped_column(Text)
+    answer: Mapped[str] = mapped_column(Text, default="")
+    raw_answer: Mapped[str] = mapped_column(Text, default="")  # model output before the "safe" filter
+    intent: Mapped[str] = mapped_column(String(16))
+    window_from: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    window_to: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    frame_ids: Mapped[list[uuid.UUID]] = mapped_column(ARRAY(UUID(as_uuid=True)), default=list)
+    confidence: Mapped[float] = mapped_column(Float)
+    signals: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)  # confidence components
+    said_not_sure: Mapped[bool] = mapped_column(Boolean)
+    latency_ms: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    client_timing: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    model_used: Mapped[str | None] = mapped_column(String(64))
+    safety_hits: Mapped[int] = mapped_column(Integer, default=0)
+    error: Mapped[str | None] = mapped_column(Text)
+
+
+class Alert(Base):
+    """A proactive warning sent by the phone (e.g. "Door ahead")."""
+
+    __tablename__ = "alerts"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    kind: Mapped[str] = mapped_column(String(32))
+    confidence: Mapped[float] = mapped_column(Float)
+    box: Mapped[list[float] | None] = mapped_column(JSONB)
+    device_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("devices.id", ondelete="SET NULL")
+    )
+
+
+class Feedback(Base):
+    """User feedback form (stored only when the participant gave consent)."""
+
+    __tablename__ = "feedback"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    submitted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    consent: Mapped[bool] = mapped_column(Boolean)
+    language: Mapped[str] = mapped_column(String(2))
+    alias: Mapped[str | None] = mapped_column(String(40))
+    ratings: Mapped[dict[str, int]] = mapped_column(JSONB)
+    would_use_again: Mapped[bool | None] = mapped_column(Boolean)
+    comments: Mapped[str] = mapped_column(Text, default="")
+
+
+class Heartbeat(Base):
+    """Last sign of life (and small status payload) from each process, for the live status page."""
+
+    __tablename__ = "heartbeats"
+
+    name: Mapped[str] = mapped_column(String(64), primary_key=True)
+    last_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    info: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)

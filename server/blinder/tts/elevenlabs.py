@@ -1,0 +1,135 @@
+"""ElevenLabs, proxied by our server (the phone never sees the API key).
+
+- Text-to-speech: streaming endpoint, multilingual Flash model, raw 16-bit PCM at 22 050 Hz,
+  so the phone can play chunks the moment they arrive (no MP3 decoding).
+- Speech-to-text: Scribe, used only when the phone cannot transcribe a language on device.
+- The fixed phrases ("I'm not sure", the apology) are synthesized once and cached on disk,
+  so the "not sure" answer starts playing instantly.
+"""
+
+from __future__ import annotations
+
+import hashlib
+from collections.abc import AsyncIterator
+from pathlib import Path
+
+import httpx
+
+from blinder.config import LANGUAGES, Language, Settings
+from blinder.i18n import phrase
+from blinder.logs import get_logger
+
+log = get_logger(__name__)
+
+API_BASE = "https://api.elevenlabs.io"
+OUTPUT_FORMAT = "pcm_22050"
+AUDIO_FORMAT = "pcm_s16le_22050_mono"  # name used in our NDJSON events (docs/API.md)
+SAMPLE_RATE = 22_050
+CACHED_PHRASES = ("not_sure", "nothing_seen_yet", "error")
+
+
+class TTSError(RuntimeError):
+    pass
+
+
+class ElevenLabs:
+    def __init__(self, settings: Settings) -> None:
+        key = settings.elevenlabs_api_key
+        self._key = key.get_secret_value() if key and key.get_secret_value() else None
+        self.voice_id = settings.elevenlabs_voice_id
+        self.model_id = settings.elevenlabs_model_id
+        self.stt_model_id = settings.elevenlabs_stt_model_id
+        self._http = httpx.AsyncClient(base_url=API_BASE, timeout=httpx.Timeout(15.0, connect=3.0))
+        self._cache_dir = settings.data_dir / "tts-cache"
+        self._memory: dict[str, bytes] = {}
+
+    @property
+    def available(self) -> bool:
+        return self._key is not None
+
+    def _headers(self) -> dict[str, str]:
+        assert self._key is not None
+        return {"xi-api-key": self._key}
+
+    async def stream_pcm(self, text: str, language: Language) -> AsyncIterator[bytes]:
+        """Yield PCM chunks (always an even number of bytes = whole 16-bit samples)."""
+        if not self.available:
+            raise TTSError("ELEVENLABS_API_KEY is not set")
+        body = {"text": text, "model_id": self.model_id, "language_code": language}
+        async with self._http.stream(
+            "POST",
+            f"/v1/text-to-speech/{self.voice_id}/stream",
+            params={"output_format": OUTPUT_FORMAT},
+            json=body,
+            headers=self._headers(),
+        ) as response:
+            if response.status_code != 200:
+                detail = (await response.aread())[:300]
+                raise TTSError(f"ElevenLabs TTS {response.status_code}: {detail!r}")
+            carry = b""
+            async for chunk in response.aiter_bytes():
+                data = carry + chunk
+                cut = len(data) - (len(data) % 2)
+                carry = data[cut:]
+                if cut:
+                    yield data[:cut]
+
+    async def synthesize(self, text: str, language: Language) -> bytes:
+        return b"".join([chunk async for chunk in self.stream_pcm(text, language)])
+
+    def _cache_path(self, text: str, language: Language) -> Path:
+        digest = hashlib.sha256(f"{self.voice_id}|{self.model_id}|{language}|{text}".encode()).hexdigest()[
+            :24
+        ]
+        return self._cache_dir / f"{digest}.pcm"
+
+    async def cached_phrase(self, key: str, language: Language) -> bytes | None:
+        """Audio for a fixed phrase, from memory, then disk, then ElevenLabs (once)."""
+        text = phrase(key, language)
+        path = self._cache_path(text, language)
+        if path.name in self._memory:
+            return self._memory[path.name]
+        if path.exists():
+            self._memory[path.name] = path.read_bytes()
+            return self._memory[path.name]
+        if not self.available:
+            return None
+        try:
+            audio = await self.synthesize(text, language)
+        except (TTSError, httpx.HTTPError) as exc:
+            log.warning("tts.cache_fill_failed", key=key, language=language, error=str(exc)[:200])
+            return None
+        self._cache_dir.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(audio)
+        self._memory[path.name] = audio
+        return audio
+
+    async def warm_cache(self) -> None:
+        for key in CACHED_PHRASES:
+            for language in LANGUAGES:
+                await self.cached_phrase(key, language)
+
+    async def transcribe(
+        self, audio: bytes, filename: str, content_type: str, language: Language | None
+    ) -> str:
+        if not self.available:
+            raise TTSError("ELEVENLABS_API_KEY is not set")
+        data = {"model_id": self.stt_model_id}
+        if language:
+            data["language_code"] = language
+        response = await self._http.post(
+            "/v1/speech-to-text",
+            data=data,
+            files={"file": (filename, audio, content_type)},
+            headers=self._headers(),
+            timeout=30.0,
+        )
+        if response.status_code != 200:
+            raise TTSError(f"ElevenLabs STT {response.status_code}: {response.text[:300]}")
+        return str(response.json().get("text", "")).strip()
+
+    async def ping(self) -> bool:
+        return self.available
+
+    async def close(self) -> None:
+        await self._http.aclose()

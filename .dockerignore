@@ -1,0 +1,26 @@
+# Build context for the server image is the repo root: keep it small.
+.git
+**/.DS_Store
+**/__pycache__
+**/*.pyc
+**/.venv
+**/.venv-*
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+**/node_modules
+**/.next
+.env
+.env.*
+.run
+.data
+ios-app
+dashboard
+docs
+infra
+models/weights
+models/**/data
+models/**/runs
+models/**/.venv
+tests/testset/walks
+tests/eval/runs

@@ -56,7 +56,8 @@ device token. Routes marked **admin|device** accept either.
   "retention_seconds": 600,
   "max_kept_fps": 1.0,
   "tts": "elevenlabs",            // "elevenlabs" | "device" (phone speaks with AVSpeechSynthesizer)
-  "door_alerts": true
+  "door_alerts": true,
+  "confidence_threshold": 0.45    // below this the server says "I'm not sure" without calling Claude
 }
 ```
 
@@ -67,7 +68,10 @@ device token. Routes marked **admin|device** accept either.
   - admin token: subscribe only (identity `dashboard-<random>`).
 - The phone publishes **one video track named `camera`** (source: camera, H.264, no simulcast).
   Every frame in it already has faces blurred on the phone.
-- The phone publishes a JSON data packet on topic **`stats`** about once per second (lossy):
+- The phone publishes a JSON data packet on topic **`stats`** about once per second (lossy).
+  Counts (`dropped_blurry`, `dropped_repeat`, `faces_blurred`, `enhanced`) are for the last
+  one-second window, not totals; `*_fps` and `avg_*` are averages over that window. Frames are
+  sent already rotated upright (portrait pixels), so the server does not rotate them again.
 ```json
 {"t": 1761055387123, "camera_fps": 30, "sent_fps": 9.5, "dropped_blurry": 12, "dropped_repeat": 40,
  "faces_blurred": 1, "avg_sharpness": 182.4, "avg_brightness": 0.46, "enhanced": 3, "thermal": "nominal"}
@@ -117,13 +121,31 @@ Response: `200`, `Content-Type: application/x-ndjson`, one JSON object per line,
 {"type":"text","text":"The sign says \"Pharmacie, open 8 to 20\"."}
 {"type":"audio","seq":0,"format":"pcm_s16le_22050_mono","data":"<base64>"}
 {"type":"audio","seq":1,"format":"pcm_s16le_22050_mono","data":"<base64>"}
-{"type":"done","answer":"The sign says ...","latency_ms":{"parse":3,"embed":41,"search":18,"llm_first_token":820,"tts_first_audio":1240,"total":1900},"safety_hits":0}
+{"type":"done","answer":"The sign says ...","latency_ms":{"parse":3,"embed":41,"search":58,"images":12,"llm_first_token":820,"first_sentence":1010,"tts_first_audio":230,"first_audio":1240,"llm_total":1400,"total":1900},"safety_hits":0}
 ```
+
+`latency_ms` keys (milliseconds; keys are absent when the step did not run):
+
+| key | meaning |
+|---|---|
+| `parse` | language + intent + time words (incl. a Claude Haiku call when the rules need help) |
+| `embed` | SigLIP 2 text embedding of the question (part of `search`) |
+| `search` | the whole hybrid search (PostgreSQL + Qdrant + ranking) |
+| `images` | loading + resizing the chosen frames for Claude |
+| `llm_first_token` | Claude call start -> first token |
+| `llm_total` | Claude call start -> end |
+| `tts_first_audio` | first sentence sent to ElevenLabs -> first audio chunk |
+| `first_sentence` | **request received** -> first filtered sentence ready |
+| `first_audio` | **request received** -> first audio chunk sent (the server half of "end of question -> first audio") |
+| `total` | request received -> `done` |
 
 - `text` events are whole sentences that already passed the "safe" filter. The phone may show them.
 - `audio` events: raw 16-bit little-endian mono PCM at 22 050 Hz, base64. Play in `seq` order.
-- When `meta.tts` is `false` (no ElevenLabs key, lite mode, or TTS failed) the phone speaks the
+- When `meta.tts` is `false` (no ElevenLabs key, lite mode) the phone speaks the
   `text` events itself with AVSpeechSynthesizer, applying the same safe filter.
+- `{"type":"tts_unavailable","from_text_index":1}`: ElevenLabs failed in the middle of an answer.
+  The phone speaks the `text` events from that index on (0-based, counting text events) with
+  AVSpeechSynthesizer, after any audio it already received has finished playing.
 - Low confidence: `said_not_sure: true`, `model: null`, one `text` event with the "not sure" phrase.
 - Errors: `{"type":"error","code":"llm_unavailable","text":"<spoken apology in the user's language>"}`,
   then audio for it when possible, then `done`.
@@ -141,8 +163,8 @@ Response: `200`, `Content-Type: application/x-ndjson`, one JSON object per line,
   "frame_ids": ["..."],
   "frames": [{"id": "...", "captured_at": "...", "image_url": "/api/frames/<id>/image"}],  // only frames not yet deleted
   "confidence": 0.71, "said_not_sure": false, "model_used": "claude-sonnet-5-5",
-  "latency_ms": {"parse": 3, "embed": 41, "search": 18, "llm_first_token": 820, "llm_total": 1400,
-                 "tts_first_audio": 1240, "total": 1900},
+  "latency_ms": {"parse": 3, "embed": 41, "search": 58, "images": 12, "llm_first_token": 820, "llm_total": 1400,
+                 "first_sentence": 1010, "tts_first_audio": 230, "first_audio": 1240, "total": 1900},
   "client_timing": {"speech_end_to_first_audio_ms": 1830} ,
   "safety_hits": 0, "error": null
 }
@@ -172,7 +194,7 @@ Response: `200`, `Content-Type: application/x-ndjson`, one JSON object per line,
   "storage": {"frames": 412, "oldest_at": "...", "newest_at": "..."},
   "retention_seconds": 600,
   "last_cleanup": {"at": "...", "deleted": 9},
-  "workers": {"ingest": "...", "ocr": "...", "objects": "...", "embed": "..."}   // last heartbeat times
+  "workers": {"ingest": "...", "worker-ocr": "...", "worker-objects": "...", "worker-embed": "...", "cleanup": "..."}   // last heartbeat times (null = never seen)
 }
 ```
 

@@ -25,11 +25,15 @@ x-server-env: &server-env
   OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
   HF_HOME: /models/hf
   YOLO_CONFIG_DIR: /models/ultralytics
+  PADDLE_PDX_CACHE_HOME: /models/paddlex
+  PADDLE_PDX_MODEL_SOURCE: huggingface
   BLINDER_MODELS_DIR: /models
+  BLINDER_DATA_DIR: /data
 
 x-server: &server
   build:
-    context: ./server
+    context: .
+    dockerfile: server/Dockerfile
   image: blinder-server:dev
   env_file:
     - path: .env
@@ -167,8 +171,10 @@ services:
     <<: *server
     profiles: ["ocr"]
     build:
-      context: ./server
-      dockerfile: Dockerfile.ocr
+      context: .
+      dockerfile: server/Dockerfile
+      args:
+        EXTRAS: "--extra ocr"
     image: blinder-server-ocr:dev
     platform: linux/amd64
     command: ["blinder", "worker", "ocr"]
@@ -214,7 +220,8 @@ services:
   api-lite:
     profiles: ["lite"]
     build:
-      context: ./server
+      context: .
+      dockerfile: server/Dockerfile
     image: blinder-server:dev
     command: ["blinder", "api", "--migrate"]
     env_file:

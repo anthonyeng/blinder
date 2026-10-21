@@ -49,4 +49,5 @@ tests/eval/runs/
 .data/
 *.log
 .DS_Store
-.venv-ocr/
+.venv-*/
+!server/blinder/assets/*.onnx

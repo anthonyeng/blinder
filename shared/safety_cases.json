@@ -11,6 +11,8 @@
     {"text": "Go ahead, the door is open.", "blocked": true},
     {"text": "This area seems unsafe.", "blocked": true},
     {"text": "The safety sign is on the left.", "blocked": true},
+    {"text": "That looks safe-ish.", "blocked": true},
+    {"text": "A safe-looking path is ahead.", "blocked": true},
     {"text": "A door is ahead of you, about two meters away.", "blocked": false},
     {"text": "The sign says \"Pharmacy\".", "blocked": false},
     {"text": "A person is on your left.", "blocked": false},

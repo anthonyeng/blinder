@@ -1,0 +1,551 @@
+"""POST /api/ask, end to end.
+
+    question ─► language ─► time window + intent ─► hybrid search ─► confidence
+       │                                                               │
+       │                       low ◄───────────────────────────────────┤
+       │        "I'm not sure" (cached audio, no Claude call)          │ high
+       │                                                               ▼
+       │       Claude streams ─► sentences ─► "safe" filter ─► text events + ElevenLabs PCM
+       ▼
+    save question + publish "qa"
+
+Everything is streamed as NDJSON events (docs/API.md), so the phone starts speaking
+when the first sentence is ready, not when the whole answer is.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import base64
+import io
+import re
+import time
+import uuid
+from collections.abc import AsyncIterator
+from dataclasses import dataclass, field
+from datetime import UTC, datetime, timedelta
+from typing import Any
+
+from PIL import Image
+from sqlalchemy import select
+
+from blinder.ask.confidence import Confidence, compute_confidence
+from blinder.ask.intent import QuestionAnalysis, analyze_question
+from blinder.ask.llm import ClaudeClient, LLMRefused, LLMResult, LLMUnavailable
+from blinder.ask.prompt import SYSTEM_PROMPT, build_user_content
+from blinder.ask.safety import SafetyFilter
+from blinder.ask.search import RankedFrame, Retriever, SearchResult
+from blinder.ask.sentences import SentenceSplitter
+from blinder.ask.textnorm import normalize_for_rules
+from blinder.ask.timewords import TimeWindow, parse_time_window, window_from_seconds
+from blinder.bus import QA, Bus
+from blinder.config import Language, Settings
+from blinder.db.models import Question
+from blinder.db.session import Database
+from blinder.i18n import detect_language, phrase
+from blinder.logs import get_logger
+from blinder.metrics import ASK_CONFIDENCE, ASK_STEP_SECONDS, ASK_TOTAL, SAFETY_FILTER_HITS
+from blinder.storage.images import ImageStore
+from blinder.telemetry import span
+from blinder.tts.elevenlabs import AUDIO_FORMAT, ElevenLabs
+
+log = get_logger(__name__)
+
+Event = dict[str, Any]
+AUDIO_EVENT_BYTES = 16_384  # ~0.37 s of 22.05 kHz 16-bit mono per audio event
+CLAUDE_IMAGE_WIDTH = 768  # ~440 image tokens per frame: plenty for signs, fast to upload
+REPEAT_WINDOW = timedelta(seconds=60)
+WIDEN_NOW_SECONDS = 30.0
+
+# Keep references to fire-and-forget tasks so they are not garbage-collected mid-flight.
+_background: set[asyncio.Task[None]] = set()
+
+
+@dataclass
+class AskRequest:
+    question: str
+    language: Language | None = None
+    session_id: str | None = None
+    device_id: uuid.UUID | None = None
+    audio: bool = True
+    received_at: datetime = field(default_factory=lambda: datetime.now(UTC))
+    started: float = field(default_factory=time.perf_counter)
+
+
+@dataclass
+class _Outcome:
+    """Everything that ends up in the questions table."""
+
+    question_id: uuid.UUID
+    language: Language
+    analysis: QuestionAnalysis | None = None
+    window: TimeWindow | None = None
+    search: SearchResult | None = None
+    confidence: Confidence | None = None
+    said_not_sure: bool = False
+    not_sure_by: str | None = None  # threshold | no_frames | model | filter | refusal
+    model_used: str | None = None
+    spoken: list[str] = field(default_factory=list)
+    raw_answer: str = ""
+    safety_hits: int = 0
+    latency_ms: dict[str, float] = field(default_factory=dict)
+    error: str | None = None
+    saved: bool = False
+
+
+class AskPipeline:
+    def __init__(
+        self,
+        settings: Settings,
+        db: Database,
+        retriever: Retriever,
+        images: ImageStore,
+        llm: ClaudeClient,
+        tts: ElevenLabs | None,
+        bus: Bus,
+        safety: SafetyFilter,
+    ) -> None:
+        self.settings = settings
+        self.db = db
+        self.retriever = retriever
+        self.images = images
+        self.llm = llm
+        self.tts = tts
+        self.bus = bus
+        self.safety = safety
+
+    @property
+    def tts_on(self) -> bool:
+        return self.tts is not None and self.tts.available and self.settings.tts_enabled
+
+    # ------------------------------------------------------------------ main entry
+    async def run(self, req: AskRequest) -> AsyncIterator[Event]:
+        out = _Outcome(question_id=uuid.uuid4(), language=req.language or "en")
+        try:
+            async for event in self._run(req, out):
+                yield event
+        finally:
+            if not out.saved:
+                # The client went away (or we crashed) before "done": still record the question.
+                out.error = out.error or "client disconnected"
+                task = asyncio.get_running_loop().create_task(self._save(req, out))
+                _background.add(task)
+                task.add_done_callback(_background.discard)
+
+    async def _run(self, req: AskRequest, out: _Outcome) -> AsyncIterator[Event]:
+        with span("ask", question_id=str(out.question_id)):
+            # 1. language
+            t = time.perf_counter()
+            out.language = await self._language(req)
+
+            # 2. what is being asked, about which moment
+            out.analysis = analyze_question(req.question)
+            out.window = await self._window(req, out.language)
+            out.latency_ms["parse"] = _ms(t)
+
+            # 3. hybrid search (+ widen once when the window came back empty). "Now" only widens to
+            #    the last 30 s: describing a view from minutes ago as "in front of you" would mislead.
+            with span("ask.search", intent=out.analysis.intent, window=out.window.kind):
+                out.search = await self.retriever.search(out.analysis, out.window)
+                if not out.search.frames and out.window.kind in ("now", "default", "just"):
+                    reach = (
+                        WIDEN_NOW_SECONDS
+                        if out.window.kind == "now"
+                        else float(self.settings.retention_seconds)
+                    )
+                    wider = TimeWindow(
+                        "just" if out.window.kind == "now" else "earlier",
+                        req.received_at - timedelta(seconds=reach),
+                        req.received_at,
+                        half_life=15.0 if out.window.kind == "now" else 60.0,
+                    )
+                    out.window = wider
+                    out.search = await self.retriever.search(out.analysis, wider)
+            out.latency_ms["embed"] = round(out.search.timings_ms.get("embed", 0.0), 1)
+            out.latency_ms["search"] = round(out.search.timings_ms.get("search", 0.0), 1)
+
+            # 4. confidence -> answer with Claude, or "I'm not sure" without calling it
+            best = out.search.best
+            out.confidence = compute_confidence(
+                out.analysis.intent,
+                best.signals if best else None,
+                needs_subject=out.analysis.intent == "read" and bool(out.analysis.subject_words),
+            )
+            ASK_CONFIDENCE.observe(out.confidence.value)
+            threshold = self.settings.confidence_threshold
+            if not out.search.frames:
+                out.said_not_sure, out.not_sure_by = True, "no_frames"
+            elif out.confidence.value < threshold:
+                out.said_not_sure, out.not_sure_by = True, "threshold"
+            elif not self.llm.available:
+                out.error = "ANTHROPIC_API_KEY is not set"
+
+            if not out.said_not_sure and out.error is None:
+                escalate = out.confidence.value < threshold + self.settings.escalate_margin
+                if escalate or await self._is_repeat(req):
+                    out.model_used = self.settings.claude_model_hard
+                else:
+                    out.model_used = self.settings.claude_model_main
+
+            yield self._meta_event(req, out)
+
+            if out.error is not None:
+                async for event in self._speak_fixed(req, out, "error", event_type="error"):
+                    yield event
+            elif out.said_not_sure:
+                key = "nothing_seen_yet" if out.not_sure_by == "no_frames" else "not_sure"
+                async for event in self._speak_fixed(req, out, key):
+                    yield event
+            else:
+                async for event in self._answer_with_claude(req, out):
+                    yield event
+
+            out.latency_ms["total"] = _ms(req.started)
+            await self._save(req, out)
+            yield {
+                "type": "done",
+                "answer": " ".join(out.spoken),
+                "latency_ms": out.latency_ms,
+                "safety_hits": out.safety_hits,
+            }
+
+    # ------------------------------------------------------------------ steps
+    async def _language(self, req: AskRequest) -> Language:
+        if req.language:
+            return req.language
+        detected, confident = detect_language(req.question)
+        if detected and confident:
+            return detected
+        data = await self.llm.json_task(
+            instruction="Which language is this question written in? Answer en, fr or ar.",
+            user_text=req.question,
+            schema={
+                "type": "object",
+                "properties": {"language": {"type": "string", "enum": ["en", "fr", "ar"]}},
+                "required": ["language"],
+                "additionalProperties": False,
+            },
+            max_tokens=20,
+        )
+        if data and data.get("language") in ("en", "fr", "ar"):
+            language: Language = data["language"]
+            return language
+        return detected or "en"
+
+    async def _window(self, req: AskRequest, language: Language) -> TimeWindow:
+        retention = float(self.settings.retention_seconds)
+        window = parse_time_window(req.question, language, req.received_at, retention)
+        if not window.needs_llm:
+            return window
+        # The question talks about time in a way our rules do not cover: ask Claude Haiku.
+        data = await self.llm.json_task(
+            instruction=(
+                "A blind person asks about something their camera saw recently. Convert the time the "
+                "question refers to into a range of seconds before now (0 = now). If the question does "
+                f"not refer to a time, set has_time to false. Memory only goes back {int(retention)} seconds."
+            ),
+            user_text=req.question,
+            schema={
+                "type": "object",
+                "properties": {
+                    "has_time": {"type": "boolean"},
+                    "seconds_ago_from": {"type": "number"},
+                    "seconds_ago_to": {"type": "number"},
+                },
+                "required": ["has_time", "seconds_ago_from", "seconds_ago_to"],
+                "additionalProperties": False,
+            },
+            max_tokens=60,
+        )
+        if data and data.get("has_time"):
+            return window_from_seconds(
+                "ago",
+                float(data["seconds_ago_from"]),
+                float(data["seconds_ago_to"]),
+                req.received_at,
+                retention,
+            )
+        return window
+
+    async def _is_repeat(self, req: AskRequest) -> bool:
+        """The same question again within a minute means the first answer did not help: escalate."""
+        if req.device_id is None:
+            return False
+        async with self.db.session() as s:
+            last = (
+                await s.execute(
+                    select(Question.question, Question.asked_at)
+                    .where(Question.device_id == req.device_id)
+                    .order_by(Question.asked_at.desc())
+                    .limit(1)
+                )
+            ).first()
+        if last is None or req.received_at - last.asked_at > REPEAT_WINDOW:
+            return False
+        return _comparable(last.question) == _comparable(req.question)
+
+    def _meta_event(self, req: AskRequest, out: _Outcome) -> Event:
+        assert out.window is not None and out.search is not None and out.confidence is not None
+        assert out.analysis is not None
+        return {
+            "type": "meta",
+            "question_id": str(out.question_id),
+            "language": out.language,
+            "intent": out.analysis.intent,
+            "window": {"from": _iso(out.window.since), "to": _iso(out.window.until)},
+            "confidence": out.confidence.value,
+            "said_not_sure": out.said_not_sure,
+            "frame_ids": [str(r.frame.id) for r in out.search.frames],
+            "model": out.model_used,
+            "tts": bool(req.audio and self.tts_on),
+        }
+
+    async def _speak_fixed(
+        self, req: AskRequest, out: _Outcome, key: str, event_type: str = "text"
+    ) -> AsyncIterator[Event]:
+        text = phrase(key, out.language)
+        out.spoken.append(text)
+        event: Event = {"type": event_type, "text": text}
+        if event_type == "error":
+            event["code"] = "llm_unavailable"
+        yield event
+        if req.audio and self.tts_on:
+            assert self.tts is not None
+            audio = await self.tts.cached_phrase(key, out.language)
+            if audio:
+                out.latency_ms["first_audio"] = _ms(req.started)
+                for seq, start in enumerate(range(0, len(audio), AUDIO_EVENT_BYTES)):
+                    yield _audio_event(seq, audio[start : start + AUDIO_EVENT_BYTES])
+
+    async def _answer_with_claude(self, req: AskRequest, out: _Outcome) -> AsyncIterator[Event]:
+        assert out.search is not None and out.model_used is not None
+        # Frames go to Claude oldest first, so "earlier" and "now" read naturally.
+        chosen = sorted(out.search.frames, key=lambda r: r.frame.captured_at)
+        t = time.perf_counter()
+        images = await asyncio.gather(*(self._image_b64(r) for r in chosen))
+        frames = [(r, img) for r, img in zip(chosen, images, strict=True) if img is not None]
+        out.latency_ms["images"] = _ms(t)
+        if not frames:
+            out.said_not_sure, out.not_sure_by, out.model_used = True, "no_frames", None
+            async for event in self._speak_fixed(req, out, "nothing_seen_yet"):
+                yield event
+            return
+
+        content = build_user_content(req.question, out.language, frames, req.received_at)
+        events: asyncio.Queue[Event | None] = asyncio.Queue()
+        sentences: asyncio.Queue[str | None] = asyncio.Queue()
+        deltas: asyncio.Queue[str | None] = asyncio.Queue()
+        llm_result = LLMResult(model=out.model_used)
+        llm_started = time.perf_counter()
+
+        async def run_llm() -> None:
+            try:
+                await self.llm.produce_answer(
+                    model=out.model_used or self.settings.claude_model_main,
+                    system=SYSTEM_PROMPT,
+                    content=content,
+                    sink=deltas.put_nowait,
+                    result=llm_result,
+                )
+            finally:
+                deltas.put_nowait(None)
+
+        async def run_tts() -> None:
+            """Speak sentences one after another; audio chunks go out as soon as they arrive."""
+            seq = 0
+            text_index = 0
+            failed = False
+            while (sentence := await sentences.get()) is not None:
+                if failed or self.tts is None:
+                    text_index += 1
+                    continue
+                first_chunk = time.perf_counter()
+                try:
+                    async for pcm in self.tts.stream_pcm(sentence, out.language):
+                        if "first_audio" not in out.latency_ms:
+                            out.latency_ms["tts_first_audio"] = _ms(first_chunk)
+                            out.latency_ms["first_audio"] = _ms(req.started)
+                        for start in range(0, len(pcm), AUDIO_EVENT_BYTES):
+                            events.put_nowait(_audio_event(seq, pcm[start : start + AUDIO_EVENT_BYTES]))
+                            seq += 1
+                except Exception as exc:
+                    log.warning("ask.tts_failed", error=str(exc)[:200])
+                    failed = True
+                    events.put_nowait({"type": "tts_unavailable", "from_text_index": text_index})
+                text_index += 1
+
+        llm_task = asyncio.create_task(run_llm())
+        tts_task = asyncio.create_task(run_tts()) if req.audio and self.tts_on else None
+        splitter = SentenceSplitter()
+
+        def emit(sentence: str) -> None:
+            verdict = self.safety.check(sentence)
+            if verdict.blocked:
+                out.safety_hits += 1
+                SAFETY_FILTER_HITS.labels(language=out.language).inc()
+                log.warning("ask.safety_filter_dropped", matches=list(verdict.matches))
+                return
+            if not out.spoken:
+                out.latency_ms["first_sentence"] = _ms(req.started)
+            out.spoken.append(sentence)
+            events.put_nowait({"type": "text", "text": sentence})
+            if tts_task is not None:
+                sentences.put_nowait(sentence)
+
+        async def pump() -> None:
+            """Turn Claude deltas into filtered sentences, then close the queues."""
+            try:
+                while (delta := await deltas.get()) is not None:
+                    for sentence in splitter.feed(delta):
+                        emit(sentence)
+                for sentence in splitter.flush():
+                    emit(sentence)
+                await llm_task  # re-raises an LLM failure here
+            except LLMRefused:
+                out.not_sure_by = "refusal"
+            except LLMUnavailable as exc:
+                out.error = str(exc)
+            except Exception as exc:  # a bug must still end in a spoken apology, not a broken stream
+                log.exception("ask.pipeline_failed")
+                out.error = f"internal error: {type(exc).__name__}"
+            finally:
+                if not out.spoken:
+                    # Nothing passed (refusal, everything filtered, or an error before any text).
+                    key = "error" if out.error else "not_sure"
+                    if out.error is None:
+                        out.said_not_sure = True
+                        out.not_sure_by = out.not_sure_by or ("filter" if out.safety_hits else "model")
+                    text = phrase(key, out.language)
+                    out.spoken.append(text)
+                    event: Event = {"type": "error" if out.error else "text", "text": text}
+                    if out.error:
+                        event["code"] = "llm_unavailable"
+                    events.put_nowait(event)
+                    if tts_task is not None:
+                        sentences.put_nowait(text)
+                if tts_task is not None:
+                    sentences.put_nowait(None)
+                    await tts_task
+                events.put_nowait(None)
+
+        pump_task = asyncio.create_task(pump())
+        try:
+            while (item := await events.get()) is not None:
+                yield item
+            await pump_task
+        finally:
+            for task in (llm_task, tts_task, pump_task):
+                if task is not None and not task.done():
+                    task.cancel()
+
+        out.raw_answer = llm_result.text
+        out.model_used = llm_result.model if llm_result.text else out.model_used
+        if llm_result.first_token_ms is not None:
+            out.latency_ms["llm_first_token"] = round(llm_result.first_token_ms, 1)
+        out.latency_ms["llm_total"] = _ms(llm_started)
+        if out.spoken and _is_not_sure(out.spoken[0], out.language) and out.not_sure_by is None:
+            out.said_not_sure, out.not_sure_by = True, "model"
+        log.info(
+            "ask.answered",
+            model=out.model_used,
+            usage=llm_result.usage,
+            first_token_ms=llm_result.first_token_ms,
+            safety_hits=out.safety_hits,
+        )
+
+    async def _image_b64(self, ranked: RankedFrame) -> str | None:
+        data = await self.images.get(ranked.frame.image_key)
+        if data is None:
+            return None  # deleted by the retention job a moment ago
+        return await asyncio.to_thread(_shrink_jpeg_b64, data)
+
+    # ------------------------------------------------------------------ persistence
+    async def _save(self, req: AskRequest, out: _Outcome) -> None:
+        if out.saved:
+            return
+        out.saved = True
+        outcome = "error" if out.error else ("not_sure" if out.said_not_sure else "answered")
+        ASK_TOTAL.labels(language=out.language, outcome=outcome).inc()
+        for step, ms in out.latency_ms.items():
+            ASK_STEP_SECONDS.labels(step=step).observe(ms / 1000)
+        conf = out.confidence
+        row = Question(
+            id=out.question_id,
+            asked_at=req.received_at,
+            device_id=req.device_id,
+            session_id=req.session_id,
+            language=out.language,
+            question=req.question,
+            answer=" ".join(out.spoken),
+            raw_answer=out.raw_answer,
+            intent=out.analysis.intent if out.analysis else "describe",
+            window_from=out.window.since if out.window else None,
+            window_to=out.window.until if out.window else None,
+            frame_ids=[r.frame.id for r in out.search.frames] if out.search else [],
+            confidence=conf.value if conf else 0.0,
+            signals={
+                **(conf.as_dict() if conf else {}),
+                "not_sure_by": out.not_sure_by,
+                "window_kind": out.window.kind if out.window else None,
+                "candidates": out.search.candidates if out.search else 0,
+                "targets": out.analysis.targets if out.analysis else [],
+                "keywords": out.analysis.keywords if out.analysis else [],
+                "frames": [
+                    {
+                        "id": str(r.frame.id),
+                        "rank": round(r.rank, 4),
+                        **{k: round(float(v), 4) for k, v in vars(r.signals).items()},
+                    }
+                    for r in (out.search.frames if out.search else [])
+                ],
+            },
+            said_not_sure=out.said_not_sure,
+            latency_ms=out.latency_ms,
+            model_used=out.model_used if not out.said_not_sure else None,
+            safety_hits=out.safety_hits,
+            error=out.error,
+        )
+        try:
+            async with self.db.session() as s:
+                s.add(row)
+            await self.bus.publish(QA, {"question_id": str(out.question_id)})
+        except Exception:
+            log.exception("ask.save_failed", question_id=str(out.question_id))
+
+
+def _shrink_jpeg_b64(data: bytes) -> str:
+    original = Image.open(io.BytesIO(data))
+    if original.width > CLAUDE_IMAGE_WIDTH:
+        height = round(original.height * CLAUDE_IMAGE_WIDTH / original.width)
+        resized = original.convert("RGB").resize((CLAUDE_IMAGE_WIDTH, height), Image.Resampling.LANCZOS)
+        buffer = io.BytesIO()
+        resized.save(buffer, format="JPEG", quality=82)
+        data = buffer.getvalue()
+    return base64.standard_b64encode(data).decode("ascii")
+
+
+def _audio_event(seq: int, pcm: bytes) -> Event:
+    return {
+        "type": "audio",
+        "seq": seq,
+        "format": AUDIO_FORMAT,
+        "data": base64.b64encode(pcm).decode("ascii"),
+    }
+
+
+def _comparable(question: str) -> str:
+    """For "is this the same question again?": ignore case, accents' forms and punctuation."""
+    return " ".join(re.sub(r"[^\w\s]", " ", normalize_for_rules(question)).split())
+
+
+def _is_not_sure(sentence: str, language: Language) -> bool:
+    first = phrase("not_sure", language).split(".")[0]
+    return normalize_for_rules(first) in normalize_for_rules(sentence)
+
+
+def _ms(since: float) -> float:
+    return round((time.perf_counter() - since) * 1000, 1)
+
+
+def _iso(dt: datetime) -> str:
+    return dt.astimezone(UTC).isoformat().replace("+00:00", "Z")

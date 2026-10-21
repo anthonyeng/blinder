@@ -1,0 +1,73 @@
+"""Everything the API process needs, created once at startup.
+
+Full mode: talks to Postgres, Qdrant, MinIO, Redpanda; ingest/workers/cleanup are
+separate processes. Lite mode: the same objects, but the bus is in-process, Qdrant is
+embedded, images are files, and the workers + cleanup run inside this process.
+"""
+
+from __future__ import annotations
+
+import asyncio
+from dataclasses import dataclass, field
+from typing import Any
+
+from blinder.api.security import RateLimiter
+from blinder.ask.llm import ClaudeClient
+from blinder.ask.pipeline import AskPipeline
+from blinder.ask.safety import SafetyFilter, default_filter
+from blinder.ask.search import Retriever
+from blinder.bus import Bus, create_bus
+from blinder.config import Settings
+from blinder.db.session import Database
+from blinder.ingest.service import IngestService
+from blinder.logs import get_logger
+from blinder.storage.images import ImageStore, create_image_store
+from blinder.storage.vectors import VectorStore
+from blinder.tts.elevenlabs import ElevenLabs
+
+log = get_logger(__name__)
+
+
+@dataclass
+class Services:
+    settings: Settings
+    db: Database
+    images: ImageStore
+    vectors: VectorStore | None
+    bus: Bus
+    llm: ClaudeClient
+    tts: ElevenLabs
+    safety: SafetyFilter
+    retriever: Retriever
+    pipeline: AskPipeline
+    ingest: IngestService
+    limiter: RateLimiter = field(default_factory=RateLimiter)
+    embedder: Any = None
+    embedder_ready: asyncio.Event = field(default_factory=asyncio.Event)
+    background: list[asyncio.Task[Any]] = field(default_factory=list)
+    lite_workers: list[Any] = field(default_factory=list)
+
+
+def build_services(settings: Settings) -> Services:
+    db = Database(settings.database_url)
+    images = create_image_store(settings)
+    vectors = VectorStore(settings.effective_qdrant_url, settings.data_dir / "qdrant")
+    bus = create_bus(settings)
+    llm = ClaudeClient(settings)
+    tts = ElevenLabs(settings)
+    safety = default_filter()
+    retriever = Retriever(db, vectors, embedder=None)  # embedder attached once loaded
+    pipeline = AskPipeline(settings, db, retriever, images, llm, tts, bus, safety)
+    faces = _face_blurrer()
+    ingest = IngestService(settings, db, images, bus, faces)
+    return Services(settings, db, images, vectors, bus, llm, tts, safety, retriever, pipeline, ingest)
+
+
+def _face_blurrer() -> Any:
+    try:
+        from blinder.vision.faces import FaceBlurrer
+
+        return FaceBlurrer()
+    except Exception:  # OpenCV build without the objdetect module, missing model file, ...
+        log.exception("faces.guard_unavailable")
+        return None

@@ -11,15 +11,22 @@ ROOT="$(pwd)"
 RUN="$ROOT/.run"
 mkdir -p "$RUN"
 
+# One virtualenv with everything (vision + PaddleOCR) on the Mac; Linux ARM has no Paddle wheel.
+if [[ "$(uname -s)" == "Darwin" || "$(uname -m)" == "x86_64" ]]; then
+  EXTRAS="--extra vision --extra ocr"
+else
+  EXTRAS="--extra vision"
+fi
+
 # name -> command (run from server/). A function, not an associative array: macOS ships bash 3.2.
 cmd_for() {
   case "$1" in
-    api) echo "uv run --extra vision blinder api --migrate --reload" ;;
-    ingest) echo "uv run --extra vision blinder ingest" ;;
-    worker-objects) echo "uv run --extra vision blinder worker objects" ;;
-    worker-embed) echo "uv run --extra vision blinder worker embed" ;;
-    cleanup) echo "uv run --extra vision blinder cleanup --loop" ;;
-    worker-ocr) echo "env UV_PROJECT_ENVIRONMENT=.venv-ocr uv run --extra ocr blinder worker ocr" ;;
+    api) echo "uv run $EXTRAS blinder api --migrate --reload" ;;
+    ingest) echo "uv run $EXTRAS blinder ingest" ;;
+    worker-objects) echo "uv run $EXTRAS blinder worker objects" ;;
+    worker-embed) echo "uv run $EXTRAS blinder worker embed" ;;
+    cleanup) echo "uv run $EXTRAS blinder cleanup --loop" ;;
+    worker-ocr) echo "uv run $EXTRAS blinder worker ocr" ;;
     *) echo "unknown service: $1" >&2; return 1 ;;
   esac
 }

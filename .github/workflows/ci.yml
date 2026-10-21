@@ -77,6 +77,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: brew install xcodegen swiftlint
+      # Xcode 26+ ships the Metal shader toolchain as a separate component
+      - run: xcodebuild -downloadComponent MetalToolchain || true
       - run: swiftlint --strict
       - run: xcodegen generate
       - run: ./scripts/test.sh

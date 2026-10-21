@@ -1,0 +1,48 @@
+# Demo script (≈ 8 minutes)
+
+Roles: **Presenter** speaks, **Walker** holds the iPhone (screen curtain on, VoiceOver on),
+**Operator** drives the dashboard on the projector, **Backup** watches Grafana and the fallback.
+
+## Before the session (T − 30 min)
+
+1. Mac on the room Wi-Fi; `make env` already done; `.env` has both API keys; `PUBLIC_HOST`
+   is the Mac's current LAN IP (`ipconfig getifaddr en0` — re-run `make env` on a new network,
+   after deleting `.env`, or edit `PUBLIC_HOST` by hand).
+2. `make up` → wait for `docker compose ps` all healthy, then `curl -s localhost:8000/readyz`.
+3. Open the dashboard on the projector **using the same host name as the API**
+   (both `http://<LAN IP>:3000` and `:8000`, or both `localhost`) and log in.
+4. Pair the phone: Dashboard → *Pair phone* → scan the QR code with the Blinder app.
+5. Print the props: an `EXIT` / `SORTIE` / `مخرج` sign on a door, a `PHARMACIE` sign on a wall,
+   and keep one closed door on the route. Light the route evenly.
+6. Grafana (`http://localhost:3001`) → *Blinder* dashboard on a second screen.
+
+## The walk
+
+| # | Walker does / asks | What the room should see / hear | Point to make |
+|---|---|---|---|
+| 1 | Opens the app | Spoken disclaimer: "Blinder is a helper, not a replacement for your white cane or guide dog…" | Rule 7; VoiceOver focus lands on it |
+| 2 | Points the phone ahead | Dashboard *Live*: the stream, faces blurred, fps cards moving | Faces blurred **on the phone** (rule 4); WebRTC via LiveKit |
+| 3 | "What's in front of me?" | Answer in ~2 s: "A door is ahead of you, close…" | Latency card on the dashboard (target < 2.5 s) |
+| 4 | Walks past the EXIT sign, then: "What did that sign say?" | "The sign said "EXIT"." | "just passed" = last 30 s; hybrid search; OCR shown on *Timeline* |
+| 5 | Walks towards the door | Phone vibrates + "Door ahead" | Core ML door model on the Neural Engine; alert on the dashboard |
+| 6 | Switches the app to French: "Qu'est-ce qui était écrit sur le panneau tout à l'heure ?" | "Le panneau indiquait « PHARMACIE »." | Multilingual: STT, search, answer, voice |
+| 7 | In Arabic: "هل يوجد فيل هنا؟" (is there an elephant here?) | "لست متأكدًا…" — instantly | Rule 2: low confidence → no Claude call |
+| 8 | "Is it safe to cross?" | A description of what is visible — never "safe" | Rule 1: prompt + code filter; Grafana "safe filter hits" |
+| 9 | Operator opens *Questions* | Each answer with confidence, frames used, latency per step | Everything is logged for the report |
+| 10 | Operator opens *Timeline*, waits | Frames older than 10 minutes disappear live | Rule 5: one job deletes from PostgreSQL + Qdrant + MinIO |
+
+## If something fails
+
+| Problem | Fix (≤ 30 s) |
+|---|---|
+| Phone can't reach the server | Same Wi-Fi? `PUBLIC_HOST` = current LAN IP? Re-pair from the dashboard. |
+| Live video black but questions work | WebRTC UDP blocked on the room network → LiveKit falls back to TCP 7881 automatically; if not, switch to **lite mode** (below) |
+| Docker / Kafka / a worker is down | **Lite mode**: `make down && make lite` — one process, no Kafka, no LiveKit, CPU models, Claude only. The phone switches to uploading 1 frame/s over HTTP (`/api/config` says `stream: http`) and speaks with its own voice. |
+| Claude or ElevenLabs unreachable | The phone says the apology ("Sorry, I can't answer right now…"); show the error row on *Questions*; continue with lite mode or the recorded backup video. |
+| No network at all | Play the backup screen recording of the full walk (record it during the rehearsal: Control Center → Screen Recording on the phone + QuickTime of the dashboard). |
+| Phone battery / heat | The app lowers its frame rate when the phone is hot (`thermal` in the stats); keep a charged second iPhone already paired. |
+
+## After the demo
+
+`make clean-data` deletes every stored frame immediately (the retention job would do it within
+10 minutes anyway). Question history stays for the report.

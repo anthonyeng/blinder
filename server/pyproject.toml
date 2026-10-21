@@ -20,6 +20,9 @@ dependencies = [
   "livekit>=1.0",
   "livekit-api>=1.0",
   "numpy>=2.1",
+  # OpenCV is core: frame picking, JPEG decode, face guard. It is the contrib build pinned by
+  # PaddleX, so OCR and vision share ONE cv2 (Ultralytics' opencv-python is overridden below).
+  "opencv-contrib-python==4.10.0.84",
   "pillow>=11",
   "pyjwt>=2.10",
   "python-multipart>=0.0.20",
@@ -32,16 +35,15 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# OpenCV (frame picking, face guard), YOLO objects, SigLIP 2 embeddings
+# YOLO objects (Ultralytics) and SigLIP 2 embeddings (transformers + torch)
 vision = [
-  "opencv-python>=4.11",
   "torch>=2.8",
   "transformers>=4.56",
   "sentencepiece>=0.2",
   "ultralytics>=8.3",
 ]
-# PaddleOCR worker (separate virtualenv: see Makefile `ocr-env`)
-# (PaddleX brings its own opencv-contrib-python, so no OpenCV pin here)
+# PaddleOCR. Paddle ships no Linux ARM wheel: on Apple silicon install it natively
+# (`uv sync --extra vision --extra ocr`); in Docker only the amd64 OCR image has it.
 ocr = [
   "paddlepaddle>=3.2",
   "paddleocr>=3.2",
@@ -52,6 +54,11 @@ blinder = "blinder.cli:main"
 
 [dependency-groups]
 dev = [
+  # report + test set builder
+  "matplotlib>=3.10",
+  "pyyaml>=6.0",
+  "arabic-reshaper>=3.0",
+  "python-bidi>=0.6",
   "pytest>=8.4",
   "pytest-asyncio>=1.1",
   "pytest-cov>=6.2",
@@ -68,7 +75,9 @@ build-backend = "hatchling.build"
 packages = ["blinder"]
 
 [tool.uv]
-conflicts = [[{ extra = "vision" }, { extra = "ocr" }]]
+# One OpenCV for everyone: drop opencv-python (pulled in by Ultralytics) in favour of
+# the opencv-contrib-python build that PaddleX pins.
+override-dependencies = ["opencv-python; sys_platform == 'never'"]
 
 [tool.ruff]
 line-length = 110
@@ -78,12 +87,17 @@ target-version = "py313"
 select = ["E", "F", "W", "I", "B", "UP", "ASYNC", "S", "SIM", "RUF"]
 ignore = ["S101", "S311", "RUF001", "RUF002", "RUF003"]
 
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI's parameter markers are meant to be used as defaults
+extend-immutable-calls = ["fastapi.File", "fastapi.Form", "fastapi.Query", "fastapi.Depends"]
+
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S105", "S106", "S108"]
 "alembic/**" = ["E501"]
 
 [tool.mypy]
 python_version = "3.13"
+plugins = ["pydantic.mypy"]
 packages = ["blinder"]
 ignore_missing_imports = true
 check_untyped_defs = true
