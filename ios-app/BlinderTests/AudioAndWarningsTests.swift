@@ -89,6 +89,17 @@ final class FaceBlurrerTests: XCTestCase {
         XCTAssertEqual(corner, CGRect(x: 0, y: 0, width: 30, height: 30))
     }
 
+    func testCloseFacesGetBlocksSizedByTheFace() {
+        let frame = CGRect(x: 0, y: 0, width: 720, height: 1280)
+        // A small face far away: the frame rule wins (1280 / 24 ≈ 53 px blocks).
+        let far = FaceBlurrer.strength(for: [CGRect(x: 300, y: 600, width: 60, height: 70)], in: frame)
+        XCTAssertEqual(far.blockSize, 1280.0 / 24, accuracy: 0.001)
+        // A face filling half the frame: at most 6 blocks across it.
+        let near = FaceBlurrer.strength(for: [CGRect(x: 100, y: 300, width: 500, height: 640)], in: frame)
+        XCTAssertGreaterThanOrEqual(near.blockSize, 640.0 / 6)
+        XCTAssertGreaterThanOrEqual(near.blurRadius, near.blockSize / 2)
+    }
+
     func testBlurChangesOnlyTheFaceRegion() throws {
         // Left half black, right half white; a "face" over the boundary gets blurred.
         let extent = CGRect(x: 0, y: 0, width: 200, height: 100)

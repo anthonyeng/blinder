@@ -40,13 +40,16 @@ nonisolated struct FaceBlurrer: Sendable {
         guard !faces.isEmpty else { return image }
         let extent = image.extent
 
-        // A fully obscured copy of the frame: big pixel blocks, then blurred.
+        // A fully obscured copy of the frame: big pixel blocks, then blurred. The block size
+        // follows the largest face, so a face close to the camera is never more than ~6 blocks
+        // wide (the server's second pass uses the same 6-block rule).
+        let strength = Self.strength(for: faces, in: extent)
         let pixellate = CIFilter.pixellate()
         pixellate.inputImage = image.clampedToExtent()
-        pixellate.scale = Float(max(extent.width, extent.height) / 24)
+        pixellate.scale = Float(strength.blockSize)
         let blur = CIFilter.gaussianBlur()
         blur.inputImage = pixellate.outputImage
-        blur.radius = 18
+        blur.radius = Float(strength.blurRadius)
         guard let obscured = blur.outputImage?.cropped(to: extent) else { return image }
 
         // White where faces are, black elsewhere: the mask that picks the obscured copy.
@@ -60,6 +63,14 @@ nonisolated struct FaceBlurrer: Sendable {
         blend.backgroundImage = image
         blend.maskImage = mask.cropped(to: extent)
         return blend.outputImage?.cropped(to: extent) ?? image
+    }
+
+    /// Pixel-block size and blur radius for these faces: at least 1/24 of the frame (small,
+    /// far faces) and at least 1/6 of the largest face (close faces), blur = half a block.
+    static func strength(for faces: [CGRect], in extent: CGRect) -> (blockSize: Double, blurRadius: Double) {
+        let largestFace = faces.map { max($0.width, $0.height) }.max() ?? 0
+        let blockSize = max(max(extent.width, extent.height) / 24, largestFace / 6)
+        return (blockSize, max(18, blockSize / 2))
     }
 
     /// Normalized Vision box → padded pixel rectangle, clipped to the image.
