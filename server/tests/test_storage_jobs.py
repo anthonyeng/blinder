@@ -197,3 +197,23 @@ async def test_delete_all(services: Any, make_frame: Any) -> None:
         await make_frame(seconds_ago=i)
     job = RetentionJob(services.settings, services.db, services.images, services.vectors, services.bus)
     assert await job.run_once(delete_all=True) == 3
+
+
+async def test_retention_works_before_anything_was_embedded(settings: Any, db: Any, tmp_path: Any) -> None:
+    """Fresh install: the Qdrant collection does not exist yet, cleanup must still delete rows/images."""
+    from blinder.bus.memory import MemoryBus
+    from blinder.db.models import Frame
+    from blinder.storage.images import LocalImageStore
+    from blinder.storage.vectors import VectorStore
+
+    images = LocalImageStore(tmp_path / "img")
+    await images.ensure_ready()
+    await images.put("old.jpg", b"\xff\xd8\xff")
+    vectors = VectorStore(None, tmp_path / "fresh-qdrant")  # no collection created
+    async with db.session() as s:
+        s.add(Frame(session_id="x", captured_at=datetime.now(UTC) - timedelta(seconds=900), image_key="old.jpg",
+                    width=1, height=1, sharpness=1, brightness=0.5, novelty=0.1))
+    job = RetentionJob(settings, db, images, vectors, MemoryBus())
+    assert await job.run_once() == 1
+    assert await images.get("old.jpg") is None
+    await vectors.close()

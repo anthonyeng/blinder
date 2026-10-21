@@ -22,6 +22,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import torch
+import yaml
 import ultralytics
 from ultralytics import YOLO
 from ultralytics.utils.downloads import attempt_download_asset
@@ -88,6 +89,19 @@ def epoch_time(run_dir: Path) -> float | None:
         return None
 
 
+def cumulative_seconds(run_dir: Path) -> float | None:
+    """Total training time so far (the 'time' column is cumulative), including any resumed part."""
+    results = run_dir / "results.csv"
+    if not results.exists():
+        return None
+    with open(results, newline="") as f:
+        rows = list(csv.DictReader(f))
+    try:
+        return float(rows[-1]["time"]) if rows else None
+    except (KeyError, ValueError):
+        return None
+
+
 def epochs_run(run_dir: Path) -> int:
     results = run_dir / "results.csv"
     if not results.exists():
@@ -107,6 +121,8 @@ def main() -> None:
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--patience", type=int, default=12, help="early stopping: epochs without val improvement")
     ap.add_argument("--device", default="mps" if torch.backends.mps.is_available() else "cpu")
+    ap.add_argument("--resume", action="store_true",
+                    help="continue the interrupted run in runs/door from its last.pt (same settings)")
     args = ap.parse_args()
 
     if not DATA_YAML.exists():
@@ -129,7 +145,18 @@ def main() -> None:
         print(json.dumps(info, indent=2))
         return
 
-    run_dir, seconds = train(base, args.epochs, "door", args)
+    if args.resume:
+        last = RUNS / "door" / "weights" / "last.pt"
+        if not last.exists():
+            raise SystemExit(f"nothing to resume: {last} is missing")
+        YOLO(str(last)).train(resume=True)  # Ultralytics restores epochs, patience, lr schedule...
+        run_dir = RUNS / "door"
+        saved = yaml.safe_load((run_dir / "args.yaml").read_text())
+        args.epochs, args.patience = int(saved["epochs"]), int(saved["patience"])
+        base = Path(str(saved["model"]))
+        seconds = cumulative_seconds(run_dir) or 0.0
+    else:
+        run_dir, seconds = train(base, args.epochs, "door", args)
     best = run_dir / "weights" / "best.pt"
     if not best.exists():
         raise SystemExit(f"training produced no {best}")

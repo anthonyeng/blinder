@@ -26,6 +26,7 @@ class VectorHit:
 class VectorStore:
     def __init__(self, url: str | None, local_path: Path | None = None) -> None:
         self.embedded = not url
+        self._collection_known = False
         if url:
             self.client = AsyncQdrantClient(url=url, timeout=10)
         else:
@@ -34,6 +35,7 @@ class VectorStore:
             self.client = AsyncQdrantClient(path=str(local_path))
 
     async def ensure_collection(self, dim: int) -> None:
+        self._collection_known = True
         if not await self.client.collection_exists(COLLECTION):
             await self.client.create_collection(
                 COLLECTION, vectors_config=models.VectorParams(size=dim, distance=models.Distance.COSINE)
@@ -77,14 +79,22 @@ class VectorStore:
         )
         return [VectorHit(uuid.UUID(str(p.id)), float(p.score)) for p in result.points]
 
+    async def _has_collection(self) -> bool:
+        """Deleting from a collection that was never created (nothing embedded yet) is a no-op."""
+        if not self._collection_known:
+            self._collection_known = await self.client.collection_exists(COLLECTION)
+        return self._collection_known
+
     async def delete(self, frame_ids: list[uuid.UUID]) -> None:
-        if frame_ids:
+        if frame_ids and await self._has_collection():
             await self.client.delete(
                 COLLECTION, points_selector=models.PointIdsList(points=[str(i) for i in frame_ids])
             )
 
     async def delete_older_than(self, cutoff: datetime) -> None:
         """Also removes orphan points whose database row is already gone."""
+        if not await self._has_collection():
+            return
         await self.client.delete(
             COLLECTION,
             points_selector=models.FilterSelector(
@@ -95,6 +105,8 @@ class VectorStore:
         )
 
     async def count(self) -> int:
+        if not await self._has_collection():
+            return 0
         result = await self.client.count(COLLECTION, exact=True)
         return int(result.count)
 

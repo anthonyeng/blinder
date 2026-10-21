@@ -30,3 +30,5 @@ scrape_configs:
         labels: { service: worker-objects-host }
       - targets: ["host.docker.internal:9104"]
         labels: { service: worker-embed-host }
+      - targets: ["host.docker.internal:9105"]
+        labels: { service: cleanup-host }
