@@ -1,0 +1,10 @@
+.next
+node_modules
+out
+playwright-report
+test-results
+package-lock.json
+next-env.d.ts
+src/app/fonts
+*.woff2
+AGENTS.md

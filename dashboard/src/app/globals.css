@@ -1,0 +1,221 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* Theme is driven by data-theme on <html> (set before first paint by the inline
+   script in layout.tsx). "dark" utilities follow it. */
+@custom-variant dark (&:is([data-theme="dark"] *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-atkinson-mono), ui-monospace, monospace;
+  --font-heading: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
+  --font-arabic: var(--font-noto-arabic), var(--font-atkinson), sans-serif;
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Blinder-specific semantic tokens */
+  --color-raised: var(--raised);
+  --color-tactile: var(--tactile);
+  --color-tactile-foreground: var(--tactile-foreground);
+  --color-tactile-ink: var(--tactile-ink);
+  --color-signal: var(--signal);
+  --color-signal-foreground: var(--signal-foreground);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-track: var(--track);
+  --color-ocr: var(--ocr);
+  --color-ocr-foreground: var(--ocr-foreground);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* Colour world: braille paper, kerb concrete, asphalt, tactile-paving yellow,
+   the red band of a white cane. One accent (tactile yellow); red only for alerts. */
+:root {
+  color-scheme: light;
+  --radius: 0.375rem;
+
+  --background: oklch(0.968 0.006 85); /* braille paper */
+  --foreground: oklch(0.22 0.006 250); /* asphalt */
+  --card: oklch(0.995 0.003 85);
+  --card-foreground: var(--foreground);
+  --raised: oklch(0.94 0.008 85); /* kerb concrete */
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.22 0.006 250);
+  --primary-foreground: oklch(0.975 0.005 85);
+  --secondary: oklch(0.925 0.009 85);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.935 0.008 85);
+  --muted-foreground: oklch(0.45 0.01 250);
+  --accent: oklch(0.925 0.009 85);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.52 0.18 28); /* cane band red */
+  --border: oklch(0.875 0.012 85);
+  --input: oklch(0.83 0.012 85);
+  --ring: oklch(0.52 0.12 75);
+
+  --tactile: oklch(0.84 0.16 88); /* tactile paving yellow (fill) */
+  --tactile-foreground: oklch(0.22 0.006 250);
+  --tactile-ink: oklch(0.5 0.11 75); /* yellow as readable text on paper */
+  --signal: oklch(0.52 0.18 28);
+  --signal-foreground: oklch(0.985 0 0);
+  --ok: oklch(0.5 0.11 155);
+  --warn: oklch(0.55 0.13 70);
+  --track: oklch(0.9 0.01 85);
+  --ocr: oklch(0.62 0.13 240); /* enamel street-sign blue: text boxes */
+  --ocr-foreground: oklch(0.99 0 0);
+
+  --chart-1: oklch(0.45 0.08 250); /* parse */
+  --chart-2: oklch(0.55 0.09 200); /* embed */
+  --chart-3: oklch(0.6 0.08 160); /* search */
+  --chart-4: oklch(0.62 0.03 250); /* model */
+  --chart-5: oklch(0.84 0.16 88); /* audio */
+
+  --sidebar: oklch(0.945 0.008 85);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: oklch(0.905 0.01 85);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --background: oklch(0.185 0.006 250); /* asphalt at night */
+  --foreground: oklch(0.94 0.006 85);
+  --card: oklch(0.225 0.007 250);
+  --card-foreground: var(--foreground);
+  --raised: oklch(0.255 0.008 250);
+  --popover: oklch(0.245 0.008 250);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.84 0.16 88);
+  --primary-foreground: oklch(0.2 0.006 250);
+  --secondary: oklch(0.28 0.008 250);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.27 0.008 250);
+  --muted-foreground: oklch(0.74 0.01 250);
+  --accent: oklch(0.29 0.01 250);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.66 0.19 27);
+  --border: oklch(0.32 0.01 250);
+  --input: oklch(0.38 0.012 250);
+  --ring: oklch(0.84 0.16 88);
+
+  --tactile: oklch(0.84 0.16 88);
+  --tactile-foreground: oklch(0.2 0.006 250);
+  --tactile-ink: oklch(0.84 0.16 88);
+  --signal: oklch(0.66 0.19 27);
+  --signal-foreground: oklch(0.15 0.01 27);
+  --ok: oklch(0.74 0.13 155);
+  --warn: oklch(0.8 0.13 80);
+  --track: oklch(0.3 0.01 250);
+  --ocr: oklch(0.72 0.12 235);
+  --ocr-foreground: oklch(0.18 0.01 250);
+
+  --chart-1: oklch(0.7 0.08 250);
+  --chart-2: oklch(0.72 0.09 200);
+  --chart-3: oklch(0.74 0.1 160);
+  --chart-4: oklch(0.6 0.03 250);
+  --chart-5: oklch(0.84 0.16 88);
+
+  --sidebar: oklch(0.205 0.007 250);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: oklch(0.27 0.009 250);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-background text-foreground;
+    overflow-x: clip;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.012em;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  [lang="ar"] {
+    font-family: var(--font-arabic);
+  }
+}
+
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  /* The decay bar on frame cards: how much of the retention window is left. */
+  .decay {
+    transition: width 1s linear;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

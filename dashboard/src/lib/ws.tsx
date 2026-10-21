@@ -1,0 +1,204 @@
+"use client";
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
+import { apiFetch, wsUrl } from "@/lib/api";
+import type { Status, WsMessage, WsMessageOf, WsMessageType } from "@/lib/types";
+
+export type ConnectionState = "connecting" | "open" | "reconnecting";
+
+type Listener = (msg: WsMessage) => void;
+
+/**
+ * One WebSocket per dashboard tab (GET /api/ws, admin cookie). Pages subscribe to
+ * message types; the hub reconnects with exponential backoff and keeps the last
+ * `status` message so any page can render live status immediately.
+ */
+class WsHub {
+  state: ConnectionState = "connecting";
+  status: Status | null = null;
+  lastMessageAt = 0;
+  private socket: WebSocket | null = null;
+  private listeners = new Map<string, Set<Listener>>();
+  private stateListeners = new Set<() => void>();
+  private attempt = 0;
+  private retryTimer: ReturnType<typeof setTimeout> | null = null;
+  private pingTimer: ReturnType<typeof setInterval> | null = null;
+  private stopped = true;
+  private failuresSinceOpen = 0;
+
+  start() {
+    if (!this.stopped) return;
+    this.stopped = false;
+    this.connect();
+  }
+
+  stop() {
+    this.stopped = true;
+    if (this.retryTimer) clearTimeout(this.retryTimer);
+    if (this.pingTimer) clearInterval(this.pingTimer);
+    this.retryTimer = null;
+    this.pingTimer = null;
+    const s = this.socket;
+    this.socket = null;
+    if (s) {
+      s.onclose = null;
+      s.close();
+    }
+  }
+
+  on(type: WsMessageType | "*", listener: Listener) {
+    let set = this.listeners.get(type);
+    if (!set) {
+      set = new Set();
+      this.listeners.set(type, set);
+    }
+    set.add(listener);
+    return () => {
+      set.delete(listener);
+    };
+  }
+
+  subscribeState = (listener: () => void) => {
+    this.stateListeners.add(listener);
+    return () => {
+      this.stateListeners.delete(listener);
+    };
+  };
+
+  private emitState() {
+    this.stateListeners.forEach((l) => l());
+  }
+
+  private setState(state: ConnectionState) {
+    if (this.state !== state) {
+      this.state = state;
+      this.emitState();
+    }
+  }
+
+  private connect() {
+    if (this.stopped) return;
+    this.setState(this.attempt === 0 ? "connecting" : "reconnecting");
+    let socket: WebSocket;
+    try {
+      socket = new WebSocket(wsUrl());
+    } catch {
+      this.scheduleRetry();
+      return;
+    }
+    this.socket = socket;
+
+    socket.onopen = () => {
+      this.attempt = 0;
+      this.failuresSinceOpen = 0;
+      this.setState("open");
+      if (this.pingTimer) clearInterval(this.pingTimer);
+      this.pingTimer = setInterval(() => {
+        if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: "ping" }));
+      }, 20_000);
+    };
+
+    socket.onmessage = (event) => {
+      let msg: WsMessage;
+      try {
+        msg = JSON.parse(String(event.data)) as WsMessage;
+      } catch {
+        return;
+      }
+      this.lastMessageAt = Date.now();
+      if (msg.type === "status") {
+        const { type: _type, ...rest } = msg;
+        void _type;
+        this.status = rest;
+        this.emitState();
+      }
+      this.listeners.get(msg.type)?.forEach((l) => l(msg));
+      this.listeners.get("*")?.forEach((l) => l(msg));
+    };
+
+    socket.onclose = () => {
+      if (this.pingTimer) clearInterval(this.pingTimer);
+      this.pingTimer = null;
+      this.socket = null;
+      this.scheduleRetry();
+    };
+    socket.onerror = () => {
+      // onclose follows; nothing else to do.
+    };
+  }
+
+  private scheduleRetry() {
+    if (this.stopped) return;
+    this.attempt += 1;
+    this.failuresSinceOpen += 1;
+    this.setState("reconnecting");
+    // A handshake rejected for a missing/expired cookie looks like a plain close.
+    // After a couple of failures, ask the API whether we are still signed in;
+    // apiFetch redirects to /login on 401.
+    if (this.failuresSinceOpen === 2) {
+      void apiFetch("/api/auth/me").catch(() => undefined);
+    }
+    const base = Math.min(30_000, 1000 * 2 ** Math.min(this.attempt - 1, 5));
+    const delay = base * (0.6 + Math.random() * 0.4);
+    this.retryTimer = setTimeout(() => this.connect(), delay);
+  }
+}
+
+const HubContext = createContext<WsHub | null>(null);
+
+export function WsProvider({ children }: { children: ReactNode }) {
+  const [hub] = useState(() => new WsHub());
+
+  useEffect(() => {
+    hub.start();
+    return () => hub.stop();
+  }, [hub]);
+
+  return <HubContext.Provider value={hub}>{children}</HubContext.Provider>;
+}
+
+function useHub(): WsHub {
+  const hub = useContext(HubContext);
+  if (!hub) throw new Error("useHub must be used inside <WsProvider>");
+  return hub;
+}
+
+/** Connection state of the shared socket. */
+export function useConnectionState(): ConnectionState {
+  const hub = useHub();
+  return useSyncExternalStore(
+    hub.subscribeState,
+    () => hub.state,
+    () => "connecting" as ConnectionState,
+  );
+}
+
+/** The most recent `status` message (null until the first one arrives). */
+export function useLiveStatus(): Status | null {
+  const hub = useHub();
+  return useSyncExternalStore(
+    hub.subscribeState,
+    () => hub.status,
+    () => null,
+  );
+}
+
+/** Run `handler` for every message of `type`. The latest handler is always used. */
+export function useWsEvent<T extends WsMessageType>(type: T, handler: (msg: WsMessageOf<T>) => void): void {
+  const hub = useHub();
+  const ref = useRef(handler);
+  useEffect(() => {
+    ref.current = handler;
+  });
+  const stable = useCallback((msg: WsMessage) => ref.current(msg as WsMessageOf<T>), []);
+  useEffect(() => hub.on(type, stable), [hub, type, stable]);
+}

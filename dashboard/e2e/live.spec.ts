@@ -1,0 +1,86 @@
+import { expect, test } from "@playwright/test";
+import { emit, resetMock, signIn, waitForSocket } from "./helpers";
+
+test.beforeEach(async ({ request, context }) => {
+  await resetMock(request);
+  await signIn(context);
+});
+
+test("the live page shows status pushed over the WebSocket", async ({ page, request }) => {
+  await page.goto("/live");
+  await waitForSocket(page);
+
+  const phone = page.getByTestId("status-phone");
+  await expect(phone).toContainText("Connected");
+  await expect(phone).toContainText("phone-7f3a");
+  await expect(page.getByTestId("status-camera")).toContainText("30");
+  await expect(page.getByTestId("status-memory")).toContainText("14");
+
+  // A new status message replaces the old one without a reload.
+  await emit(request, {
+    type: "status",
+    mode: "full",
+    phone: { connected: false, identity: null, last_frame_at: null, stats: null },
+    pipeline: { received_fps: 0, kept_fps: 0, kept_last_minute: 0, lag: { ocr: 7, objects: 0, embed: 0 } },
+    storage: {
+      frames: 3,
+      oldest_at: new Date(Date.now() - 120_000).toISOString(),
+      newest_at: new Date().toISOString(),
+    },
+    retention_seconds: 600,
+    last_cleanup: null,
+    workers: {},
+  });
+  await expect(phone).toContainText("Not connected");
+  await expect(page.getByTestId("status-pipeline")).toContainText("Lag 7");
+  await expect(page.getByTestId("status-memory")).toContainText("not yet");
+});
+
+test("the live page lists recent frames, alerts and answers, and reacts to new alerts", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/live");
+  await waitForSocket(page);
+  await expect(
+    page.getByTestId("recent-frames").getByRole("button", { name: /Open frame from/ }),
+  ).toHaveCount(12);
+  await expect(page.getByTestId("alerts").getByText("Door ahead")).toHaveCount(2);
+  await expect(page.getByTestId("recent-questions")).toContainText("What did that sign say?");
+
+  await emit(request, {
+    type: "alert",
+    alert: {
+      id: "a-new",
+      kind: "door",
+      confidence: 0.91,
+      box: [0.4, 0.1, 0.6, 0.9],
+      at: new Date().toISOString(),
+    },
+  });
+  await expect(page.getByTestId("alerts").getByText("Door ahead")).toHaveCount(3);
+  await expect(page.getByTestId("alerts")).toContainText("91%");
+});
+
+test("a test question streams its answer as NDJSON", async ({ page }) => {
+  await page.goto("/live");
+  await page.getByRole("textbox", { name: "Question", exact: true }).fill("What did that sign say?");
+  await page.getByRole("button", { name: "Ask", exact: true }).click();
+  const result = page.getByTestId("ask-result");
+  await expect(result).toContainText("The sign on the left says “Pharmacie”.");
+  await expect(result).toContainText("Below it: “Open 8 to 20”.");
+  await expect(result).toContainText("Sonnet 5.5");
+  await expect(result).toContainText("total 1.00 s");
+
+  await page.getByRole("textbox", { name: "Question", exact: true }).fill("Did I pass a bakery?");
+  await page.getByRole("button", { name: "Ask", exact: true }).click();
+  await expect(result).toContainText("I'm not sure. I didn't see that clearly.");
+  await expect(result).toContainText("not sure · no model call");
+});
+
+test("live video explains when the video server is unavailable", async ({ page }) => {
+  await page.goto("/live");
+  // The mock has no LiveKit, so the token request fails and the panel says so.
+  await expect(page.getByTestId("live-video")).toContainText("Live video unavailable");
+  await expect(page.getByRole("button", { name: "Retry now" })).toBeVisible();
+});
