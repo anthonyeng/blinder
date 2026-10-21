@@ -9,11 +9,13 @@ test.beforeEach(async ({ request, context }) => {
 test("the pair page shows a QR code and a 6-digit code", async ({ page }) => {
   await page.goto("/pair");
   await page.getByRole("button", { name: "Generate pairing code" }).click();
-  const qr = page.getByTestId("pair-qr").locator("svg");
-  await expect(qr).toBeVisible();
-  // qrcode.react draws the modules as one <path>; a real code has many segments.
-  expect(((await qr.locator("path").last().getAttribute("d")) ?? "").length).toBeGreaterThan(200);
   await expect(page.getByTestId("pair-code")).toHaveText(/^\d{6}$/);
+  // The real code (not the placeholder icon) carries a <title> naming the server.
+  const qr = page.getByTestId("pair-qr").locator("svg", { has: page.locator("title") });
+  await expect(qr).toBeVisible();
+  await expect(qr.locator("title")).toHaveText("Pairing QR code for http://192.168.1.20:8000");
+  // qrcode.react draws the dark modules as one long <path>.
+  expect(((await qr.locator("path").last().getAttribute("d")) ?? "").length).toBeGreaterThan(200);
   await expect(page.getByText(/Expires in \d:\d\d/)).toBeVisible();
   await expect(page.getByText("http://192.168.1.20:8000", { exact: true })).toBeVisible();
 });

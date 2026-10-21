@@ -6,8 +6,10 @@ export const APP_PORT = Number(process.env.APP_PORT ?? 3417);
 export const MOCK_URL = `http://localhost:${MOCK_PORT}`;
 
 // CI installs Playwright's own Chromium. Locally the installed Google Chrome is used
-// (the browser download is blocked on some networks); PW_CHANNEL overrides either way.
-const channel = process.env.PW_CHANNEL ?? (process.env.CI ? undefined : "chrome");
+// (the browser download can hang behind some firewalls). PW_CHANNEL overrides either way;
+// an empty PW_CHANNEL means Playwright's bundled Chromium.
+const envChannel = process.env.PW_CHANNEL;
+const channel = envChannel !== undefined ? envChannel || undefined : process.env.CI ? undefined : "chrome";
 
 export default defineConfig({
   testDir: "./e2e",

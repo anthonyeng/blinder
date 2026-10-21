@@ -73,7 +73,7 @@ export function RecentQuestions() {
       action={
         <Link
           href="/questions"
-          className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+          className="inline-flex min-h-7 items-center gap-1 rounded-sm px-1 text-sm text-muted-foreground hover:text-foreground"
         >
           All <ArrowRightIcon className="size-3.5" aria-hidden="true" />
         </Link>
@@ -194,7 +194,7 @@ export function RecentFrames() {
       action={
         <Link
           href="/timeline"
-          className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+          className="inline-flex min-h-7 items-center gap-1 rounded-sm px-1 text-sm text-muted-foreground hover:text-foreground"
         >
           Timeline <ArrowRightIcon className="size-3.5" aria-hidden="true" />
         </Link>

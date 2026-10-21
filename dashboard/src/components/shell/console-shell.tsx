@@ -185,7 +185,7 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
                 <Link
                   href="/feedback"
                   target="_blank"
-                  className="flex items-center gap-1.5 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                  className="flex min-h-7 items-center gap-1.5 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
                 >
                   Participant form
                   <ExternalLinkIcon className="size-3.5" aria-hidden="true" />

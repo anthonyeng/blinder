@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import Script from "next/script";
 import { InlineScript } from "@/components/inline-script";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -65,6 +66,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <InlineScript html={themeBootScript} />
       </head>
       <body className="min-h-full">
+        {/* Where the API lives, decided when the container starts (see runtime-config.js/route.ts). */}
+        <Script src="/runtime-config.js" strategy="beforeInteractive" />
         <TooltipProvider delayDuration={300}>{children}</TooltipProvider>
         <Toaster position="bottom-right" />
       </body>

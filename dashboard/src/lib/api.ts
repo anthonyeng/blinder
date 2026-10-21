@@ -11,9 +11,20 @@ export class ApiError extends Error {
   }
 }
 
-/** Base URL of the Blinder API: NEXT_PUBLIC_API_URL, else <same host>:8000. */
+declare global {
+  interface Window {
+    /** Set by /runtime-config.js before the app hydrates. */
+    __BLINDER_CONFIG__?: { apiUrl?: string };
+  }
+}
+
+/**
+ * Base URL of the Blinder API: the runtime setting from /runtime-config.js, else
+ * NEXT_PUBLIC_API_URL from the build, else <same host>:8000.
+ */
 export function apiBase(): string {
-  const configured = process.env.NEXT_PUBLIC_API_URL;
+  const runtime = typeof window === "undefined" ? undefined : window.__BLINDER_CONFIG__?.apiUrl;
+  const configured = runtime || process.env.NEXT_PUBLIC_API_URL;
   if (configured) return configured.replace(/\/$/, "");
   if (typeof window === "undefined") return "http://localhost:8000";
   return `${window.location.protocol}//${window.location.hostname}:8000`;
