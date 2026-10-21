@@ -61,6 +61,9 @@ targets:
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         CODE_SIGN_STYLE: Automatic
         CODE_SIGN_ENTITLEMENTS: Blinder/Blinder.entitlements
+        # The door model (Resources/DoorYOLO.mlpackage) is loaded by name at runtime
+        # (Warnings/DoorDetector.swift), so no generated Swift class is needed.
+        COREML_CODEGEN_LANGUAGE: None
     info:
       path: Blinder/Info.plist
       properties:
