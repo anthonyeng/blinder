@@ -88,7 +88,7 @@ export function RecentQuestions() {
               <span className="tabular font-mono">{clock(q.asked_at)}</span>
               <span className="flex items-center gap-2">
                 <span className="tabular font-mono">
-                  {ms(q.latency_ms.tts_first_audio ?? q.latency_ms.total)}
+                  {ms(q.latency_ms.first_audio ?? q.latency_ms.total)}
                 </span>
                 <OutcomeBadge q={q} />
               </span>

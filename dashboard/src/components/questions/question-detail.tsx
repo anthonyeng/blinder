@@ -61,9 +61,11 @@ export function QuestionDetail({
               </section>
               <section>
                 <h3 className="mb-2 text-sm font-semibold text-muted-foreground">Time per step</h3>
-                <LatencyBar latency={q.latency_ms} className="mb-3 [&>div]:w-full" />
+                <LatencyBar latency={q.latency_ms} fill className="mb-3" />
                 <LatencyLegend latency={q.latency_ms} />
                 <dl className="mt-3 grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-sm">
+                  <dt className="text-muted-foreground">Request → first audio (server)</dt>
+                  <dd className="tabular font-mono">{ms(q.latency_ms.first_audio)}</dd>
                   <dt className="text-muted-foreground">Server total</dt>
                   <dd className="tabular font-mono">{ms(q.latency_ms.total)}</dd>
                   <dt className="text-muted-foreground">End of speech → first audio (phone)</dt>

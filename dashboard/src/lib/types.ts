@@ -47,13 +47,17 @@ export interface Page<T> {
   next_before: string | null;
 }
 
+/** Server timings in ms (see latency-bar.tsx for which are durations and which are offsets). */
 export interface LatencyMs {
   parse?: number;
   embed?: number;
   search?: number;
+  images?: number;
   llm_first_token?: number;
   llm_total?: number;
+  first_sentence?: number;
   tts_first_audio?: number;
+  first_audio?: number;
   total?: number;
   [step: string]: number | undefined;
 }

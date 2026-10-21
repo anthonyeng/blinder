@@ -152,12 +152,19 @@ function makeQuestions(frames: Frame[]): Question[] {
     confidence,
     said_not_sure: false,
     model_used: "claude-sonnet-5-5",
+    // Same meaning as the server (blinder/ask/pipeline.py): parse/embed/search/images,
+    // llm_first_token and tts_first_audio are durations; first_sentence, first_audio and
+    // total are offsets from the start of the request.
     latency_ms: {
       parse: lat[0],
       embed: lat[1],
       search: lat[2],
+      images: 30,
       llm_first_token: lat[3],
-      tts_first_audio: lat[4],
+      llm_total: lat[3] + 420,
+      first_sentence: lat[4] - 240,
+      tts_first_audio: 240,
+      first_audio: lat[4],
       total: lat[5],
     },
     client_timing: { speech_end_to_first_audio_ms: lat[4] + 310 },
@@ -182,7 +189,7 @@ function makeQuestions(frames: Frame[]): Question[] {
     confidence,
     said_not_sure: true,
     model_used: null,
-    latency_ms: { parse: 3, embed: 38, search: 21, tts_first_audio: 95, total: 140 },
+    latency_ms: { parse: 3, embed: 38, search: 21, first_audio: 95, total: 140 },
     client_timing: { speech_end_to_first_audio_ms: 420 },
     safety_hits: 0,
     error: null,
@@ -695,7 +702,16 @@ const server = createServer(async (req, res) => {
             : "The sign on the left says “Pharmacie”. Below it: “Open 8 to 20”.",
           latency_ms: unseen
             ? { parse: 3, embed: 40, search: 19, total: 70 }
-            : { parse: 3, embed: 41, search: 18, llm_first_token: 620, llm_total: 980, total: 1000 },
+            : {
+                parse: 3,
+                embed: 41,
+                search: 18,
+                images: 28,
+                llm_first_token: 520,
+                llm_total: 860,
+                first_sentence: 700,
+                total: 1000,
+              },
           safety_hits: 0,
         },
       ]);

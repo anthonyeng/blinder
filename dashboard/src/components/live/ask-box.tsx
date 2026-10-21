@@ -171,7 +171,7 @@ export function AskBox() {
             <p className="tabular text-xs text-muted-foreground">
               {latencySegments(run.done.latency)
                 .filter((s) => s.key !== "rest")
-                .map((s) => `${s.label.toLowerCase()} ${ms(s.duration)}`)
+                .map((s) => `${s.label} ${ms(s.duration)}`)
                 .join(" · ")}
               {run.done.latency.total != null && ` · total ${ms(run.done.latency.total)}`}
               {run.done.safetyHits > 0 && ` · ${run.done.safetyHits} sentence(s) filtered`}
