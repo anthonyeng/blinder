@@ -12,10 +12,11 @@ actor CameraController {
         case configurationFailed
 
         var errorDescription: String? {
-            switch self {
-            case .permissionDenied: "Camera access is off. Turn it on in Settings."
-            case .noCamera: "This device has no back camera."
-            case .configurationFailed: "The camera could not be configured."
+            let language = AppLanguage.current
+            return switch self {
+            case .permissionDenied: L10n.string("Camera access is off. Turn it on in Settings.", language)
+            case .noCamera: L10n.string("This device has no back camera.", language)
+            case .configurationFailed: L10n.string("The camera could not be configured.", language)
             }
         }
     }

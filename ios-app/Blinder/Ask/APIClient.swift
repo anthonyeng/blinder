@@ -8,11 +8,12 @@ nonisolated enum APIError: Error, Equatable, LocalizedError {
     case badResponse
 
     var errorDescription: String? {
-        switch self {
-        case .notPaired: "This phone is not paired with a Blinder server."
-        case .invalidServerURL: "The server address is not valid."
-        case let .http(status, detail): "Server error \(status): \(detail)"
-        case .badResponse: "The server sent an unexpected response."
+        let language = AppLanguage.current
+        return switch self {
+        case .notPaired: L10n.string("This phone is not paired with a Blinder server.", language)
+        case .invalidServerURL: L10n.string("The server address is not valid.", language)
+        case let .http(status, detail): L10n.string("Server error \(status): \(detail)", language)
+        case .badResponse: L10n.string("The server sent an unexpected response.", language)
         }
     }
 }

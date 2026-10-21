@@ -30,6 +30,9 @@ nonisolated enum AskEvent: Sendable, Equatable {
     case text(String)
     case audio(Audio)
     case error(code: String, text: String)
+    /// ElevenLabs failed mid-answer: `text` events from this index on (0-based, counting
+    /// `text` events only) come without audio and must be spoken by the phone.
+    case ttsUnavailable(fromTextIndex: Int)
     case done(Done)
     /// A line with a `type` this app version does not know. Ignored, never fatal.
     case unknown(String)
@@ -58,6 +61,8 @@ nonisolated enum AskEvent: Sendable, Equatable {
             return .audio(Audio(seq: wire.seq ?? 0, format: wire.format ?? "", data: bytes))
         case "error":
             return .error(code: wire.code ?? "error", text: wire.text ?? "")
+        case "tts_unavailable":
+            return .ttsUnavailable(fromTextIndex: max(0, wire.fromTextIndex ?? 0))
         case "done":
             return .done(Done(
                 answer: wire.answer ?? "",
@@ -88,6 +93,7 @@ nonisolated enum AskEvent: Sendable, Equatable {
         var answer: String?
         var latencyMs: [String: Double]?
         var safetyHits: Int?
+        var fromTextIndex: Int?
     }
 }
 

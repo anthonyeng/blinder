@@ -25,10 +25,11 @@ enum SpeechInputError: Error, LocalizedError {
     case audioFormatUnavailable
 
     var errorDescription: String? {
-        switch self {
-        case .microphoneDenied: "Microphone access is off. Turn it on in Settings."
-        case .recognizerUnavailable: "Speech recognition is not available for this language."
-        case .audioFormatUnavailable: "The microphone format is not supported."
+        let language = AppLanguage.current
+        return switch self {
+        case .microphoneDenied: L10n.string("Microphone access is off. Turn it on in Settings.", language)
+        case .recognizerUnavailable: L10n.string("Speech recognition is not available for this language.", language)
+        case .audioFormatUnavailable: L10n.string("The microphone format is not supported.", language)
         }
     }
 }

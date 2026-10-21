@@ -230,8 +230,12 @@ nonisolated final class FrameDelegate: NSObject, AVCaptureVideoDataOutputSampleB
     func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
         // The camera was given `pipeline.queue`, which is the actor's executor, so we are
         // already isolated to the actor here; assumeIsolated checks that and runs synchronously.
+        // The sample buffer is used on this one thread, during this call only: nothing else
+        // can touch it concurrently, which the compiler cannot see through the AVFoundation
+        // callback — hence `nonisolated(unsafe)`.
+        nonisolated(unsafe) let frame = sampleBuffer
         pipeline.assumeIsolated { pipeline in
-            pipeline.process(sampleBuffer)
+            pipeline.process(frame)
         }
     }
 }

@@ -80,7 +80,7 @@ targets:
         LSSupportsOpeningDocumentsInPlace: true
         # English values; fr/ar translations live in Resources/InfoPlist.xcstrings
         NSCameraUsageDescription: Blinder uses the camera to see what is in front of you and describe it out loud. Faces are blurred on your phone before anything is sent.
-        NSMicrophoneUsageDescription: Blinder listens to your question when you hold the Ask button.
+        NSMicrophoneUsageDescription: Blinder listens to your question after you press the Ask button.
         NSSpeechRecognitionUsageDescription: Blinder turns your spoken question into text on your phone.
         NSLocalNetworkUsageDescription: Blinder connects to your Blinder server on this Wi-Fi network.
         NSAppTransportSecurity:
@@ -102,7 +102,6 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         TEST_HOST: $(BUILT_PRODUCTS_DIR)/Blinder.app/Blinder
         BUNDLE_LOADER: $(TEST_HOST)
-        SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
 
   BlinderUITests:
     type: bundle.ui-testing

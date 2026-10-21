@@ -33,6 +33,12 @@ nonisolated enum AppLanguage: String, CaseIterable, Codable, Sendable, Identifia
         }
     }
 
+    /// The language chosen in Settings (read straight from UserDefaults, for code that has no
+    /// access to `AppSettings`, such as error messages).
+    static var current: AppLanguage {
+        UserDefaults.standard.string(forKey: "language").flatMap(AppLanguage.init(rawValue:)) ?? fromSystem()
+    }
+
     /// Best match for the phone's preferred languages; English when none of ours is preferred.
     static func fromSystem(_ preferred: [String] = Locale.preferredLanguages) -> AppLanguage {
         for identifier in preferred {

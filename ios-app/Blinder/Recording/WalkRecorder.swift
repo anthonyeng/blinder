@@ -1,5 +1,4 @@
 import AVFoundation
-import Synchronization
 import VideoToolbox
 
 /// Records a walk for the test set (Settings → Test mode).
@@ -12,8 +11,8 @@ import VideoToolbox
 /// tools use to line questions up with frames.
 ///
 /// Thread safety: frames are appended from the frame pipeline, while VideoToolbox delivers
-/// compressed samples on its own thread. All mutable state lives behind one `Mutex`, which is
-/// what makes the `@unchecked Sendable` below true.
+/// compressed samples on its own thread. All mutable state is only touched while holding
+/// `lock`, which is what makes the `@unchecked Sendable` below true.
 nonisolated final class WalkRecorder: @unchecked Sendable {
     struct FrameRecord: Codable, Sendable {
         var pts: Double
@@ -33,20 +32,19 @@ nonisolated final class WalkRecorder: @unchecked Sendable {
         var frames: [FrameRecord]
     }
 
-    private struct State {
-        var session: VTCompressionSession?
-        var writer: AVAssetWriter?
-        var input: AVAssetWriterInput?
-        var sessionStarted = false
-        var records: [FrameRecord] = []
-        var failed = false
-    }
+    // Guarded by `lock`.
+    private let lock = NSLock()
+    private var session: VTCompressionSession?
+    private var writer: AVAssetWriter?
+    private var input: AVAssetWriterInput?
+    private var sessionStarted = false
+    private var records: [FrameRecord] = []
+    private var failed = false
 
     let videoURL: URL
     let width: Int
     let height: Int
     private let startedAt = Date()
-    private let state = Mutex(State())
 
     /// Creates `Documents/Walks/walk-<time>.mov` (visible in the Files app).
     init(width: Int, height: Int, directory: URL = WalkRecorder.walksDirectory) throws {
@@ -56,12 +54,8 @@ nonisolated final class WalkRecorder: @unchecked Sendable {
         let stamp = Date().formatted(.iso8601.year().month().day().dateSeparator(.dash).time(includingFractionalSeconds: false).timeSeparator(.omitted))
         videoURL = directory.appending(path: "walk-\(stamp).mov")
 
-        let writer = try AVAssetWriter(outputURL: videoURL, fileType: .mov)
-        let session = try Self.makeSession(width: width, height: height)
-        state.withLock {
-            $0.writer = writer
-            $0.session = session
-        }
+        writer = try AVAssetWriter(outputURL: videoURL, fileType: .mov)
+        session = try Self.makeSession(width: width, height: height)
     }
 
     static var walksDirectory: URL {
@@ -70,14 +64,14 @@ nonisolated final class WalkRecorder: @unchecked Sendable {
 
     /// Encodes one processed frame. Never blocks on the encoder.
     func append(_ pixelBuffer: CVPixelBuffer, pts: CMTime, scores: FrameScores, facesBlurred: Int) {
-        let session = state.withLock { state -> VTCompressionSession? in
-            guard !state.failed else { return nil }
-            state.records.append(FrameRecord(
+        let session = lock.withLock { () -> VTCompressionSession? in
+            guard !failed else { return nil }
+            records.append(FrameRecord(
                 pts: pts.seconds, wallTime: APITime.string(from: Date()),
                 sharpness: scores.sharpness, brightness: scores.brightness,
                 novelty: scores.novelty, facesBlurred: facesBlurred
             ))
-            return state.session
+            return self.session
         }
         guard let session else { return }
 
@@ -92,14 +86,14 @@ nonisolated final class WalkRecorder: @unchecked Sendable {
 
     /// Flushes the encoder, closes the movie and writes the sidecar JSON.
     func finish() async -> URL? {
-        let session = state.withLock { $0.session }
+        let session = lock.withLock { self.session }
         if let session {
             VTCompressionSessionCompleteFrames(session, untilPresentationTimeStamp: .invalid)
             VTCompressionSessionInvalidate(session)
         }
-        let (writer, input, records) = state.withLock { state in
-            state.session = nil
-            return (state.writer, state.input, state.records)
+        let (writer, input, records) = lock.withLock {
+            self.session = nil
+            return (self.writer, self.input, self.records)
         }
         guard let writer, let input, writer.status == .writing else { return nil }
         input.markAsFinished()
@@ -121,33 +115,33 @@ nonisolated final class WalkRecorder: @unchecked Sendable {
 
     /// Called on VideoToolbox's thread with one compressed HEVC sample.
     private func write(_ sampleBuffer: CMSampleBuffer) {
-        state.withLock { state in
-            guard !state.failed, let writer = state.writer else { return }
-            if state.input == nil {
-                // The first sample tells the writer the exact HEVC format (passthrough input).
-                let input = AVAssetWriterInput(
-                    mediaType: .video, outputSettings: nil,
-                    sourceFormatHint: CMSampleBufferGetFormatDescription(sampleBuffer)
-                )
-                input.expectsMediaDataInRealTime = true
-                guard writer.canAdd(input) else {
-                    state.failed = true
-                    return
-                }
-                writer.add(input)
-                state.input = input
+        lock.lock()
+        defer { lock.unlock() }
+        guard !failed, let writer else { return }
+        if input == nil {
+            // The first sample tells the writer the exact HEVC format (passthrough input).
+            let newInput = AVAssetWriterInput(
+                mediaType: .video, outputSettings: nil,
+                sourceFormatHint: CMSampleBufferGetFormatDescription(sampleBuffer)
+            )
+            newInput.expectsMediaDataInRealTime = true
+            guard writer.canAdd(newInput) else {
+                failed = true
+                return
             }
-            if !state.sessionStarted {
-                guard writer.startWriting() else {
-                    state.failed = true
-                    return
-                }
-                writer.startSession(atSourceTime: CMSampleBufferGetPresentationTimeStamp(sampleBuffer))
-                state.sessionStarted = true
+            writer.add(newInput)
+            input = newInput
+        }
+        if !sessionStarted {
+            guard writer.startWriting() else {
+                failed = true
+                return
             }
-            if let input = state.input, input.isReadyForMoreMediaData {
-                input.append(sampleBuffer)
-            }
+            writer.startSession(atSourceTime: CMSampleBufferGetPresentationTimeStamp(sampleBuffer))
+            sessionStarted = true
+        }
+        if let input, input.isReadyForMoreMediaData {
+            input.append(sampleBuffer)
         }
     }
 

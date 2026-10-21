@@ -1,0 +1,159 @@
+import CoreImage
+import XCTest
+@testable import Blinder
+
+/// PCM decoding of the server's `audio` events.
+final class PCM16DecoderTests: XCTestCase {
+    func testDecodesLittleEndianSamples() {
+        var decoder = PCM16Decoder()
+        // 0, +max, -max-1, 0x0100 (= 256)
+        let bytes = Data([0x00, 0x00, 0xFF, 0x7F, 0x00, 0x80, 0x00, 0x01])
+        let samples = decoder.samples(from: bytes)
+        XCTAssertEqual(samples.count, 4)
+        XCTAssertEqual(samples[0], 0)
+        XCTAssertEqual(samples[1], 1, accuracy: 1e-6)
+        XCTAssertEqual(samples[2], -32768.0 / 32767.0, accuracy: 1e-6)
+        XCTAssertEqual(samples[3], 256.0 / 32767.0, accuracy: 1e-6)
+    }
+
+    func testOddByteIsCarriedToTheNextChunk() {
+        var decoder = PCM16Decoder()
+        XCTAssertEqual(decoder.samples(from: Data([0xFF, 0x7F, 0xFF])).count, 1)
+        let next = decoder.samples(from: Data([0x7F]))
+        XCTAssertEqual(next.count, 1)
+        XCTAssertEqual(next[0], 1, accuracy: 1e-6, "0xFF + 0x7F reassembled across chunks")
+    }
+
+    func testSampleRateMatchesTheContract() {
+        XCTAssertEqual(PCM16Decoder.sampleRate, 22_050) // pcm_s16le_22050_mono
+    }
+}
+
+/// Phase 6 bonus: when a door earns a spoken warning.
+final class DoorAlertPolicyTests: XCTestCase {
+    private let closeCentredDoor = DoorAlertPolicy.Detection(confidence: 0.8, box: CGRect(x: 0.3, y: 0.1, width: 0.4, height: 0.8))
+
+    func testNeedsFourFramesInARow() {
+        var policy = DoorAlertPolicy()
+        XCTAssertNil(policy.update(detections: [closeCentredDoor], at: 0.0))
+        XCTAssertNil(policy.update(detections: [closeCentredDoor], at: 0.2))
+        XCTAssertNil(policy.update(detections: [closeCentredDoor], at: 0.4))
+        XCTAssertEqual(policy.update(detections: [closeCentredDoor], at: 0.6), closeCentredDoor)
+    }
+
+    func testAMissedFrameResetsTheStreak() {
+        var policy = DoorAlertPolicy()
+        _ = policy.update(detections: [closeCentredDoor], at: 0.0)
+        _ = policy.update(detections: [closeCentredDoor], at: 0.2)
+        _ = policy.update(detections: [closeCentredDoor], at: 0.4)
+        XCTAssertNil(policy.update(detections: [], at: 0.6))
+        XCTAssertEqual(policy.streak, 0)
+        XCTAssertNil(policy.update(detections: [closeCentredDoor], at: 0.8))
+    }
+
+    func testCooldownStopsRepeats() {
+        var policy = DoorAlertPolicy()
+        var alerts = 0
+        // The same door in view for 25 s at 5 checks per second.
+        for step in 0..<125 where policy.update(detections: [closeCentredDoor], at: Double(step) * 0.2) != nil {
+            alerts += 1
+        }
+        XCTAssertEqual(alerts, 3) // at ~0.6 s, ~10.6 s and ~20.6 s
+    }
+
+    func testFarOffCentreOrUnsureDoorsAreIgnored() {
+        let policy = DoorAlertPolicy()
+        let far = DoorAlertPolicy.Detection(confidence: 0.9, box: CGRect(x: 0.45, y: 0.4, width: 0.1, height: 0.2))
+        let left = DoorAlertPolicy.Detection(confidence: 0.9, box: CGRect(x: 0.0, y: 0.1, width: 0.3, height: 0.8))
+        let unsure = DoorAlertPolicy.Detection(confidence: 0.3, box: closeCentredDoor.box)
+        XCTAssertFalse(policy.qualifies(far))
+        XCTAssertFalse(policy.qualifies(left))
+        XCTAssertFalse(policy.qualifies(unsure))
+        XCTAssertTrue(policy.qualifies(closeCentredDoor))
+    }
+
+    func testVisionBoxesAreFlippedToTopLeft() {
+        let vision = CGRect(x: 0.2, y: 0.1, width: 0.3, height: 0.4) // origin bottom-left
+        XCTAssertEqual(DoorDetector.topLeft(vision), CGRect(x: 0.2, y: 0.5, width: 0.3, height: 0.4))
+    }
+}
+
+/// Rule 4 helpers that do not need a real face.
+final class FaceBlurrerTests: XCTestCase {
+    func testPaddingGrowsTheBoxAndStaysInsideTheImage() {
+        let rect = FaceBlurrer.padded(CGRect(x: 0.4, y: 0.4, width: 0.2, height: 0.2), by: 0.5,
+                                      imageWidth: 100, imageHeight: 100)
+        XCTAssertEqual(rect, CGRect(x: 30, y: 30, width: 40, height: 40))
+        let corner = FaceBlurrer.padded(CGRect(x: 0, y: 0, width: 0.2, height: 0.2), by: 0.5,
+                                        imageWidth: 100, imageHeight: 100)
+        XCTAssertEqual(corner, CGRect(x: 0, y: 0, width: 30, height: 30))
+    }
+
+    func testBlurChangesOnlyTheFaceRegion() throws {
+        // Left half black, right half white; a "face" over the boundary gets blurred.
+        let extent = CGRect(x: 0, y: 0, width: 200, height: 100)
+        let black = CIImage(color: .black).cropped(to: CGRect(x: 0, y: 0, width: 100, height: 100))
+        let white = CIImage(color: .white).cropped(to: CGRect(x: 100, y: 0, width: 100, height: 100))
+        let image = white.composited(over: black).cropped(to: extent)
+        let face = CGRect(x: 80, y: 30, width: 40, height: 40)
+        let output = FaceBlurrer().blur([face], in: image)
+        XCTAssertEqual(output.extent, extent)
+
+        let context = CIContext()
+        func pixel(_ point: CGPoint, in picture: CIImage) -> UInt8 {
+            var rgba = [UInt8](repeating: 0, count: 4)
+            context.render(picture, toBitmap: &rgba, rowBytes: 4,
+                           bounds: CGRect(origin: point, size: CGSize(width: 1, height: 1)),
+                           format: .RGBA8, colorSpace: CGColorSpace(name: CGColorSpace.sRGB))
+            return rgba[0]
+        }
+        // Inside the face, the hard black/white edge is gone: a grey-ish mix.
+        let inside = pixel(CGPoint(x: 99, y: 50), in: output)
+        XCTAssertGreaterThan(inside, 20)
+        XCTAssertLessThan(inside, 235)
+        // Far from the face, nothing changed.
+        XCTAssertEqual(pixel(CGPoint(x: 10, y: 50), in: output), 0)
+        XCTAssertEqual(pixel(CGPoint(x: 190, y: 50), in: output), 255)
+    }
+
+    func testNoFacesMeansTheSameImage() {
+        let image = CIImage(color: .red).cropped(to: CGRect(x: 0, y: 0, width: 10, height: 10))
+        XCTAssertTrue(FaceBlurrer().blur([], in: image) === image)
+    }
+}
+
+/// The once-per-second `stats` packet.
+final class StreamStatsCollectorTests: XCTestCase {
+    func testOneSecondWindow() throws {
+        var stats = StreamStatsCollector()
+        for frame in 0..<30 {
+            let time = Double(frame) / 30
+            stats.cameraFrame(at: time)
+            if frame.isMultiple(of: 3) {
+                stats.sent(FrameScores(sharpness: 100, brightness: 0.5, novelty: 0.1), faces: 1, enhanced: frame == 0)
+            } else if frame.isMultiple(of: 2) {
+                stats.dropped(.blurry)
+            } else {
+                stats.dropped(.repeated)
+            }
+        }
+        XCTAssertNil(stats.snapshotIfDue(at: 0.99, thermal: "nominal"))
+        stats.cameraFrame(at: 1.0)
+        let packet = try XCTUnwrap(stats.snapshotIfDue(at: 1.0, thermal: "fair"))
+        XCTAssertEqual(packet.cameraFps, 31)
+        XCTAssertEqual(packet.sentFps, 10)
+        XCTAssertEqual(packet.facesBlurred, 10)
+        XCTAssertEqual(packet.enhanced, 1)
+        XCTAssertEqual(packet.droppedBlurry + packet.droppedRepeat, 20)
+        XCTAssertEqual(packet.avgSharpness, 100)
+        XCTAssertEqual(packet.thermal, "fair")
+    }
+
+    func testPacketUsesTheContractFieldNames() throws {
+        let packet = StreamStatsPacket(t: 1, cameraFps: 30, sentFps: 9.5, droppedBlurry: 1, droppedRepeat: 2,
+                                       facesBlurred: 0, avgSharpness: 1, avgBrightness: 0.5, enhanced: 0, thermal: "nominal")
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder.api.encode(packet)) as? [String: Any])
+        XCTAssertEqual(Set(json.keys), ["t", "camera_fps", "sent_fps", "dropped_blurry", "dropped_repeat",
+                                        "faces_blurred", "avg_sharpness", "avg_brightness", "enhanced", "thermal"])
+    }
+}

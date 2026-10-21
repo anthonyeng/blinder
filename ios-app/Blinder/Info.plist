@@ -49,7 +49,7 @@
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Blinder connects to your Blinder server on this Wi-Fi network.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Blinder listens to your question when you hold the Ask button.</string>
+	<string>Blinder listens to your question after you press the Ask button.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Blinder turns your spoken question into text on your phone.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
