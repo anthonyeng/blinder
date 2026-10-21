@@ -51,3 +51,17 @@ def serve_metrics(port: int) -> None:
     """Expose /metrics on its own port (worker processes have no HTTP server)."""
     if port > 0:
         start_http_server(port)
+
+
+def _start_at_zero() -> None:
+    """Create the label sets up front, so dashboards show an explicit 0 instead of "No data"
+    (e.g. "'safe' filter hits: 0" is the claim we want to be able to point at)."""
+    for language in ("en", "fr", "ar"):
+        SAFETY_FILTER_HITS.labels(language=language)
+        for outcome in ("answered", "not_sure", "error"):
+            ASK_TOTAL.labels(language=language, outcome=outcome)
+    for reason in ("dark", "blurry", "repeat"):
+        FRAMES_REJECTED.labels(reason=reason)
+
+
+_start_at_zero()

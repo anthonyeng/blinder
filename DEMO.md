@@ -39,6 +39,7 @@ Roles: **Presenter** speaks, **Walker** holds the iPhone (screen curtain on, Voi
 | Live video black but questions work | WebRTC UDP blocked on the room network → LiveKit falls back to TCP 7881 automatically; if not, switch to **lite mode** (below) |
 | Docker / Kafka / a worker is down | **Lite mode**: `make down && make lite` — one process, no Kafka, no LiveKit, CPU models, Claude only. The phone switches to uploading 1 frame/s over HTTP (`/api/config` says `stream: http`) and speaks with its own voice. |
 | Claude or ElevenLabs unreachable | The phone says the apology ("Sorry, I can't answer right now…"); show the error row on *Questions*; continue with lite mode or the recorded backup video. |
+| The phone is broken / not allowed in the room | `make simulate-phone` publishes a recorded walk into LiveKit as the phone; ask the questions from the dashboard's "ask a test question" box. |
 | No network at all | Play the backup screen recording of the full walk (record it during the rehearsal: Control Center → Screen Recording on the phone + QuickTime of the dashboard). |
 | Phone battery / heat | The app lowers its frame rate when the phone is hot (`thermal` in the stats); keep a charged second iPhone already paired. |
 

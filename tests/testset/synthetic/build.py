@@ -142,6 +142,15 @@ NOUNS = {  # how to name an object inside a question (with its article)
 }
 # objects that only appear in "never seen" questions: photos containing them are never used
 NEVER_SHOWN = {"Elephant", "Piano", "Horse", "Boat"}
+
+
+class _PlainDumper(yaml.SafeDumper):
+    """Write repeated lists out in full (no &id001 anchors): people edit these files by hand."""
+
+    def ignore_aliases(self, data: object) -> bool:
+        return True
+
+
 UNSEEN_SIGN_SUBJECT = {"en": "hospital", "fr": "hôpital", "ar": "المستشفى"}
 
 
@@ -461,7 +470,12 @@ def build_walk(index: int, language: str, photos: dict[str, list[Photo]], rng: r
         )
     )
     (folder / "questions.yaml").write_text(
-        yaml.safe_dump({"walk": walk_id, "questions": questions}, allow_unicode=True, sort_keys=False)
+        yaml.dump(
+            {"walk": walk_id, "questions": questions},
+            Dumper=_PlainDumper,
+            allow_unicode=True,
+            sort_keys=False,
+        )
     )
     print(f"  {walk_id}: {len(frames)} frames, {len(questions)} questions")
 

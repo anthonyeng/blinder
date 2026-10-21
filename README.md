@@ -93,6 +93,15 @@ Then build the app (`cd ios-app && xcodegen generate && open Blinder.xcodeproj`,
 `Config/Local.xcconfig`, run on an iPhone on the same Wi-Fi) and scan the pairing QR code.
 Details: [`ios-app/README.md`](ios-app/README.md), [`dashboard/README.md`](dashboard/README.md).
 
+**No iPhone at hand?** `make simulate-phone` publishes one of the test-set walks into LiveKit as a
+WebRTC video track, exactly like the app does, so the whole server pipeline (ingest, workers,
+search, dashboard) can be watched and questioned.
+
+**Docker memory:** everything in containers (`make up`) needs about 8–10 GB for Docker (two copies
+of SigLIP 2, YOLO, Redpanda, Grafana…). With Colima: `colima stop && colima start --cpu 6 --memory 10`
+(this restarts any other containers you run in Colima). `make dev` needs only ~2 GB for Docker: the
+Python services run natively and use the Mac's GPU.
+
 | Service | URL |
 |---|---|
 | Dashboard | http://localhost:3000 |
@@ -196,8 +205,13 @@ Everything is an environment variable; see [`.env.example`](.env.example). The o
   clock) until the team's recorded walks are added; re-run `make eval && make report` then.
 - **The "safe" rule is absolute**: a sign that literally says "Safe Exit" is not read out (the sentence is
   dropped). Arabic words sharing the root أمن (e.g. "الأمن العام") are also filtered.
-- **Door warnings are a hint, not a guarantee**: the Open Images door data is small (≈ 700 images) and
-  mostly doors seen from far away.
+- **Door warnings are a hint, not a guarantee**: the fine-tuned YOLO26n reaches precision 0.63 /
+  recall 0.43 (mAP50 0.50) on 244 held-out Open Images photos — it misses more than half of the doors
+  ([`models/door-yolo/README.md`](models/door-yolo/README.md)). It also "sees" doors in blank walls,
+  so the phone ignores flat frames (sharpness < 40) and boxes that fill the whole view; a hard-negative
+  fine-tuning round targets the same weakness in the model itself.
+- **OCR is the slowest worker** on a Mac CPU: median 0.4 s per kept frame, p95 1.7 s on text-heavy
+  frames, so a long run of busy signs queues up briefly (visible as "lag" on the dashboard).
 - **Rate limits are per process** (in memory) — fine for one server, not for a fleet.
 - **Time** is the server's clock: the phone's capture time is not carried in the WebRTC stream; the
   ~0.1–0.3 s transport delay is ignored.

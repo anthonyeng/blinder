@@ -12,7 +12,7 @@ ifeq ($(UNAME_S)-$(UNAME_M),Darwin-arm64)
 endif
 
 .PHONY: help env infra up down lite dev dev-stop ocr-native ocr-stop logs ps migrate \
-        test test-server test-dashboard test-ios lint fmt models ios testset eval report clean-data
+        test test-server test-dashboard test-ios lint fmt models ios simulate-phone testset eval report clean-data
 
 # On the Mac one virtualenv holds everything (vision + PaddleOCR); Linux ARM has no Paddle wheel.
 ifeq ($(UNAME_S),Darwin)
@@ -108,6 +108,9 @@ models: ## Download model weights (SigLIP 2, YOLO, PaddleOCR) once, then copy th
 
 ios: ## Generate the Xcode project (XcodeGen) and build for the simulator
 	cd ios-app && xcodegen generate && ./scripts/build.sh
+
+simulate-phone: ## No iPhone? Publish a test-set walk into LiveKit as the phone (WALK=proxy-00-en)
+	./scripts/simulate-phone.sh $(or $(WALK),proxy-00-en)
 
 testset: ## Build the synthetic proxy walks (until the recorded walks exist)
 	cd server && uv run $(UV_EXTRAS) python ../tests/testset/synthetic/build.py
