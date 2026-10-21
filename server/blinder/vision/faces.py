@@ -38,22 +38,27 @@ class FaceBlurrer:
         return boxes
 
     def blur(self, bgr: Image) -> tuple[Image, int]:
-        """Return a copy with every detected face pixelated + blurred, and how many there were."""
+        """Return a copy with every detected face hidden, and how many there were.
+
+        Each face (plus 30% around it, for hair/ears/chin) is averaged down to 6x6 blocks and
+        then blurred with a kernel half the region's size: no eyes, mouth or outline survive,
+        and the face detector itself can no longer find a face there (tested in test_models.py).
+        """
         boxes = self.detect(bgr)
         if not boxes:
             return bgr, 0
         out = bgr.copy()
         h, w = out.shape[:2]
         for x, y, bw, bh in boxes:
-            # grow the box by 25% so hair/ears/chin are covered too
-            pad_x, pad_y = int(bw * 0.25), int(bh * 0.25)
+            pad_x, pad_y = int(bw * 0.3), int(bh * 0.3)
             x1, y1 = max(0, x - pad_x), max(0, y - pad_y)
             x2, y2 = min(w, x + bw + pad_x), min(h, y + bh + pad_y)
             if x2 <= x1 or y2 <= y1:
                 continue
             region = out[y1:y2, x1:x2]
-            tiny = cv2.resize(region, (8, 8), interpolation=cv2.INTER_LINEAR)
-            pixelated = cv2.resize(tiny, (x2 - x1, y2 - y1), interpolation=cv2.INTER_NEAREST)
-            k = max(3, ((x2 - x1) // 4) | 1)  # odd kernel size
-            out[y1:y2, x1:x2] = cv2.GaussianBlur(pixelated, (k, k), 0)
+            # INTER_AREA averages every pixel (INTER_LINEAR would sample a few and keep features)
+            tiny = cv2.resize(region, (6, 6), interpolation=cv2.INTER_AREA)
+            blocks = cv2.resize(tiny, (x2 - x1, y2 - y1), interpolation=cv2.INTER_NEAREST)
+            k = max(3, (min(x2 - x1, y2 - y1) // 2) | 1)  # odd kernel, half the region
+            out[y1:y2, x1:x2] = cv2.GaussianBlur(blocks, (k, k), 0)
         return out, len(boxes)
