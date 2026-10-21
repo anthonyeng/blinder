@@ -89,7 +89,11 @@ def answer_is_correct(expect: dict[str, Any], answer: str, said_not_sure: bool) 
 
 def git_commit() -> str:
     result = subprocess.run(
-        ["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=REPO, check=False
+        ["git", "rev-parse", "--short", "HEAD"],  # noqa: S607 - only records the commit hash in run.json
+        capture_output=True,
+        text=True,
+        cwd=REPO,
+        check=False,
     )
     return result.stdout.strip()
 
