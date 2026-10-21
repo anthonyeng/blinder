@@ -10,6 +10,8 @@ import UIKit
 final class AskCoordinator {
     enum Phase: Equatable {
         case idle
+        /// Getting the microphone and the recognizer ready (and saying "Listening.").
+        case preparing
         case listening
         case thinking
         case speaking
@@ -35,6 +37,12 @@ final class AskCoordinator {
     @ObservationIgnored private let sessionID: String
     @ObservationIgnored private let player = PCMStreamPlayer()
     @ObservationIgnored private var input: (any SpeechInput)?
+    /// The listen-or-ask task started by the button, so a new question can cancel it.
+    @ObservationIgnored private var activeTask: Task<Void, Never>?
+    /// The answer being spoken, so a new question can silence it.
+    @ObservationIgnored private var activePlayback: AnswerPlayback?
+    /// The user let go while listening was still starting up: stop as soon as it has started.
+    @ObservationIgnored private var stopRequested = false
 
     init(settings: AppSettings, phrases: Phrases, voice: LocalVoice, feedback: WarningFeedback, sessionID: String) {
         self.settings = settings
@@ -51,19 +59,49 @@ final class AskCoordinator {
     /// Tap: start listening, or stop listening and ask. Also bound to the VoiceOver magic tap.
     func toggle() {
         switch phase {
-        case .listening:
-            Task { await finishListeningAndAsk() }
-        case .thinking, .speaking:
-            stopSpeaking()
-            Task { await startListening() }
-        case .idle, .failed:
-            Task { await startListening() }
+        case .preparing, .listening:
+            endListening()
+        case .idle, .failed, .thinking, .speaking:
+            beginListening()
         }
     }
 
-    func startListening() async {
-        guard phase != .listening else { return }
-        stopSpeaking()
+    /// Starts a new question, interrupting whatever Blinder was saying or waiting for.
+    func beginListening() {
+        interrupt()
+        stopRequested = false
+        activeTask = Task { await listen() }
+    }
+
+    /// Ends the question and sends it. During start-up (a very quick tap or press) it ends
+    /// as soon as listening has really started.
+    func endListening() {
+        switch phase {
+        case .listening:
+            activeTask = Task { await finishListeningAndAsk() }
+        case .preparing:
+            stopRequested = true
+        default:
+            break
+        }
+    }
+
+    /// Stops everything at once: the microphone, the answer stream, server audio and the
+    /// phone's voice. Late events from the old answer are ignored.
+    func interrupt() {
+        activeTask?.cancel()
+        activeTask = nil
+        activePlayback?.cancel()
+        activePlayback = nil
+        input?.cancel()
+        input = nil
+        player.stop()
+        voice.stop()
+        phase = .idle
+    }
+
+    private func listen() async {
+        phase = .preparing
         heard = ""
         feedback.listening()
         // With VoiceOver on, announce instead of speaking, so the two voices don't overlap.
@@ -73,24 +111,36 @@ final class AskCoordinator {
         } else {
             await voice.speak(listening, language: language)
         }
+        guard !Task.isCancelled else { return }
 
         let input = await SpeechInputFactory.make(language: language, api: apiProvider)
+        guard !Task.isCancelled else { return }
         self.input = input
         speechEngine = input.engineName
-        phase = .listening
         do {
             try await input.start { [weak self] partial in
                 self?.heard = partial
             }
         } catch {
             fail(with: error)
+            return
+        }
+        guard !Task.isCancelled else {
+            input.cancel()
+            return
+        }
+        phase = .listening
+        if stopRequested {
+            stopRequested = false
+            await finishListeningAndAsk()
         }
     }
 
-    func finishListeningAndAsk() async {
+    private func finishListeningAndAsk() async {
         guard phase == .listening, let input else { return }
         let speechEnded = ContinuousClock.now
         phase = .thinking
+        self.input = nil
         let question: String
         do {
             question = try await input.finish()
@@ -98,7 +148,7 @@ final class AskCoordinator {
             fail(with: error)
             return
         }
-        self.input = nil
+        guard !Task.isCancelled else { return }
         heard = question
         guard !question.isEmpty else {
             phase = .idle
@@ -107,12 +157,6 @@ final class AskCoordinator {
         }
         let sttTime = ContinuousClock.now - speechEnded
         _ = await ask(question, speakAloud: true, speechEnded: speechEnded, sttTime: sttTime)
-    }
-
-    func cancelListening() {
-        input?.cancel()
-        input = nil
-        phase = .idle
     }
 
     // MARK: - Asking
@@ -136,6 +180,10 @@ final class AskCoordinator {
         saidNotSure = false
 
         let run = AnswerPlayback(language: language, speakAloud: speakAloud, audio: player, voice: voice, phrases: phrases)
+        activePlayback = run
+        defer {
+            if activePlayback === run { activePlayback = nil }
+        }
         let requestStarted = ContinuousClock.now
         let request = AskRequest(question: question, language: language.rawValue, sessionId: sessionID, audio: speakAloud)
         do {
@@ -144,16 +192,19 @@ final class AskCoordinator {
             }
         } catch {
             Log.network.error("Ask failed: \(error.localizedDescription, privacy: .public)")
-            if run.sentences.isEmpty {
+            if run.sentences.isEmpty, !run.isCancelled {
                 let text = phrases.text(.error, language)
                 answer = text
                 run.receivedText(text, isTextEvent: false, forceLocal: true)
             }
         }
+        // A new question interrupted this one: say nothing more, leave the phase alone.
+        guard !Task.isCancelled, !run.isCancelled else { return answer }
 
         if speakAloud {
             phase = .speaking
             await run.finish()
+            guard !run.isCancelled else { return answer }
         }
         phase = .idle
         answer = Self.filteredForDisplay(answer, phrases: phrases, language: language)
@@ -169,13 +220,8 @@ final class AskCoordinator {
         return answer
     }
 
-    func stopSpeaking() {
-        player.stop()
-        voice.stop()
-        if phase == .speaking { phase = .idle }
-    }
-
     private func handle(_ event: AskEvent, run: AnswerPlayback) {
+        guard !run.isCancelled else { return }
         switch event {
         case let .meta(meta):
             run.questionID = meta.questionId

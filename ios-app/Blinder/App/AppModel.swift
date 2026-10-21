@@ -73,7 +73,7 @@ final class AppModel {
     }
 
     func stopSession() async {
-        ask.cancelListening()
+        ask.interrupt()
         await stream.stop()
     }
 
@@ -118,7 +118,7 @@ final class AppModel {
         Task { await stream.setRecording(settings.recordWalks) }
     }
 
-    /// Door warnings or language changed: restart the stream so the pipeline picks it up.
+    /// Door warnings switched on or off: restart the stream so the pipeline picks it up.
     func restartStream() {
         Task {
             await stream.stop()

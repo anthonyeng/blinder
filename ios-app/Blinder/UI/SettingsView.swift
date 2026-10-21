@@ -18,7 +18,6 @@ struct SettingsView: View {
                     }
                     .pickerStyle(.inline)
                     .labelsHidden()
-                    .onChange(of: settings.language) { model.restartStream() }
                 }
 
                 Section {

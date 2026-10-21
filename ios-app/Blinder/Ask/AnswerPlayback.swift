@@ -49,6 +49,8 @@ final class AnswerPlayback {
     private(set) var gotServerAudio = false
     /// True once the phone's voice is responsible for the rest of the answer.
     private(set) var localVoice = false
+    /// A newer question interrupted this answer: everything is ignored from now on.
+    private(set) var isCancelled = false
 
     private var fallbackTimer: Task<Void, Never>?
     /// Mid-answer handover: waits for received audio to finish before the phone speaks.
@@ -76,6 +78,7 @@ final class AnswerPlayback {
     /// A sentence arrived. `isTextEvent` is false for error apologies, which are not counted
     /// by `from_text_index`.
     func receivedText(_ text: String, isTextEvent: Bool = true, forceLocal: Bool = false) {
+        guard !isCancelled else { return }
         sentences.append(text)
         if isTextEvent { textEvents.append(text) }
         guard speakAloud else { return }
@@ -96,7 +99,7 @@ final class AnswerPlayback {
     }
 
     func receivedAudio(_ pcm: Data) {
-        guard speakAloud, !localVoice else { return }
+        guard speakAloud, !localVoice, !isCancelled else { return }
         gotServerAudio = true
         fallbackTimer?.cancel()
         audio.enqueue(pcm)
@@ -108,7 +111,7 @@ final class AnswerPlayback {
     /// `meta.tts == false`, the fallback timer fired, or the stream failed: the phone speaks
     /// every sentence and any server audio is stopped.
     func useLocalVoiceForEverything() {
-        guard speakAloud, !localVoice else { return }
+        guard speakAloud, !localVoice, !isCancelled else { return }
         localVoice = true
         fallbackTimer?.cancel()
         audio.stop()
@@ -119,7 +122,7 @@ final class AnswerPlayback {
     /// `tts_unavailable`: keep the audio already received, then speak `text` events from
     /// `index` on with the phone's voice.
     func ttsUnavailable(fromTextIndex index: Int) {
-        guard speakAloud, !localVoice else { return }
+        guard speakAloud, !localVoice, !isCancelled else { return }
         localVoice = true
         fallbackTimer?.cancel()
         let start = min(max(index, 0), textEvents.count)
@@ -127,10 +130,19 @@ final class AnswerPlayback {
         holdLocalSpeech = true
         handoff = Task { [weak self, audio] in
             await audio.waitUntilDrained()
-            guard let self else { return }
+            guard let self, !self.isCancelled else { return }
             self.holdLocalSpeech = false
             self.startLocalSpeaker()
         }
+    }
+
+    /// Silences this answer for good (the caller also stops the shared player and voice).
+    func cancel() {
+        isCancelled = true
+        fallbackTimer?.cancel()
+        handoff?.cancel()
+        localSpeaker?.cancel()
+        localQueue.removeAll()
     }
 
     // MARK: - End of the answer
@@ -138,7 +150,7 @@ final class AnswerPlayback {
     /// Waits until everything has been spoken.
     func finish() async {
         fallbackTimer?.cancel()
-        guard speakAloud else { return }
+        guard speakAloud, !isCancelled else { return }
         if !localVoice, !gotServerAudio, !sentences.isEmpty {
             useLocalVoiceForEverything() // the stream ended without any audio
         }
@@ -148,9 +160,9 @@ final class AnswerPlayback {
             repeat {
                 startLocalSpeaker()
                 await localSpeaker?.value
-            } while !localQueue.isEmpty
+            } while !localQueue.isEmpty && !isCancelled
             // Every sentence was blocked and no audio was heard: say "not sure", not nothing.
-            if !spokeSomething, !gotServerAudio, !sentences.isEmpty {
+            if !spokeSomething, !gotServerAudio, !sentences.isEmpty, !isCancelled {
                 await voice.speakSentence(phrases.text(.notSure, language), language: language)
             }
         } else {
@@ -159,9 +171,9 @@ final class AnswerPlayback {
     }
 
     private func startLocalSpeaker() {
-        guard localSpeaker == nil, !holdLocalSpeech, !localQueue.isEmpty else { return }
+        guard localSpeaker == nil, !holdLocalSpeech, !isCancelled, !localQueue.isEmpty else { return }
         localSpeaker = Task { [weak self] in
-            while let self, !self.localQueue.isEmpty {
+            while let self, !self.isCancelled, !self.localQueue.isEmpty {
                 let sentence = self.localQueue.removeFirst()
                 // The phone re-checks every server sentence before speaking it (rule 1).
                 let checked: String?

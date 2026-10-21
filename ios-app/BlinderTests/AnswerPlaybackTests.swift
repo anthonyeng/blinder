@@ -99,6 +99,40 @@ final class AnswerPlaybackTests: XCTestCase {
         XCTAssertEqual(voice.spoken, [Phrases.bundled.text(.notSure, .english)])
     }
 
+    /// A new question interrupts the old answer: nothing it receives afterwards is played.
+    @MainActor
+    func testCancelledAnswerIgnoresLateEvents() async {
+        let test = makePlayback()
+        let (playback, audio, voice) = (test.playback, test.audio, test.voice)
+        playback.receivedText("A door is ahead.")
+        playback.cancel()
+        playback.receivedAudio(Data([1, 2]))
+        playback.receivedText("It is open.")
+        playback.ttsUnavailable(fromTextIndex: 0)
+        playback.useLocalVoiceForEverything()
+        await playback.finish()
+        XCTAssertTrue(playback.isCancelled)
+        XCTAssertEqual(audio.chunks, [])
+        XCTAssertEqual(voice.spoken, [])
+        XCTAssertEqual(playback.sentences, ["A door is ahead."])
+    }
+
+    /// Cancelling during the mid-answer handover keeps the phone silent after the audio ends.
+    @MainActor
+    func testCancelDuringHandoverStaysSilent() async {
+        let test = makePlayback()
+        let (playback, audio, voice) = (test.playback, test.audio, test.voice)
+        playback.receivedText("One.")
+        playback.receivedAudio(Data([0, 1]))
+        playback.receivedText("Two.")
+        playback.ttsUnavailable(fromTextIndex: 1)
+        playback.cancel()
+        audio.drain()
+        try? await Task.sleep(for: .milliseconds(30))
+        await playback.finish()
+        XCTAssertEqual(voice.spoken, [])
+    }
+
     @MainActor
     func testSilentModeForSiriSpeaksNothing() async {
         let audio = FakeAudio()

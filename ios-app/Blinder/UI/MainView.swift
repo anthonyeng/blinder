@@ -52,7 +52,7 @@ struct AskButton: View {
         VStack(spacing: 20) {
             Image(systemName: symbol)
                 .font(.system(size: 96, weight: .bold))
-                .symbolEffect(.pulse, isActive: phase == .listening || phase == .thinking)
+                .symbolEffect(.pulse, isActive: [.preparing, .listening, .thinking].contains(phase))
                 .accessibilityHidden(true)
             Text(title)
                 .font(.largeTitle.bold())
@@ -90,7 +90,9 @@ struct AskButton: View {
                     try? await Task.sleep(for: .milliseconds(350))
                     guard !Task.isCancelled else { return }
                     holding = true
-                    await model.ask.startListening()
+                    if model.ask.phase != .listening, model.ask.phase != .preparing {
+                        model.ask.beginListening()
+                    }
                 }
             }
             .onEnded { _ in
@@ -99,7 +101,7 @@ struct AskButton: View {
                 pressStarted = nil
                 if holding {
                     holding = false
-                    Task { await model.ask.finishListeningAndAsk() }
+                    model.ask.endListening()
                 } else {
                     model.ask.toggle()
                 }
@@ -109,7 +111,7 @@ struct AskButton: View {
     private var symbol: String {
         switch phase {
         case .idle, .failed: "mic.fill"
-        case .listening: "waveform"
+        case .preparing, .listening: "waveform"
         case .thinking: "ellipsis"
         case .speaking: "speaker.wave.3.fill"
         }
@@ -118,7 +120,7 @@ struct AskButton: View {
     private var title: LocalizedStringKey {
         switch phase {
         case .idle: "Ask"
-        case .listening: "Listening"
+        case .preparing, .listening: "Listening"
         case .thinking: "Thinking"
         case .speaking: "Speaking"
         case .failed: "Try again"
@@ -128,7 +130,7 @@ struct AskButton: View {
     private var subtitle: LocalizedStringKey {
         switch phase {
         case .idle, .failed: "Tap, then ask your question. Or hold while you speak."
-        case .listening: "Tap when you are done."
+        case .preparing, .listening: "Tap when you are done."
         case .thinking: "Looking at what the camera saw."
         case .speaking: "Tap to ask something else."
         }
@@ -136,7 +138,7 @@ struct AskButton: View {
 
     private var background: Color {
         switch phase {
-        case .listening: .orange
+        case .preparing, .listening: .orange
         case .failed: .red
         default: .accentColor
         }
