@@ -38,6 +38,7 @@ dependencies = [
 # YOLO objects (Ultralytics) and SigLIP 2 embeddings (transformers + torch)
 vision = [
   "torch>=2.8",
+  "torchvision>=0.23",  # listed so the CPU-index rule below also applies to it
   "transformers>=4.56",
   "sentencepiece>=0.2",
   "ultralytics>=8.3",
@@ -73,6 +74,18 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["blinder"]
+
+# Linux ARM (our Docker image on Apple silicon) has no GPU: take PyTorch's CPU-only wheels
+# instead of the PyPI ones, which bundle ~3 GB of CUDA libraries for Grace Hopper servers.
+# x86-64 Linux keeps the CUDA wheels from PyPI (the NVIDIA/TensorRT profile needs them).
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux' and platform_machine == 'aarch64'" }]
+torchvision = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux' and platform_machine == 'aarch64'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [tool.uv]
 # One OpenCV for everyone: drop opencv-python (pulled in by Ultralytics) in favour of

@@ -1,4 +1,3 @@
-# syntax=docker/dockerfile:1.7
 # Blinder server image (API, ingest, workers, cleanup — one image, different commands).
 # Build context: the REPOSITORY ROOT (it also needs shared/ and the door model export).
 #   EXTRAS="--extra vision"               default (arm64 or amd64): OpenCV, YOLO, SigLIP 2
@@ -21,13 +20,15 @@ WORKDIR /app/server
 
 # 1. dependencies only (cached layer while the code changes)
 COPY server/pyproject.toml server/uv.lock server/README.md ./
-RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --no-dev --no-install-project ${EXTRAS}
+# (plain RUN, no BuildKit cache mounts: works with the legacy builder too; the cache is removed
+#  in the same layer so it never bloats the image)
+RUN uv sync --frozen --no-dev --no-install-project ${EXTRAS} && rm -rf /root/.cache/uv
 
 # 2. the code + shared phrases/word lists + the fine-tuned door model
 COPY server/ ./
 COPY shared/ /app/shared/
 COPY models/door-yolo/export/ /app/models/door-yolo/export/
-RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --no-dev ${EXTRAS}
+RUN uv sync --frozen --no-dev ${EXTRAS} && rm -rf /root/.cache/uv
 
 ENV PATH="/app/server/.venv/bin:${PATH}" \
     BLINDER_MODELS_DIR=/models \
