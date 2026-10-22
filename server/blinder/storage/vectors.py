@@ -4,18 +4,28 @@ Collection "frames": one point per kept frame. Point id = frame id, vector = Sig
 image embedding (cosine), payload = {frame_id, user_id, captured_at (epoch seconds), session_id}.
 Every search is filtered to one account (user_id) and a time window.
 Full mode talks to the Qdrant server; lite mode uses Qdrant's embedded on-disk mode.
+
+The collection may vanish at any moment: on AWS Qdrant keeps nothing on disk (frames only live
+10 minutes anyway), so a restarted Qdrant is empty. Every operation copes: writing recreates the
+collection, searching finds nothing, deleting has nothing to do. The cleanup job must never stop
+deleting rows and images because Qdrant came back empty (rule 5).
 """
 
 from __future__ import annotations
 
 import uuid
+from collections.abc import Awaitable
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
 from qdrant_client import AsyncQdrantClient, models
+from qdrant_client.http.exceptions import UnexpectedResponse
 
 from blinder.config import Settings
+from blinder.logs import get_logger
+
+log = get_logger(__name__)
 
 COLLECTION = "frames"
 
@@ -29,7 +39,6 @@ class VectorHit:
 class VectorStore:
     def __init__(self, url: str | None, local_path: Path | None = None, api_key: str | None = None) -> None:
         self.embedded = not url
-        self._collection_known = False
         if url:
             self.client = AsyncQdrantClient(url=url, api_key=api_key, timeout=10)
         else:
@@ -38,7 +47,6 @@ class VectorStore:
             self.client = AsyncQdrantClient(path=str(local_path))
 
     async def ensure_collection(self, dim: int) -> None:
-        self._collection_known = True
         if not await self.client.collection_exists(COLLECTION):
             await self.client.create_collection(
                 COLLECTION, vectors_config=models.VectorParams(size=dim, distance=models.Distance.COSINE)
@@ -57,21 +65,24 @@ class VectorStore:
         session_id: str,
         user_id: uuid.UUID | None,
     ) -> None:
-        await self.client.upsert(
-            COLLECTION,
-            points=[
-                models.PointStruct(
-                    id=str(frame_id),
-                    vector=vector,
-                    payload={
-                        "frame_id": str(frame_id),
-                        "user_id": str(user_id) if user_id else None,
-                        "captured_at": captured_at.timestamp(),
-                        "session_id": session_id,
-                    },
-                )
-            ],
+        point = models.PointStruct(
+            id=str(frame_id),
+            vector=vector,
+            payload={
+                "frame_id": str(frame_id),
+                "user_id": str(user_id) if user_id else None,
+                "captured_at": captured_at.timestamp(),
+                "session_id": session_id,
+            },
         )
+        try:
+            await self.client.upsert(COLLECTION, points=[point])
+        except Exception as exc:
+            if not _collection_missing(exc):
+                raise
+            log.warning("vectors.collection_recreated", reason="qdrant came back empty")
+            await self.ensure_collection(len(vector))
+            await self.client.upsert(COLLECTION, points=[point])
 
     async def search(
         self, vector: list[float], user_id: uuid.UUID, since: datetime, until: datetime, limit: int = 50
@@ -85,53 +96,46 @@ class VectorStore:
                 ),
             ]
         )
-        result = await self.client.query_points(
-            COLLECTION,
-            query=vector,
-            query_filter=only_this_account_and_window,
-            limit=limit,
-            with_payload=False,
+        result = await _unless_missing(
+            self.client.query_points(
+                COLLECTION,
+                query=vector,
+                query_filter=only_this_account_and_window,
+                limit=limit,
+                with_payload=False,
+            )
         )
-        return [VectorHit(uuid.UUID(str(p.id)), float(p.score)) for p in result.points]
-
-    async def _has_collection(self) -> bool:
-        """Deleting from a collection that was never created (nothing embedded yet) is a no-op."""
-        if not self._collection_known:
-            self._collection_known = await self.client.collection_exists(COLLECTION)
-        return self._collection_known
+        return [VectorHit(uuid.UUID(str(p.id)), float(p.score)) for p in result.points] if result else []
 
     async def delete(self, frame_ids: list[uuid.UUID]) -> None:
-        if frame_ids and await self._has_collection():
-            await self.client.delete(
-                COLLECTION, points_selector=models.PointIdsList(points=[str(i) for i in frame_ids])
+        if frame_ids:
+            await _unless_missing(
+                self.client.delete(
+                    COLLECTION, points_selector=models.PointIdsList(points=[str(i) for i in frame_ids])
+                )
             )
 
     async def delete_older_than(self, cutoff: datetime) -> None:
         """Also removes orphan points whose database row is already gone."""
-        if not await self._has_collection():
-            return
-        await self.client.delete(
-            COLLECTION,
-            points_selector=models.FilterSelector(
-                filter=models.Filter(
-                    must=[models.FieldCondition(key="captured_at", range=models.Range(lt=cutoff.timestamp()))]
-                )
-            ),
+        older = models.FieldCondition(key="captured_at", range=models.Range(lt=cutoff.timestamp()))
+        await _unless_missing(
+            self.client.delete(
+                COLLECTION, points_selector=models.FilterSelector(filter=models.Filter(must=[older]))
+            )
         )
 
     async def delete_for_user(self, user_id: uuid.UUID) -> None:
         """Every vector of one account (account deletion)."""
-        if await self._has_collection():
-            await self.client.delete(
+        await _unless_missing(
+            self.client.delete(
                 COLLECTION,
                 points_selector=models.FilterSelector(filter=models.Filter(must=[_is_account(user_id)])),
             )
+        )
 
     async def count(self) -> int:
-        if not await self._has_collection():
-            return 0
-        result = await self.client.count(COLLECTION, exact=True)
-        return int(result.count)
+        result = await _unless_missing(self.client.count(COLLECTION, exact=True))
+        return int(result.count) if result else 0
 
     async def ping(self) -> bool:
         try:
@@ -142,6 +146,23 @@ class VectorStore:
 
     async def close(self) -> None:
         await self.client.close()
+
+
+def _collection_missing(exc: Exception) -> bool:
+    """Qdrant says the collection does not exist: nothing embedded yet, or Qdrant restarted empty."""
+    if isinstance(exc, UnexpectedResponse):  # Qdrant server
+        return exc.status_code == 404
+    return isinstance(exc, ValueError) and "not found" in str(exc).lower()  # embedded Qdrant
+
+
+async def _unless_missing[T](call: Awaitable[T]) -> T | None:
+    """Run a Qdrant call; None when the collection does not exist (there is nothing to find or delete)."""
+    try:
+        return await call
+    except Exception as exc:
+        if _collection_missing(exc):
+            return None
+        raise
 
 
 def _is_account(user_id: uuid.UUID) -> models.FieldCondition:

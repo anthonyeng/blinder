@@ -311,3 +311,21 @@ async def test_deleting_an_account_removes_its_frames_from_all_three_stores(
         assert await services.images.get(key) is None
     assert await services.vectors.count() == 1  # only the other account's vector is left
     assert {i for t, m in published if t == FRAMES_DELETED for i in m["ids"]} == {str(i) for i in mine}
+
+
+# ---------------------------------------------------------------- Qdrant restarting empty
+async def test_everything_copes_when_qdrant_comes_back_empty(services: Any, make_frame: Any) -> None:
+    """On AWS Qdrant keeps nothing on disk: after a restart the collection is simply gone."""
+    await make_frame(seconds_ago=700)  # past the 10-minute retention
+    door = await make_frame(seconds_ago=5, label="door")
+    await services.vectors.client.delete_collection("frames")
+
+    result = await search(services, "Did I pass a door earlier?")  # no meaning search, but no crash
+    assert [r.frame.id for r in result.frames] == [door] and result.best.signals.semantic == 0.0
+
+    job = RetentionJob(services.settings, services.db, services.images, services.vectors, services.bus)
+    assert await job.run_once() == 1  # rule 5 still holds: the old row and image are deleted
+
+    vector = services.embedder._vec("door")
+    await services.vectors.upsert(uuid.uuid4(), vector, datetime.now(UTC), "t", TEST_ACCOUNT)
+    assert await services.vectors.count() == 1  # the next frame recreated the collection
