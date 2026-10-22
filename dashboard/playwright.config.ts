@@ -39,7 +39,8 @@ export default defineConfig({
       url: `http://localhost:${APP_PORT}/login`,
       reuseExistingServer: !process.env.CI,
       timeout: 180_000,
-      env: { NEXT_PUBLIC_API_URL: MOCK_URL },
+      // NEXT_PUBLIC_TEST_HOOKS: window.__blinderTest (inject LiveKit detection packets).
+      env: { NEXT_PUBLIC_API_URL: MOCK_URL, NEXT_PUBLIC_TEST_HOOKS: "1" },
     },
   ],
 });

@@ -9,7 +9,8 @@
  * (Apple, email hidden). Frames, questions and alerts carry their account's user_id.
  *
  * Test-only control routes (no auth):
- *   POST /__test/reset {live?, lite?}     restore the seed data (lite: config says stream "http")
+ *   POST /__test/reset {live?, lite?, scenes?}  restore the seed data (lite: config says stream
+ *                                         "http"; scenes: false = no fake Claude scene after "watch")
  *   POST /__test/emit  <ws message>       push one message to every dashboard socket
  *   GET  /__test/state                     counters the tests assert on
  *
@@ -282,6 +283,8 @@ interface State {
   alerts: Json[];
   accounts: AccountRow[];
   passwordResets: number;
+  /** Every {"type":"watch"} a dashboard sent, in order. */
+  watches: (string | null)[];
   feedback: Json[];
   feedbackPosts: number;
   lastCleanup: { at: string; deleted: number } | null;
@@ -336,6 +339,7 @@ function seed(): State {
       },
     ],
     passwordResets: 0,
+    watches: [],
     feedback: [
       {
         id: randomUUID(),
@@ -531,7 +535,18 @@ wss.on("connection", (socket) => {
   socket.send(JSON.stringify({ type: "status", ...status() }));
   socket.on("message", (raw) => {
     try {
-      if ((JSON.parse(String(raw)) as Json).type === "ping") socket.send(JSON.stringify({ type: "pong" }));
+      const msg = JSON.parse(String(raw)) as Json;
+      if (msg.type === "ping") socket.send(JSON.stringify({ type: "pong" }));
+      if (msg.type === "watch") {
+        const userId = typeof msg.user_id === "string" ? msg.user_id : null;
+        state.watches.push(userId);
+        // A stand-in for Claude's scene check of the watched account (the server does it every 5 s).
+        if (userId && scenes)
+          setTimeout(() => {
+            if (socket.readyState === socket.OPEN)
+              socket.send(JSON.stringify({ type: "scene", scene: fakeScene(userId) }));
+          }, 200);
+      }
     } catch {
       // ignore
     }
@@ -545,6 +560,8 @@ setInterval(() => broadcast({ type: "status", ...status() }), 2000);
 let live = process.env.MOCK_LIVE === "1";
 // Lite mode (/__test/reset {lite: true}): the phone uploads frames over HTTP, no LiveKit.
 let lite = false;
+// Send a fake Claude scene when a dashboard watches an account (/__test/reset {scenes: false} turns it off).
+let scenes = true;
 let tick = 0;
 setInterval(() => {
   if (!live) return;
@@ -572,6 +589,23 @@ setInterval(() => {
   }
 }, 4000);
 
+/** What the server's Claude scene check sends (WebSocket `scene`, docs/API.md "Item detection"). */
+function fakeScene(userId: string): Json {
+  return {
+    user_id: userId,
+    at: new Date().toISOString(),
+    language: "en",
+    summary: "A door ahead, a chair on your left.",
+    items: [
+      { id: "door", name: "door", where: "ahead" },
+      { id: "chair", name: "chair", where: "left" },
+      { id: null, name: "poster", where: "right" },
+    ],
+    focus: ["door", "chair", "stairs"],
+    model: "claude-haiku-5-5",
+  };
+}
+
 /** AccountAdmin (docs/API.md): the row plus its live counts. */
 function accountJson(a: AccountRow): Json {
   return {
@@ -598,6 +632,7 @@ const server = createServer(async (req, res) => {
       state = seed();
       live = body.live === true;
       lite = body.lite === true;
+      scenes = body.scenes !== false;
       return send(res, 200, { ok: true });
     }
     if (path === "/__test/emit" && method === "POST") {
@@ -617,6 +652,7 @@ const server = createServer(async (req, res) => {
         feedback: state.feedback.length,
         frames: state.frames.map((f) => f.id),
         passwordResets: state.passwordResets,
+        watches: state.watches,
       });
     }
 

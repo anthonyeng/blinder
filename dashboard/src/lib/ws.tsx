@@ -34,6 +34,20 @@ class WsHub {
   private pingTimer: ReturnType<typeof setInterval> | null = null;
   private stopped = true;
   private failuresSinceOpen = 0;
+  /** The account the Live page shows ({"type":"watch"}): Claude's scene check runs only for it. */
+  private watching: string | null = null;
+
+  /** Tell the server which account is being watched (null: none); repeated on every reconnect. */
+  watch(userId: string | null) {
+    this.watching = userId;
+    this.sendWatch();
+  }
+
+  private sendWatch() {
+    const s = this.socket;
+    if (s && s.readyState === WebSocket.OPEN)
+      s.send(JSON.stringify({ type: "watch", user_id: this.watching }));
+  }
 
   start() {
     if (!this.stopped) return;
@@ -101,6 +115,7 @@ class WsHub {
       this.attempt = 0;
       this.failuresSinceOpen = 0;
       this.setState("open");
+      this.sendWatch();
       if (this.pingTimer) clearInterval(this.pingTimer);
       this.pingTimer = setInterval(() => {
         if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: "ping" }));
@@ -192,6 +207,19 @@ export function useLiveStatus(): Status | null {
     () => hub.status,
     () => null,
   );
+}
+
+/**
+ * While mounted, tell the server which account is watched (the Live page); back to none when
+ * unmounted. `userId` null = "All accounts": no account is watched.
+ */
+export function useWatchAccount(userId: string | null, enabled = true): void {
+  const hub = useHub();
+  useEffect(() => {
+    if (!enabled) return;
+    hub.watch(userId);
+    return () => hub.watch(null);
+  }, [hub, userId, enabled]);
 }
 
 /** Run `handler` for every message of `type`. The latest handler is always used. */

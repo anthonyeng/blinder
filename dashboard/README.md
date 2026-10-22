@@ -33,6 +33,24 @@ their `user_id`); the Live page shows that account's phone (`status.phones`, Liv
 `phone-<device_id>`). The test question box needs one account, because the server only answers
 from one account's camera. The choice is remembered in the browser (`localStorage`).
 
+### Item detection (Live page)
+
+For the chosen account's phone, the Live page listens to LiveKit data packets on topic
+`detections` (docs/API.md, "Item detection") and draws the boxes on a canvas over the video,
+inside the rectangle the picture occupies (`object-fit: contain`), so they line up: YOLO boxes
+solid, MobileCLIP regions dashed, each item in its own calm colour, fading about a second after the
+last packet. "Detected now" lists the same items (name, left/ahead/right from the box centre,
+confidence; screen readers hear a polite summary at most every 4 s). Item names come from
+`shared/vocabulary.json` in English, French or Arabic (toggle on the card, default English).
+"What's around (Claude)" shows the latest WebSocket `scene` for the account. The page sends
+`{"type":"watch","user_id":...}` on connect and whenever the account changes (`null` for all
+accounts, or when leaving Live): Claude only checks watched accounts.
+
+`shared/vocabulary.json` is copied into `src/lib/vocabulary.json` by `scripts/sync-vocabulary.mjs`
+before `dev`, `build`, `typecheck` and `test:e2e`. The copy is committed because the Docker image is
+built from `dashboard/` alone, where `../shared` does not exist (`node scripts/sync-vocabulary.mjs
+--check` reports a stale copy).
+
 ## Run it
 
 ```bash

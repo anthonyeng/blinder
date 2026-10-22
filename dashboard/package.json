@@ -3,14 +3,19 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "sync-vocabulary": "node scripts/sync-vocabulary.mjs",
+    "predev": "node scripts/sync-vocabulary.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/sync-vocabulary.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "pretypecheck": "node scripts/sync-vocabulary.mjs",
     "typecheck": "next typegen && tsc --noEmit",
     "mock-api": "tsx e2e/mock-api.ts",
+    "pretest:e2e": "node scripts/sync-vocabulary.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {

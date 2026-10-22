@@ -215,6 +215,17 @@ export interface FeedbackList {
   summary: { count: number; avg: Partial<Record<RatingKey, number>> };
 }
 
+/** Claude's "what's around" check of one account's camera (WebSocket `scene`). */
+export interface Scene {
+  user_id: string;
+  at: string;
+  language: Language;
+  summary: string;
+  items: { id: string | null; name: string; where: string }[];
+  focus: string[];
+  model: string | null;
+}
+
 /** NDJSON events streamed by POST /api/ask. */
 export type AskEvent =
   | {
@@ -244,6 +255,7 @@ export type WsMessage =
   | { type: "frames.deleted"; ids: string[]; count: number }
   | { type: "alert"; alert: Alert }
   | { type: "question"; question: Question }
+  | { type: "scene"; scene: Scene }
   | { type: "pong" };
 
 export type WsMessageType = WsMessage["type"];

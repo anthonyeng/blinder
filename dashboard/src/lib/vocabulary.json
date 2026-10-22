@@ -1,0 +1,907 @@
+{
+ "about": "Items Blinder can name. The phone's MobileCLIP scores these (text embeddings precomputed into the app); YOLOv3 finds the ones with a 'coco' label as boxes. Claude picks a per-scene 'focus' list from these ids.",
+ "default_focus": [
+  "door",
+  "stairs",
+  "step",
+  "curb",
+  "crosswalk",
+  "pole",
+  "bench",
+  "trash_can",
+  "exit_sign",
+  "pharmacy",
+  "bus_stop",
+  "elevator",
+  "keys",
+  "wallet",
+  "cone",
+  "barrier",
+  "hole",
+  "cable"
+ ],
+ "items": [
+  {
+   "id": "person",
+   "en": "person",
+   "fr": "personne",
+   "ar": "شخص",
+   "coco": "person"
+  },
+  {
+   "id": "bicycle",
+   "en": "bicycle",
+   "fr": "vélo",
+   "ar": "دراجة",
+   "coco": "bicycle"
+  },
+  {
+   "id": "car",
+   "en": "car",
+   "fr": "voiture",
+   "ar": "سيارة",
+   "coco": "car"
+  },
+  {
+   "id": "motorcycle",
+   "en": "motorcycle",
+   "fr": "moto",
+   "ar": "دراجة نارية",
+   "coco": "motorcycle"
+  },
+  {
+   "id": "bus",
+   "en": "bus",
+   "fr": "bus",
+   "ar": "حافلة",
+   "coco": "bus"
+  },
+  {
+   "id": "truck",
+   "en": "truck",
+   "fr": "camion",
+   "ar": "شاحنة",
+   "coco": "truck"
+  },
+  {
+   "id": "traffic_light",
+   "en": "traffic light",
+   "fr": "feu de circulation",
+   "ar": "إشارة مرور",
+   "coco": "traffic light"
+  },
+  {
+   "id": "stop_sign",
+   "en": "stop sign",
+   "fr": "panneau stop",
+   "ar": "إشارة توقف",
+   "coco": "stop sign"
+  },
+  {
+   "id": "fire_hydrant",
+   "en": "fire hydrant",
+   "fr": "bouche d'incendie",
+   "ar": "صنبور إطفاء",
+   "coco": "fire hydrant"
+  },
+  {
+   "id": "parking_meter",
+   "en": "parking meter",
+   "fr": "parcmètre",
+   "ar": "عداد موقف",
+   "coco": "parking meter"
+  },
+  {
+   "id": "bench",
+   "en": "bench",
+   "fr": "banc",
+   "ar": "مقعد",
+   "coco": "bench"
+  },
+  {
+   "id": "dog",
+   "en": "dog",
+   "fr": "chien",
+   "ar": "كلب",
+   "coco": "dog"
+  },
+  {
+   "id": "cat",
+   "en": "cat",
+   "fr": "chat",
+   "ar": "قطة",
+   "coco": "cat"
+  },
+  {
+   "id": "bird",
+   "en": "bird",
+   "fr": "oiseau",
+   "ar": "طائر",
+   "coco": "bird"
+  },
+  {
+   "id": "backpack",
+   "en": "backpack",
+   "fr": "sac à dos",
+   "ar": "حقيبة ظهر",
+   "coco": "backpack"
+  },
+  {
+   "id": "umbrella",
+   "en": "umbrella",
+   "fr": "parapluie",
+   "ar": "مظلة",
+   "coco": "umbrella"
+  },
+  {
+   "id": "handbag",
+   "en": "handbag",
+   "fr": "sac à main",
+   "ar": "حقيبة يد",
+   "coco": "handbag"
+  },
+  {
+   "id": "suitcase",
+   "en": "suitcase",
+   "fr": "valise",
+   "ar": "حقيبة سفر",
+   "coco": "suitcase"
+  },
+  {
+   "id": "bottle",
+   "en": "bottle",
+   "fr": "bouteille",
+   "ar": "زجاجة",
+   "coco": "bottle"
+  },
+  {
+   "id": "cup",
+   "en": "cup",
+   "fr": "tasse",
+   "ar": "كوب",
+   "coco": "cup"
+  },
+  {
+   "id": "fork",
+   "en": "fork",
+   "fr": "fourchette",
+   "ar": "شوكة",
+   "coco": "fork"
+  },
+  {
+   "id": "knife",
+   "en": "knife",
+   "fr": "couteau",
+   "ar": "سكين",
+   "coco": "knife"
+  },
+  {
+   "id": "spoon",
+   "en": "spoon",
+   "fr": "cuillère",
+   "ar": "ملعقة",
+   "coco": "spoon"
+  },
+  {
+   "id": "bowl",
+   "en": "bowl",
+   "fr": "bol",
+   "ar": "وعاء",
+   "coco": "bowl"
+  },
+  {
+   "id": "banana",
+   "en": "banana",
+   "fr": "banane",
+   "ar": "موزة",
+   "coco": "banana"
+  },
+  {
+   "id": "apple",
+   "en": "apple",
+   "fr": "pomme",
+   "ar": "تفاحة",
+   "coco": "apple"
+  },
+  {
+   "id": "orange",
+   "en": "orange",
+   "fr": "orange",
+   "ar": "برتقالة",
+   "coco": "orange"
+  },
+  {
+   "id": "chair",
+   "en": "chair",
+   "fr": "chaise",
+   "ar": "كرسي",
+   "coco": "chair"
+  },
+  {
+   "id": "couch",
+   "en": "sofa",
+   "fr": "canapé",
+   "ar": "أريكة",
+   "coco": "couch"
+  },
+  {
+   "id": "potted_plant",
+   "en": "plant",
+   "fr": "plante",
+   "ar": "نبتة",
+   "coco": "potted plant"
+  },
+  {
+   "id": "bed",
+   "en": "bed",
+   "fr": "lit",
+   "ar": "سرير",
+   "coco": "bed"
+  },
+  {
+   "id": "dining_table",
+   "en": "table",
+   "fr": "table",
+   "ar": "طاولة",
+   "coco": "dining table"
+  },
+  {
+   "id": "toilet",
+   "en": "toilet",
+   "fr": "toilettes",
+   "ar": "مرحاض",
+   "coco": "toilet"
+  },
+  {
+   "id": "tv",
+   "en": "television",
+   "fr": "télévision",
+   "ar": "تلفاز",
+   "coco": "tv"
+  },
+  {
+   "id": "laptop",
+   "en": "laptop",
+   "fr": "ordinateur portable",
+   "ar": "حاسوب محمول",
+   "coco": "laptop"
+  },
+  {
+   "id": "mouse",
+   "en": "mouse",
+   "fr": "souris",
+   "ar": "فأرة",
+   "coco": "mouse"
+  },
+  {
+   "id": "remote",
+   "en": "remote control",
+   "fr": "télécommande",
+   "ar": "جهاز تحكم",
+   "coco": "remote"
+  },
+  {
+   "id": "keyboard",
+   "en": "keyboard",
+   "fr": "clavier",
+   "ar": "لوحة مفاتيح",
+   "coco": "keyboard"
+  },
+  {
+   "id": "cell_phone",
+   "en": "phone",
+   "fr": "téléphone",
+   "ar": "هاتف",
+   "coco": "cell phone"
+  },
+  {
+   "id": "microwave",
+   "en": "microwave",
+   "fr": "micro-ondes",
+   "ar": "ميكروويف",
+   "coco": "microwave"
+  },
+  {
+   "id": "oven",
+   "en": "oven",
+   "fr": "four",
+   "ar": "فرن",
+   "coco": "oven"
+  },
+  {
+   "id": "sink",
+   "en": "sink",
+   "fr": "évier",
+   "ar": "مغسلة",
+   "coco": "sink"
+  },
+  {
+   "id": "refrigerator",
+   "en": "fridge",
+   "fr": "réfrigérateur",
+   "ar": "ثلاجة",
+   "coco": "refrigerator"
+  },
+  {
+   "id": "book",
+   "en": "book",
+   "fr": "livre",
+   "ar": "كتاب",
+   "coco": "book"
+  },
+  {
+   "id": "clock",
+   "en": "clock",
+   "fr": "horloge",
+   "ar": "ساعة حائط",
+   "coco": "clock"
+  },
+  {
+   "id": "vase",
+   "en": "vase",
+   "fr": "vase",
+   "ar": "مزهرية",
+   "coco": "vase"
+  },
+  {
+   "id": "scissors",
+   "en": "scissors",
+   "fr": "ciseaux",
+   "ar": "مقص",
+   "coco": "scissors"
+  },
+  {
+   "id": "toothbrush",
+   "en": "toothbrush",
+   "fr": "brosse à dents",
+   "ar": "فرشاة أسنان",
+   "coco": "toothbrush"
+  },
+  {
+   "id": "door",
+   "en": "door",
+   "fr": "porte",
+   "ar": "باب"
+  },
+  {
+   "id": "open_door",
+   "en": "open door",
+   "fr": "porte ouverte",
+   "ar": "باب مفتوح"
+  },
+  {
+   "id": "stairs",
+   "en": "stairs",
+   "fr": "escalier",
+   "ar": "درج"
+  },
+  {
+   "id": "escalator",
+   "en": "escalator",
+   "fr": "escalator",
+   "ar": "سلم كهربائي"
+  },
+  {
+   "id": "elevator",
+   "en": "elevator",
+   "fr": "ascenseur",
+   "ar": "مصعد"
+  },
+  {
+   "id": "ramp",
+   "en": "ramp",
+   "fr": "rampe",
+   "ar": "منحدر"
+  },
+  {
+   "id": "crosswalk",
+   "en": "crosswalk",
+   "fr": "passage piéton",
+   "ar": "ممر مشاة"
+  },
+  {
+   "id": "sidewalk",
+   "en": "sidewalk",
+   "fr": "trottoir",
+   "ar": "رصيف"
+  },
+  {
+   "id": "curb",
+   "en": "curb",
+   "fr": "bordure de trottoir",
+   "ar": "حافة الرصيف"
+  },
+  {
+   "id": "pole",
+   "en": "pole",
+   "fr": "poteau",
+   "ar": "عمود"
+  },
+  {
+   "id": "wall",
+   "en": "wall",
+   "fr": "mur",
+   "ar": "جدار"
+  },
+  {
+   "id": "window",
+   "en": "window",
+   "fr": "fenêtre",
+   "ar": "نافذة"
+  },
+  {
+   "id": "pillar",
+   "en": "pillar",
+   "fr": "pilier",
+   "ar": "عمود بناء"
+  },
+  {
+   "id": "street_sign",
+   "en": "street sign",
+   "fr": "panneau de rue",
+   "ar": "لافتة شارع"
+  },
+  {
+   "id": "shop_sign",
+   "en": "shop sign",
+   "fr": "enseigne",
+   "ar": "لافتة محل"
+  },
+  {
+   "id": "pharmacy",
+   "en": "pharmacy",
+   "fr": "pharmacie",
+   "ar": "صيدلية"
+  },
+  {
+   "id": "exit_sign",
+   "en": "exit sign",
+   "fr": "panneau sortie",
+   "ar": "لافتة خروج"
+  },
+  {
+   "id": "bus_stop",
+   "en": "bus stop",
+   "fr": "arrêt de bus",
+   "ar": "موقف حافلات"
+  },
+  {
+   "id": "trash_can",
+   "en": "trash can",
+   "fr": "poubelle",
+   "ar": "سلة مهملات"
+  },
+  {
+   "id": "tree",
+   "en": "tree",
+   "fr": "arbre",
+   "ar": "شجرة"
+  },
+  {
+   "id": "puddle",
+   "en": "puddle",
+   "fr": "flaque d'eau",
+   "ar": "بركة ماء"
+  },
+  {
+   "id": "construction",
+   "en": "construction work",
+   "fr": "travaux",
+   "ar": "أعمال بناء"
+  },
+  {
+   "id": "barrier",
+   "en": "barrier",
+   "fr": "barrière",
+   "ar": "حاجز"
+  },
+  {
+   "id": "cone",
+   "en": "traffic cone",
+   "fr": "cône de signalisation",
+   "ar": "مخروط مروري"
+  },
+  {
+   "id": "scooter",
+   "en": "scooter",
+   "fr": "trottinette",
+   "ar": "سكوتر"
+  },
+  {
+   "id": "stroller",
+   "en": "stroller",
+   "fr": "poussette",
+   "ar": "عربة أطفال"
+  },
+  {
+   "id": "wheelchair",
+   "en": "wheelchair",
+   "fr": "fauteuil roulant",
+   "ar": "كرسي متحرك"
+  },
+  {
+   "id": "shopping_cart",
+   "en": "shopping cart",
+   "fr": "chariot",
+   "ar": "عربة تسوق"
+  },
+  {
+   "id": "counter",
+   "en": "counter",
+   "fr": "comptoir",
+   "ar": "طاولة البيع"
+  },
+  {
+   "id": "cash_register",
+   "en": "cash register",
+   "fr": "caisse",
+   "ar": "صندوق الدفع"
+  },
+  {
+   "id": "shelf",
+   "en": "shelf",
+   "fr": "étagère",
+   "ar": "رف"
+  },
+  {
+   "id": "atm",
+   "en": "ATM",
+   "fr": "distributeur de billets",
+   "ar": "صراف آلي"
+  },
+  {
+   "id": "vending_machine",
+   "en": "vending machine",
+   "fr": "distributeur automatique",
+   "ar": "آلة بيع"
+  },
+  {
+   "id": "keys",
+   "en": "keys",
+   "fr": "clés",
+   "ar": "مفاتيح"
+  },
+  {
+   "id": "wallet",
+   "en": "wallet",
+   "fr": "portefeuille",
+   "ar": "محفظة"
+  },
+  {
+   "id": "glasses",
+   "en": "glasses",
+   "fr": "lunettes",
+   "ar": "نظارات"
+  },
+  {
+   "id": "medicine",
+   "en": "medicine",
+   "fr": "médicament",
+   "ar": "دواء"
+  },
+  {
+   "id": "money",
+   "en": "banknote",
+   "fr": "billet",
+   "ar": "ورقة نقدية"
+  },
+  {
+   "id": "coin",
+   "en": "coin",
+   "fr": "pièce",
+   "ar": "عملة معدنية"
+  },
+  {
+   "id": "bag",
+   "en": "bag",
+   "fr": "sac",
+   "ar": "كيس"
+  },
+  {
+   "id": "box",
+   "en": "box",
+   "fr": "boîte",
+   "ar": "صندوق"
+  },
+  {
+   "id": "lamp",
+   "en": "lamp",
+   "fr": "lampe",
+   "ar": "مصباح"
+  },
+  {
+   "id": "light_switch",
+   "en": "light switch",
+   "fr": "interrupteur",
+   "ar": "مفتاح الإضاءة"
+  },
+  {
+   "id": "cabinet",
+   "en": "cabinet",
+   "fr": "placard",
+   "ar": "خزانة"
+  },
+  {
+   "id": "desk",
+   "en": "desk",
+   "fr": "bureau",
+   "ar": "مكتب"
+  },
+  {
+   "id": "mirror",
+   "en": "mirror",
+   "fr": "miroir",
+   "ar": "مرآة"
+  },
+  {
+   "id": "towel",
+   "en": "towel",
+   "fr": "serviette",
+   "ar": "منشفة"
+  },
+  {
+   "id": "shoe",
+   "en": "shoe",
+   "fr": "chaussure",
+   "ar": "حذاء"
+  },
+  {
+   "id": "jacket",
+   "en": "jacket",
+   "fr": "veste",
+   "ar": "سترة"
+  },
+  {
+   "id": "hat",
+   "en": "hat",
+   "fr": "chapeau",
+   "ar": "قبعة"
+  },
+  {
+   "id": "plate",
+   "en": "plate",
+   "fr": "assiette",
+   "ar": "صحن"
+  },
+  {
+   "id": "glass",
+   "en": "glass",
+   "fr": "verre",
+   "ar": "كأس"
+  },
+  {
+   "id": "kettle",
+   "en": "kettle",
+   "fr": "bouilloire",
+   "ar": "غلاية"
+  },
+  {
+   "id": "food",
+   "en": "food",
+   "fr": "nourriture",
+   "ar": "طعام"
+  },
+  {
+   "id": "bread",
+   "en": "bread",
+   "fr": "pain",
+   "ar": "خبز"
+  },
+  {
+   "id": "water_bottle",
+   "en": "water bottle",
+   "fr": "bouteille d'eau",
+   "ar": "قارورة ماء"
+  },
+  {
+   "id": "car_door",
+   "en": "car door",
+   "fr": "portière",
+   "ar": "باب سيارة"
+  },
+  {
+   "id": "taxi",
+   "en": "taxi",
+   "fr": "taxi",
+   "ar": "سيارة أجرة"
+  },
+  {
+   "id": "motor_scooter",
+   "en": "motorbike",
+   "fr": "scooter",
+   "ar": "دراجة نارية صغيرة"
+  },
+  {
+   "id": "fence",
+   "en": "fence",
+   "fr": "clôture",
+   "ar": "سياج"
+  },
+  {
+   "id": "gate",
+   "en": "gate",
+   "fr": "portail",
+   "ar": "بوابة"
+  },
+  {
+   "id": "bridge",
+   "en": "bridge",
+   "fr": "pont",
+   "ar": "جسر"
+  },
+  {
+   "id": "road",
+   "en": "road",
+   "fr": "route",
+   "ar": "طريق"
+  },
+  {
+   "id": "parking",
+   "en": "parking lot",
+   "fr": "parking",
+   "ar": "موقف سيارات"
+  },
+  {
+   "id": "restroom_sign",
+   "en": "restroom sign",
+   "fr": "panneau toilettes",
+   "ar": "لافتة دورة المياه"
+  },
+  {
+   "id": "hospital",
+   "en": "hospital",
+   "fr": "hôpital",
+   "ar": "مستشفى"
+  },
+  {
+   "id": "cafe",
+   "en": "café",
+   "fr": "café",
+   "ar": "مقهى"
+  },
+  {
+   "id": "restaurant",
+   "en": "restaurant",
+   "fr": "restaurant",
+   "ar": "مطعم"
+  },
+  {
+   "id": "supermarket",
+   "en": "supermarket",
+   "fr": "supermarché",
+   "ar": "سوبرماركت"
+  },
+  {
+   "id": "bank",
+   "en": "bank",
+   "fr": "banque",
+   "ar": "بنك"
+  },
+  {
+   "id": "mosque",
+   "en": "mosque",
+   "fr": "mosquée",
+   "ar": "مسجد"
+  },
+  {
+   "id": "church",
+   "en": "church",
+   "fr": "église",
+   "ar": "كنيسة"
+  },
+  {
+   "id": "school",
+   "en": "school",
+   "fr": "école",
+   "ar": "مدرسة"
+  },
+  {
+   "id": "tablet",
+   "en": "tablet",
+   "fr": "tablette",
+   "ar": "جهاز لوحي"
+  },
+  {
+   "id": "charger",
+   "en": "charger",
+   "fr": "chargeur",
+   "ar": "شاحن"
+  },
+  {
+   "id": "headphones",
+   "en": "headphones",
+   "fr": "écouteurs",
+   "ar": "سماعات"
+  },
+  {
+   "id": "pen",
+   "en": "pen",
+   "fr": "stylo",
+   "ar": "قلم"
+  },
+  {
+   "id": "paper",
+   "en": "paper",
+   "fr": "papier",
+   "ar": "ورقة"
+  },
+  {
+   "id": "calendar",
+   "en": "calendar",
+   "fr": "calendrier",
+   "ar": "تقويم"
+  },
+  {
+   "id": "fan",
+   "en": "fan",
+   "fr": "ventilateur",
+   "ar": "مروحة"
+  },
+  {
+   "id": "air_conditioner",
+   "en": "air conditioner",
+   "fr": "climatiseur",
+   "ar": "مكيف"
+  },
+  {
+   "id": "washing_machine",
+   "en": "washing machine",
+   "fr": "lave-linge",
+   "ar": "غسالة"
+  },
+  {
+   "id": "bathtub",
+   "en": "bathtub",
+   "fr": "baignoire",
+   "ar": "حوض استحمام"
+  },
+  {
+   "id": "shower",
+   "en": "shower",
+   "fr": "douche",
+   "ar": "دش"
+  },
+  {
+   "id": "pillow",
+   "en": "pillow",
+   "fr": "oreiller",
+   "ar": "وسادة"
+  },
+  {
+   "id": "blanket",
+   "en": "blanket",
+   "fr": "couverture",
+   "ar": "بطانية"
+  },
+  {
+   "id": "carpet",
+   "en": "carpet",
+   "fr": "tapis",
+   "ar": "سجادة"
+  },
+  {
+   "id": "cable",
+   "en": "cable on the floor",
+   "fr": "câble au sol",
+   "ar": "سلك على الأرض"
+  },
+  {
+   "id": "step",
+   "en": "step",
+   "fr": "marche",
+   "ar": "درجة"
+  },
+  {
+   "id": "hole",
+   "en": "hole",
+   "fr": "trou",
+   "ar": "حفرة"
+  },
+  {
+   "id": "bicycle_rack",
+   "en": "bike rack",
+   "fr": "range-vélos",
+   "ar": "موقف دراجات"
+  }
+ ]
+}

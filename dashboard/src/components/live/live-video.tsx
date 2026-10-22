@@ -4,15 +4,18 @@ import {
   isTrackReference,
   LiveKitRoom,
   useConnectionState,
+  useRoomContext,
   useTracks,
   VideoTrack,
 } from "@livekit/components-react";
-import { ConnectionState, Track } from "livekit-client";
+import { ConnectionState, RoomEvent, Track, type RemoteParticipant } from "livekit-client";
 import { RefreshCwIcon, SmartphoneIcon, VideoOffIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { DetectionsOverlay } from "@/components/live/detections-overlay";
 import { Button } from "@/components/ui/button";
 import { accountLabel, pickPhone, useAccounts } from "@/lib/accounts";
 import { apiJson } from "@/lib/api";
+import { pushDetections } from "@/lib/detections";
 import type { LiveKitToken } from "@/lib/types";
 import { useLiveStatus } from "@/lib/ws";
 
@@ -51,13 +54,14 @@ function PhoneCamera() {
     .sort(
       (a, b) => Number(b.publication.trackName === "camera") - Number(a.publication.trackName === "camera"),
     );
-  let camera;
-  if (accountId) {
+  // The same phone as the status panel and the detection boxes (pickPhone), when it streams.
+  const preferred = pickPhone(phones, accountId);
+  let camera = preferred ? refs.find((t) => t.participant.identity === preferred.identity) : undefined;
+  if (!camera && accountId) {
     const mine = new Set(phones.filter((p) => p.user_id === accountId).map((p) => p.identity));
     camera = refs.find((t) => mine.has(t.participant.identity));
-  } else {
-    const first = pickPhone(phones, null);
-    camera = (first && refs.find((t) => t.participant.identity === first.identity)) ?? refs[0];
+  } else if (!camera) {
+    camera = refs[0];
   }
   const ownerId = camera
     ? phones.find((p) => p.identity === camera.participant.identity)?.user_id
@@ -119,11 +123,41 @@ function PhoneCamera() {
   );
 }
 
+/** Feeds the phones' `detections` data packets (docs/API.md, "Item detection") to the overlay. */
+function DetectionsListener() {
+  const room = useRoomContext();
+  useEffect(() => {
+    const decoder = new TextDecoder();
+    const onData = (
+      payload: Uint8Array,
+      participant?: RemoteParticipant,
+      _kind?: unknown,
+      topic?: string,
+    ) => {
+      if (topic !== "detections" || !participant) return;
+      try {
+        pushDetections(participant.identity, JSON.parse(decoder.decode(payload)));
+      } catch {
+        // a damaged packet: the next one comes within a fraction of a second
+      }
+    };
+    room.on(RoomEvent.DataReceived, onData);
+    return () => {
+      room.off(RoomEvent.DataReceived, onData);
+    };
+  }, [room]);
+  return null;
+}
+
 /**
  * Live video of the phone's camera. Mints a subscribe-only token from the server
  * (POST /api/livekit/token) and joins the room; retries if the room drops.
  */
 export default function LiveVideo() {
+  const status = useLiveStatus();
+  const { accountId } = useAccounts();
+  // Boxes come from the phone shown: the chosen account's (or the first streaming one).
+  const shownPhone = pickPhone(status?.phones, accountId);
   const [token, setToken] = useState<LiveKitToken | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -193,10 +227,12 @@ export default function LiveVideo() {
           className="size-full"
         >
           <PhoneCamera />
+          <DetectionsListener />
         </LiveKitRoom>
       ) : (
         <Placeholder icon={RefreshCwIcon} title="Preparing live video…" body="Requesting a viewing token." />
       )}
+      <DetectionsOverlay identity={shownPhone?.identity ?? null} />
     </div>
   );
 }

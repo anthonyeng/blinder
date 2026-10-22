@@ -7,10 +7,14 @@ export { KARIM, MAYA } from "./fixtures";
 
 export const PASSWORD = "blinder-test";
 
-/** Restore the mock server's seed data (and stop any demo activity). `lite`: lite-mode config. */
-export async function resetMock(request: APIRequestContext, options: { lite?: boolean } = {}) {
+/** Restore the mock server's seed data (and stop any demo activity). `lite`: lite-mode config;
+ *  `scenes: false`: no fake Claude scene when the Live page watches an account. */
+export async function resetMock(
+  request: APIRequestContext,
+  options: { lite?: boolean; scenes?: boolean } = {},
+) {
   const res = await request.post(`${MOCK_URL}/__test/reset`, {
-    data: { live: false, lite: options.lite === true },
+    data: { live: false, lite: options.lite === true, scenes: options.scenes !== false },
   });
   expect(res.ok()).toBeTruthy();
 }
@@ -30,6 +34,7 @@ export async function mockState(request: APIRequestContext) {
     feedback: number;
     frames: string[];
     passwordResets: number;
+    watches: (string | null)[];
   };
 }
 
@@ -83,4 +88,13 @@ export function makeFrame(overrides: Record<string, unknown> = {}) {
     ready: true,
     ...overrides,
   };
+}
+
+/** Hand the Live page a phone's `detections` packet, as LiveKit would (test hook, no LiveKit). */
+export async function injectDetections(page: Page, identity: string, packet: Record<string, unknown>) {
+  await page.waitForFunction(() => Boolean(window.__blinderTest));
+  await page.evaluate(([id, p]) => window.__blinderTest!.detections(id as string, p), [
+    identity,
+    packet,
+  ] as const);
 }
