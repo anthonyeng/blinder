@@ -10,15 +10,19 @@ from typing import Annotated, Literal
 from fastapi import Depends, HTTPException, Request, status
 from sqlalchemy import select, update
 
+from blinder.accounts.service import can_use
 from blinder.api.security import SESSION_COOKIE, hash_token, verify_session
 from blinder.api.services import Services
-from blinder.db.models import Device
+from blinder.db.models import Device, User
 
 
 @dataclass(frozen=True)
 class Principal:
+    """Who is calling: the dashboard (admin), or a phone signed in to an account."""
+
     kind: Literal["admin", "device"]
     device_id: uuid.UUID | None = None
+    user_id: uuid.UUID | None = None  # the phone's account (None for the dashboard)
 
 
 def get_services(request: Request) -> Services:
@@ -42,7 +46,8 @@ def _is_admin(request: Request, services: Services) -> bool:
     )
 
 
-async def _device(request: Request, services: Services) -> uuid.UUID | None:
+async def _device(request: Request, services: Services) -> Principal | None:
+    """The signed-in phone behind a Bearer token, or None. A disabled account gets a 403."""
     header = request.headers.get("authorization", "")
     if not header.lower().startswith("bearer "):
         return None
@@ -50,18 +55,23 @@ async def _device(request: Request, services: Services) -> uuid.UUID | None:
     if not token:
         return None
     async with services.db.session() as s:
-        device = (
+        row = (
             await s.execute(
-                select(Device).where(Device.token_hash == hash_token(token), Device.revoked_at.is_(None))
+                select(Device, User)
+                .join(User, User.id == Device.user_id)
+                .where(Device.token_hash == hash_token(token), Device.revoked_at.is_(None))
             )
-        ).scalar_one_or_none()
-        if device is None:
+        ).first()
+        if row is None:
             return None
+        device, user = row
+        if not can_use(user):
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "account disabled")
         now = datetime.now(UTC)
         if now - _last_seen_cache.get(device.id, datetime.min.replace(tzinfo=UTC)) > _LAST_SEEN_EVERY:
             _last_seen_cache[device.id] = now
             await s.execute(update(Device).where(Device.id == device.id).values(last_seen_at=now))
-        return device.id
+        return Principal("device", device.id, user.id)
 
 
 async def require_admin(request: Request, services: ServicesDep) -> Principal:
@@ -71,19 +81,17 @@ async def require_admin(request: Request, services: ServicesDep) -> Principal:
 
 
 async def require_device(request: Request, services: ServicesDep) -> Principal:
-    device_id = await _device(request, services)
-    if device_id is not None:
-        return Principal("device", device_id)
-    raise HTTPException(status.HTTP_401_UNAUTHORIZED, "device token required")
+    if (phone := await _device(request, services)) is not None:
+        return phone
+    raise HTTPException(status.HTTP_401_UNAUTHORIZED, "sign in required")
 
 
 async def require_any(request: Request, services: ServicesDep) -> Principal:
     if _is_admin(request, services):
         return Principal("admin")
-    device_id = await _device(request, services)
-    if device_id is not None:
-        return Principal("device", device_id)
-    raise HTTPException(status.HTTP_401_UNAUTHORIZED, "login or device token required")
+    if (phone := await _device(request, services)) is not None:
+        return phone
+    raise HTTPException(status.HTTP_401_UNAUTHORIZED, "login or sign in required")
 
 
 Admin = Annotated[Principal, Depends(require_admin)]

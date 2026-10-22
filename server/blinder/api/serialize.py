@@ -6,7 +6,7 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from blinder.db.models import Alert, Frame, Question
+from blinder.db.models import Alert, Frame, Question, User
 
 
 def iso(dt: datetime | None) -> str | None:
@@ -15,9 +15,14 @@ def iso(dt: datetime | None) -> str | None:
     return dt.astimezone(UTC).isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
+def _id(value: uuid.UUID | None) -> str | None:
+    return str(value) if value is not None else None
+
+
 def frame_json(frame: Frame, retention_seconds: int) -> dict[str, Any]:
     return {
         "id": str(frame.id),
+        "user_id": _id(frame.user_id),
         "session_id": frame.session_id,
         "captured_at": iso(frame.captured_at),
         "expires_at": iso(frame.captured_at + timedelta(seconds=retention_seconds)),
@@ -39,6 +44,7 @@ def question_json(q: Question, existing: dict[uuid.UUID, datetime]) -> dict[str,
     """`existing`: frame id -> captured_at for the frames that are still stored."""
     return {
         "id": str(q.id),
+        "user_id": _id(q.user_id),
         "asked_at": iso(q.asked_at),
         "language": q.language,
         "question": q.question,
@@ -64,8 +70,40 @@ def question_json(q: Question, existing: dict[uuid.UUID, datetime]) -> dict[str,
 def alert_json(alert: Alert) -> dict[str, Any]:
     return {
         "id": str(alert.id),
+        "user_id": _id(alert.user_id),
         "kind": alert.kind,
         "confidence": alert.confidence,
         "box": alert.box,
         "at": iso(alert.at),
+    }
+
+
+def account_json(user: User) -> dict[str, Any]:
+    """What the phone sees about its own account (docs/API.md "Account")."""
+    return {
+        "id": str(user.id),
+        "email": user.email,
+        "name": user.name,
+        "sign_in": [
+            method
+            for method, available in (("apple", user.apple_sub), ("password", user.password_hash))
+            if available
+        ],
+        "plan": user.plan,
+        "created_at": iso(user.created_at),
+    }
+
+
+def admin_account_json(
+    user: User, *, devices: int, last_seen_at: datetime | None, frames: int, questions: int
+) -> dict[str, Any]:
+    """An account as the dashboard lists it (docs/API.md "AccountAdmin")."""
+    return {
+        **account_json(user),
+        "last_login_at": iso(user.last_login_at),
+        "last_seen_at": iso(last_seen_at),
+        "devices": devices,
+        "disabled": user.disabled_at is not None,
+        "frames": frames,
+        "questions": questions,
     }

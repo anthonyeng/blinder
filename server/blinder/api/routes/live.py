@@ -32,6 +32,7 @@ async def post_alert(body: AlertBody, who: DeviceAuth, services: ServicesDep) ->
         confidence=body.confidence,
         box=body.box,
         device_id=who.device_id,
+        user_id=who.user_id,
     )
     async with services.db.session() as s:
         s.add(alert)
@@ -39,6 +40,7 @@ async def post_alert(body: AlertBody, who: DeviceAuth, services: ServicesDep) ->
         ALERTS,
         {
             "id": str(alert.id),
+            "user_id": str(who.user_id),
             "kind": alert.kind,
             "confidence": alert.confidence,
             "box": alert.box,
@@ -51,10 +53,16 @@ async def post_alert(body: AlertBody, who: DeviceAuth, services: ServicesDep) ->
 
 @router.get("/alerts")
 async def list_alerts(
-    _: Admin, services: ServicesDep, limit: int = Query(50, ge=1, le=200)
+    _: Admin,
+    services: ServicesDep,
+    limit: int = Query(50, ge=1, le=200),
+    user_id: uuid.UUID | None = None,
 ) -> dict[str, Any]:
+    stmt = select(Alert).order_by(Alert.at.desc()).limit(limit)
+    if user_id is not None:
+        stmt = stmt.where(Alert.user_id == user_id)
     async with services.db.session() as s:
-        alerts = (await s.execute(select(Alert).order_by(Alert.at.desc()).limit(limit))).scalars().all()
+        alerts = (await s.execute(stmt)).scalars().all()
     return {"items": [alert_json(a) for a in alerts]}
 
 

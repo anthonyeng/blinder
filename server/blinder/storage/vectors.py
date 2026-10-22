@@ -1,7 +1,8 @@
 """Qdrant vector search ("search by meaning").
 
 Collection "frames": one point per kept frame. Point id = frame id, vector = SigLIP 2
-image embedding (cosine), payload = {frame_id, captured_at (epoch seconds), session_id}.
+image embedding (cosine), payload = {frame_id, user_id, captured_at (epoch seconds), session_id}.
+Every search is filtered to one account (user_id) and a time window.
 Full mode talks to the Qdrant server; lite mode uses Qdrant's embedded on-disk mode.
 """
 
@@ -40,14 +41,19 @@ class VectorStore:
             await self.client.create_collection(
                 COLLECTION, vectors_config=models.VectorParams(size=dim, distance=models.Distance.COSINE)
             )
-            # Range filter on time is used by every search (embedded Qdrant has no payload indexes)
-            if not self.embedded:
-                await self.client.create_payload_index(
-                    COLLECTION, "captured_at", models.PayloadSchemaType.FLOAT
-                )
+        # Every search filters on the account and the time (embedded Qdrant has no payload indexes).
+        # Creating an index that already exists is harmless, so collections from before accounts get one too.
+        if not self.embedded:
+            await self.client.create_payload_index(COLLECTION, "user_id", models.PayloadSchemaType.KEYWORD)
+            await self.client.create_payload_index(COLLECTION, "captured_at", models.PayloadSchemaType.FLOAT)
 
     async def upsert(
-        self, frame_id: uuid.UUID, vector: list[float], captured_at: datetime, session_id: str
+        self,
+        frame_id: uuid.UUID,
+        vector: list[float],
+        captured_at: datetime,
+        session_id: str,
+        user_id: uuid.UUID | None,
     ) -> None:
         await self.client.upsert(
             COLLECTION,
@@ -57,6 +63,7 @@ class VectorStore:
                     vector=vector,
                     payload={
                         "frame_id": str(frame_id),
+                        "user_id": str(user_id) if user_id else None,
                         "captured_at": captured_at.timestamp(),
                         "session_id": session_id,
                     },
@@ -65,17 +72,23 @@ class VectorStore:
         )
 
     async def search(
-        self, vector: list[float], since: datetime, until: datetime, limit: int = 50
+        self, vector: list[float], user_id: uuid.UUID, since: datetime, until: datetime, limit: int = 50
     ) -> list[VectorHit]:
-        time_filter = models.Filter(
+        """The frames of ONE account inside the time window, closest in meaning first."""
+        only_this_account_and_window = models.Filter(
             must=[
+                _is_account(user_id),
                 models.FieldCondition(
                     key="captured_at", range=models.Range(gte=since.timestamp(), lte=until.timestamp())
-                )
+                ),
             ]
         )
         result = await self.client.query_points(
-            COLLECTION, query=vector, query_filter=time_filter, limit=limit, with_payload=False
+            COLLECTION,
+            query=vector,
+            query_filter=only_this_account_and_window,
+            limit=limit,
+            with_payload=False,
         )
         return [VectorHit(uuid.UUID(str(p.id)), float(p.score)) for p in result.points]
 
@@ -104,6 +117,14 @@ class VectorStore:
             ),
         )
 
+    async def delete_for_user(self, user_id: uuid.UUID) -> None:
+        """Every vector of one account (account deletion)."""
+        if await self._has_collection():
+            await self.client.delete(
+                COLLECTION,
+                points_selector=models.FilterSelector(filter=models.Filter(must=[_is_account(user_id)])),
+            )
+
     async def count(self) -> int:
         if not await self._has_collection():
             return 0
@@ -119,3 +140,7 @@ class VectorStore:
 
     async def close(self) -> None:
         await self.client.close()
+
+
+def _is_account(user_id: uuid.UUID) -> models.FieldCondition:
+    return models.FieldCondition(key="user_id", match=models.MatchValue(value=str(user_id)))

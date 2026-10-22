@@ -1,8 +1,12 @@
-"""Pull the phone's live video from LiveKit (WebRTC) and feed frames to the ingest service.
+"""Pull the phones' live video from LiveKit (WebRTC) and feed frames to the ingest service.
 
-The server joins the room as a hidden participant ("blinder-ingest"), subscribes to the
-phone's `camera` track, looks at up to INGEST_SAMPLE_FPS frames per second, and also
-listens to the phone's `stats` data packets (Metal filter numbers, fps, faces blurred).
+The server joins the room as a hidden participant ("blinder-ingest") and subscribes to every
+phone's `camera` track. A phone joins as `phone-<device_id>`; before reading its video we look
+that device up: it must be signed in to an account that may use Blinder, and every frame is
+stored under that account. Unknown phones are ignored, and a phone that signs out (or whose
+account is disabled or deleted) stops being read within RECHECK_SECONDS.
+For each phone we look at up to INGEST_SAMPLE_FPS frames per second and keep its latest
+`stats` data packet (Metal filter numbers, fps, faces blurred).
 If the connection drops, it reconnects with backoff.
 """
 
@@ -11,12 +15,17 @@ from __future__ import annotations
 import asyncio
 import json
 import time
+import uuid
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import numpy as np
+from sqlalchemy import select
 
+from blinder.accounts.service import can_use
 from blinder.config import Settings
+from blinder.db.models import Device, User
 from blinder.db.session import Database
 from blinder.ingest.service import IngestService
 from blinder.logs import get_logger
@@ -24,6 +33,22 @@ from blinder.logs import get_logger
 log = get_logger(__name__)
 
 INGEST_IDENTITY = "blinder-ingest"
+PHONE_PREFIX = "phone-"
+RECHECK_SECONDS = 15.0  # how quickly a signed-out phone stops being recorded
+FORGET_AFTER = timedelta(minutes=5)  # drop a disconnected phone from the status page
+
+
+@dataclass
+class PhoneLink:
+    """One phone in the room, as the status page shows it."""
+
+    identity: str
+    device_id: uuid.UUID | None = None
+    user_id: uuid.UUID | None = None
+    session_id: str | None = None
+    connected: bool = False
+    last_frame_at: datetime | None = None
+    stats: dict[str, Any] | None = None
 
 
 def ingest_token(settings: Settings) -> str:
@@ -65,10 +90,7 @@ class LiveKitSource:
         self.settings = settings
         self.ingest = ingest
         self.db = db
-        self.phone_identity: str | None = None
-        self.phone_connected = False
-        self.last_stats: dict[str, Any] | None = None
-        self.session_id: str | None = None
+        self.phones: dict[str, PhoneLink] = {}  # identity -> phone
         self._min_interval = 1.0 / max(0.5, settings.ingest_sample_fps)
 
     async def run(self) -> None:
@@ -81,7 +103,8 @@ class LiveKitSource:
                 raise
             except Exception:
                 log.exception("livekit.connection_failed", retry_in=backoff)
-            self.phone_connected = False
+            for phone in self.phones.values():
+                phone.connected = False
             await asyncio.sleep(backoff)
             backoff = min(backoff * 2, 30.0)
 
@@ -101,17 +124,20 @@ class LiveKitSource:
 
         @room.on("data_received")
         def _on_data(packet: Any) -> None:
-            if getattr(packet, "topic", None) != "stats":
+            participant = getattr(packet, "participant", None)
+            if getattr(packet, "topic", None) != "stats" or participant is None:
                 return
             try:
-                self.last_stats = json.loads(bytes(packet.data).decode())
+                stats = json.loads(bytes(packet.data).decode())
             except (ValueError, UnicodeDecodeError):
                 log.warning("livekit.bad_stats_packet")
+                return
+            self.phones.setdefault(participant.identity, PhoneLink(participant.identity)).stats = stats
 
         @room.on("participant_disconnected")
         def _on_left(participant: Any) -> None:
-            if participant.identity == self.phone_identity:
-                self.phone_connected = False
+            if (phone := self.phones.get(participant.identity)) is not None:
+                phone.connected = False
                 log.info("livekit.phone_left", identity=participant.identity)
 
         @room.on("disconnected")
@@ -131,35 +157,85 @@ class LiveKitSource:
                 task.cancel()
             await room.disconnect()
 
+    async def account_for(self, identity: str) -> tuple[uuid.UUID, uuid.UUID] | None:
+        """(device id, account id) when `identity` is a phone signed in to an account that may
+        use Blinder right now; None otherwise (unknown, signed out, disabled or deleted)."""
+        if not identity.startswith(PHONE_PREFIX):
+            return None
+        try:
+            device_id = uuid.UUID(identity.removeprefix(PHONE_PREFIX))
+        except ValueError:
+            return None
+        async with self.db.session() as s:
+            user = (
+                await s.execute(
+                    select(User)
+                    .join(Device, Device.user_id == User.id)
+                    .where(Device.id == device_id, Device.revoked_at.is_(None))
+                )
+            ).scalar_one_or_none()
+        return (device_id, user.id) if user is not None and can_use(user) else None
+
     async def _consume(self, rtc: Any, track: Any, identity: str) -> None:
-        self.phone_identity = identity
-        self.phone_connected = True
-        self.session_id = f"lk-{identity}-{datetime.now(UTC):%Y%m%dT%H%M%S}"
-        log.info("livekit.phone_video", identity=identity, session=self.session_id)
+        account = await self.account_for(identity)
+        if account is None:
+            log.warning("livekit.unknown_phone", identity=identity)  # not signed in: never recorded
+            return
+        device_id, user_id = account
+        phone = self.phones.setdefault(identity, PhoneLink(identity))
+        phone.device_id, phone.user_id, phone.connected = device_id, user_id, True
+        phone.session_id = f"lk-{device_id}-{datetime.now(UTC):%Y%m%dT%H%M%S}"
+        log.info("livekit.phone_video", identity=identity, user_id=str(user_id), session=phone.session_id)
         stream = rtc.VideoStream(track, format=rtc.VideoBufferType.RGB24)
         last = 0.0
+        next_check = time.monotonic() + RECHECK_SECONDS
         try:
             async for event in stream:
                 now = time.monotonic()
                 if now - last < self._min_interval:
                     continue  # sample: the picker does not need all 15-30 fps
                 last = now
+                if now >= next_check:
+                    next_check = now + RECHECK_SECONDS
+                    if await self.account_for(identity) is None:
+                        log.info("livekit.phone_signed_out", identity=identity)
+                        break
                 frame = event.frame
                 rgb = np.frombuffer(frame.data, dtype=np.uint8).reshape(frame.height, frame.width, 3)
                 bgr = np.ascontiguousarray(_rotate(rgb, getattr(event, "rotation", None))[:, :, ::-1])
+                phone.last_frame_at = datetime.now(UTC)
                 await self.ingest.offer(
-                    bgr, datetime.now(UTC), self.session_id, self.last_stats, source="livekit"
+                    bgr,
+                    phone.last_frame_at,
+                    phone.session_id,
+                    phone.stats,
+                    source="livekit",
+                    user_id=user_id,
+                    device_id=device_id,
                 )
         finally:
             await stream.aclose()
-            self.phone_connected = False
+            phone.connected = False
 
     def status(self) -> dict[str, Any]:
+        """Heartbeat payload: every phone recorded recently, plus the ingest rates."""
+        now = datetime.now(UTC)
+        for identity, phone in list(self.phones.items()):
+            stale = phone.last_frame_at is None or now - phone.last_frame_at > FORGET_AFTER
+            if not phone.connected and stale:
+                del self.phones[identity]
         return {
-            "phone_connected": self.phone_connected,
-            "identity": self.phone_identity,
-            "session_id": self.session_id,
-            "last_frame_at": self.ingest.last_frame_at.isoformat() if self.ingest.last_frame_at else None,
-            "stats": self.last_stats,
+            "phones": [
+                {
+                    "identity": p.identity,
+                    "device_id": str(p.device_id),
+                    "user_id": str(p.user_id),
+                    "connected": p.connected,
+                    "last_frame_at": p.last_frame_at.isoformat() if p.last_frame_at else None,
+                    "stats": p.stats,
+                }
+                for p in self.phones.values()
+                if p.user_id is not None
+            ],
             **self.ingest.rates(),
         }

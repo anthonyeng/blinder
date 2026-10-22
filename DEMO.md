@@ -11,7 +11,8 @@ Roles: **Presenter** speaks, **Walker** holds the iPhone (screen curtain on, Voi
 2. `make up` → wait for `docker compose ps` all healthy, then `curl -s localhost:8000/readyz`.
 3. Open the dashboard on the projector **using the same host name as the API**
    (both `http://<LAN IP>:3000` and `:8000`, or both `localhost`) and log in.
-4. Pair the phone: Dashboard → *Pair phone* → scan the QR code with the Blinder app.
+4. Sign the phone in: open the Blinder app → after the disclaimer, *Sign in with Apple* (or the demo
+   account's email and password). On the dashboard, pick that account in the account menu.
 5. Print the props: an `EXIT` / `SORTIE` / `مخرج` sign on a door, a `PHARMACIE` sign on a wall,
    and keep one closed door on the route. Light the route evenly.
 6. Grafana (`http://localhost:3001`) → *Blinder* dashboard on a second screen.
@@ -35,13 +36,13 @@ Roles: **Presenter** speaks, **Walker** holds the iPhone (screen curtain on, Voi
 
 | Problem | Fix (≤ 30 s) |
 |---|---|
-| Phone can't reach the server | Same Wi-Fi? `PUBLIC_HOST` = current LAN IP? Re-pair from the dashboard. |
+| Phone can't reach the server | Same Wi-Fi? `PUBLIC_HOST` = current LAN IP? In the app: Settings → Advanced → Server address = `http://<LAN IP>:8000`, then sign in again. |
 | Live video black but questions work | WebRTC UDP blocked on the room network → LiveKit falls back to TCP 7881 automatically; if not, switch to **lite mode** (below) |
 | Docker / Kafka / a worker is down | **Lite mode**: `make down && make lite` — one process, no Kafka, no LiveKit, CPU models, Claude only. The phone switches to uploading 1 frame/s over HTTP (`/api/config` says `stream: http`) and speaks with its own voice. |
 | Claude or ElevenLabs unreachable | The phone says the apology ("Sorry, I can't answer right now…"); show the error row on *Questions*; continue with lite mode or the recorded backup video. |
 | The phone is broken / not allowed in the room | `make simulate-phone` publishes a recorded walk into LiveKit as the phone; ask the questions from the dashboard's "ask a test question" box. |
 | No network at all | Play the backup screen recording of the full walk (record it during the rehearsal: Control Center → Screen Recording on the phone + QuickTime of the dashboard). |
-| Phone battery / heat | The app lowers its frame rate when the phone is hot (`thermal` in the stats); keep a charged second iPhone already paired. |
+| Phone battery / heat | The app lowers its frame rate when the phone is hot (`thermal` in the stats); keep a charged second iPhone already signed in. |
 
 ## After the demo
 

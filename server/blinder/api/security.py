@@ -1,7 +1,8 @@
 """Authentication helpers and a small in-memory rate limiter.
 
 - Dashboard: password login -> signed session cookie (JWT, HS256, 12 h), HttpOnly, SameSite=Lax.
-- Phone: random device token from pairing; only its SHA-256 hash is stored.
+- Phone: a random token for each phone signed in to an account; only its SHA-256 hash is stored.
+  (Account passwords themselves are scrypt hashes: blinder/accounts/passwords.py.)
 - Rate limits are per process (token buckets in memory); enough for one server.
 """
 
@@ -27,14 +28,6 @@ def hash_token(token: str) -> str:
 
 def new_device_token() -> str:
     return DEVICE_TOKEN_PREFIX + secrets.token_urlsafe(32)
-
-
-def hash_pairing_code(code: str, secret: str) -> str:
-    return hmac.new(secret.encode(), code.encode(), hashlib.sha256).hexdigest()
-
-
-def new_pairing_code() -> str:
-    return f"{secrets.randbelow(1_000_000):06d}"
 
 
 def check_password(given: str, expected: str) -> bool:

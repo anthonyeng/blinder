@@ -29,7 +29,7 @@ def _parse_time(value: str | None, field: str) -> datetime | None:
         parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
     except ValueError as exc:
         raise HTTPException(
-            status.HTTP_422_UNPROCESSABLE_ENTITY, f"{field} must be an ISO 8601 time"
+            status.HTTP_422_UNPROCESSABLE_CONTENT, f"{field} must be an ISO 8601 time"
         ) from exc
     return parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)
 
@@ -54,7 +54,7 @@ async def upload_frame(
 ) -> dict[str, Any]:
     rate_limit(services, "frames", str(who.device_id), per_minute=600, burst=30)
     if not _SESSION.match(session_id):
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "bad session_id")
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "bad session_id")
     data = await image.read(MAX_IMAGE_BYTES + 1)
     if len(data) > MAX_IMAGE_BYTES:
         raise HTTPException(status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, "image larger than 2 MB")
@@ -62,7 +62,7 @@ async def upload_frame(
         raise HTTPException(status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, "image must be a JPEG")
     bgr = cv2.imdecode(np.frombuffer(data, dtype=np.uint8), cv2.IMREAD_COLOR)
     if bgr is None:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "could not decode the JPEG")
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "could not decode the JPEG")
 
     when = _parse_time(captured_at, "captured_at") or datetime.now(UTC)
     now = datetime.now(UTC)
@@ -77,7 +77,10 @@ async def upload_frame(
         }.items()
         if v is not None
     } or None
-    verdict, stored = await services.ingest.offer(bgr, when, session_id, phone_scores, source="http")
+    assert who.user_id is not None
+    verdict, stored = await services.ingest.offer(
+        bgr, when, session_id, phone_scores, source="http", user_id=who.user_id, device_id=who.device_id
+    )
     return {"accepted": True, "kept": verdict == "candidate", "frame_id": str(stored) if stored else None}
 
 
@@ -89,8 +92,11 @@ async def list_frames(
     before: str | None = None,
     since: str | None = None,
     q: str | None = Query(None, max_length=200),
+    user_id: uuid.UUID | None = None,
 ) -> dict[str, Any]:
     stmt = select(Frame).order_by(Frame.captured_at.desc()).limit(limit)
+    if user_id is not None:
+        stmt = stmt.where(Frame.user_id == user_id)
     if (b := _parse_time(before, "before")) is not None:
         stmt = stmt.where(Frame.captured_at < b)
     if (sn := _parse_time(since, "since")) is not None:

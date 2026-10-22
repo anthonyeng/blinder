@@ -12,7 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
 from blinder.api.events import EventHub, start_bridges
-from blinder.api.routes import ask, auth, frames, live, streaming
+from blinder.api.routes import accounts, ask, auth, frames, live, streaming
 from blinder.api.services import Services, build_services
 from blinder.config import Settings, get_settings
 from blinder.logs import get_logger, setup_logging
@@ -121,7 +121,7 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
         CORSMiddleware,
         allow_origins=settings.cors_origins,
         allow_credentials=True,
-        allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
+        allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Authorization", "Content-Type"],
     )
 
@@ -133,7 +133,7 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
         response.headers.setdefault("Referrer-Policy", "no-referrer")
         return response
 
-    for module in (auth, streaming, frames, ask, live):
+    for module in (auth, accounts, streaming, frames, ask, live):
         app.include_router(module.router)
 
     @app.get("/healthz", include_in_schema=False)

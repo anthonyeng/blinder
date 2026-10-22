@@ -58,7 +58,8 @@
 ## 4. Dashboard + Testing — be ready to explain
 
 - Dashboard pages and where each number comes from (REST + WebSocket events, `docs/API.md`).
-- Cookie login, why the phone uses a device token instead, and pairing by QR code.
+- Cookie login for the dashboard; accounts for phones (Sign in with Apple token checks, scrypt passwords,
+  one revocable token per phone), how every query is limited to one account, and what deleting an account removes.
 - The test set format, the replay harness (`tests/eval/run.py`, simulated clock, separate database),
   how recall@3 / accuracy / honesty / "safe" violations are computed, and the calibration/test split.
 - CI (`.github/workflows/ci.yml`), the three test suites (pytest, XCTest, Playwright).

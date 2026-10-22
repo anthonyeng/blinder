@@ -17,14 +17,28 @@ from blinder.bus import FRAMES_DELETED, FRAMES_KEPT, FRAMES_READY
 from blinder.cleanup.retention import RetentionJob
 from blinder.db.models import Frame
 from blinder.workers.base import FrameWorker
+from tests.conftest import TEST_ACCOUNT
 
 pytestmark = pytest.mark.integration
 
 
-async def search(services: Any, question: str, language: str = "en") -> Any:
+async def search(
+    services: Any, question: str, language: str = "en", user_id: uuid.UUID = TEST_ACCOUNT
+) -> Any:
     analysis = analyze_question(question)
     window = parse_time_window(question, language, datetime.now(UTC), services.settings.retention_seconds)  # type: ignore[arg-type]
-    return await services.retriever.search(analysis, window)
+    return await services.retriever.search(analysis, window, user_id)
+
+
+async def _other_account(services: Any) -> uuid.UUID:
+    from blinder.db.models import User
+
+    other = uuid.uuid4()
+    async with services.db.session() as s:
+        s.add(
+            User(id=other, email=f"{other.hex[:8]}@blinder.local", plan="free", created_at=datetime.now(UTC))
+        )
+    return other
 
 
 # ---------------------------------------------------------------- search
@@ -63,6 +77,17 @@ async def test_top3_at_most(services: Any, make_frame: Any) -> None:
     assert len(result.frames) == 3 and result.candidates == 6
 
 
+async def test_search_never_crosses_accounts(services: Any, make_frame: Any) -> None:
+    other = await _other_account(services)
+    mine = await make_frame(seconds_ago=20, ocr_text="PHARMACIE", ocr_confidence=0.9, label="door")
+    theirs = await make_frame(
+        seconds_ago=10, ocr_text="PHARMACIE", ocr_confidence=0.9, label="door", user_id=other
+    )
+    for user, expected in ((TEST_ACCOUNT, mine), (other, theirs)):
+        result = await search(services, "Did I pass a pharmacie with a door earlier?", user_id=user)
+        assert [r.frame.id for r in result.frames] == [expected] and result.candidates == 1
+
+
 # ---------------------------------------------------------------- workers
 class _FakeWorker(FrameWorker):
     def __init__(self, kind: str, *args: Any) -> None:
@@ -86,6 +111,7 @@ async def _kept_frame(services: Any) -> dict[str, Any]:
         s.add(
             Frame(
                 id=frame_id,
+                user_id=TEST_ACCOUNT,
                 session_id="t",
                 captured_at=datetime.now(UTC),
                 image_key=key,
@@ -101,6 +127,7 @@ async def _kept_frame(services: Any) -> dict[str, Any]:
         "image_key": key,
         "captured_at": datetime.now(UTC).isoformat(),
         "session_id": "t",
+        "user_id": str(TEST_ACCOUNT),
     }
 
 
@@ -147,14 +174,28 @@ async def test_ingest_stores_jpeg_row_and_kafka_message(
 
     monkeypatch.setattr(services.bus, "publish", capture)
     t0 = datetime.now(UTC)
-    await services.ingest.offer(scene(1), t0, "s1", source="http")
-    _, stored = await services.ingest.offer(scene(2), t0 + timedelta(seconds=1.2), "s1", source="http")
+    await services.ingest.offer(scene(1), t0, "s1", source="http", user_id=TEST_ACCOUNT)
+    _, stored = await services.ingest.offer(
+        scene(2), t0 + timedelta(seconds=1.2), "s1", source="http", user_id=TEST_ACCOUNT
+    )
     assert stored is not None
     async with services.db.session() as s:
         frame = (await s.execute(select(Frame).where(Frame.id == stored))).scalar_one()
     data = await services.images.get(frame.image_key)
     assert data is not None and data[:3] == b"\xff\xd8\xff"
+    assert frame.user_id == TEST_ACCOUNT and frame.image_key.startswith(f"u-{TEST_ACCOUNT}/")
     assert published[0][0] == FRAMES_KEPT and published[0][1]["frame_id"] == str(stored)
+    assert published[0][1]["user_id"] == str(TEST_ACCOUNT)
+
+
+async def test_two_phones_with_the_same_session_name_keep_separate_pickers(services: Any) -> None:
+    from tests.test_vision import scene
+
+    other = await _other_account(services)
+    t0 = datetime.now(UTC)
+    await services.ingest.offer(scene(1), t0, "s1", source="http", user_id=TEST_ACCOUNT)
+    await services.ingest.offer(scene(2), t0, "s1", source="http", user_id=other)
+    assert set(services.ingest._pickers) == {(TEST_ACCOUNT, "s1"), (other, "s1")}
 
 
 # ---------------------------------------------------------------- retention
@@ -227,3 +268,46 @@ async def test_retention_works_before_anything_was_embedded(settings: Any, db: A
     assert await job.run_once() == 1
     assert await images.get("old.jpg") is None
     await vectors.close()
+
+
+# ---------------------------------------------------------------- deleting an account
+async def test_deleting_an_account_removes_its_frames_from_all_three_stores(
+    services: Any, make_frame: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from blinder.db.models import Question, User
+
+    published: list[tuple[str, dict[str, Any]]] = []
+
+    async def capture(topic: str, message: dict[str, Any], key: str | None = None) -> None:
+        published.append((topic, message))
+
+    monkeypatch.setattr(services.bus, "publish", capture)
+    other = await _other_account(services)
+    mine = [await make_frame(seconds_ago=i) for i in range(3)]
+    theirs = await make_frame(seconds_ago=1, user_id=other)
+    await services.images.put(f"u-{TEST_ACCOUNT}/orphan/x.jpg", b"\xff\xd8\xff")  # row never written
+    async with services.db.session() as s:
+        keys = (await s.execute(select(Frame.image_key).where(Frame.user_id == TEST_ACCOUNT))).scalars().all()
+        s.add(
+            Question(
+                user_id=TEST_ACCOUNT,
+                asked_at=datetime.now(UTC),
+                language="en",
+                question="q",
+                intent="describe",
+                confidence=0.1,
+                said_not_sure=True,
+            )
+        )
+
+    deleted, _phones = await services.accounts.delete(TEST_ACCOUNT)
+
+    assert deleted == 3
+    async with services.db.session() as s:
+        assert (await s.execute(select(Frame.id))).scalars().all() == [theirs]
+        assert await s.get(User, TEST_ACCOUNT) is None
+        assert (await s.execute(select(func.count()).select_from(Question))).scalar_one() == 0
+    for key in [*keys, f"u-{TEST_ACCOUNT}/orphan/x.jpg"]:
+        assert await services.images.get(key) is None
+    assert await services.vectors.count() == 1  # only the other account's vector is left
+    assert {i for t, m in published if t == FRAMES_DELETED for i in m["ids"]} == {str(i) for i in mine}

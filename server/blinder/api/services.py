@@ -11,6 +11,8 @@ import asyncio
 from dataclasses import dataclass, field
 from typing import Any
 
+from blinder.accounts.apple import AppleVerifier
+from blinder.accounts.service import AccountService
 from blinder.api.security import RateLimiter
 from blinder.ask.llm import ClaudeClient
 from blinder.ask.pipeline import AskPipeline
@@ -46,6 +48,13 @@ class Services:
     embedder_ready: asyncio.Event = field(default_factory=asyncio.Event)
     background: list[asyncio.Task[Any]] = field(default_factory=list)
     lite_workers: list[Any] = field(default_factory=list)
+    apple_verifier: AppleVerifier | None = None  # tests pass one that trusts their own keys
+    accounts: AccountService = field(init=False)
+    apple: AppleVerifier = field(init=False)
+
+    def __post_init__(self) -> None:
+        self.accounts = AccountService(self.settings, self.db, self.images, self.vectors, self.bus)
+        self.apple = self.apple_verifier or AppleVerifier(self.settings.apple_audiences)
 
 
 def build_services(settings: Settings) -> Services:

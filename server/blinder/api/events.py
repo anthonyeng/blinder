@@ -63,6 +63,7 @@ async def frame_event(services: Services, frame_id: str, event_type: str) -> Eve
             "type": "frame.kept",
             "frame": {
                 "id": frame_id,
+                "user_id": str(frame.user_id) if frame.user_id else None,
                 "captured_at": iso(frame.captured_at),
                 "image_url": f"/api/frames/{frame_id}/image",
             },
@@ -102,7 +103,10 @@ def start_bridges(services: Services, hub: EventHub) -> list[asyncio.Task[None]]
 
     async def on_alert(msg: Message) -> None:
         hub.broadcast(
-            {"type": "alert", "alert": {k: msg.get(k) for k in ("id", "kind", "confidence", "box", "at")}}
+            {
+                "type": "alert",
+                "alert": {k: msg.get(k) for k in ("id", "user_id", "kind", "confidence", "box", "at")},
+            }
         )
 
     async def on_qa(msg: Message) -> None:

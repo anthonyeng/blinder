@@ -33,6 +33,10 @@ class Frame(Base):
     __tablename__ = "frames"
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    # The account whose phone filmed it: searches and answers never cross accounts.
+    user_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE")
+    )
     session_id: Mapped[str] = mapped_column(String(96), index=True)
     captured_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
     image_key: Mapped[str] = mapped_column(String(256))
@@ -69,6 +73,7 @@ class Frame(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     __table_args__ = (
+        Index("ix_frames_user_time", "user_id", "captured_at"),
         Index("ix_frames_ocr_tsv", "ocr_tsv", postgresql_using="gin"),
         Index(
             "ix_frames_ocr_text_trgm",
@@ -79,28 +84,39 @@ class Frame(Base):
     )
 
 
+class User(Base):
+    """An account. People sign in with Apple, or with an email and a password (stored as a scrypt hash).
+
+    `plan` is reserved for payments (added later): "free" for everyone until then.
+    """
+
+    __tablename__ = "users"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    email: Mapped[str | None] = mapped_column(String(254), unique=True)  # always lowercased
+    password_hash: Mapped[str | None] = mapped_column(String(255))  # None = Apple sign-in only
+    apple_sub: Mapped[str | None] = mapped_column(String(255), unique=True)  # Apple's stable user id
+    name: Mapped[str | None] = mapped_column(String(120))
+    plan: Mapped[str] = mapped_column(String(32), default="free", server_default="free")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    disabled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
 class Device(Base):
-    """A paired phone. Only a SHA-256 hash of its token is stored."""
+    """A phone signed in to an account. Only a SHA-256 hash of its token is stored."""
 
     __tablename__ = "devices"
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
     name: Mapped[str] = mapped_column(String(120))
     token_hash: Mapped[str] = mapped_column(String(64), unique=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     last_seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
-
-
-class PairingCode(Base):
-    """A one-time 6-digit code shown as a QR code on the dashboard (stored hashed)."""
-
-    __tablename__ = "pairing_codes"
-
-    code_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
-    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class Question(Base):
@@ -110,6 +126,9 @@ class Question(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     asked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    user_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE")
+    )
     device_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("devices.id", ondelete="SET NULL")
     )
@@ -139,6 +158,9 @@ class Alert(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    user_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE")
+    )
     kind: Mapped[str] = mapped_column(String(32))
     confidence: Mapped[float] = mapped_column(Float)
     box: Mapped[list[float] | None] = mapped_column(JSONB)

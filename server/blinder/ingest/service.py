@@ -6,6 +6,8 @@
               ─► JPEG ─► MinIO      row ─► PostgreSQL      message ─► Kafka "frames.kept"
 
 Used by the LiveKit subscriber (full mode) and by POST /api/frames (lite mode / fallback).
+Every frame belongs to the account of the phone that filmed it (user_id): its row, its
+image (under u-<user_id>/ in MinIO) and its Kafka message all carry it.
 """
 
 from __future__ import annotations
@@ -14,7 +16,8 @@ import asyncio
 import time
 import uuid
 from collections import deque
-from datetime import UTC, datetime
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import cv2
@@ -35,6 +38,19 @@ from blinder.vision.quality import Image
 log = get_logger(__name__)
 
 JPEG_QUALITY = 85
+UPLOADING_RECENTLY = timedelta(seconds=5)
+
+# One frame picker per phone stream: (account, session)
+StreamKey = tuple[uuid.UUID, str]
+
+
+@dataclass
+class UploadingPhone:
+    """A phone sending frames over HTTP (lite mode), for the live status page."""
+
+    device_id: uuid.UUID
+    user_id: uuid.UUID
+    last_frame_at: datetime
 
 
 class IngestService:
@@ -49,17 +65,18 @@ class IngestService:
         self.picker_config = PickerConfig(
             max_kept_fps=settings.max_kept_fps, heartbeat_seconds=settings.heartbeat_keep_seconds
         )
-        self._pickers: dict[str, FramePicker] = {}
+        self._pickers: dict[StreamKey, FramePicker] = {}
         self._lock = asyncio.Lock()
         # rolling counters for the live status page
         self.received: deque[float] = deque(maxlen=600)
         self.kept: deque[float] = deque(maxlen=600)
         self.last_frame_at: datetime | None = None
+        self.uploading: dict[uuid.UUID, UploadingPhone] = {}  # device id -> phone (HTTP uploads)
 
-    def _picker(self, session_id: str) -> FramePicker:
-        if session_id not in self._pickers:
-            self._pickers[session_id] = FramePicker(self.picker_config)
-        return self._pickers[session_id]
+    def _picker(self, stream: StreamKey) -> FramePicker:
+        if stream not in self._pickers:
+            self._pickers[stream] = FramePicker(self.picker_config)
+        return self._pickers[stream]
 
     async def offer(
         self,
@@ -68,40 +85,63 @@ class IngestService:
         session_id: str,
         phone_scores: dict[str, Any] | None = None,
         source: str = "livekit",
+        *,
+        user_id: uuid.UUID,
+        device_id: uuid.UUID | None = None,
     ) -> tuple[str, uuid.UUID | None]:
-        """Look at one frame. Returns (verdict for this frame, id of a frame stored now or None)."""
+        """Look at one frame of `user_id`'s phone. Returns (verdict, id of a frame stored now or None)."""
         metrics.FRAMES_RECEIVED.labels(source=source).inc()
         self.received.append(time.monotonic())
         self.last_frame_at = captured_at
+        if device_id is not None and source == "http":
+            self.uploading[device_id] = UploadingPhone(device_id, user_id, captured_at)
+        stream = (user_id, session_id)
         async with self._lock:  # one picker decision at a time per process keeps the slots honest
             kept, verdict = await asyncio.to_thread(
-                self._picker(session_id).offer, image, captured_at, phone_scores
+                self._picker(stream).offer, image, captured_at, phone_scores
             )
         if verdict in ("dark", "blurry", "repeat"):
             metrics.FRAMES_REJECTED.labels(reason=verdict).inc()
-        stored = await self._store(kept, session_id, source) if kept else None
+        stored = await self._store(kept, stream, source) if kept else None
         return verdict, stored
 
     async def tick(self, source: str = "livekit") -> None:
         """Close picker slots whose time is up (called a few times per second)."""
         now = datetime.now(UTC)
-        for session_id, picker in list(self._pickers.items()):
+        for stream, picker in list(self._pickers.items()):
             async with self._lock:
                 kept = picker.flush(now)
             if kept:
-                await self._store(kept, session_id, source)
+                await self._store(kept, stream, source)
 
-    async def _store(self, cand: Candidate, session_id: str, source: str) -> uuid.UUID:
+    def uploading_phones(self, now: datetime) -> list[dict[str, Any]]:
+        """Phones that sent a frame over HTTP in the last few seconds (lite mode status)."""
+        return [
+            {
+                "identity": f"phone-{p.device_id}",
+                "device_id": str(p.device_id),
+                "user_id": str(p.user_id),
+                "connected": now - p.last_frame_at < UPLOADING_RECENTLY,
+                "last_frame_at": p.last_frame_at.isoformat(),
+                "stats": None,
+            }
+            for p in self.uploading.values()
+            if now - p.last_frame_at < timedelta(minutes=5)
+        ]
+
+    async def _store(self, cand: Candidate, stream: StreamKey, source: str) -> uuid.UUID:
         with span("ingest.store", source=source):
-            return await self._store_traced(cand, session_id, source)
+            return await self._store_traced(cand, stream, source)
 
-    async def _store_traced(self, cand: Candidate, session_id: str, source: str) -> uuid.UUID:
+    async def _store_traced(self, cand: Candidate, stream: StreamKey, source: str) -> uuid.UUID:
+        user_id, session_id = stream
         frame_id = uuid.uuid4()
         t0 = time.perf_counter()
         jpeg, enhanced, faces = await asyncio.to_thread(self._prepare, cand.image, cand.quality.brightness)
         metrics.INGEST_STEP_SECONDS.labels(step="prepare").observe(time.perf_counter() - t0)
 
-        key = f"{session_id}/{cand.captured_at:%Y%m%d}/{frame_id}.jpg"
+        # All of an account's images under one prefix, so deleting the account can sweep it.
+        key = f"u-{user_id}/{session_id}/{cand.captured_at:%Y%m%d}/{frame_id}.jpg"
         t1 = time.perf_counter()
         await self.images.put(key, jpeg)
         metrics.INGEST_STEP_SECONDS.labels(step="store_image").observe(time.perf_counter() - t1)
@@ -111,6 +151,7 @@ class IngestService:
                 s.add(
                     Frame(
                         id=frame_id,
+                        user_id=user_id,
                         session_id=session_id,
                         captured_at=cand.captured_at,
                         image_key=key,
@@ -132,6 +173,7 @@ class IngestService:
             FRAMES_KEPT,
             {
                 "frame_id": str(frame_id),
+                "user_id": str(user_id),
                 "session_id": session_id,
                 "captured_at": cand.captured_at.isoformat(),
                 "image_key": key,

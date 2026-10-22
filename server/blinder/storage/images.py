@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import asyncio
 import io
+import shutil
 from datetime import datetime
 from pathlib import Path
 from typing import Protocol
@@ -20,6 +21,7 @@ class ImageStore(Protocol):
     async def put(self, key: str, data: bytes, content_type: str = "image/jpeg") -> None: ...
     async def get(self, key: str) -> bytes | None: ...
     async def delete_many(self, keys: list[str]) -> int: ...
+    async def delete_prefix(self, prefix: str) -> int: ...
     async def delete_older_than(self, cutoff: datetime) -> int: ...
     async def ping(self) -> bool: ...
 
@@ -76,6 +78,18 @@ class MinioImageStore:
 
         return await asyncio.to_thread(_delete)
 
+    async def delete_prefix(self, prefix: str) -> int:
+        """Every image under a prefix, e.g. all images of one account (account deletion)."""
+
+        def _keys() -> list[str]:
+            return [
+                obj.object_name
+                for obj in self.client.list_objects(self.bucket, prefix=prefix, recursive=True)
+                if obj.object_name
+            ]
+
+        return await self.delete_many(await asyncio.to_thread(_keys))
+
     async def delete_older_than(self, cutoff: datetime) -> int:
         """Safety sweep: remove images whose database row never got written (e.g. a crash mid-ingest)."""
 
@@ -130,6 +144,14 @@ class LocalImageStore:
                 path.unlink()
                 deleted += 1
         return deleted
+
+    async def delete_prefix(self, prefix: str) -> int:
+        folder = self._path(prefix)
+        if not folder.is_dir():
+            return 0
+        files = [p for p in folder.rglob("*") if p.is_file()]
+        await asyncio.to_thread(shutil.rmtree, folder)
+        return len(files)
 
     async def delete_older_than(self, cutoff: datetime) -> int:
         deleted = 0

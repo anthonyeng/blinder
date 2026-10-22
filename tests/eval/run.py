@@ -217,13 +217,20 @@ async def replay(walk: dict[str, Any], s: dict[str, Any], out_file: Any, audio: 
     from sqlalchemy import select
 
     from blinder.ask.pipeline import AskRequest
-    from blinder.db.models import Frame, Question
+    from blinder.db.models import Frame, Question, User
 
     frames = sorted(walk["frames"], key=lambda f: f["t"])
     duration = frames[-1]["t"] if frames else 0.0
     last_q = max((q["at"] for q in walk["questions"]), default=duration)
     t0 = datetime.now(UTC) - timedelta(seconds=max(duration, last_q) + 30)
     session = f"eval-{walk['id']}"
+    # Each walk is its own account, like a different person: search never mixes walks,
+    # even when their (simulated) times overlap.
+    user_id = uuid.uuid4()
+    async with s["db"].session() as db:
+        db.add(
+            User(id=user_id, email=f"{walk['id']}@eval.blinder", plan="free", created_at=datetime.now(UTC))
+        )
 
     # 1. ingest (frame pick, dark fix, face guard) on the walk's own clock
     started = time.perf_counter()
@@ -232,12 +239,15 @@ async def replay(walk: dict[str, Any], s: dict[str, Any], out_file: Any, audio: 
         image = cv2.imread(str(walk["dir"] / frame["file"]))
         if image is None:
             continue
-        await s["ingest"].offer(image, t0 + timedelta(seconds=frame["t"]), session, source="eval")
+        await s["ingest"].offer(
+            image, t0 + timedelta(seconds=frame["t"]), session, source="eval", user_id=user_id
+        )
     await s["ingest"].tick()
-    for picker in s["ingest"]._pickers.values():
+    stream = (user_id, session)
+    if (picker := s["ingest"]._pickers.get(stream)) is not None:
         kept = picker.flush(t0 + timedelta(seconds=duration + 5))
         if kept:
-            await s["ingest"]._store(kept, session, "eval")
+            await s["ingest"]._store(kept, stream, "eval")
     # 2. workers (OCR, objects, embedding) on every kept frame
     for message in list(s["bus"].kept):
         for worker in s["workers"]:
@@ -259,6 +269,7 @@ async def replay(walk: dict[str, Any], s: dict[str, Any], out_file: Any, audio: 
             question=q["question"],
             language=q.get("language"),
             session_id=session,
+            user_id=user_id,
             audio=audio,
             received_at=t0 + timedelta(seconds=q["at"]),
         )

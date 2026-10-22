@@ -1,5 +1,6 @@
 """Hybrid search: find the frames that answer a question.
 
+Only frames of the asking account are ever considered (user_id), in PostgreSQL and in Qdrant.
 Three sources are combined for every frame inside the time window:
   1. PostgreSQL  - full-text search (blinder_multi config) + trigram similarity on OCR text
   2. Qdrant      - meaning: SigLIP 2 text embedding of the question vs image embeddings
@@ -40,7 +41,7 @@ _FRAMES_SQL = text(
                 ELSE (SELECT max(word_similarity(unaccent(k), unaccent(ocr_text)))
                       FROM unnest(CAST(:kws AS text[])) AS k) END AS trgm
     FROM frames
-    WHERE captured_at BETWEEN :since AND :until
+    WHERE user_id = :user_id AND captured_at BETWEEN :since AND :until
     ORDER BY captured_at DESC
     LIMIT :limit
     """
@@ -122,7 +123,10 @@ class Retriever:
         self.vectors = vectors
         self.embedder = embedder
 
-    async def search(self, analysis: QuestionAnalysis, window: TimeWindow) -> SearchResult:
+    async def search(
+        self, analysis: QuestionAnalysis, window: TimeWindow, user_id: uuid.UUID
+    ) -> SearchResult:
+        """The best frames of `user_id`'s camera for this question, inside `window`."""
         timings: dict[str, float] = {}
 
         # 1. PostgreSQL: frames in the window + OCR full-text and trigram scores
@@ -137,6 +141,7 @@ class Retriever:
                         {
                             "q": fts_query,
                             "kws": keywords,
+                            "user_id": user_id,
                             "since": window.since,
                             "until": window.until,
                             "limit": MAX_CANDIDATES,
@@ -156,7 +161,7 @@ class Retriever:
                 vector = self.embedder.embed_text(analysis.query_text)
                 timings["embed"] = (time.perf_counter() - t1) * 1000
                 t2 = time.perf_counter()
-                hits = await self.vectors.search(vector, window.since, window.until, limit=50)
+                hits = await self.vectors.search(vector, user_id, window.since, window.until, limit=50)
                 timings["vector"] = (time.perf_counter() - t2) * 1000
                 semantic = {h.frame_id: self.embedder.match_probability(h.cosine) for h in hits}
             except Exception:

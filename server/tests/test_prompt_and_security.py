@@ -9,10 +9,8 @@ from datetime import UTC, datetime, timedelta
 from blinder.api.security import (
     RateLimiter,
     check_password,
-    hash_pairing_code,
     make_session,
     new_device_token,
-    new_pairing_code,
     verify_session,
 )
 from blinder.ask.confidence import FrameSignals
@@ -103,9 +101,6 @@ def test_sessions_and_tokens() -> None:
     assert not verify_session("garbage", secret) and not verify_session(None, secret)
     token = new_device_token()
     assert token.startswith("blt_") and len(token) > 40
-    code = new_pairing_code()
-    assert len(code) == 6 and code.isdigit()
-    assert hash_pairing_code(code, secret) != hash_pairing_code(code, "other")
     assert check_password("a", "a") and not check_password("a", "b")
 
 

@@ -4,8 +4,8 @@ Every CLEANUP_INTERVAL_SECONDS (default 30 s), frames older than RETENTION_SECON
 (default 600 s = 10 minutes) are removed, in batches, in this order:
     Qdrant vectors -> MinIO images -> PostgreSQL rows (last, so a crash halfway is
     simply finished by the next run), then "frames.deleted" tells the dashboards.
-Extra sweeps catch orphans: vectors by time, images by age, and old alerts,
-question history (QUESTION_RETENTION_DAYS) and expired pairing codes.
+Extra sweeps catch orphans: vectors by time, images by age, and old alerts and
+question history (QUESTION_RETENTION_DAYS).
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ from sqlalchemy import delete, func, select
 
 from blinder.bus import FRAMES_DELETED, Bus
 from blinder.config import Settings
-from blinder.db.models import Alert, Frame, PairingCode, Question
+from blinder.db.models import Alert, Frame, Question
 from blinder.db.session import Database
 from blinder.logs import get_logger
 from blinder.metrics import CLEANUP_DELETED, CLEANUP_SECONDS, OLDEST_FRAME_AGE, STORED_FRAMES
@@ -87,7 +87,6 @@ class RetentionJob:
                     Question.asked_at < now - timedelta(days=self.settings.question_retention_days)
                 )
             )
-            await s.execute(delete(PairingCode).where(PairingCode.expires_at < now - timedelta(hours=1)))
             count, oldest = (await s.execute(select(func.count(), func.min(Frame.captured_at)))).one()
 
         STORED_FRAMES.set(count)

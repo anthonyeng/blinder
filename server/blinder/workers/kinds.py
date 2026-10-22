@@ -98,6 +98,7 @@ class EmbedWorker(FrameWorker):
             vector,
             datetime.fromisoformat(message["captured_at"]),
             message.get("session_id", ""),
+            uuid.UUID(message["user_id"]) if message.get("user_id") else None,
         )
         return {}
 

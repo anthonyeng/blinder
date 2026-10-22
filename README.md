@@ -86,11 +86,13 @@ git clone <this repo> blinder && cd blinder
 make env            # creates .env with random secrets + your LAN IP — then add ANTHROPIC_API_KEY and ELEVENLABS_API_KEY
 make models         # downloads SigLIP 2, YOLO and PaddleOCR weights once (~2 GB)
 make up             # starts everything: infrastructure, API, ingest, workers, cleanup, dashboard, Grafana
-open http://localhost:3000    # dashboard (password printed by `make env`) → "Pair phone"
+open http://localhost:3000    # dashboard (password printed by `make env`) → Accounts, Live, Timeline
 ```
 
-Then build the app (`cd ios-app && xcodegen generate && open Blinder.xcodeproj`, set your team in
-`Config/Local.xcconfig`, run on an iPhone on the same Wi-Fi) and scan the pairing QR code.
+Then build the app (`cd ios-app && xcodegen generate && open Blinder.xcodeproj`, set your team and
+this Mac's address in `Config/Local.xcconfig`, run on an iPhone on the same Wi-Fi), listen to the
+disclaimer, and **sign in**: Sign in with Apple, or create an account with an email and a password.
+Sign in with Apple needs the app's bundle ID in `APPLE_AUDIENCE` in `.env`.
 Details: [`ios-app/README.md`](ios-app/README.md), [`dashboard/README.md`](dashboard/README.md).
 
 **No iPhone at hand?** `make simulate-phone` publishes one of the test-set walks into LiveKit as a
@@ -165,7 +167,12 @@ make report         # calibrate the threshold on half the walks, report on the o
 6. **Three languages** — English, French, Arabic everywhere: speech-to-text, time words, search, answers, voice, app UI (RTL).
 7. **A helper, not a replacement** — the disclaimer at every app start.
 8. **Keys only on the server** — Anthropic and ElevenLabs keys live in `.env` (gitignored); the phone holds a revocable
-   device token from pairing and short-lived LiveKit tokens minted by the server.
+   token from signing in to its account and short-lived LiveKit tokens minted by the server.
+9. **Each account only sees its own camera** — every frame, vector, image, question and alert carries its account;
+   search filters on it in PostgreSQL and Qdrant, a phone cannot watch another phone's video, and the ingest only
+   records phones signed in to an account. Passwords are scrypt hashes; Apple sign-ins are checked against Apple's
+   keys, our bundle ID and a one-time nonce. **Deleting an account** (in the app, or by an admin) removes all of its
+   frames from PostgreSQL, Qdrant and MinIO at once, with its questions, alerts and phones.
 
 Test participants: only people who agreed to take part are filmed or asked for feedback; the feedback
 form refuses to store anything without the consent box; recordings are never committed.
@@ -184,7 +191,9 @@ form refuses to store anything without the consent box; recordings are never com
 | D8 | French "not sure" = "Je ne suis pas certain"; every "sûr" is blocked | "pas sûr" would collide with the ban |
 | D9 | `/api/ask` streams NDJSON (text, PCM audio, timings); "not sure" audio is pre-rendered | Lowest time to first sound |
 | D10 | Lite mode: one process, in-process bus, embedded Qdrant, files instead of MinIO | Demo works without Kafka/GPU |
-| D11 | Phones pair with a QR code and get a revocable device token | No API key on the phone |
+| D11 | Accounts instead of pairing: Sign in with Apple, or email + password; one revocable token per signed-in phone | No API key on the phone; replaces the first QR-code pairing (changed 2026-10-22) |
+| D12 | One LiveKit room for every phone; the server maps `phone-<device id>` to its account, phones cannot subscribe | Simple ingest, still private per account |
+| D13 | A `plan` field on accounts and one `can_use()` check in the server | Payments plug in later without touching every route |
 
 Also: MinIO stopped publishing container images in 2025, so `infra/minio/Dockerfile` builds the last
 official release from source.

@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import re
+import uuid
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 _CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
+_EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
 class _Strict(BaseModel):
@@ -18,9 +20,66 @@ class LoginBody(_Strict):
     password: str = Field(min_length=1, max_length=200)
 
 
-class PairClaimBody(_Strict):
-    code: str = Field(pattern=r"^\d{6}$")
+class _AccountBody(BaseModel):
+    # Not _Strict: passwords are kept exactly as typed (no whitespace stripping).
+    model_config = ConfigDict(extra="forbid")
+
+
+def _email(value: str) -> str:
+    value = value.strip().lower()
+    if not _EMAIL.match(value):
+        raise ValueError("not a valid email address")
+    return value
+
+
+def _optional_name(value: str | None) -> str | None:
+    value = _CONTROL.sub(" ", value).strip() if value else None
+    return value or None
+
+
+def _device_name(value: str) -> str:
+    value = _CONTROL.sub(" ", value).strip()
+    if not value:
+        raise ValueError("device_name is empty")
+    return value
+
+
+class SignUpBody(_AccountBody):
+    email: str = Field(max_length=254)
+    password: str = Field(min_length=8, max_length=200)
+    name: str | None = Field(default=None, max_length=120)
     device_name: str = Field(min_length=1, max_length=120)
+
+    _check_email = field_validator("email")(_email)
+    _check_name = field_validator("name")(_optional_name)
+    _check_device = field_validator("device_name")(_device_name)
+
+
+class SignInBody(_AccountBody):
+    email: str = Field(max_length=254)
+    password: str = Field(min_length=1, max_length=200)
+    device_name: str = Field(min_length=1, max_length=120)
+
+    _check_email = field_validator("email")(_email)
+    _check_device = field_validator("device_name")(_device_name)
+
+
+class AppleSignInBody(_AccountBody):
+    identity_token: str = Field(min_length=20, max_length=8000)
+    nonce: str = Field(min_length=16, max_length=200)
+    name: str | None = Field(default=None, max_length=120)
+    device_name: str = Field(min_length=1, max_length=120)
+
+    _check_name = field_validator("name")(_optional_name)
+    _check_device = field_validator("device_name")(_device_name)
+
+
+class NewPasswordBody(_AccountBody):
+    password: str = Field(min_length=8, max_length=200)
+
+
+class AccountPatchBody(_Strict):
+    disabled: bool
 
 
 class AskBody(_Strict):
@@ -28,6 +87,7 @@ class AskBody(_Strict):
     language: str | None = Field(default=None, max_length=10)
     session_id: str | None = Field(default=None, max_length=96, pattern=r"^[A-Za-z0-9_.:\-]+$")
     audio: bool = True
+    user_id: uuid.UUID | None = None  # the dashboard says which account's camera; phones ask about their own
 
     @field_validator("question")
     @classmethod

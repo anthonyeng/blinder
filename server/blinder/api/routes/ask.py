@@ -17,7 +17,7 @@ from blinder.api.deps import Admin, AnyAuth, DeviceAuth, ServicesDep, client_ip,
 from blinder.api.schemas import AskBody, ClientTimingBody
 from blinder.api.serialize import iso, question_json
 from blinder.ask.pipeline import AskRequest
-from blinder.db.models import Frame, Question
+from blinder.db.models import Frame, Question, User
 from blinder.i18n import normalize_language
 from blinder.logs import get_logger
 
@@ -33,10 +33,22 @@ async def ask(body: AskBody, who: AnyAuth, request: Request, services: ServicesD
     started = time.perf_counter()
     key = str(who.device_id) if who.device_id else client_ip(request)
     rate_limit(services, "ask", key, per_minute=30, burst=10)
+    if who.kind == "device":
+        user_id = who.user_id  # a phone only ever asks about its own account's camera
+    elif body.user_id is None:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, "user_id: choose which account to ask about"
+        )
+    else:
+        async with services.db.session() as s:
+            if await s.get(User, body.user_id) is None:
+                raise HTTPException(status.HTTP_404_NOT_FOUND, "no such account")
+        user_id = body.user_id
     req = AskRequest(
         question=body.question,
         language=normalize_language(body.language),
         session_id=body.session_id,
+        user_id=user_id,
         device_id=who.device_id,
         audio=body.audio,
         received_at=received,
@@ -72,14 +84,20 @@ async def client_timing(
 
 @router.get("/questions")
 async def list_questions(
-    _: Admin, services: ServicesDep, limit: int = Query(50, ge=1, le=200), before: str | None = None
+    _: Admin,
+    services: ServicesDep,
+    limit: int = Query(50, ge=1, le=200),
+    before: str | None = None,
+    user_id: uuid.UUID | None = None,
 ) -> dict[str, Any]:
     stmt = select(Question).order_by(Question.asked_at.desc()).limit(limit)
+    if user_id is not None:
+        stmt = stmt.where(Question.user_id == user_id)
     if before:
         try:
             cursor = datetime.fromisoformat(before.replace("Z", "+00:00"))
         except ValueError as exc:
-            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "before must be ISO 8601") from exc
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "before must be ISO 8601") from exc
         stmt = stmt.where(Question.asked_at < cursor)
     async with services.db.session() as s:
         questions = (await s.execute(stmt)).scalars().all()

@@ -66,6 +66,7 @@ class AskRequest:
     question: str
     language: Language | None = None
     session_id: str | None = None
+    user_id: uuid.UUID | None = None  # whose camera to search (None: no account, nothing to search)
     device_id: uuid.UUID | None = None
     audio: bool = True
     received_at: datetime = field(default_factory=lambda: datetime.now(UTC))
@@ -146,7 +147,7 @@ class AskPipeline:
             # 3. hybrid search (+ widen once when the window came back empty). "Now" only widens to
             #    the last 30 s: describing a view from minutes ago as "in front of you" would mislead.
             with span("ask.search", intent=out.analysis.intent, window=out.window.kind):
-                out.search = await self.retriever.search(out.analysis, out.window)
+                out.search = await self._search(req, out.analysis, out.window)
                 if not out.search.frames and out.window.kind in ("now", "default", "just"):
                     reach = (
                         WIDEN_NOW_SECONDS
@@ -160,7 +161,7 @@ class AskPipeline:
                         half_life=15.0 if out.window.kind == "now" else 60.0,
                     )
                     out.window = wider
-                    out.search = await self.retriever.search(out.analysis, wider)
+                    out.search = await self._search(req, out.analysis, wider)
             out.latency_ms["embed"] = round(out.search.timings_ms.get("embed", 0.0), 1)
             out.latency_ms["search"] = round(out.search.timings_ms.get("search", 0.0), 1)
 
@@ -267,15 +268,20 @@ class AskPipeline:
             )
         return window
 
+    async def _search(self, req: AskRequest, analysis: QuestionAnalysis, window: TimeWindow) -> SearchResult:
+        if req.user_id is None:
+            return SearchResult([], 0)  # no account: there is no camera to search
+        return await self.retriever.search(analysis, window, req.user_id)
+
     async def _is_repeat(self, req: AskRequest) -> bool:
         """The same question again within a minute means the first answer did not help: escalate."""
-        if req.device_id is None:
+        if req.user_id is None:
             return False
         async with self.db.session() as s:
             last = (
                 await s.execute(
                     select(Question.question, Question.asked_at)
-                    .where(Question.device_id == req.device_id)
+                    .where(Question.user_id == req.user_id)
                     .order_by(Question.asked_at.desc())
                     .limit(1)
                 )
@@ -478,6 +484,7 @@ class AskPipeline:
         row = Question(
             id=out.question_id,
             asked_at=req.received_at,
+            user_id=req.user_id,
             device_id=req.device_id,
             session_id=req.session_id,
             language=out.language,

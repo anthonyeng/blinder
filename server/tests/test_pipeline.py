@@ -12,11 +12,14 @@ from blinder.ask.llm import LLMUnavailable
 from blinder.ask.pipeline import AskRequest
 from blinder.db.models import Question
 from blinder.i18n import phrase
+from tests.conftest import TEST_ACCOUNT
 
 pytestmark = pytest.mark.integration
 
 
 async def ask(services: Any, question: str, **kw: Any) -> list[dict[str, Any]]:
+    """Ask as the test account (whose camera `make_frame` fills) unless `user_id` says otherwise."""
+    kw.setdefault("user_id", TEST_ACCOUNT)
     return [event async for event in services.pipeline.run(AskRequest(question=question, **kw))]
 
 
@@ -144,15 +147,33 @@ async def test_audio_false_sends_no_audio(services: Any, make_frame: Any) -> Non
 async def test_repeated_question_escalates_to_the_hard_model(
     services: Any, make_frame: Any, fake_llm: Any
 ) -> None:
-    from blinder.db.models import Device
-
-    device_id = uuid.uuid4()
-    async with services.db.session() as s:
-        s.add(Device(id=device_id, name="test phone", token_hash=uuid.uuid4().hex * 2))
     await make_frame(seconds_ago=1)
-    await ask(services, "What's in front of me?", language="en", device_id=device_id)
-    await ask(services, "what's in front of me", language="en", device_id=device_id)
+    await ask(services, "What's in front of me?", language="en")
+    await ask(services, "what's in front of me", language="en")
     assert [c["model"] for c in fake_llm.calls] == ["claude-sonnet-5-5", "claude-opus-5-5"]
+
+
+async def test_another_account_never_gets_these_frames(services: Any, make_frame: Any, fake_llm: Any) -> None:
+    """Hard privacy rule for accounts: answers only ever come from the asker's own camera."""
+    from datetime import UTC, datetime
+
+    from blinder.db.models import User
+
+    stranger = uuid.uuid4()
+    async with services.db.session() as s:
+        s.add(User(id=stranger, email="stranger@blinder.local", plan="free", created_at=datetime.now(UTC)))
+    await make_frame(seconds_ago=1, ocr_text="EXIT", ocr_confidence=0.95, label="door")
+    events = await ask(services, "What's in front of me?", language="en", user_id=stranger)
+    assert events[0]["frame_ids"] == [] and texts(events) == [phrase("nothing_seen_yet", "en")]
+    assert fake_llm.calls == []
+    saved = await stored(services, events[0]["question_id"])
+    assert saved.user_id == stranger
+
+
+async def test_no_account_means_nothing_to_search(services: Any, make_frame: Any) -> None:
+    await make_frame(seconds_ago=1)
+    events = await ask(services, "What's in front of me?", language="en", user_id=None)
+    assert events[0]["frame_ids"] == [] and events[0]["said_not_sure"]
 
 
 async def test_language_is_detected_when_missing(services: Any, make_frame: Any) -> None:

@@ -24,6 +24,13 @@ from blinder.config import Settings
 
 TEST_DB = "blinder_test"
 
+# Every integration test starts with this one account (email + password), and frames made by
+# `make_frame` belong to it unless a test says otherwise. Phones in test_api sign in to it.
+TEST_ACCOUNT = uuid.UUID("00000000-0000-4000-8000-0000000000a1")
+TEST_EMAIL = "test@blinder.local"
+TEST_PASSWORD = "test-password-1"
+APPLE_AUDIENCE = "edu.blinder.tests"
+
 
 def _base_url() -> str:
     return os.environ.get("DATABASE_URL", "postgresql+asyncpg://blinder:blinder@localhost:55435/blinder")
@@ -48,6 +55,7 @@ def settings(tmp_path: Path) -> Settings:
         dashboard_password=SecretStr("pw-for-tests"),
         session_secret=SecretStr("s" * 64),
         livekit_api_secret=SecretStr("l" * 40),
+        apple_audience=APPLE_AUDIENCE,
         retention_seconds=600,
         confidence_threshold=0.45,
         otel_exporter_otlp_endpoint=None,
@@ -93,7 +101,7 @@ async def db(_migrated_db: str) -> AsyncIterator[Any]:
     database = Database(_migrated_db, pool_size=2)
     async with database.engine.begin() as conn:
         await conn.exec_driver_sql(
-            "TRUNCATE frames, questions, devices, pairing_codes, alerts, feedback, heartbeats CASCADE"
+            "TRUNCATE frames, questions, devices, alerts, feedback, heartbeats, users CASCADE"
         )
     yield database
     await database.close()
@@ -210,16 +218,40 @@ def fake_tts() -> FakeTTS:
     return FakeTTS()
 
 
+@pytest.fixture(scope="session")
+def apple_key() -> Any:
+    """Stands in for Apple's signing key: tests sign their own "Apple" identity tokens with it."""
+    from cryptography.hazmat.primitives.asymmetric import rsa
+
+    return rsa.generate_private_key(public_exponent=65537, key_size=2048)
+
+
+@pytest.fixture(scope="session")
+def _test_password_hash() -> str:
+    from blinder.accounts.passwords import hash_password
+
+    return hash_password(TEST_PASSWORD)  # once per test run: scrypt is slow on purpose
+
+
 @pytest.fixture
 async def services(
-    settings: Settings, db: Any, fake_embedder: FakeEmbedder, fake_llm: FakeLLM, fake_tts: FakeTTS
+    settings: Settings,
+    db: Any,
+    fake_embedder: FakeEmbedder,
+    fake_llm: FakeLLM,
+    fake_tts: FakeTTS,
+    apple_key: Any,
+    _test_password_hash: str,
 ) -> AsyncIterator[Any]:
-    """Real Postgres + embedded Qdrant + local images + in-process bus; fake AI services."""
+    """Real Postgres + embedded Qdrant + local images + in-process bus; fake AI services.
+    Apple sign-in trusts `apple_key` instead of Apple's real keys."""
+    from blinder.accounts.apple import AppleVerifier
     from blinder.api.services import Services
     from blinder.ask.pipeline import AskPipeline
     from blinder.ask.safety import default_filter
     from blinder.ask.search import Retriever
     from blinder.bus.memory import MemoryBus
+    from blinder.db.models import User
     from blinder.ingest.service import IngestService
     from blinder.storage.images import LocalImageStore
     from blinder.storage.vectors import VectorStore
@@ -245,7 +277,19 @@ async def services(
         pipeline,  # type: ignore[arg-type]
         ingest,
         embedder=fake_embedder,
+        apple_verifier=AppleVerifier([APPLE_AUDIENCE], key_for_token=lambda _token: apple_key.public_key()),
     )
+    async with db.session() as s:
+        s.add(
+            User(
+                id=TEST_ACCOUNT,
+                email=TEST_EMAIL,
+                password_hash=_test_password_hash,
+                name="Test",
+                plan="free",
+                created_at=datetime.now(UTC),
+            )
+        )
     yield svc
     await vectors.close()
 
@@ -266,15 +310,17 @@ def make_frame(services: Any) -> Callable[..., Any]:
         label: str = "nothing",
         sharpness: float = 250.0,
         brightness: float = 0.5,
+        user_id: uuid.UUID = TEST_ACCOUNT,
     ) -> uuid.UUID:
         frame_id = uuid.uuid4()
         captured = datetime.now(UTC) - timedelta(seconds=seconds_ago)
-        key = f"test/{frame_id}.jpg"
+        key = f"u-{user_id}/test/{frame_id}.jpg"
         await services.images.put(key, _tiny_jpeg())
         async with services.db.session() as s:
             s.add(
                 Frame(
                     id=frame_id,
+                    user_id=user_id,
                     session_id="test",
                     captured_at=captured,
                     image_key=key,
@@ -294,11 +340,44 @@ def make_frame(services: Any) -> Callable[..., Any]:
                     ready_at=captured,
                 )
             )
-        await services.vectors.upsert(frame_id, services.embedder._vec(label), captured, "test")
+        await services.vectors.upsert(frame_id, services.embedder._vec(label), captured, "test", user_id)
         return frame_id
 
     _ = np
     return _make
+
+
+def make_apple_token(
+    key: Any,
+    *,
+    sub: str,
+    raw_nonce: str,
+    email: str | None = None,
+    email_verified: bool = True,
+    audience: str = APPLE_AUDIENCE,
+    issuer: str = "https://appleid.apple.com",
+    expires_in: int = 600,
+) -> str:
+    """An identity token shaped like Apple's, signed with the test key instead of Apple's."""
+    import time
+
+    import jwt
+
+    from blinder.accounts.apple import nonce_hash
+
+    now = int(time.time())
+    claims: dict[str, Any] = {
+        "iss": issuer,
+        "aud": audience,
+        "sub": sub,
+        "iat": now,
+        "exp": now + expires_in,
+        "nonce": nonce_hash(raw_nonce),
+        "nonce_supported": True,
+    }
+    if email:
+        claims |= {"email": email, "email_verified": "true" if email_verified else "false"}
+    return jwt.encode(claims, key, algorithm="RS256", headers={"kid": "test-key"})
 
 
 def _tiny_jpeg() -> bytes:

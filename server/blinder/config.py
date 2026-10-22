@@ -45,6 +45,8 @@ class Settings(BaseSettings):
     dashboard_password: SecretStr = SecretStr("change-me")
     session_secret: SecretStr = SecretStr("dev-session-secret-change-me")
     cookie_secure: bool = False  # True when the dashboard is served over HTTPS
+    # Sign in with Apple: the iPhone app's bundle ID(s), comma-separated. Empty = Apple sign-in off.
+    apple_audience: str = ""
 
     # ------------------------------------------------------------------ LiveKit
     livekit_url: str = "ws://localhost:7880"
@@ -124,6 +126,10 @@ class Settings(BaseSettings):
     @property
     def server_url_for_clients(self) -> str:
         return f"http://{self.public_host}:{self.api_port}"
+
+    @property
+    def apple_audiences(self) -> list[str]:
+        return [a.strip() for a in self.apple_audience.split(",") if a.strip()]
 
     @property
     def cors_origins(self) -> list[str]:
