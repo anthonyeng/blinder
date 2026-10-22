@@ -53,39 +53,49 @@ final class StreamController {
         self.api = api
         state = .starting
 
-        // LiveKit unless the server says it runs in lite mode; if LiveKit is unreachable,
-        // fall back to HTTP uploads so the demo still works end to end.
-        var transport = Transport.httpUpload
-        var capturer: BufferCapturer?
-        if config?.stream != .http {
-            do {
-                capturer = try await publisher.connect(api: api)
-                if case let .connected(room) = publisher.state {
-                    transport = .liveKit(room: room)
-                }
-            } catch {
-                Log.stream.error("LiveKit unavailable, using HTTP uploads: \(error.localizedDescription, privacy: .public)")
-            }
-        }
-
+        // 1. The LiveKit track first (unless the server runs in lite mode): its frames must
+        //    already be flowing when it is published, see LiveKitPublisher.prepareTrack().
+        let useLiveKit = config?.stream != .http
+        let uploadInterval = 1.0 / (config?.maxKeptFps ?? 1.0)
+        let doorAlerts = doorWarnings && (config?.doorAlerts ?? true)
+        let capturer = useLiveKit ? await publisher.prepareTrack() : nil
         let callbacks = makeCallbacks()
         await pipeline.configure(
             capturer: capturer,
-            uploadInterval: transport == .httpUpload ? 1.0 / (config?.maxKeptFps ?? 1.0) : nil,
-            doorWarnings: doorWarnings && (config?.doorAlerts ?? true),
+            uploadInterval: useLiveKit ? nil : uploadInterval,
+            doorWarnings: doorAlerts,
             callbacks: callbacks
         )
         _ = await pipeline.setRecording(recordWalks)
         gpuAPI = await pipeline.gpuAPIName
         doorDetectionActive = await pipeline.doorDetectionAvailable
 
+        // 2. The camera: the preview shows at once and frames start flowing.
         do {
             try await camera.start(delegate: frameReceiver, frameQueue: pipeline.queue)
-            state = .running(transport)
         } catch {
             state = .failed(error.localizedDescription)
             await publisher.disconnect()
+            return
         }
+
+        // 3. Publish while frames flow. If LiveKit is unreachable, fall back to HTTP uploads so
+        //    the demo still works end to end.
+        var transport = Transport.httpUpload
+        if useLiveKit {
+            do {
+                try await publisher.connect(api: api)
+                if case let .connected(room) = publisher.state {
+                    transport = .liveKit(room: room)
+                }
+            } catch {
+                Log.stream.error("LiveKit unavailable, using HTTP uploads: \(error.localizedDescription, privacy: .public)")
+                await pipeline.configure(
+                    capturer: nil, uploadInterval: uploadInterval, doorWarnings: doorAlerts, callbacks: callbacks
+                )
+            }
+        }
+        state = .running(transport)
     }
 
     func stop() async {

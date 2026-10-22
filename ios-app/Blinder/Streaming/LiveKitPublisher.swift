@@ -25,9 +25,24 @@ final class LiveKitPublisher {
     static let dimensions = Dimensions(width: 720, height: 1280)
     static let maxFPS = 15
 
-    /// Connects and publishes the "camera" track. Returns the capturer the pipeline feeds.
-    func connect(api: APIClient) async throws -> BufferCapturer {
-        await disconnect()
+    /// Makes the "camera" track and returns the capturer the pipeline feeds. Call this before the
+    /// camera starts: LiveKit's publish waits for the first frame (to learn its size), so frames
+    /// must already be flowing into this capturer when `connect` publishes the track. Publishing
+    /// first and starting the camera afterwards made every publish time out after 10 s.
+    func prepareTrack() async -> BufferCapturer? {
+        let track = await LocalVideoTrack.createBufferTrack(
+            name: "camera",
+            source: .camera,
+            options: BufferCaptureOptions(dimensions: Self.dimensions, fps: Self.maxFPS)
+        )
+        self.track = track
+        return track.capturer as? BufferCapturer
+    }
+
+    /// Connects and publishes the prepared "camera" track (the camera must already be running).
+    func connect(api: APIClient) async throws {
+        await disconnectRoom()
+        guard let track else { throw APIError.badResponse }
         state = .connecting
         do {
             // Blinder manages the audio session itself (speech in, answers out); we publish no
@@ -37,12 +52,6 @@ final class LiveKitPublisher {
             let grant = try await api.liveKitToken()
             let room = Room()
             try await room.connect(url: grant.url, token: grant.token, connectOptions: ConnectOptions(autoSubscribe: false))
-
-            let track = await LocalVideoTrack.createBufferTrack(
-                name: "camera",
-                source: .camera,
-                options: BufferCaptureOptions(dimensions: Self.dimensions, fps: Self.maxFPS)
-            )
             let options = VideoPublishOptions(
                 name: "camera",
                 encoding: VideoEncoding(maxBitrate: 1_500_000, maxFps: Self.maxFPS),
@@ -50,15 +59,9 @@ final class LiveKitPublisher {
                 preferredCodec: .h264
             )
             try await room.localParticipant.publish(videoTrack: track, options: options)
-
-            guard let capturer = track.capturer as? BufferCapturer else {
-                throw APIError.badResponse
-            }
             self.room = room
-            self.track = track
             state = .connected(room: grant.room)
             Log.stream.info("Publishing to LiveKit room \(grant.room, privacy: .public)")
-            return capturer
         } catch {
             state = .failed(error.localizedDescription)
             throw error
@@ -72,11 +75,15 @@ final class LiveKitPublisher {
     }
 
     func disconnect() async {
+        await disconnectRoom()
+        track = nil
+    }
+
+    private func disconnectRoom() async {
         if let room {
             await room.disconnect()
         }
         room = nil
-        track = nil
         state = .disconnected
     }
 }
