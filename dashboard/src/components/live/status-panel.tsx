@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { accountLabel, pickPhone, useAccounts } from "@/lib/accounts";
 import { ago, clock, mmss, num, secondsBetween } from "@/lib/format";
 import type { Status } from "@/lib/types";
 import { useNow } from "@/lib/use-now";
@@ -90,8 +91,23 @@ export function StatusPanel() {
 }
 
 function StatusGrid({ status, now }: { status: Status; now: number }) {
-  const { phone, pipeline, storage } = status;
-  const stats = phone.stats ?? {};
+  const { pipeline, storage } = status;
+  const { accountId, accountById } = useAccounts();
+  const phones = status.phones ?? [];
+  const phone = pickPhone(phones, accountId);
+  const connected = Boolean(phone?.connected);
+  const stats = phone?.stats ?? {};
+  const streaming = phones.filter((p) => p.connected).length;
+  const owner = phone?.user_id ? accountById(phone.user_id) : undefined;
+  const ownerLabel = !phone
+    ? accountId
+      ? "No phone streaming"
+      : "—"
+    : owner
+      ? accountLabel(owner)
+      : phone.user_id
+        ? `Account ${phone.user_id.slice(0, 8)}`
+        : "—";
   const oldest = secondsBetween(storage.oldest_at, now);
   const lag = pipeline.lag ?? {};
   const maxLag = Math.max(0, ...Object.values(lag).map((v) => v ?? 0));
@@ -101,14 +117,24 @@ function StatusGrid({ status, now }: { status: Status; now: number }) {
       <Instrument
         title="Phone"
         testId="status-phone"
-        state={phone.connected ? { tone: "ok", label: "Connected" } : { tone: "off", label: "Not connected" }}
+        state={connected ? { tone: "ok", label: "Connected" } : { tone: "off", label: "Not connected" }}
       >
         <dl className="space-y-1">
-          <Line label="Device">{phone.identity ?? "—"}</Line>
-          <Line label="Last frame">{now ? ago(phone.last_frame_at, now) : "—"}</Line>
+          <Line label="Account">
+            <span className="block max-w-[11rem] truncate font-sans" title={ownerLabel}>
+              {ownerLabel}
+            </span>
+          </Line>
+          <Line label="Device">{phone?.identity ?? "—"}</Line>
+          <Line label="Last frame">{now ? ago(phone?.last_frame_at, now) : "—"}</Line>
           <Line label="Thermal">{stats.thermal ?? "—"}</Line>
           <Line label="Mode">{status.mode}</Line>
         </dl>
+        {!accountId && streaming > 1 && (
+          <p className="mt-2 text-xs text-muted-foreground">
+            {streaming} phones streaming; pick an account to see one in particular.
+          </p>
+        )}
       </Instrument>
 
       <Instrument title="Camera" testId="status-camera">

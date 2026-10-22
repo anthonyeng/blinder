@@ -1,6 +1,7 @@
 "use client";
 
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { accountLabel, useAccounts } from "@/lib/accounts";
 import { dateTime, LANGUAGE_NAMES, ms, quote } from "@/lib/format";
 import { FIRST_AUDIO_TARGET_MS, type Question } from "@/lib/types";
 import { ConfidenceBar } from "./confidence-bar";
@@ -18,6 +19,8 @@ export function QuestionDetail({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { accountById } = useAccounts();
+  const owner = q?.user_id ? accountById(q.user_id) : undefined;
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
@@ -26,6 +29,7 @@ export function QuestionDetail({
             <SheetHeader className="border-b border-border">
               <SheetTitle className="text-lg">Question · {dateTime(q.asked_at)}</SheetTitle>
               <SheetDescription>
+                {q.user_id && `${owner ? accountLabel(owner) : `Account ${q.user_id.slice(0, 8)}`} · `}
                 {LANGUAGE_NAMES[q.language] ?? q.language}
                 {q.intent ? ` · intent: ${q.intent}` : ""}
               </SheetDescription>

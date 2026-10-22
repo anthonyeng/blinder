@@ -19,6 +19,8 @@ export interface DetectedObject {
 
 export interface Frame {
   id: string;
+  /** The account whose phone filmed it (null only for frames stored before accounts existed). */
+  user_id: string | null;
   session_id: string;
   captured_at: string;
   expires_at: string;
@@ -38,6 +40,7 @@ export interface Frame {
 /** What `frame.kept` carries before the workers finish. */
 export interface KeptFrame {
   id: string;
+  user_id?: string | null;
   captured_at: string;
   image_url: string;
 }
@@ -76,6 +79,7 @@ export interface QuestionFrameRef {
 
 export interface Question {
   id: string;
+  user_id: string | null;
   asked_at: string;
   language: Language;
   question: string;
@@ -105,14 +109,20 @@ export interface PhoneStats {
   thermal?: string;
 }
 
+/** One phone streaming right now (or in the last few seconds), any account. */
+export interface PhoneStatus {
+  /** LiveKit identity: "phone-<device_id>". */
+  identity: string;
+  device_id: string | null;
+  user_id: string | null;
+  connected: boolean;
+  last_frame_at: string | null;
+  stats: PhoneStats | null;
+}
+
 export interface Status {
   mode: "full" | "lite";
-  phone: {
-    connected: boolean;
-    identity: string | null;
-    last_frame_at: string | null;
-    stats: PhoneStats | null;
-  };
+  phones: PhoneStatus[];
   pipeline: {
     received_fps: number;
     kept_fps: number;
@@ -129,25 +139,37 @@ export interface Status {
 
 export interface Alert {
   id: string;
+  user_id?: string | null;
   kind: string;
   confidence: number;
   box: Box | null;
   at: string;
 }
 
-export interface Device {
+export type SignInMethod = "apple" | "password";
+
+/** A person's account in the iPhone app (Sign in with Apple, or email + password). */
+export interface Account {
   id: string;
-  name: string;
+  /** null when Apple hid the email (or gave none on a later sign-in). */
+  email: string | null;
+  name: string | null;
+  sign_in: SignInMethod[];
+  /** Reserved for payments (added later); "free" for everyone now. */
+  plan: string;
   created_at: string;
-  last_seen_at: string | null;
-  revoked: boolean;
 }
 
-export interface PairCode {
-  code: string;
-  expires_at: string;
-  server_url: string;
-  qr: string;
+/** Account + what the dashboard needs (GET /api/accounts). */
+export interface AccountAdmin extends Account {
+  last_login_at: string | null;
+  /** Last API call from any of its phones. */
+  last_seen_at: string | null;
+  /** Phones signed in right now. */
+  devices: number;
+  disabled: boolean;
+  frames: number;
+  questions: number;
 }
 
 export interface PublicConfig {

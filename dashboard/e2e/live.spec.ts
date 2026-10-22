@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { emit, makeFrame, resetMock, signIn, waitForSocket } from "./helpers";
+import { emit, KARIM, makeFrame, MAYA, pickAccount, resetMock, signIn, waitForSocket } from "./helpers";
 
 test.beforeEach(async ({ request, context }) => {
   await resetMock(request);
@@ -13,6 +13,7 @@ test("the live page shows status pushed over the WebSocket", async ({ page, requ
   const phone = page.getByTestId("status-phone");
   await expect(phone).toContainText("Connected");
   await expect(phone).toContainText("phone-7f3a");
+  await expect(phone).toContainText("Maya · maya@example.com");
   await expect(page.getByTestId("status-camera")).toContainText("30");
   await expect(page.getByTestId("status-memory")).toContainText("14");
 
@@ -20,7 +21,7 @@ test("the live page shows status pushed over the WebSocket", async ({ page, requ
   await emit(request, {
     type: "status",
     mode: "full",
-    phone: { connected: false, identity: null, last_frame_at: null, stats: null },
+    phones: [],
     pipeline: { received_fps: 0, kept_fps: 0, kept_last_minute: 0, lag: { ocr: 7, objects: 0, embed: 0 } },
     storage: {
       frames: 3,
@@ -63,6 +64,7 @@ test("the live page lists recent frames, alerts and answers, and reacts to new a
     type: "alert",
     alert: {
       id: "a-new",
+      user_id: MAYA.id,
       kind: "door",
       confidence: 0.91,
       box: [0.4, 0.1, 0.6, 0.9],
@@ -73,8 +75,36 @@ test("the live page lists recent frames, alerts and answers, and reacts to new a
   await expect(page.getByTestId("alerts")).toContainText("91%");
 });
 
+test("the status panel follows the account picker", async ({ page }) => {
+  await page.goto("/live");
+  await waitForSocket(page);
+  const phone = page.getByTestId("status-phone");
+  await expect(phone).toContainText("phone-7f3a");
+
+  await pickAccount(page, "Karim (Apple ID, email hidden)");
+  await expect(phone).toContainText("Not connected");
+  await expect(phone).toContainText("No phone streaming");
+  await expect(page.getByTestId("alerts").getByText("Door ahead")).toHaveCount(1);
+
+  await pickAccount(page, "Maya · maya@example.com");
+  await expect(phone).toContainText("Connected");
+  await expect(phone).toContainText("phone-7f3a");
+});
+
+test("the ask box needs an account, then asks about that account's camera", async ({ page }) => {
+  await page.goto("/live");
+  const input = page.getByRole("textbox", { name: "Question", exact: true });
+  await expect(input).toBeDisabled();
+  await expect(page.getByText("Pick an account at the top first")).toBeVisible();
+
+  await pickAccount(page, "Maya · maya@example.com");
+  await expect(input).toBeEnabled();
+  await expect(page.getByText("Searches the camera of")).toContainText(MAYA.email);
+});
+
 test("a test question streams its answer as NDJSON", async ({ page }) => {
   await page.goto("/live");
+  await pickAccount(page, "Maya · maya@example.com");
   await page.getByRole("textbox", { name: "Question", exact: true }).fill("What did that sign say?");
   await page.getByRole("button", { name: "Ask", exact: true }).click();
   const result = page.getByTestId("ask-result");
@@ -109,8 +139,33 @@ test("lite mode shows the newest uploaded frame instead of a video", async ({ pa
   const frame = makeFrame({ captured_at: "2026-10-21T12:34:56.000Z" });
   await emit(request, {
     type: "frame.kept",
-    frame: { id: frame.id, captured_at: frame.captured_at, image_url: frame.image_url },
+    frame: { id: frame.id, user_id: MAYA.id, captured_at: frame.captured_at, image_url: frame.image_url },
   });
   await expect(view.getByRole("img")).toHaveAttribute("alt", /Newest frame from the phone/);
   await expect(view).toContainText("faces blurred");
+});
+
+test("lite mode shows only the chosen account's newest frame", async ({ page, request }) => {
+  await resetMock(request, { lite: true });
+  await page.goto("/live");
+  await waitForSocket(page);
+  await pickAccount(page, "Karim (Apple ID, email hidden)");
+  const img = page.getByTestId("latest-frame").locator("img");
+
+  // frame.ready makes the mock store both frames, so their images load.
+  const karims = makeFrame({ user_id: KARIM.id });
+  const mayas = makeFrame({ user_id: MAYA.id });
+  for (const f of [karims, mayas]) await emit(request, { type: "frame.ready", frame: f });
+  const kept = (f: ReturnType<typeof makeFrame>) => ({
+    type: "frame.kept",
+    frame: { id: f.id, user_id: f.user_id, captured_at: f.captured_at, image_url: f.image_url },
+  });
+
+  await emit(request, kept(karims));
+  await expect(img).toHaveAttribute("src", new RegExp(karims.id));
+
+  // Maya's phone keeps a frame: Karim's view stays on his own.
+  await emit(request, kept(mayas));
+  await page.waitForTimeout(500);
+  await expect(img).toHaveAttribute("src", new RegExp(karims.id));
 });

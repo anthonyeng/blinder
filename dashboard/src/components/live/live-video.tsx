@@ -11,8 +11,10 @@ import { ConnectionState, Track } from "livekit-client";
 import { RefreshCwIcon, SmartphoneIcon, VideoOffIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { accountLabel, pickPhone, useAccounts } from "@/lib/accounts";
 import { apiJson } from "@/lib/api";
 import type { LiveKitToken } from "@/lib/types";
+import { useLiveStatus } from "@/lib/ws";
 
 /** Shown inside the video frame when there is no picture. */
 function Placeholder({
@@ -39,9 +41,33 @@ function Placeholder({
 function PhoneCamera() {
   const state = useConnectionState();
   const tracks = useTracks([Track.Source.Camera], { onlySubscribed: true });
-  const refs = tracks.filter(isTrackReference);
-  // The phone publishes one video track named "camera" (docs/API.md).
-  const camera = refs.find((t) => t.publication.trackName === "camera") ?? refs[0];
+  const status = useLiveStatus();
+  const { accountId, accountById } = useAccounts();
+  const phones = status?.phones ?? [];
+  // Every phone publishes one video track named "camera" (docs/API.md) into the same room;
+  // status.phones says which account each phone (identity phone-<device_id>) belongs to.
+  const refs = tracks
+    .filter(isTrackReference)
+    .sort(
+      (a, b) => Number(b.publication.trackName === "camera") - Number(a.publication.trackName === "camera"),
+    );
+  let camera;
+  if (accountId) {
+    const mine = new Set(phones.filter((p) => p.user_id === accountId).map((p) => p.identity));
+    camera = refs.find((t) => mine.has(t.participant.identity));
+  } else {
+    const first = pickPhone(phones, null);
+    camera = (first && refs.find((t) => t.participant.identity === first.identity)) ?? refs[0];
+  }
+  const ownerId = camera
+    ? phones.find((p) => p.identity === camera.participant.identity)?.user_id
+    : accountId;
+  const owner = ownerId ? accountById(ownerId) : undefined;
+  const ownerLabel = owner
+    ? accountLabel(owner)
+    : ownerId
+      ? `Account ${ownerId.slice(0, 8)}`
+      : "Unknown account";
 
   if (state !== ConnectionState.Connected) {
     return (
@@ -60,8 +86,12 @@ function PhoneCamera() {
     return (
       <Placeholder
         icon={SmartphoneIcon}
-        title="Waiting for the phone"
-        body="Open Blinder on the paired iPhone. Its camera appears here as soon as it starts streaming."
+        title={accountId ? "Waiting for this account's phone" : "Waiting for a phone"}
+        body={
+          accountId
+            ? `Open Blinder on an iPhone signed in as ${ownerLabel}. Its camera appears here as soon as it starts streaming.`
+            : "Open Blinder on an iPhone signed in to an account. Its camera appears here as soon as it starts streaming."
+        }
       />
     );
   }
@@ -70,8 +100,14 @@ function PhoneCamera() {
       <VideoTrack
         trackRef={camera}
         className="size-full object-contain"
-        aria-label="Live camera from the phone"
+        aria-label={`Live camera from the phone of ${ownerLabel}`}
       />
+      <span
+        className="absolute end-3 top-3 max-w-[60%] truncate rounded-sm bg-black/65 px-2 py-1 text-xs font-medium text-white"
+        data-testid="live-video-account"
+      >
+        {ownerLabel}
+      </span>
       <span className="absolute start-3 top-3 inline-flex items-center gap-1.5 rounded-sm bg-black/65 px-2 py-1 text-xs font-semibold tracking-wide text-white">
         <span className="size-2 animate-pulse rounded-full bg-signal" aria-hidden="true" />
         LIVE

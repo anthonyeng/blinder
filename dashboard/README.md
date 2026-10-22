@@ -1,7 +1,8 @@
 # Blinder dashboard
 
-The research team's window into Blinder: the phone's live camera, what the server
-remembers, every question and answer, phone pairing, and the participant feedback form.
+The research team's window into Blinder: each account's live camera, what the server
+remembers, every question and answer, the accounts people created in the app, and the
+participant feedback form.
 
 Next.js 16 (App Router, Cache Components), TypeScript, Tailwind CSS 4, shadcn/ui (Radix),
 LiveKit JS, and Playwright for end-to-end tests. Every API call follows
@@ -15,12 +16,22 @@ LiveKit JS, and Playwright for end-to-end tests. Every API call follows
 | `/live`             | team         | LiveKit video of the phone's `camera` track; live status (phone, camera fps and Metal drops, pipeline fps and worker queues, memory and last cleanup); recently kept frames; door alerts; latest answers; a box to ask a test question (text only, `audio: false`).                                               |
 | `/timeline`         | team         | Stored frames, newest first, with infinite scroll: OCR text, objects, pick scores, and a bar that drains until the retention job deletes the frame. New frames arrive over the WebSocket; deleted ones disappear. Click a frame to see OCR lines and object boxes drawn on the image. Search filters by OCR text. |
 | `/questions`        | team         | Every question: language, answer, confidence against the "I'm not sure" threshold, which model answered (or the not-sure shortcut), frames used (or "deleted"), server latency per step, and end-of-speech to first audio measured on the phone.                                                                  |
-| `/pair`             | team         | A one-time QR code + 6-digit code for pairing an iPhone (valid 5 minutes), and the paired devices with revoke.                                                                                                                                                                                                    |
+| `/accounts`         | team         | Every account from the app (Sign in with Apple and/or email + password): sign-in methods, plan, phones signed in, frames, questions. Reset a password (the "forgot password" path until the server sends email; signs out every phone), sign out all phones, disable/enable, delete (type the email to confirm).  |
 | `/feedback`         | participants | Public form in English, French and Arabic (right-to-left). Nothing is sent unless the consent box is ticked. `?lang=fr` / `?lang=ar` opens it in that language.                                                                                                                                                   |
 | `/feedback/results` | team         | Averages and individual answers.                                                                                                                                                                                                                                                                                  |
 
 The console pages share one WebSocket (`/api/ws`) with automatic reconnect; the sidebar shows
 its state and Blinder's "memory" (how far back stored frames reach against the retention window).
+
+### Accounts and the account picker
+
+Phones no longer pair with a QR code: people sign in to an account in the app, and every
+account only ever sees its own camera. The **Account** picker in the sidebar (top bar on narrow
+screens) chooses what the console shows: one account, or "All accounts". Live, Timeline,
+Questions and door alerts follow it (`user_id=` on the API, and WebSocket events filtered by
+their `user_id`); the Live page shows that account's phone (`status.phones`, LiveKit identity
+`phone-<device_id>`). The test question box needs one account, because the server only answers
+from one account's camera. The choice is remembered in the browser (`localStorage`).
 
 ## Run it
 
@@ -80,11 +91,14 @@ password `blinder-test`, and has test-only routes: `POST /__test/reset` restores
 `POST /__test/emit` pushes any WebSocket message to the open dashboards, and
 `GET /__test/state` returns counters (for example, how many feedback forms reached it).
 
-The suites cover the sign-in redirect and sign-out, live status from the socket, door alerts,
-the NDJSON answer stream (answered and "not sure"), the video panel without a video server,
-the timeline with `frame.kept`, `frame.ready` and `frames.deleted`, OCR search, the frame detail
-view, the question table and detail, pairing with a QR code, revoking a device, the consent
-rule on the feedback form, Arabic right-to-left, and the feedback summary.
+The mock has two accounts (`e2e/fixtures.ts`): Maya (Apple + email, her phone is streaming) and
+Karim (Apple only, email hidden). The suites cover the sign-in redirect and sign-out, live status
+from the socket, door alerts, the NDJSON answer stream (answered and "not sure"), the video panel
+without a video server, lite mode, the timeline with `frame.kept`, `frame.ready` and
+`frames.deleted`, OCR search, the frame detail view, the question table and detail, the accounts
+page (list, password reset, sign out phones, disable/enable, delete with typed confirmation), the
+account picker (filters, remembered, live events of other accounts ignored, ask box needs an
+account), the consent rule on the feedback form, Arabic right-to-left, and the feedback summary.
 
 Locally the tests run in the installed Google Chrome; CI installs Playwright's Chromium
 (`PW_CHANNEL=` forces the bundled one, `PW_CHANNEL=chrome` forces Chrome).

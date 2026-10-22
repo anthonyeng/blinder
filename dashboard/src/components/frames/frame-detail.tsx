@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
+import { accountLabel, useAccounts } from "@/lib/accounts";
 import { apiUrl } from "@/lib/api";
 import { dateTime, num, pct } from "@/lib/format";
 import type { Box, Frame } from "@/lib/types";
@@ -49,6 +50,8 @@ export function FrameDetail({
   const [showText, setShowText] = useState(true);
   const [showObjects, setShowObjects] = useState(true);
   const [missing, setMissing] = useState<string | null>(null);
+  const { accountById } = useAccounts();
+  const owner = frame?.user_id ? accountById(frame.user_id) : undefined;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -58,6 +61,9 @@ export function FrameDetail({
             <DialogHeader>
               <DialogTitle className="text-lg">Frame · {dateTime(frame.captured_at)}</DialogTitle>
               <DialogDescription>
+                {frame.user_id && (
+                  <>{owner ? accountLabel(owner) : `Account ${frame.user_id.slice(0, 8)}`} · </>
+                )}
                 Session <span className="font-mono">{frame.session_id}</span> · id{" "}
                 <span className="font-mono">{frame.id.slice(0, 8)}</span>
               </DialogDescription>

@@ -5,6 +5,9 @@
  *   npx tsx e2e/mock-api.ts            # port 8787 (MOCK_PORT), password "blinder-test"
  *   MOCK_LIVE=1 npx tsx e2e/mock-api.ts  # also emits frames/alerts/questions every few seconds
  *
+ * Two accounts (e2e/fixtures.ts): Maya (email + Apple, her phone is streaming) and Karim
+ * (Apple, email hidden). Frames, questions and alerts carry their account's user_id.
+ *
  * Test-only control routes (no auth):
  *   POST /__test/reset {live?, lite?}     restore the seed data (lite: config says stream "http")
  *   POST /__test/emit  <ws message>       push one message to every dashboard socket
@@ -17,6 +20,7 @@
 import { createHmac, randomUUID } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { WebSocketServer, type WebSocket } from "ws";
+import { KARIM, MAYA } from "./fixtures";
 
 const PORT = Number(process.env.MOCK_PORT ?? 8787);
 const PASSWORD = process.env.MOCK_PASSWORD ?? "blinder-test";
@@ -28,6 +32,7 @@ type Box = [number, number, number, number];
 
 interface Frame {
   id: string;
+  user_id: string | null;
   session_id: string;
   captured_at: string;
   expires_at: string;
@@ -73,7 +78,7 @@ function iso(msAgo: number): string {
   return new Date(Date.now() - msAgo).toISOString();
 }
 
-function makeFrame(ageMs: number, i: number, ready = true): Frame {
+function makeFrame(ageMs: number, i: number, ready = true, userId: string = MAYA.id): Frame {
   const s = SCENES[i % SCENES.length];
   const id = randomUUID();
   const captured = Date.now() - ageMs;
@@ -83,7 +88,8 @@ function makeFrame(ageMs: number, i: number, ready = true): Frame {
   };
   return {
     id,
-    session_id: "s-demo-1",
+    user_id: userId,
+    session_id: userId === MAYA.id ? "s-demo-1" : "s-demo-2",
     captured_at: new Date(captured).toISOString(),
     expires_at: new Date(captured + RETENTION_S * 1000).toISOString(),
     image_url: `/api/frames/${id}/image`,
@@ -106,6 +112,7 @@ function makeFrame(ageMs: number, i: number, ready = true): Frame {
 
 interface Question {
   id: string;
+  user_id: string | null;
   asked_at: string;
   language: "en" | "fr" | "ar";
   question: string;
@@ -142,6 +149,7 @@ function makeQuestions(frames: Frame[]): Question[] {
     extra: Partial<Question> = {},
   ): Question => ({
     id: randomUUID(),
+    user_id: MAYA.id,
     asked_at: iso(agoMs),
     language,
     question,
@@ -177,8 +185,10 @@ function makeQuestions(frames: Frame[]): Question[] {
     language: Question["language"],
     question: string,
     confidence: number,
+    userId: string = MAYA.id,
   ): Question => ({
     id: randomUUID(),
+    user_id: userId,
     asked_at: iso(agoMs),
     language,
     question,
@@ -201,7 +211,7 @@ function makeQuestions(frames: Frame[]): Question[] {
       "What did that sign say?",
       "The sign on the left says “Pharmacie, open 8 to 20”.",
       "read",
-      [frames[0], frames[2]],
+      [frames[0], frames[3]],
       0.82,
       [3, 41, 18, 820, 1240, 1900],
     ),
@@ -212,9 +222,10 @@ function makeQuestions(frames: Frame[]): Question[] {
       "Qu'est-ce qu'il y a devant moi ?",
       "Une porte fermée est devant vous, à environ deux mètres.",
       "describe",
-      [frames[1]],
+      [frames[8]],
       0.74,
       [2, 44, 16, 760, 1180, 1710],
+      { user_id: KARIM.id },
     ),
     answered(
       260_000,
@@ -225,15 +236,16 @@ function makeQuestions(frames: Frame[]): Question[] {
       [frames[2]],
       0.69,
       [3, 52, 19, 910, 1420, 2050],
+      { user_id: KARIM.id },
     ),
-    notSure(330_000, "fr", "Y avait-il un distributeur de billets ?", 0.22),
+    notSure(330_000, "fr", "Y avait-il un distributeur de billets ?", 0.22, KARIM.id),
     answered(
       420_000,
       "en",
       "Is there a door ahead?",
       "Yes, a door is ahead of you, slightly to the right and close.",
       "find",
-      [frames[4], frames[8]],
+      [frames[4]],
       0.77,
       [2, 39, 15, 1980, 2710, 3300],
       { safety_hits: 1 },
@@ -251,34 +263,79 @@ function makeQuestions(frames: Frame[]): Question[] {
   ];
 }
 
+interface AccountRow {
+  id: string;
+  email: string | null;
+  name: string | null;
+  sign_in: ("apple" | "password")[];
+  plan: string;
+  created_at: string;
+  last_login_at: string | null;
+  last_seen_at: string | null;
+  devices: number;
+  disabled: boolean;
+}
+
 interface State {
   frames: Frame[];
   questions: Question[];
   alerts: Json[];
-  devices: Json[];
+  accounts: AccountRow[];
+  passwordResets: number;
   feedback: Json[];
   feedbackPosts: number;
   lastCleanup: { at: string; deleted: number } | null;
 }
 
 function seed(): State {
-  const frames = Array.from({ length: 14 }, (_, i) => makeFrame(8_000 + i * 36_000, i));
+  // Every third frame (i % 3 === 2) is Karim's: 10 frames for Maya, 4 for Karim.
+  const frames = Array.from({ length: 14 }, (_, i) =>
+    makeFrame(8_000 + i * 36_000, i, true, i % 3 === 2 ? KARIM.id : MAYA.id),
+  );
   return {
     frames,
     questions: makeQuestions(frames),
     alerts: [
-      { id: randomUUID(), kind: "door", confidence: 0.86, box: [0.38, 0.1, 0.64, 0.95], at: iso(25_000) },
-      { id: randomUUID(), kind: "door", confidence: 0.79, box: [0.4, 0.12, 0.6, 0.9], at: iso(190_000) },
-    ],
-    devices: [
       {
         id: randomUUID(),
-        name: "Team iPhone 16",
-        created_at: iso(3 * 86_400_000),
-        last_seen_at: iso(6_000),
-        revoked: false,
+        user_id: MAYA.id,
+        kind: "door",
+        confidence: 0.86,
+        box: [0.38, 0.1, 0.64, 0.95],
+        at: iso(25_000),
+      },
+      {
+        id: randomUUID(),
+        user_id: KARIM.id,
+        kind: "door",
+        confidence: 0.79,
+        box: [0.4, 0.12, 0.6, 0.9],
+        at: iso(190_000),
       },
     ],
+    accounts: [
+      {
+        ...MAYA,
+        sign_in: ["apple", "password"],
+        plan: "free",
+        created_at: iso(3 * 86_400_000),
+        last_login_at: iso(3_600_000),
+        last_seen_at: iso(6_000),
+        devices: 1,
+        disabled: false,
+      },
+      {
+        ...KARIM,
+        sign_in: ["apple"],
+        plan: "free",
+        created_at: iso(86_400_000),
+        last_login_at: iso(7_200_000),
+        last_seen_at: iso(5_400_000),
+        devices: 1,
+        disabled: false,
+      },
+    ],
+    passwordResets: 0,
     feedback: [
       {
         id: randomUUID(),
@@ -328,7 +385,7 @@ function cors(req: IncomingMessage, res: ServerResponse) {
     res.setHeader("Vary", "Origin");
   }
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
-  res.setHeader("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS");
 }
 
 function send(res: ServerResponse, status: number, body?: unknown) {
@@ -356,23 +413,27 @@ function status(): Json {
   const sorted = [...state.frames].sort((a, b) => a.captured_at.localeCompare(b.captured_at));
   return {
     mode: "full",
-    phone: {
-      connected: true,
-      identity: "phone-7f3a",
-      last_frame_at: iso(400),
-      stats: {
-        t: Date.now(),
-        camera_fps: 30,
-        sent_fps: 9.6,
-        dropped_blurry: 11,
-        dropped_repeat: 38,
-        faces_blurred: 1,
-        avg_sharpness: 182.4,
-        avg_brightness: 0.46,
-        enhanced: 2,
-        thermal: "nominal",
+    phones: [
+      {
+        identity: "phone-7f3a",
+        device_id: "7f3a5e1c-2b9d-4c6e-8f10-3a4b5c6d7e8f",
+        user_id: MAYA.id,
+        connected: true,
+        last_frame_at: iso(400),
+        stats: {
+          t: Date.now(),
+          camera_fps: 30,
+          sent_fps: 9.6,
+          dropped_blurry: 11,
+          dropped_repeat: 38,
+          faces_blurred: 1,
+          avg_sharpness: 182.4,
+          avg_brightness: 0.46,
+          enhanced: 2,
+          thermal: "nominal",
+        },
       },
-    },
+    ],
     pipeline: {
       received_fps: 9.4,
       kept_fps: 0.9,
@@ -489,7 +550,10 @@ setInterval(() => {
   if (!live) return;
   tick += 1;
   const f = makeFrame(0, tick + 3, true);
-  broadcast({ type: "frame.kept", frame: { id: f.id, captured_at: f.captured_at, image_url: f.image_url } });
+  broadcast({
+    type: "frame.kept",
+    frame: { id: f.id, user_id: f.user_id, captured_at: f.captured_at, image_url: f.image_url },
+  });
   setTimeout(() => {
     state.frames.unshift(f);
     broadcast({ type: "frame.ready", frame: f });
@@ -497,6 +561,7 @@ setInterval(() => {
   if (tick % 5 === 0) {
     const alert = {
       id: randomUUID(),
+      user_id: MAYA.id,
       kind: "door",
       confidence: 0.84,
       box: [0.4, 0.1, 0.62, 0.94],
@@ -506,6 +571,16 @@ setInterval(() => {
     broadcast({ type: "alert", alert });
   }
 }, 4000);
+
+/** AccountAdmin (docs/API.md): the row plus its live counts. */
+function accountJson(a: AccountRow): Json {
+  return {
+    ...a,
+    sign_in: [...a.sign_in],
+    frames: state.frames.filter((f) => f.user_id === a.id).length,
+    questions: state.questions.filter((q) => q.user_id === a.id).length,
+  };
+}
 
 // ------------------------------------------------------------------ http
 
@@ -541,6 +616,7 @@ const server = createServer(async (req, res) => {
         feedbackPosts: state.feedbackPosts,
         feedback: state.feedback.length,
         frames: state.frames.map((f) => f.id),
+        passwordResets: state.passwordResets,
       });
     }
 
@@ -599,7 +675,9 @@ const server = createServer(async (req, res) => {
       const limit = Math.min(200, Number(url.searchParams.get("limit") ?? 50));
       const before = url.searchParams.get("before");
       const q = (url.searchParams.get("q") ?? "").toLowerCase();
+      const userId = url.searchParams.get("user_id");
       let items = [...state.frames].sort((a, b) => b.captured_at.localeCompare(a.captured_at));
+      if (userId) items = items.filter((f) => f.user_id === userId);
       if (q) items = items.filter((f) => f.ocr_text.toLowerCase().includes(q));
       if (before) items = items.filter((f) => f.captured_at < before);
       const page = items.slice(0, limit);
@@ -620,7 +698,9 @@ const server = createServer(async (req, res) => {
     if (path === "/api/questions" && method === "GET") {
       const limit = Math.min(200, Number(url.searchParams.get("limit") ?? 50));
       const before = url.searchParams.get("before");
+      const userId = url.searchParams.get("user_id");
       let items = [...state.questions].sort((a, b) => b.asked_at.localeCompare(a.asked_at));
+      if (userId) items = items.filter((x) => x.user_id === userId);
       if (before) items = items.filter((x) => x.asked_at < before);
       const ids = new Set(state.frames.map((f) => f.id));
       const page = items
@@ -632,26 +712,53 @@ const server = createServer(async (req, res) => {
 
     if (path === "/api/alerts" && method === "GET") {
       const limit = Math.min(200, Number(url.searchParams.get("limit") ?? 50));
-      return send(res, 200, { items: state.alerts.slice(0, limit) });
+      const userId = url.searchParams.get("user_id");
+      const items = userId ? state.alerts.filter((a) => a.user_id === userId) : state.alerts;
+      return send(res, 200, { items: items.slice(0, limit) });
     }
 
-    if (path === "/api/pair/code" && method === "POST") {
-      const code = String(100000 + Math.floor(Math.random() * 900000));
-      const server = "http://192.168.1.20:8000";
-      return send(res, 200, {
-        code,
-        expires_at: new Date(Date.now() + 5 * 60_000).toISOString(),
-        server_url: server,
-        qr: `blinder://pair?server=${encodeURIComponent(server)}&code=${code}`,
-      });
+    if (path === "/api/accounts" && method === "GET") {
+      const items = [...state.accounts]
+        .sort((a, b) => b.created_at.localeCompare(a.created_at))
+        .map(accountJson);
+      return send(res, 200, { items });
     }
-    if (path === "/api/devices" && method === "GET") return send(res, 200, { items: state.devices });
-    const devMatch = /^\/api\/devices\/([\w-]+)$/.exec(path);
-    if (devMatch && method === "DELETE") {
-      const d = state.devices.find((x) => x.id === devMatch[1]);
-      if (!d) return send(res, 404, { detail: "No such device" });
-      d.revoked = true;
-      return send(res, 204);
+    const accountMatch = /^\/api\/accounts\/([\w-]+)(\/password|\/signout)?$/.exec(path);
+    if (accountMatch) {
+      const account = state.accounts.find((a) => a.id === accountMatch[1]);
+      if (!account) return send(res, 404, { detail: "no such account" });
+      const action = accountMatch[2];
+      if (!action && method === "PATCH") {
+        const body = await readJson(req);
+        if (typeof body.disabled === "boolean") {
+          account.disabled = body.disabled;
+          if (body.disabled) account.devices = 0; // disabling signs out every phone
+        }
+        return send(res, 200, accountJson(account));
+      }
+      if (action === "/password" && method === "POST") {
+        const body = await readJson(req);
+        if (typeof body.password !== "string" || body.password.length < 8)
+          return send(res, 422, { detail: "password must be at least 8 characters" });
+        state.passwordResets += 1;
+        account.devices = 0;
+        if (account.email && !account.sign_in.includes("password")) account.sign_in.push("password");
+        return send(res, 204);
+      }
+      if (action === "/signout" && method === "POST") {
+        account.devices = 0;
+        return send(res, 204);
+      }
+      if (!action && method === "DELETE") {
+        // Everything from the account goes at once; dashboards hear about the frames.
+        const gone = state.frames.filter((f) => f.user_id === account.id).map((f) => f.id);
+        state.frames = state.frames.filter((f) => f.user_id !== account.id);
+        state.questions = state.questions.filter((q) => q.user_id !== account.id);
+        state.alerts = state.alerts.filter((a) => a.user_id !== account.id);
+        state.accounts = state.accounts.filter((a) => a.id !== account.id);
+        if (gone.length) broadcast({ type: "frames.deleted", ids: gone, count: gone.length });
+        return send(res, 204);
+      }
     }
 
     if (path === "/api/feedback" && method === "GET") {
@@ -668,10 +775,13 @@ const server = createServer(async (req, res) => {
       const question = String(body.question ?? "").trim();
       if (!question || question.length > 500)
         return send(res, 422, { detail: "question must be 1-500 characters" });
+      const userId = typeof body.user_id === "string" ? body.user_id : null;
+      if (!userId) return send(res, 422, { detail: "the dashboard must say which account: user_id" });
+      if (!state.accounts.some((a) => a.id === userId)) return send(res, 404, { detail: "no such account" });
       const lang = (body.language as Question["language"] | null) ?? (/[؀-ۿ]/.test(question) ? "ar" : "en");
       const unseen = /bakery|never|unseen|boulangerie/i.test(question);
       const qid = randomUUID();
-      const used = unseen ? [] : state.frames.slice(0, 2);
+      const used = unseen ? [] : state.frames.filter((f) => f.user_id === userId).slice(0, 2);
       res.writeHead(200, { "Content-Type": "application/x-ndjson", "Cache-Control": "no-store" });
       const lines: [number, Json][] = [
         [
@@ -725,6 +835,7 @@ const server = createServer(async (req, res) => {
       res.end();
       const q: Question = {
         id: qid,
+        user_id: userId,
         asked_at: new Date().toISOString(),
         language: lang,
         question,

@@ -2,10 +2,11 @@
 
 import { ArrowRightIcon, DoorOpenIcon, TriangleAlertIcon } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type SetStateAction } from "react";
 import { FrameDetail } from "@/components/frames/frame-detail";
 import { FrameImage } from "@/components/frames/frame-image";
 import { OutcomeBadge } from "@/components/questions/question-bits";
+import { belongsTo, useAccounts, withAccount } from "@/lib/accounts";
 import { apiJson } from "@/lib/api";
 import { ago, clock, ms } from "@/lib/format";
 import type { Alert, Frame, KeptFrame, Page, Question } from "@/lib/types";
@@ -13,21 +14,33 @@ import { useNow } from "@/lib/use-now";
 import { cn } from "@/lib/utils";
 import { useWsEvent } from "@/lib/ws";
 
-function useInitial<T>(
-  path: string,
-): [T | null, React.Dispatch<React.SetStateAction<T | null>>, string | null] {
-  const [data, setData] = useState<T | null>(null);
-  const [error, setError] = useState<string | null>(null);
+/** GET `path` once (again when it changes); the data of an older path is never shown. */
+function useInitial<T>(path: string): [T | null, (update: SetStateAction<T | null>) => void, string | null] {
+  const [state, setState] = useState<{ path: string | null; data: T | null; error: string | null }>({
+    path: null,
+    data: null,
+    error: null,
+  });
   useEffect(() => {
     let alive = true;
     apiJson<T>(path)
-      .then((d) => alive && setData(d))
-      .catch((e: unknown) => alive && setError(e instanceof Error ? e.message : "Could not load."));
+      .then((d) => alive && setState({ path, data: d, error: null }))
+      .catch(
+        (e: unknown) =>
+          alive && setState({ path, data: null, error: e instanceof Error ? e.message : "Could not load." }),
+      );
     return () => {
       alive = false;
     };
   }, [path]);
-  return [data, setData, error];
+  const setData = useCallback((update: SetStateAction<T | null>) => {
+    setState((s) => ({
+      ...s,
+      data: typeof update === "function" ? (update as (prev: T | null) => T | null)(s.data) : update,
+    }));
+  }, []);
+  const current = state.path === path;
+  return [current ? state.data : null, setData, current ? state.error : null];
 }
 
 function Panel({
@@ -58,8 +71,10 @@ function Panel({
 
 /** The last few answers, newest first, updated live. */
 export function RecentQuestions() {
-  const [page, setPage, error] = useInitial<Page<Question>>("/api/questions?limit=5");
+  const { accountId } = useAccounts();
+  const [page, setPage, error] = useInitial<Page<Question>>(withAccount("/api/questions?limit=5", accountId));
   useWsEvent("question", ({ question }) => {
+    if (!belongsTo(question.user_id, accountId)) return;
     setPage((p) => ({
       items: [question, ...(p?.items ?? []).filter((q) => q.id !== question.id)].slice(0, 5),
       next_before: p?.next_before ?? null,
@@ -108,10 +123,14 @@ export function RecentQuestions() {
 
 /** Door warnings sent by the phone (Core ML on the Neural Engine). */
 export function AlertsList() {
-  const [page, setPage, error] = useInitial<{ items: Alert[] }>("/api/alerts?limit=8");
+  const { accountId } = useAccounts();
+  const [page, setPage, error] = useInitial<{ items: Alert[] }>(
+    withAccount("/api/alerts?limit=8", accountId),
+  );
   const [newest, setNewest] = useState<string | null>(null);
   const now = useNow();
   useWsEvent("alert", ({ alert }) => {
+    if (!belongsTo(alert.user_id, accountId)) return;
     setPage((p) => ({ items: [alert, ...(p?.items ?? []).filter((a) => a.id !== alert.id)].slice(0, 8) }));
     setNewest(alert.id);
   });
@@ -160,12 +179,14 @@ type StripItem = { kind: "ready"; frame: Frame } | { kind: "kept"; frame: KeptFr
 
 /** The newest frames the server kept, as a horizontal strip. */
 export function RecentFrames() {
-  const [page, , error] = useInitial<Page<Frame>>("/api/frames?limit=12");
+  const { accountId } = useAccounts();
+  const [page, , error] = useInitial<Page<Frame>>(withAccount("/api/frames?limit=12", accountId));
   const [live, setLive] = useState<StripItem[] | null>(null);
   const [selected, setSelected] = useState<Frame | null>(null);
   const items: StripItem[] = live ?? (page?.items ?? []).map((frame) => ({ kind: "ready" as const, frame }));
 
   useWsEvent("frame.kept", ({ frame }) => {
+    if (!belongsTo(frame.user_id, accountId)) return;
     setLive((cur) => {
       const base = cur ?? items;
       if (base.some((i) => i.frame.id === frame.id)) return base;
@@ -173,6 +194,7 @@ export function RecentFrames() {
     });
   });
   useWsEvent("frame.ready", ({ frame }) => {
+    if (!belongsTo(frame.user_id, accountId)) return;
     setLive((cur) => {
       const base = cur ?? items;
       const i = base.findIndex((x) => x.frame.id === frame.id);

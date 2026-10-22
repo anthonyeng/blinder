@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/shell/console-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { belongsTo, useAccounts } from "@/lib/accounts";
 import { mmss } from "@/lib/format";
 import type { Frame, KeptFrame } from "@/lib/types";
 import { useServerConfig } from "@/lib/use-config";
@@ -26,63 +27,8 @@ function useDebounced<T>(value: T, delay: number): T {
 export function TimelineView() {
   const [query, setQuery] = useState("");
   const q = useDebounced(query.trim(), 300);
-  const list = usePagedList<Frame>("/api/frames", { q: q || undefined });
-  const [pending, setPending] = useState<KeptFrame[]>([]);
-  const [fresh, setFresh] = useState<Set<string>>(new Set());
-  const [selected, setSelected] = useState<Frame | null>(null);
-  const [announcement, setAnnouncement] = useState("");
   const config = useServerConfig();
-  const sentinel = useRef<HTMLDivElement>(null);
-  const { loadMore, hasMore, loading } = list;
-
-  const matches = (f: Frame) => !q || f.ocr_text.toLowerCase().includes(q.toLowerCase());
-
-  useWsEvent("frame.kept", ({ frame }) => {
-    if (q) return;
-    setPending((p) => (p.some((x) => x.id === frame.id) ? p : [frame, ...p].slice(0, 10)));
-  });
-
-  useWsEvent("frame.ready", ({ frame }) => {
-    setPending((p) => p.filter((x) => x.id !== frame.id));
-    if (!matches(frame)) return;
-    list.setItems((prev) => {
-      const i = prev.findIndex((f) => f.id === frame.id);
-      if (i !== -1) {
-        const next = [...prev];
-        next[i] = frame;
-        return next;
-      }
-      return [frame, ...prev].sort((a, b) => b.captured_at.localeCompare(a.captured_at));
-    });
-    setFresh((s) => new Set(s).add(frame.id));
-  });
-
-  useWsEvent("frames.deleted", ({ ids, count }) => {
-    const gone = new Set(ids);
-    list.setItems((prev) => prev.filter((f) => !gone.has(f.id)));
-    setPending((p) => p.filter((x) => !gone.has(x.id)));
-    setSelected((cur) => (cur && gone.has(cur.id) ? null : cur));
-    setAnnouncement(`${count} old frame${count === 1 ? "" : "s"} deleted by the retention job.`);
-  });
-
-  // Infinite scroll: load the next page when the sentinel scrolls into view.
-  useEffect(() => {
-    const el = sentinel.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) loadMore();
-      },
-      { rootMargin: "600px 0px" },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [loadMore, hasMore, loading]);
-
-  const visiblePending = useMemo(
-    () => pending.filter((p) => !list.items.some((f) => f.id === p.id)),
-    [pending, list.items],
-  );
+  const { accountId, ready } = useAccounts();
 
   return (
     <>
@@ -127,6 +73,73 @@ export function TimelineView() {
           </form>
         }
       />
+      {/* A new account starts a fresh list (nothing from the previous account lingers). */}
+      {ready && <TimelineList key={accountId ?? "all"} q={q} accountId={accountId} />}
+    </>
+  );
+}
+
+function TimelineList({ q, accountId }: { q: string; accountId: string | null }) {
+  const list = usePagedList<Frame>("/api/frames", { q: q || undefined, user_id: accountId ?? undefined });
+  const [pending, setPending] = useState<KeptFrame[]>([]);
+  const [fresh, setFresh] = useState<Set<string>>(new Set());
+  const [selected, setSelected] = useState<Frame | null>(null);
+  const [announcement, setAnnouncement] = useState("");
+  const sentinel = useRef<HTMLDivElement>(null);
+  const { loadMore, hasMore, loading } = list;
+
+  const matches = (f: Frame) => !q || f.ocr_text.toLowerCase().includes(q.toLowerCase());
+
+  useWsEvent("frame.kept", ({ frame }) => {
+    if (q || !belongsTo(frame.user_id, accountId)) return;
+    setPending((p) => (p.some((x) => x.id === frame.id) ? p : [frame, ...p].slice(0, 10)));
+  });
+
+  useWsEvent("frame.ready", ({ frame }) => {
+    if (!belongsTo(frame.user_id, accountId)) return;
+    setPending((p) => p.filter((x) => x.id !== frame.id));
+    if (!matches(frame)) return;
+    list.setItems((prev) => {
+      const i = prev.findIndex((f) => f.id === frame.id);
+      if (i !== -1) {
+        const next = [...prev];
+        next[i] = frame;
+        return next;
+      }
+      return [frame, ...prev].sort((a, b) => b.captured_at.localeCompare(a.captured_at));
+    });
+    setFresh((s) => new Set(s).add(frame.id));
+  });
+
+  useWsEvent("frames.deleted", ({ ids, count }) => {
+    const gone = new Set(ids);
+    list.setItems((prev) => prev.filter((f) => !gone.has(f.id)));
+    setPending((p) => p.filter((x) => !gone.has(x.id)));
+    setSelected((cur) => (cur && gone.has(cur.id) ? null : cur));
+    setAnnouncement(`${count} old frame${count === 1 ? "" : "s"} deleted by the retention job.`);
+  });
+
+  // Infinite scroll: load the next page when the sentinel scrolls into view.
+  useEffect(() => {
+    const el = sentinel.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) loadMore();
+      },
+      { rootMargin: "600px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [loadMore, hasMore, loading]);
+
+  const visiblePending = useMemo(
+    () => pending.filter((p) => !list.items.some((f) => f.id === p.id)),
+    [pending, list.items],
+  );
+
+  return (
+    <>
       <p className="sr-only" role="status" aria-live="polite">
         {announcement}
       </p>
@@ -162,7 +175,9 @@ export function TimelineView() {
             <p className="mt-1 text-muted-foreground">
               {q
                 ? "Search looks only at text read in frames the server still remembers."
-                : "Frames appear here as the phone streams. Old frames are deleted automatically."}
+                : accountId
+                  ? "This account's frames appear here as its phone streams. Old frames are deleted automatically."
+                  : "Frames appear here as phones stream. Old frames are deleted automatically."}
             </p>
           </div>
         )}

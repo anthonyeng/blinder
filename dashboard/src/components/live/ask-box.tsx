@@ -7,6 +7,7 @@ import { latencySegments } from "@/components/questions/latency-bar";
 import { modelName } from "@/components/questions/question-bits";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { accountLabel, useAccounts } from "@/lib/accounts";
 import { apiFetch } from "@/lib/api";
 import { ms } from "@/lib/format";
 import { readNdjson } from "@/lib/ndjson";
@@ -34,9 +35,11 @@ interface Run {
 
 /**
  * Ask the server a question as the phone would, without audio (audio: false), and
- * show the NDJSON stream as it arrives. Answers come only from frames in memory.
+ * show the NDJSON stream as it arrives. Answers come only from frames in memory, and
+ * only from the chosen account's camera: the server needs `user_id` from the dashboard.
  */
 export function AskBox() {
+  const { accountId, accountById } = useAccounts();
   const [question, setQuestion] = useState("");
   const [lang, setLang] = useState<LangChoice>("auto");
   const [run, setRun] = useState<Run | null>(null);
@@ -47,7 +50,7 @@ export function AskBox() {
   async function ask(e: FormEvent) {
     e.preventDefault();
     const text = question.trim();
-    if (!text || busy) return;
+    if (!text || busy || !accountId) return;
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
@@ -56,7 +59,7 @@ export function AskBox() {
     try {
       const res = await apiFetch("/api/ask", {
         method: "POST",
-        json: { question: text, language: lang === "auto" ? null : lang, audio: false },
+        json: { question: text, language: lang === "auto" ? null : lang, audio: false, user_id: accountId },
         signal: controller.signal,
       });
       if (!res.body) throw new Error("The server sent no answer stream.");
@@ -88,14 +91,25 @@ export function AskBox() {
   }
 
   const answerLang = run?.meta?.language;
+  const account = accountById(accountId);
 
   return (
     <section className="rounded-lg border border-border bg-card p-4" aria-labelledby="ask-title">
       <h2 id="ask-title" className="font-semibold">
         Ask a test question
       </h2>
-      <p className="mt-0.5 text-sm text-muted-foreground">
-        Text only; the phone gets the same answer spoken.
+      <p id="ask-hint" className="mt-0.5 text-sm text-muted-foreground">
+        {accountId ? (
+          <>
+            Searches the camera of{" "}
+            <span className="font-medium text-foreground">
+              {account ? accountLabel(account) : `account ${accountId.slice(0, 8)}`}
+            </span>
+            . Text only; the phone gets the same answer spoken.
+          </>
+        ) : (
+          "Pick an account at the top first: every answer comes from one account's camera."
+        )}
       </p>
       <form onSubmit={ask} className="mt-3 space-y-2.5">
         <label htmlFor="ask-input" className="sr-only">
@@ -110,8 +124,15 @@ export function AskBox() {
             maxLength={500}
             dir="auto"
             className="h-9"
+            disabled={!accountId}
+            aria-describedby="ask-hint"
           />
-          <Button type="submit" disabled={busy || !question.trim()} className="h-9" aria-label="Ask">
+          <Button
+            type="submit"
+            disabled={busy || !question.trim() || !accountId}
+            className="h-9"
+            aria-label="Ask"
+          >
             {busy ? <LoaderCircleIcon className="animate-spin" /> : <SendHorizontalIcon />}
             <span className="hidden sm:inline">Ask</span>
           </Button>

@@ -9,6 +9,7 @@ import { QuestionDetail } from "@/components/questions/question-detail";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { belongsTo, useAccounts } from "@/lib/accounts";
 import { clock, ms } from "@/lib/format";
 import type { Question } from "@/lib/types";
 import { useConfidenceThreshold } from "@/lib/use-config";
@@ -19,12 +20,21 @@ import { useWsEvent } from "@/lib/ws";
 const LANG_SHORT: Record<string, string> = { en: "EN", fr: "FR", ar: "AR" };
 
 export function QuestionsView() {
-  const list = usePagedList<Question>("/api/questions");
+  const { accountId, ready } = useAccounts();
+  // The list waits until the browser knows the chosen account; a new account starts a fresh
+  // list (nothing from the previous account lingers).
+  if (!ready) return <PageHeader title="Questions" />;
+  return <QuestionsList key={accountId ?? "all"} accountId={accountId} />;
+}
+
+function QuestionsList({ accountId }: { accountId: string | null }) {
+  const list = usePagedList<Question>("/api/questions", { user_id: accountId ?? undefined });
   const threshold = useConfidenceThreshold();
   const [selected, setSelected] = useState<Question | null>(null);
   const [fresh, setFresh] = useState<Set<string>>(new Set());
 
   useWsEvent("question", ({ question }) => {
+    if (!belongsTo(question.user_id, accountId)) return;
     list.setItems((prev) => {
       const i = prev.findIndex((q) => q.id === question.id);
       if (i === -1) return [question, ...prev];
@@ -42,7 +52,11 @@ export function QuestionsView() {
     <>
       <PageHeader
         title="Questions"
-        description="Everything the phone asked, what Blinder answered, which frames it used, and how long each step took."
+        description={
+          accountId
+            ? "Everything this account's phone asked, what Blinder answered, which frames it used, and how long each step took."
+            : "Everything the phones asked, what Blinder answered, which frames it used, and how long each step took."
+        }
         actions={
           list.items.length > 0 && (
             <p className="tabular text-sm text-muted-foreground" aria-live="polite">

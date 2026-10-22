@@ -8,16 +8,18 @@ import {
   MessageSquareTextIcon,
   RadioIcon,
   RefreshCwIcon,
-  SmartphoneIcon,
+  UsersIcon,
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { AccountsProvider } from "@/lib/accounts";
 import { ApiError, apiBase, apiFetch } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { WsProvider } from "@/lib/ws";
+import { AccountPicker } from "./account-picker";
 import { Wordmark } from "./brand-mark";
 import { ConnectionIndicator } from "./connection-indicator";
 import { MemoryGauge } from "./memory-gauge";
@@ -33,7 +35,7 @@ const NAV: NavItem[] = [
   { href: "/live", label: "Live", icon: RadioIcon },
   { href: "/timeline", label: "Timeline", icon: ImagesIcon },
   { href: "/questions", label: "Questions", icon: MessageSquareTextIcon },
-  { href: "/pair", label: "Pair phone", icon: SmartphoneIcon },
+  { href: "/accounts", label: "Accounts", icon: UsersIcon },
   { href: "/feedback/results", label: "Feedback", icon: ClipboardListIcon },
 ];
 
@@ -163,64 +165,68 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
   return (
     <AuthGate>
       <WsProvider>
-        <a
-          href="#main"
-          className="sr-only z-50 rounded-md bg-primary px-3 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:start-3 focus:top-3"
-        >
-          Skip to content
-        </a>
-        <div className="min-h-dvh lg:grid lg:grid-cols-[15.5rem_minmax(0,1fr)]">
-          {/* Desktop sidebar */}
-          <aside className="hidden border-e border-sidebar-border bg-sidebar lg:block">
-            <div className="sticky top-0 flex h-dvh flex-col gap-6 overflow-y-auto px-4 py-5">
-              <Link href="/live" className="rounded-md px-1 py-1" aria-label="Blinder — live view">
-                <Wordmark />
-              </Link>
-              <nav aria-label="Main">
-                <NavLinks orientation="vertical" />
-              </nav>
-              <div className="mt-auto space-y-5">
-                <MemoryGauge />
-                <ConnectionIndicator />
-                <Link
-                  href="/feedback"
-                  target="_blank"
-                  className="flex min-h-7 items-center gap-1.5 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-                >
-                  Participant form
-                  <ExternalLinkIcon className="size-3.5" aria-hidden="true" />
-                  <span className="sr-only">(opens in a new tab)</span>
-                </Link>
-                <div className="flex items-center justify-between gap-2 border-t border-sidebar-border pt-4">
-                  <SignOutButton />
-                  <ThemeToggle />
-                </div>
-              </div>
-            </div>
-          </aside>
-
-          <div className="flex min-w-0 flex-col">
-            {/* Tablet / narrow header */}
-            <header className="border-b border-border bg-sidebar lg:hidden">
-              <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-                <Link href="/live" className="rounded-md" aria-label="Blinder — live view">
+        <AccountsProvider>
+          <a
+            href="#main"
+            className="sr-only z-50 rounded-md bg-primary px-3 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:start-3 focus:top-3"
+          >
+            Skip to content
+          </a>
+          <div className="min-h-dvh lg:grid lg:grid-cols-[15.5rem_minmax(0,1fr)]">
+            {/* Desktop sidebar */}
+            <aside className="hidden border-e border-sidebar-border bg-sidebar lg:block">
+              <div className="sticky top-0 flex h-dvh flex-col gap-6 overflow-y-auto px-4 py-5">
+                <Link href="/live" className="rounded-md px-1 py-1" aria-label="Blinder — live view">
                   <Wordmark />
                 </Link>
-                <div className="flex flex-wrap items-center gap-2">
+                <nav aria-label="Main">
+                  <NavLinks orientation="vertical" />
+                </nav>
+                <AccountPicker id="account-picker-side" className="px-1" />
+                <div className="mt-auto space-y-5">
+                  <MemoryGauge />
                   <ConnectionIndicator />
-                  <ThemeToggle />
-                  <SignOutButton compact />
+                  <Link
+                    href="/feedback"
+                    target="_blank"
+                    className="flex min-h-7 items-center gap-1.5 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                  >
+                    Participant form
+                    <ExternalLinkIcon className="size-3.5" aria-hidden="true" />
+                    <span className="sr-only">(opens in a new tab)</span>
+                  </Link>
+                  <div className="flex items-center justify-between gap-2 border-t border-sidebar-border pt-4">
+                    <SignOutButton />
+                    <ThemeToggle />
+                  </div>
                 </div>
               </div>
-              <nav aria-label="Main" className="px-3 pb-3">
-                <NavLinks orientation="horizontal" />
-              </nav>
-            </header>
-            <main id="main" tabIndex={-1} className="min-w-0 flex-1 outline-none">
-              {children}
-            </main>
+            </aside>
+
+            <div className="flex min-w-0 flex-col">
+              {/* Tablet / narrow header */}
+              <header className="border-b border-border bg-sidebar lg:hidden">
+                <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+                  <Link href="/live" className="rounded-md" aria-label="Blinder — live view">
+                    <Wordmark />
+                  </Link>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <ConnectionIndicator />
+                    <ThemeToggle />
+                    <SignOutButton compact />
+                  </div>
+                </div>
+                <nav aria-label="Main" className="px-3 pb-3">
+                  <NavLinks orientation="horizontal" />
+                </nav>
+                <AccountPicker id="account-picker-top" className="max-w-sm px-4 pb-3" />
+              </header>
+              <main id="main" tabIndex={-1} className="min-w-0 flex-1 outline-none">
+                {children}
+              </main>
+            </div>
           </div>
-        </div>
+        </AccountsProvider>
       </WsProvider>
     </AuthGate>
   );

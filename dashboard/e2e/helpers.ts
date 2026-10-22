@@ -1,6 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { expect, type APIRequestContext, type BrowserContext, type Page } from "@playwright/test";
 import { MOCK_URL } from "../playwright.config";
+import { MAYA } from "./fixtures";
+
+export { KARIM, MAYA } from "./fixtures";
 
 export const PASSWORD = "blinder-test";
 
@@ -21,7 +24,22 @@ export async function emit(request: APIRequestContext, message: Record<string, u
 
 export async function mockState(request: APIRequestContext) {
   const res = await request.get(`${MOCK_URL}/__test/state`);
-  return (await res.json()) as { sockets: number; feedbackPosts: number; feedback: number; frames: string[] };
+  return (await res.json()) as {
+    sockets: number;
+    feedbackPosts: number;
+    feedback: number;
+    frames: string[];
+    passwordResets: number;
+  };
+}
+
+/** Choose what the console shows with the account picker ("All accounts" or an account's label). */
+export async function pickAccount(page: Page, label: string | RegExp) {
+  const picker = page.getByRole("combobox", { name: "Account" });
+  // Options load from /api/accounts; wait for the one we want.
+  await expect(picker.locator("option", { hasText: label })).toHaveCount(1);
+  const value = await picker.locator("option", { hasText: label }).getAttribute("value");
+  await picker.selectOption(value ?? "");
 }
 
 /** Sign in without the form (the login flow itself has its own test). */
@@ -48,6 +66,7 @@ export function makeFrame(overrides: Record<string, unknown> = {}) {
   const now = Date.now();
   return {
     id,
+    user_id: MAYA.id,
     session_id: "s-test",
     captured_at: new Date(now).toISOString(),
     expires_at: new Date(now + 600_000).toISOString(),
