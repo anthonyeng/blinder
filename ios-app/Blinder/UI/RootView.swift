@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Disclaimer first (every launch), then pairing (once), then the main screen.
+/// Disclaimer first (every launch), then signing in (when this phone is signed out), then
+/// the main screen.
 struct RootView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.scenePhase) private var scenePhase
@@ -9,8 +10,8 @@ struct RootView: View {
         Group {
             if !model.disclaimerAccepted {
                 DisclaimerView()
-            } else if !model.isPaired {
-                PairingView()
+            } else if !model.isSignedIn {
+                AccountView()
             } else {
                 MainView()
             }

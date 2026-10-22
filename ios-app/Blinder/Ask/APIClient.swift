@@ -2,7 +2,7 @@ import Foundation
 
 /// Errors from talking to the Blinder server.
 nonisolated enum APIError: Error, Equatable, LocalizedError {
-    case notPaired
+    case signedOut
     case invalidServerURL
     case http(status: Int, detail: String)
     case badResponse
@@ -10,48 +10,93 @@ nonisolated enum APIError: Error, Equatable, LocalizedError {
     var errorDescription: String? {
         let language = AppLanguage.current
         return switch self {
-        case .notPaired: L10n.string("This phone is not paired with a Blinder server.", language)
+        case .signedOut: L10n.string("This phone is not signed in to Blinder.", language)
         case .invalidServerURL: L10n.string("The server address is not valid.", language)
         case let .http(status, detail): L10n.string("Server error \(status): \(detail)", language)
         case .badResponse: L10n.string("The server sent an unexpected response.", language)
         }
     }
+
+    /// The server refused this phone's token: 401 (signed out, password reset, account
+    /// deleted) or 403 (account disabled).
+    var isAuthFailure: Bool {
+        if case let .http(status, _) = self {
+            return status == 401 || status == 403
+        }
+        return false
+    }
 }
 
 /// Every call the app makes to the Blinder server (docs/API.md).
 ///
-/// A value type: when the server address or the device token changes, the app makes a new
-/// client. It carries no third-party API keys — only this phone's own device token.
+/// A value type: when the server address or the sign-in changes, the app makes a new client.
+/// It carries no third-party API keys — only this phone's own token for its account.
 nonisolated struct APIClient: Sendable {
-    let baseURL: URL
-    let deviceToken: String?
-    private let session: URLSession
+    /// Told when the server refuses this phone's token on any call (see `APIError.isAuthFailure`),
+    /// so the app can go back to its sign-in screen. Never called for the sign-in calls
+    /// themselves: a wrong password is a 401 too.
+    typealias AuthFailureHandler = @Sendable (APIError) -> Void
 
-    init(baseURL: URL, deviceToken: String?, session: URLSession = .shared) {
+    let baseURL: URL
+    let token: String?
+    private let session: URLSession
+    private let onAuthFailure: AuthFailureHandler?
+
+    init(baseURL: URL, token: String?, session: URLSession = .shared, onAuthFailure: AuthFailureHandler? = nil) {
         self.baseURL = baseURL
-        self.deviceToken = deviceToken
+        self.token = token
         self.session = session
+        self.onAuthFailure = onAuthFailure
     }
 
-    /// Builds a client from the address typed by the user or read from the pairing QR code.
-    init(serverAddress: String, deviceToken: String?) throws {
+    /// Builds a client from the address built into the app or typed in Settings → Advanced.
+    init(serverAddress: String, token: String?, session: URLSession = .shared,
+         onAuthFailure: AuthFailureHandler? = nil) throws {
         let trimmed = serverAddress.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let url = URL(string: trimmed), let scheme = url.scheme, ["http", "https"].contains(scheme),
               url.host != nil
         else { throw APIError.invalidServerURL }
-        self.init(baseURL: url, deviceToken: deviceToken)
+        self.init(baseURL: url, token: token, session: session, onAuthFailure: onAuthFailure)
+    }
+
+    // MARK: - Account
+
+    func signUp(_ body: SignUpRequest) async throws -> SignInResponse {
+        var request = try request("POST", "/api/account/signup", authenticated: false)
+        request.httpBody = try JSONEncoder.api.encode(body)
+        return try await send(request)
+    }
+
+    func signIn(_ body: SignInRequest) async throws -> SignInResponse {
+        var request = try request("POST", "/api/account/signin", authenticated: false)
+        request.httpBody = try JSONEncoder.api.encode(body)
+        return try await send(request)
+    }
+
+    func signInWithApple(_ body: AppleSignInRequest) async throws -> SignInResponse {
+        var request = try request("POST", "/api/account/apple", authenticated: false)
+        request.httpBody = try JSONEncoder.api.encode(body)
+        return try await send(request)
+    }
+
+    func account() async throws -> Account {
+        try await send(request("GET", "/api/account"))
+    }
+
+    /// This phone's token stops working on the server.
+    func signOut() async throws {
+        try await sendNoContent(request("POST", "/api/account/signout"))
+    }
+
+    /// Deletes the account and everything that came from it (frames, questions, every phone).
+    func deleteAccount() async throws {
+        try await sendNoContent(request("DELETE", "/api/account"))
     }
 
     // MARK: - JSON endpoints
 
     func config() async throws -> ServerConfig {
         try await send(request("GET", "/api/config"))
-    }
-
-    func claimPairing(code: String, deviceName: String) async throws -> PairClaimResponse {
-        var request = try request("POST", "/api/pair/claim", authenticated: false)
-        request.httpBody = try JSONEncoder.api.encode(PairClaimRequest(code: code, deviceName: deviceName))
-        return try await send(request)
     }
 
     func liveKitToken() async throws -> LiveKitTokenResponse {
@@ -67,8 +112,7 @@ nonisolated struct APIClient: Sendable {
     func sendClientTiming(questionID: String, timing: ClientTiming) async throws {
         var request = try request("POST", "/api/questions/\(questionID)/client-timing")
         request.httpBody = try JSONEncoder.api.encode(timing)
-        let (data, response) = try await session.data(for: request)
-        try Self.check(response, data)
+        try await sendNoContent(request)
     }
 
     // MARK: - Multipart uploads
@@ -153,7 +197,7 @@ nonisolated struct APIClient: Sendable {
         guard (200..<300).contains(http.statusCode) else {
             var body = Data()
             for try await byte in bytes.prefix(4096) { body.append(byte) }
-            try Self.check(response, body)
+            try verify(response, body, for: request)
             return
         }
 
@@ -186,16 +230,34 @@ nonisolated struct APIClient: Sendable {
         request.httpMethod = method
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         if authenticated {
-            guard let deviceToken else { throw APIError.notPaired }
-            request.setValue("Bearer \(deviceToken)", forHTTPHeaderField: "Authorization")
+            guard let token else { throw APIError.signedOut }
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         }
         return request
     }
 
     private func send<Response: Decodable>(_ request: URLRequest) async throws -> Response {
         let (data, response) = try await session.data(for: request)
-        try Self.check(response, data)
+        try verify(response, data, for: request)
         return try JSONDecoder.api.decode(Response.self, from: data)
+    }
+
+    /// For the routes that answer 204 No Content.
+    private func sendNoContent(_ request: URLRequest) async throws {
+        let (data, response) = try await session.data(for: request)
+        try verify(response, data, for: request)
+    }
+
+    /// `check`, plus: a refused token on an authenticated call is reported to `onAuthFailure`.
+    private func verify(_ response: URLResponse, _ body: Data, for request: URLRequest) throws {
+        do {
+            try Self.check(response, body)
+        } catch let error as APIError {
+            if error.isAuthFailure, request.value(forHTTPHeaderField: "Authorization") != nil {
+                onAuthFailure?(error)
+            }
+            throw error
+        }
     }
 
     /// Turns a non-2xx response into `APIError.http` with FastAPI's `detail` message.

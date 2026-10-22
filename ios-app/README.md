@@ -17,16 +17,20 @@ and the Metal toolchain (`xcodebuild -downloadComponent MetalToolchain`, asked f
 
 ### On a real iPhone
 
-1. `cp Config/Local.xcconfig.example Config/Local.xcconfig` and put your Apple team ID in it
-   (Xcode → Settings → Accounts). Change `BLINDER_BUNDLE_ID` if signing says it is taken.
+1. `cp Config/Local.xcconfig.example Config/Local.xcconfig` and fill in your Apple team ID
+   (Xcode → Settings → Accounts), a bundle ID that is yours (`BLINDER_BUNDLE_ID`), and the
+   server's address on your Wi-Fi (`BLINDER_SERVER_URL`, the Mac's LAN IP and port 8000).
+   Sign in with Apple only works when the server's `APPLE_AUDIENCE` is that same bundle ID.
 2. `xcodegen generate`, open `Blinder.xcodeproj`, pick your iPhone, Run.
 3. The iPhone and the Mac running the server must be on the **same Wi-Fi** (or both on Tailscale).
-4. On the dashboard, open **Pair a phone** and scan the QR code with the app — or with the
-   iPhone Camera app, which opens Blinder through the `blinder://pair?...` link. You can also
-   type the server address and the 6-digit code.
-5. The app shows the safety notice, then the big **Ask** button. Tap, ask, tap again — or hold
-   while you speak. With VoiceOver, double-tap the button or use the two-finger double tap
-   (magic tap) anywhere.
+4. The app shows the safety notice, then asks you to **sign in**: Sign in with Apple, or an
+   email and password (Sign in, or Create an account). Each account only ever hears answers
+   from its own camera. If the Mac's address changed, type the new one under **Advanced →
+   Server address** on that screen (or later in Settings) — no rebuild needed.
+5. Then the big **Ask** button. Tap, ask, tap again — or hold while you speak. With
+   VoiceOver, double-tap the button or use the two-finger double tap (magic tap) anywhere.
+6. Settings → **Account** shows who is signed in, **Sign out**, and **Delete account**
+   (deletes the account's frames, questions and phones on the server — Apple requires it).
 
 `scripts/build.sh --device` compiles for a real iPhone without signing. It is the only way to
 compile-check the Metal 4 code: the simulator SDK does not contain the Metal 4 API.
@@ -66,7 +70,7 @@ camera 30 fps (AVFoundation, 720x1280 portrait, BGRA)
 
 | Folder | What it does |
 |---|---|
-| `App/` | Entry point, `AppModel` (composition root), settings (UserDefaults), device token (Keychain), languages, fixed phrases |
+| `App/` | Entry point, `AppModel` (composition root, sign-in state), settings (UserDefaults), account token (Keychain), languages, fixed phrases |
 | `Camera/` | `CameraController`: the capture session, on its own queue |
 | `Filters/` | `QuickFilter.metal` kernels, `MetalQuickFilter` (Metal 4 encoder + Metal 3 fallback), `KeepPolicy`, `ImageEnhancer` |
 | `Privacy/` | `FaceBlurrer`: Vision face **rectangles** only → pixellate + blur; fail closed |
@@ -78,8 +82,8 @@ camera 30 fps (AVFoundation, 720x1280 portrait, BGRA)
 | `Safety/` | `SafetyFilter` — same word lists and test cases as the server (`shared/`) |
 | `Warnings/` | `DoorDetector` (Core ML), `DoorAlertPolicy` (4 frames in a row, centred, close, 10 s cooldown), haptics |
 | `Intents/` | Siri: "Open Blinder", "Ask Blinder" (Siri then asks "What's your question?" — D6) |
-| `Pairing/` | QR code / `blinder://pair` link parsing, VisionKit scanner |
-| `UI/` | SwiftUI screens: disclaimer, pairing, main (Ask button), settings |
+| `Account/` | Sign in with Apple (nonce + SHA-256), the email form's checks and messages, the phone's model name |
+| `UI/` | SwiftUI screens: disclaimer, sign in / create account, main (Ask button), settings |
 | `Resources/` | String catalogs (en/fr/ar), assets, and the door model `DoorYOLO.mlpackage` once added |
 
 The phrases ("I'm not sure", "Door ahead", the disclaimer) and the "safe" word lists are not
@@ -93,7 +97,9 @@ copied into the app: `project.yml` bundles `../shared/phrases.json` and
   contrast (black on yellow, ~13:1); Arabic switches the layout to right-to-left.
 - **Privacy**: faces blurred before any frame leaves the phone (stream, upload, recording); no
   face recognition anywhere; the app holds no Anthropic or ElevenLabs key — only its own
-  revocable device token from pairing.
+  revocable token for its account, from signing in (kept in the Keychain). A refused token
+  (signed out from the dashboard, password reset, account deleted or disabled) brings the
+  app back to its sign-in screen and says why.
 - **Concurrency**: the app module is main-actor by default; the camera pipeline is an actor
   whose executor *is* the camera's dispatch queue, so frames enter it synchronously.
 
@@ -110,9 +116,15 @@ copied into the app: `project.yml` bundles `../shared/phrases.json` and
 - `AnswerPlaybackTests`: server audio vs phone voice, the mid-answer handover, the 1.2 s
   fallback, blocked sentences → "not sure", silent mode for Siri.
 - `PCM16DecoderTests`, `DoorAlertPolicyTests`, `FaceBlurrerTests`, `StreamStatsCollectorTests`,
-  `LocalizationTests` (every catalog entry and every UI literal has fr + ar), `PairingLinkTests`.
+  `LocalizationTests` (every catalog entry and every UI literal has fr + ar).
+- `AccountTests`: the Apple nonce and its SHA-256, the email form's checks and messages (en/fr/ar),
+  the model name, and every account call through the stubbed network (paths, JSON bodies, no token
+  on sign-in, 401/403/409; a wrong password never signs anyone out).
+- `AccountFlowTests`: signed out → signed in → signed out, sign-out without a server, deletion
+  (and a failed deletion staying signed in), a refused or disabled token, the server address setting.
 - UI tests: the notice is the first screen, mentions the white cane, has a ≥ 60 pt button, and
-  follows the language setting.
+  follows the language setting; then a signed-out phone gets Sign in with Apple and the email
+  form, and a bad email is caught on the phone.
 
 Lint: `swiftlint --strict` from this folder.
 
@@ -120,4 +132,5 @@ Lint: `swiftlint --strict` from this folder.
 
 Camera capture, the Metal 4 code path, Vision face detection on real faces, LiveKit/WebRTC
 streaming, on-device speech recognition per language (Arabic availability included), the
-door model on the Neural Engine, haptics, Siri, and the latency numbers.
+door model on the Neural Engine, haptics, Siri, Sign in with Apple (needs an Apple ID on the
+phone), and the latency numbers.

@@ -32,7 +32,7 @@ final class AskCoordinator {
     @ObservationIgnored private let phrases: Phrases
     @ObservationIgnored private let voice: LocalVoice
     @ObservationIgnored private let feedback: WarningFeedback
-    /// Returns the current API client (nil when the phone is not paired).
+    /// Returns the current API client (nil when the phone is signed out).
     @ObservationIgnored var apiProvider: () -> APIClient? = { nil }
     @ObservationIgnored private let sessionID: String
     @ObservationIgnored private let player = PCMStreamPlayer()
@@ -170,7 +170,7 @@ final class AskCoordinator {
             let text = phrases.text(.error, language)
             answer = text
             if speakAloud { await voice.speak(text, language: language) }
-            phase = .failed(APIError.notPaired.localizedDescription)
+            phase = .failed(APIError.signedOut.localizedDescription)
             return text
         }
         phase = .thinking

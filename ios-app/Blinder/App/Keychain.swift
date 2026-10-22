@@ -1,10 +1,10 @@
 import Foundation
 import Security
 
-/// Stores the device token from pairing in the Keychain.
+/// Stores this phone's account token (from signing in) in the Keychain.
 ///
-/// The device token only lets this phone talk to *our* server. It is not an Anthropic or
-/// ElevenLabs key — the app never holds one of those (hard rule 8).
+/// The token only lets this phone talk to *our* server, as its account. It is not an
+/// Anthropic or ElevenLabs key — the app never holds one of those (hard rule 8).
 nonisolated struct Keychain: Sendable {
     let service: String
 

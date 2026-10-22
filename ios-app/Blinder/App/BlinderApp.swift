@@ -16,7 +16,6 @@ struct BlinderApp: App {
         WindowGroup {
             RootView()
                 .environment(model)
-                .onOpenURL { url in model.handle(url: url) }
         }
     }
 }

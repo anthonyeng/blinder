@@ -2,7 +2,7 @@ import AVFoundation
 import Observation
 import UIKit
 
-/// The app's composition root: owns the settings, the services, and the device token.
+/// The app's composition root: owns the settings, the services, and this phone's sign-in.
 /// Views read it from the SwiftUI environment; App Intents get it through
 /// `AppDependencyManager` (see BlinderApp).
 @Observable
@@ -15,59 +15,84 @@ final class AppModel {
     /// The disclaimer is shown once at every app start (rule 7).
     var disclaimerAccepted = false
     private(set) var serverConfig: ServerConfig?
-    private(set) var deviceToken: String?
-    /// A short message for the status line ("Paired", "Server unreachable", ...).
+    /// This phone's token for its account, from signing in (kept in the Keychain).
+    private(set) var token: String?
+    /// The signed-in account (email, name, plan), refreshed at every session start.
+    private(set) var account: Account?
+    /// A short message for the status line or the sign-in screen ("Server unreachable", ...).
     private(set) var notice: String?
 
     @ObservationIgnored let voice: LocalVoice
     @ObservationIgnored let feedback: WarningFeedback
     @ObservationIgnored private let keychain: Keychain
-    @ObservationIgnored private static let tokenAccount = "device-token"
+    @ObservationIgnored private let session: URLSession
+    @ObservationIgnored private static let tokenAccount = "account-token"
+    /// Where QR pairing kept its token. Those tokens no longer work, so they are removed.
+    @ObservationIgnored private static let legacyTokenAccount = "device-token"
 
-    init(settings: AppSettings = AppSettings(), keychain: Keychain = Keychain(), phrases: Phrases = .bundled) {
+    init(settings: AppSettings = AppSettings(), keychain: Keychain = Keychain(), phrases: Phrases = .bundled,
+         session: URLSession = .shared) {
         self.settings = settings
         self.keychain = keychain
         self.phrases = phrases
+        self.session = session
         let voice = LocalVoice()
         let feedback = WarningFeedback()
         let stream = StreamController()
         self.voice = voice
         self.feedback = feedback
         self.stream = stream
-        deviceToken = keychain.read(Self.tokenAccount)
+        keychain.delete(Self.legacyTokenAccount)
+        #if DEBUG
+        // UI tests start signed out (`-signedOut` launch argument), whatever an earlier run left.
+        if ProcessInfo.processInfo.arguments.contains("-signedOut") {
+            keychain.delete(Self.tokenAccount)
+        }
+        #endif
+        token = keychain.read(Self.tokenAccount)
         voice.rateMultiplier = settings.speechRate
 
         ask = AskCoordinator(settings: settings, phrases: phrases, voice: voice, feedback: feedback,
                              sessionID: stream.sessionID)
-        // The coordinator asks for the API client each time, so pairing changes apply at once.
+        // The coordinator asks for the API client each time, so a new sign-in applies at once.
         ask.apiProvider = { [weak self] in self?.api }
         stream.onDoorAlert = { [weak self] alert in self?.handleDoorAlert(alert) }
         Self.configureAudioSession()
     }
 
-    var isPaired: Bool { deviceToken != nil && !settings.serverURL.isEmpty }
+    var isSignedIn: Bool { token != nil }
 
+    /// The client for this phone's account; nil when signed out.
     var api: APIClient? {
-        guard isPaired else { return nil }
-        return try? APIClient(serverAddress: settings.serverURL, deviceToken: deviceToken)
+        guard let token else { return nil }
+        return client(token: token)
+    }
+
+    /// A client for the current server address. Every refused token, whichever call it came
+    /// from (asking, streaming, alerts), brings the app back to the sign-in screen.
+    private func client(token: String?) -> APIClient? {
+        try? APIClient(serverAddress: settings.serverAddress, token: token, session: session) { [weak self] error in
+            Task { @MainActor in self?.tokenRefused(error) }
+        }
     }
 
     // MARK: - Lifecycle
 
-    /// After the disclaimer: fetch the server config and start the camera stream.
+    /// After the disclaimer (and signing in): fetch the server config and start the camera stream.
     func startSession() async {
-        guard disclaimerAccepted, isPaired, let api else { return }
+        guard disclaimerAccepted, isSignedIn, let api else { return }
         do {
             serverConfig = try await api.config()
             notice = nil
-        } catch APIError.http(status: 401, _) {
-            // The token was revoked from the dashboard.
-            notice = L10n.string("This phone was unpaired. Scan a new pairing code.", settings.language)
-            unpair()
-            return
+            if let fresh = try? await api.account() {
+                account = fresh
+            }
+        } catch let error as APIError where error.isAuthFailure {
+            return // `tokenRefused` already signed this phone out and said why
         } catch {
             notice = L10n.string("Server unreachable. Check that the phone and the server are on the same Wi-Fi.", settings.language)
         }
+        guard isSignedIn else { return }
         await stream.start(api: api, config: serverConfig, doorWarnings: settings.doorWarnings,
                            recordWalks: settings.recordWalks)
     }
@@ -77,35 +102,93 @@ final class AppModel {
         await stream.stop()
     }
 
-    // MARK: - Pairing
+    // MARK: - Signing in
 
-    /// Handles `blinder://pair?server=...&code=...` from the camera app or our scanner.
-    func handle(url: URL) {
-        guard let link = PairingLink(url: url) else { return }
-        Task { await pair(with: link) }
+    func signIn(email: String, password: String) async throws {
+        let request = SignInRequest(email: AccountForm.normalizedEmail(email), password: password,
+                                    deviceName: DeviceName.current)
+        try await completeSignIn { api in try await api.signIn(request) }
     }
 
-    func pair(with link: PairingLink) async {
-        do {
-            let client = try APIClient(serverAddress: link.serverURL, deviceToken: nil)
-            let response = try await client.claimPairing(code: link.code, deviceName: UIDevice.current.name)
-            keychain.write(response.token, for: Self.tokenAccount)
-            deviceToken = response.token
-            settings.serverURL = link.serverURL
-            notice = L10n.string("Paired with the Blinder server.", settings.language)
-            AccessibilityNotification.Announcement(notice ?? "").post()
-            await startSession()
-        } catch {
-            notice = L10n.string("Pairing failed. Ask for a new code and try again.", settings.language)
-            AccessibilityNotification.Announcement(notice ?? "").post()
-            Log.network.error("Pairing failed: \(error.localizedDescription, privacy: .public)")
+    func createAccount(email: String, password: String, name: String) async throws {
+        let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let request = SignUpRequest(email: AccountForm.normalizedEmail(email), password: password,
+                                    name: trimmedName.isEmpty ? nil : trimmedName, deviceName: DeviceName.current)
+        try await completeSignIn { api in try await api.signUp(request) }
+    }
+
+    /// `rawNonce`: the nonce whose SHA-256 went into Apple's request (see AppleSignIn).
+    func signInWithApple(_ credential: AppleCredential, rawNonce: String) async throws {
+        let request = AppleSignInRequest(identityToken: credential.identityToken, nonce: rawNonce,
+                                         name: credential.name, deviceName: DeviceName.current)
+        try await completeSignIn { api in try await api.signInWithApple(request) }
+    }
+
+    private func completeSignIn(_ call: (APIClient) async throws -> SignInResponse) async throws {
+        guard let api = client(token: nil) else { throw APIError.invalidServerURL }
+        let response = try await call(api)
+        keychain.write(response.token, for: Self.tokenAccount)
+        token = response.token
+        account = response.account
+        notice = nil
+        await startSession()
+    }
+
+    /// Signs this phone out. The phone forgets its token at once, even when the server
+    /// cannot be reached; the server is then told to forget it too.
+    func signOut() async {
+        let api = api
+        forgetAccount()
+        try? await api?.signOut()
+    }
+
+    /// Deletes the account on the server — its frames, questions, alerts and every phone —
+    /// then forgets it here. Throws (and stays signed in) when the server could not do it.
+    func deleteAccount() async throws {
+        guard let api else { throw APIError.signedOut }
+        try await api.deleteAccount()
+        forgetAccount()
+        notice = L10n.string("Your account was deleted.", settings.language)
+        say(notice)
+    }
+
+    /// The server refused this phone's token: signed out from the dashboard, password reset,
+    /// account deleted (401) or disabled (403). Back to the sign-in screen, saying why.
+    private func tokenRefused(_ error: APIError) {
+        guard isSignedIn, case let .http(status, detail) = error else { return }
+        let message: String
+        if status == 403 {
+            // A 403 on a phone route only means "account disabled" (docs/API.md).
+            guard detail.lowercased().contains("disabled") else { return }
+            message = L10n.string("This account is disabled. Ask the Blinder team for help.", settings.language)
+        } else {
+            message = L10n.string("You were signed out. Please sign in again.", settings.language)
         }
+        forgetAccount()
+        notice = message
+        say(message)
     }
 
-    func unpair() {
+    /// Forgets the sign-in (Keychain included) and stops the camera.
+    private func forgetAccount() {
         keychain.delete(Self.tokenAccount)
-        deviceToken = nil
+        token = nil
+        account = nil
+        serverConfig = nil
+        ask.interrupt()
         Task { await stream.stop() }
+    }
+
+    /// Tells the person something important: VoiceOver announces it when it is on,
+    /// otherwise the phone's own voice says it.
+    func say(_ message: String?) {
+        guard let message, !message.isEmpty else { return }
+        if UIAccessibility.isVoiceOverRunning {
+            AccessibilityNotification.Announcement(message).post()
+        } else {
+            let language = settings.language
+            Task { await voice.speak(message, language: language) }
+        }
     }
 
     // MARK: - Settings changes
@@ -118,7 +201,8 @@ final class AppModel {
         Task { await stream.setRecording(settings.recordWalks) }
     }
 
-    /// Door warnings switched on or off: restart the stream so the pipeline picks it up.
+    /// Door warnings switched on or off, or a new server address: restart the stream so it
+    /// picks the change up.
     func restartStream() {
         Task {
             await stream.stop()

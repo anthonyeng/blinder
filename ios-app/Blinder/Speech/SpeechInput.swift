@@ -242,7 +242,7 @@ final class ServerSpeechInput: SpeechInput {
         microphone.stop()
         file?.close()
         file = nil
-        guard let fileURL, let api = api() else { throw APIError.notPaired }
+        guard let fileURL, let api = api() else { throw APIError.signedOut }
         defer { try? FileManager.default.removeItem(at: fileURL) }
         let audio = try Data(contentsOf: fileURL)
         let response = try await api.transcribe(audio: audio, filename: "question.wav", mimeType: "audio/wav", language: language)

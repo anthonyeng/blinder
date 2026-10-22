@@ -38,7 +38,9 @@ struct DisclaimerView: View {
             }
             .buttonStyle(.borderedProminent)
             .foregroundStyle(.black)
-            .accessibilityHint(Text("Starts the camera and the Ask button."))
+            .accessibilityHint(model.isSignedIn
+                ? Text("Starts the camera and the Ask button.")
+                : Text("Then sign in or create your account."))
             .accessibilityIdentifier("disclaimer.continue")
         }
         .padding(24)

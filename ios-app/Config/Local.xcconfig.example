@@ -4,4 +4,9 @@
 DEVELOPMENT_TEAM = ABCDE12345
 
 // Bundle IDs are unique per Apple account; change this if signing complains it is taken.
+// Sign in with Apple only works when the server's APPLE_AUDIENCE is this same bundle ID.
 BLINDER_BUNDLE_ID = edu.blinder.app.yourname
+
+// The server on your Wi-Fi: the Mac's LAN IP (`ipconfig getifaddr en0`) and the API port.
+// "//" starts a comment in xcconfig files, hence the empty $() between the slashes.
+BLINDER_SERVER_URL = http:/$()/192.168.1.20:8000

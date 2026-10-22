@@ -26,16 +26,48 @@ nonisolated struct ServerConfig: Codable, Sendable, Equatable {
     var doorAlerts: Bool
 }
 
-/// POST /api/pair/claim
-nonisolated struct PairClaimRequest: Codable, Sendable {
-    var code: String
+/// The signed-in person's account (GET /api/account, and part of every sign-in answer).
+nonisolated struct Account: Codable, Sendable, Equatable {
+    var id: String
+    /// Nil when Apple hides the email; may be a private relay address.
+    var email: String?
+    var name: String?
+    /// The ways this account can sign in: "apple", "password".
+    var signIn: [String]
+    /// Reserved for payments (added later); "free" for everyone now.
+    var plan: String
+    var createdAt: String?
+}
+
+/// POST /api/account/signup
+nonisolated struct SignUpRequest: Codable, Sendable, Equatable {
+    var email: String
+    var password: String
+    var name: String?
     var deviceName: String
 }
 
-nonisolated struct PairClaimResponse: Codable, Sendable {
-    var deviceId: String
+/// POST /api/account/signin
+nonisolated struct SignInRequest: Codable, Sendable, Equatable {
+    var email: String
+    var password: String
+    var deviceName: String
+}
+
+/// POST /api/account/apple — `nonce` is the RAW nonce; Apple got its SHA-256.
+nonisolated struct AppleSignInRequest: Codable, Sendable, Equatable {
+    var identityToken: String
+    var nonce: String
+    var name: String?
+    var deviceName: String
+}
+
+/// Every sign-in answers with this phone's own token (kept in the Keychain) and the account.
+nonisolated struct SignInResponse: Codable, Sendable, Equatable {
     var token: String
-    var serverTime: String?
+    var account: Account
+    /// Sign in with Apple only: true when this sign-in created the account.
+    var created: Bool?
 }
 
 /// POST /api/livekit/token

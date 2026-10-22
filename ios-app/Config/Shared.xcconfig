@@ -1,9 +1,14 @@
 // Shared build settings for every configuration.
-// Personal values (your Apple team ID, a unique bundle ID) go in Config/Local.xcconfig,
-// which is gitignored. Copy Local.xcconfig.example to start.
+// Personal values (your Apple team ID, a unique bundle ID, your server's address) go in
+// Config/Local.xcconfig, which is gitignored. Copy Local.xcconfig.example to start.
 
 BLINDER_BUNDLE_ID = edu.blinder.app
 DEVELOPMENT_TEAM =
+
+// The Blinder server the app talks to (Info.plist → BlinderServerURL; Settings → Advanced on
+// the phone can override it). xcconfig files treat "//" as the start of a comment, so the
+// slashes are split with an empty $() — this is http://localhost:8000.
+BLINDER_SERVER_URL = http:/$()/localhost:8000
 
 // Optional include: the build works without it (simulator), a device build needs a team.
 #include? "Local.xcconfig"

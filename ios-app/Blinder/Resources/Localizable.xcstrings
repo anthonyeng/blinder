@@ -1,18 +1,66 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "6-digit code": {
+    "Account": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "رمز من 6 أرقام"
+            "value": "الحساب"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Code à 6 chiffres"
+            "value": "Compte"
+          }
+        }
+      }
+    },
+    "Advanced": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متقدّم"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avancé"
+          }
+        }
+      }
+    },
+    "Already have an account? Sign in": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لديك حساب بالفعل؟ سجّل الدخول"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous avez déjà un compte ? Connectez-vous"
+          }
+        }
+      }
+    },
+    "An account with this email already exists. Sign in instead.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يوجد حساب بهذا البريد الإلكتروني بالفعل. سجّل الدخول بدلًا من ذلك."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un compte existe déjà avec cet e-mail. Connectez-vous plutôt."
           }
         }
       }
@@ -61,6 +109,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Interroge Blinder sur ce que la caméra a vu ces dernières minutes."
+          }
+        }
+      }
+    },
+    "At least 8 characters.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "8 أحرف على الأقل."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Au moins 8 caractères."
           }
         }
       }
@@ -129,18 +193,34 @@
         }
       }
     },
-    "Camera viewfinder for the pairing code": {
+    "Cancel": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "عدسة الكاميرا لمسح رمز الربط"
+            "value": "إلغاء"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Viseur de la caméra pour le code d'association"
+            "value": "Annuler"
+          }
+        }
+      }
+    },
+    "Check your email and password, then try again.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحقّق من بريدك الإلكتروني وكلمة المرور، ثم حاول مرة أخرى."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifiez votre e-mail et votre mot de passe, puis réessayez."
           }
         }
       }
@@ -177,6 +257,102 @@
         }
       }
     },
+    "Create account": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إنشاء حساب"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créer un compte"
+          }
+        }
+      }
+    },
+    "Creating your account…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ إنشاء حسابك…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Création de votre compte…"
+          }
+        }
+      }
+    },
+    "Delete account": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حذف الحساب"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer le compte"
+          }
+        }
+      }
+    },
+    "Delete your account?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هل تريد حذف حسابك؟"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer votre compte ?"
+          }
+        }
+      }
+    },
+    "Deletes your account, the frames your camera sent, your questions and answers, and signs out every phone. This cannot be undone.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحذف حسابك والصور التي أرسلتها كاميرتك وأسئلتك وإجاباتها، ويسجّل خروج كل هاتف. لا يمكن التراجع عن ذلك."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprime votre compte, les images envoyées par votre caméra, vos questions et réponses, et déconnecte chaque téléphone. C'est irréversible."
+          }
+        }
+      }
+    },
+    "Deleting…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ الحذف…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suppression…"
+          }
+        }
+      }
+    },
     "Done": {
       "localizations": {
         "ar": {
@@ -205,6 +381,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "Alertes de porte"
+          }
+        }
+      }
+    },
+    "Email": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البريد الإلكتروني"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E-mail"
+          }
+        }
+      }
+    },
+    "Enter a valid email address.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أدخل عنوان بريد إلكتروني صالحًا."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saisissez une adresse e-mail valide."
+          }
+        }
+      }
+    },
+    "Enter your password.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أدخل كلمة المرور."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saisissez votre mot de passe."
           }
         }
       }
@@ -241,6 +465,22 @@
         }
       }
     },
+    "Free": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مجانية"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratuit"
+          }
+        }
+      }
+    },
     "GPU quick filter": {
       "localizations": {
         "ar": {
@@ -269,6 +509,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Réécouter l'avertissement"
+          }
+        }
+      }
+    },
+    "Hidden by Apple": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مخفي بواسطة Apple"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masqué par Apple"
           }
         }
       }
@@ -317,6 +573,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dernier enregistrement"
+          }
+        }
+      }
+    },
+    "Leave empty to use the address built into the app: %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اتركه فارغًا لاستخدام العنوان المضمَّن في التطبيق: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laissez vide pour utiliser l'adresse intégrée à l'app : %@"
           }
         }
       }
@@ -401,6 +673,54 @@
         }
       }
     },
+    "Name": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الاسم"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nom"
+          }
+        }
+      }
+    },
+    "Name (optional)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الاسم (اختياري)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nom (facultatif)"
+          }
+        }
+      }
+    },
+    "New to Blinder? Create an account": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جديد على بليندر؟ أنشئ حسابًا"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveau sur Blinder ? Créez un compte"
+          }
+        }
+      }
+    },
     "Offline voice speed": {
       "localizations": {
         "ar": {
@@ -433,22 +753,6 @@
         }
       }
     },
-    "Open the Blinder dashboard on your computer, choose Pair a phone, then scan the code it shows.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "افتح لوحة تحكم بليندر على حاسوبك، واختر «ربط هاتف»، ثم امسح الرمز الظاهر."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ouvrez le tableau de bord Blinder sur votre ordinateur, choisissez Associer un téléphone, puis scannez le code affiché."
-          }
-        }
-      }
-    },
     "Opens Blinder and starts the camera.": {
       "localizations": {
         "ar": {
@@ -465,98 +769,50 @@
         }
       }
     },
-    "Or type it in": {
+    "Or use your email": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أو اكتبه يدويًا"
+            "value": "أو استخدم بريدك الإلكتروني"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ou saisissez-le"
+            "value": "Ou utilisez votre e-mail"
           }
         }
       }
     },
-    "Pair": {
+    "Password": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "ربط"
+            "value": "كلمة المرور"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Associer"
+            "value": "Mot de passe"
           }
         }
       }
     },
-    "Pair with your server": {
+    "Plan": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الربط بالخادم"
+            "value": "الخطة"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Associer à votre serveur"
-          }
-        }
-      }
-    },
-    "Paired with the Blinder server.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تم الربط بخادم بليندر."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Associé au serveur Blinder."
-          }
-        }
-      }
-    },
-    "Pairing failed. Ask for a new code and try again.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "فشل الربط. اطلب رمزًا جديدًا وحاول مرة أخرى."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L'association a échoué. Demandez un nouveau code et réessayez."
-          }
-        }
-      }
-    },
-    "Pairing…": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "جارٍ الربط…"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Association…"
+            "value": "Formule"
           }
         }
       }
@@ -609,50 +865,34 @@
         }
       }
     },
-    "Scan pairing code": {
+    "Server address": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "امسح رمز الربط"
+            "value": "عنوان الخادم"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scanner le code d'association"
+            "value": "Adresse du serveur"
           }
         }
       }
     },
-    "Server": {
+    "Server address saved.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الخادم"
+            "value": "تم حفظ عنوان الخادم."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Serveur"
-          }
-        }
-      }
-    },
-    "Server address, for example http://192.168.1.20:8000": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "عنوان الخادم، مثلًا http://192.168.1.20:8000"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Adresse du serveur, par exemple http://192.168.1.20:8000"
+            "value": "Adresse du serveur enregistrée."
           }
         }
       }
@@ -717,6 +957,134 @@
           "stringUnit": {
             "state": "translated",
             "value": "Réglages"
+          }
+        }
+      }
+    },
+    "Sign in": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تسجيل الدخول"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se connecter"
+          }
+        }
+      }
+    },
+    "Sign in so Blinder answers from your own camera. Nobody else hears your answers.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سجّل الدخول ليجيب بليندر انطلاقًا من كاميرتك أنت. لا أحد غيرك يسمع إجاباتك."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connectez-vous pour que Blinder réponde à partir de votre propre caméra. Personne d'autre n'entend vos réponses."
+          }
+        }
+      }
+    },
+    "Sign in with Apple did not work. Try again, or use your email.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم ينجح تسجيل الدخول باستخدام Apple. حاول مرة أخرى أو استخدم بريدك الإلكتروني."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La connexion avec Apple n'a pas fonctionné. Réessayez ou utilisez votre e-mail."
+          }
+        }
+      }
+    },
+    "Sign in with Apple is not set up on this server. Use your email instead.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تسجيل الدخول باستخدام Apple غير مُعدّ على هذا الخادم. استخدم بريدك الإلكتروني بدلًا من ذلك."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La connexion avec Apple n'est pas configurée sur ce serveur. Utilisez plutôt votre e-mail."
+          }
+        }
+      }
+    },
+    "Sign out": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تسجيل الخروج"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se déconnecter"
+          }
+        }
+      }
+    },
+    "Signed in.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم تسجيل الدخول."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecté."
+          }
+        }
+      }
+    },
+    "Signing in…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ تسجيل الدخول…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connexion…"
+          }
+        }
+      }
+    },
+    "Something went wrong. Please try again.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حدث خطأ ما. يُرجى المحاولة مرة أخرى."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une erreur s'est produite. Veuillez réessayer."
           }
         }
       }
@@ -865,6 +1233,22 @@
         }
       }
     },
+    "The account could not be deleted. Check the connection and try again.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر حذف الحساب. تحقّق من الاتصال وحاول مرة أخرى."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le compte n'a pas pu être supprimé. Vérifiez la connexion et réessayez."
+          }
+        }
+      }
+    },
     "The camera could not be configured.": {
       "localizations": {
         "ar": {
@@ -913,6 +1297,38 @@
         }
       }
     },
+    "The name can be at most 120 characters.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يجب ألا يزيد الاسم عن 120 حرفًا."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le nom peut contenir au plus 120 caractères."
+          }
+        }
+      }
+    },
+    "The password must be at least 8 characters.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يجب ألا تقل كلمة المرور عن 8 أحرف."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le mot de passe doit contenir au moins 8 caractères."
+          }
+        }
+      }
+    },
     "The server address is not valid.": {
       "localizations": {
         "ar": {
@@ -925,6 +1341,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "L'adresse du serveur n'est pas valide."
+          }
+        }
+      }
+    },
+    "The server could not be reached. Check the server address and the Wi-Fi.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر الوصول إلى الخادم. تحقّق من عنوان الخادم ومن شبكة Wi-Fi."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de joindre le serveur. Vérifiez l'adresse du serveur et le Wi-Fi."
           }
         }
       }
@@ -945,6 +1377,22 @@
         }
       }
     },
+    "Then sign in or create your account.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بعد ذلك، سجّل الدخول أو أنشئ حسابك."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ensuite, connectez-vous ou créez votre compte."
+          }
+        }
+      }
+    },
     "Thinking": {
       "localizations": {
         "ar": {
@@ -957,6 +1405,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Je réfléchis"
+          }
+        }
+      }
+    },
+    "This account is disabled. Ask the Blinder team for help.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا الحساب معطّل. اطلب المساعدة من فريق بليندر."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce compte est désactivé. Demandez de l'aide à l'équipe Blinder."
           }
         }
       }
@@ -977,34 +1441,34 @@
         }
       }
     },
-    "This phone is not paired with a Blinder server.": {
+    "This phone is not signed in to Blinder.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "هذا الهاتف غير مربوط بخادم بليندر."
+            "value": "هذا الهاتف غير مسجّل الدخول إلى بليندر."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce téléphone n'est associé à aucun serveur Blinder."
+            "value": "Ce téléphone n'est pas connecté à Blinder."
           }
         }
       }
     },
-    "This phone was unpaired. Scan a new pairing code.": {
+    "Too many tries. Wait a minute, then try again.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تم إلغاء ربط هذا الهاتف. امسح رمز ربط جديدًا."
+            "value": "محاولات كثيرة جدًا. انتظر دقيقة ثم حاول مرة أخرى."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce téléphone a été dissocié. Scannez un nouveau code d'association."
+            "value": "Trop d'essais. Attendez une minute, puis réessayez."
           }
         }
       }
@@ -1025,22 +1489,6 @@
         }
       }
     },
-    "Unpair this phone": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "إلغاء ربط هذا الهاتف"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dissocier ce téléphone"
-          }
-        }
-      }
-    },
     "Used when the server's voice is not available.": {
       "localizations": {
         "ar": {
@@ -1053,6 +1501,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Utilisée quand la voix du serveur n'est pas disponible."
+          }
+        }
+      }
+    },
+    "Uses your Apple ID. No password to type.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يستخدم حساب Apple الخاص بك. لا حاجة إلى كتابة كلمة مرور."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utilise votre identifiant Apple. Aucun mot de passe à saisir."
           }
         }
       }
@@ -1089,6 +1553,22 @@
         }
       }
     },
+    "Wrong email or password.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البريد الإلكتروني أو كلمة المرور غير صحيحة."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E-mail ou mot de passe incorrect."
+          }
+        }
+      }
+    },
     "You asked": {
       "localizations": {
         "ar": {
@@ -1101,6 +1581,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vous avez demandé"
+          }
+        }
+      }
+    },
+    "You were signed out. Please sign in again.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم تسجيل خروجك. يُرجى تسجيل الدخول مرة أخرى."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous avez été déconnecté. Veuillez vous reconnecter."
+          }
+        }
+      }
+    },
+    "Your account": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حسابك"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre compte"
+          }
+        }
+      }
+    },
+    "Your account was deleted.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم حذف حسابك."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre compte a été supprimé."
           }
         }
       }

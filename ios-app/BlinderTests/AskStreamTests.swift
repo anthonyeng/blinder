@@ -88,7 +88,7 @@ final class AskStreamTests: XCTestCase {
             #"{"type":"done","answer":"A red door is ahead.","latency_ms":{},"safety_hits":0}"#,
         ].joined(separator: "\n") + "\n"
         StubProtocol.responses = [.success(status: 200, body: Data(body.utf8), chunkSize: 7)]
-        let client = APIClient(baseURL: URL(string: "http://blinder.test:8000")!, deviceToken: "blt_test",
+        let client = APIClient(baseURL: URL(string: "http://blinder.test:8000")!, token: "blt_test",
                                session: StubProtocol.session())
 
         var events: [AskEvent] = []
@@ -109,7 +109,7 @@ final class AskStreamTests: XCTestCase {
             .failure(URLError(.networkConnectionLost)),
             .success(status: 200, body: Data((#"{"type":"text","text":"Hello."}"# + "\n").utf8), chunkSize: 100),
         ]
-        let client = APIClient(baseURL: URL(string: "http://blinder.test:8000")!, deviceToken: "t",
+        let client = APIClient(baseURL: URL(string: "http://blinder.test:8000")!, token: "t",
                                session: StubProtocol.session())
         var events: [AskEvent] = []
         for try await event in client.ask(AskRequest(question: "Hi", language: "en", sessionId: nil, audio: false)) {
@@ -121,7 +121,7 @@ final class AskStreamTests: XCTestCase {
 
     func testHTTPErrorsCarryTheServerDetail() async throws {
         StubProtocol.responses = [.success(status: 401, body: Data(#"{"detail":"device revoked"}"#.utf8), chunkSize: 100)]
-        let client = APIClient(baseURL: URL(string: "http://blinder.test:8000")!, deviceToken: "t",
+        let client = APIClient(baseURL: URL(string: "http://blinder.test:8000")!, token: "t",
                                session: StubProtocol.session())
         do {
             for try await _ in client.ask(AskRequest(question: "Hi", language: "en", sessionId: nil, audio: false)) {}
@@ -131,20 +131,20 @@ final class AskStreamTests: XCTestCase {
         }
     }
 
-    func testUnpairedClientRefusesAuthenticatedCalls() async {
-        let client = APIClient(baseURL: URL(string: "http://blinder.test:8000")!, deviceToken: nil)
+    func testSignedOutClientRefusesAuthenticatedCalls() async {
+        let client = APIClient(baseURL: URL(string: "http://blinder.test:8000")!, token: nil)
         do {
             _ = try await client.config()
-            XCTFail("expected notPaired")
+            XCTFail("expected signedOut")
         } catch {
-            XCTAssertEqual(error as? APIError, .notPaired)
+            XCTAssertEqual(error as? APIError, .signedOut)
         }
     }
 
     func testServerAddressValidation() {
-        XCTAssertNoThrow(try APIClient(serverAddress: " http://192.168.1.20:8000 ", deviceToken: nil))
-        XCTAssertThrowsError(try APIClient(serverAddress: "ftp://host", deviceToken: nil))
-        XCTAssertThrowsError(try APIClient(serverAddress: "not a url", deviceToken: nil))
+        XCTAssertNoThrow(try APIClient(serverAddress: " http://192.168.1.20:8000 ", token: nil))
+        XCTAssertThrowsError(try APIClient(serverAddress: "ftp://host", token: nil))
+        XCTAssertThrowsError(try APIClient(serverAddress: "not a url", token: nil))
     }
 
     func testMultipartBody() throws {

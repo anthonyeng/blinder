@@ -3,6 +3,9 @@ import SwiftUI
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    @State private var confirmDelete = false
+    @State private var deleting = false
+    @State private var deleteError: String?
 
     var body: some View {
         @Bindable var settings = model.settings
@@ -58,18 +61,9 @@ struct SettingsView: View {
                     Text("Recordings are saved in the Files app: On My iPhone › Blinder › Walks. Faces are blurred in recordings too.")
                 }
 
-                Section("Server") {
-                    Text(verbatim: model.settings.serverURL.isEmpty ? "—" : model.settings.serverURL)
-                        .font(.body.monospaced())
-                        .textSelection(.enabled)
-                    Button(role: .destructive) {
-                        model.unpair()
-                        dismiss()
-                    } label: {
-                        Text("Unpair this phone")
-                            .frame(minHeight: 44)
-                    }
-                }
+                accountSection
+
+                ServerAddressSection { model.restartStream() }
 
                 Section("Status") {
                     LabeledContent {
@@ -126,6 +120,94 @@ struct SettingsView: View {
                     .accessibilityIdentifier("settings.done")
                 }
             }
+            .alert(Text("Delete your account?"), isPresented: $confirmDelete) {
+                Button(role: .destructive, action: deleteAccount) {
+                    Text("Delete account")
+                }
+                Button(role: .cancel) {} label: {
+                    Text("Cancel")
+                }
+            } message: {
+                Text("Deletes your account, the frames your camera sent, your questions and answers, and signs out every phone. This cannot be undone.")
+            }
+        }
+    }
+
+    /// Who is signed in, Sign out, and Delete account (Apple requires in-app deletion).
+    private var accountSection: some View {
+        Section {
+            if let account = model.account {
+                LabeledContent {
+                    if let email = account.email {
+                        Text(verbatim: email)
+                    } else {
+                        Text("Hidden by Apple")
+                    }
+                } label: {
+                    Text("Email")
+                }
+                if let name = account.name, !name.isEmpty {
+                    LabeledContent {
+                        Text(verbatim: name)
+                    } label: {
+                        Text("Name")
+                    }
+                }
+                LabeledContent {
+                    Text(verbatim: planName(account.plan))
+                } label: {
+                    Text("Plan")
+                }
+            }
+            Button {
+                Task { await model.signOut() }
+                dismiss()
+            } label: {
+                Text("Sign out")
+                    .frame(minHeight: 44)
+            }
+            .accessibilityIdentifier("settings.signout")
+            Button(role: .destructive) {
+                confirmDelete = true
+            } label: {
+                Group {
+                    if deleting {
+                        Text("Deleting…")
+                    } else {
+                        Text("Delete account")
+                    }
+                }
+                .frame(minHeight: 44)
+            }
+            .disabled(deleting)
+            .accessibilityIdentifier("settings.delete")
+            if let deleteError {
+                Text(deleteError)
+                    .font(.body.bold())
+            }
+        } header: {
+            Text("Account")
+        }
+    }
+
+    private func planName(_ plan: String) -> String {
+        plan == "free" ? L10n.string("Free", model.settings.language) : plan.capitalized
+    }
+
+    private func deleteAccount() {
+        deleting = true
+        deleteError = nil
+        Task {
+            do {
+                try await model.deleteAccount()
+                dismiss()
+            } catch {
+                let message = L10n.string("The account could not be deleted. Check the connection and try again.",
+                                          model.settings.language)
+                deleteError = message
+                model.say(message)
+            }
+            deleting = false
         }
     }
 }

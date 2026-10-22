@@ -132,28 +132,3 @@ final class LocalizationTests: XCTestCase {
         return key.contains(" ") || key.hasSuffix(".") || !key.contains(".")
     }
 }
-
-/// The pairing QR code from the dashboard.
-final class PairingLinkTests: XCTestCase {
-    func testParsesTheDashboardQRCode() throws {
-        let url = try XCTUnwrap(URL(string: "blinder://pair?server=http%3A%2F%2F172.16.186.59%3A8000&code=482913"))
-        let link = try XCTUnwrap(PairingLink(url: url))
-        XCTAssertEqual(link.serverURL, "http://172.16.186.59:8000")
-        XCTAssertEqual(link.code, "482913")
-    }
-
-    func testRejectsOtherLinks() {
-        XCTAssertNil(PairingLink(string: "https://example.com/pair?server=http://x:8000&code=123456"))
-        XCTAssertNil(PairingLink(string: "blinder://open?server=http%3A%2F%2Fx%3A8000&code=123456"))
-        XCTAssertNil(PairingLink(string: "blinder://pair?server=http%3A%2F%2Fx%3A8000&code=12345"))
-        XCTAssertNil(PairingLink(string: "blinder://pair?server=http%3A%2F%2Fx%3A8000&code=12a456"))
-        XCTAssertNil(PairingLink(string: "blinder://pair?server=ftp%3A%2F%2Fx&code=123456"))
-        XCTAssertNil(PairingLink(string: "blinder://pair?code=123456"))
-    }
-
-    func testManualEntryIsNormalized() throws {
-        let link = try XCTUnwrap(PairingLink(server: " http://192.168.1.20:8000/ ", code: "48 29 13"))
-        XCTAssertEqual(link.serverURL, "http://192.168.1.20:8000")
-        XCTAssertEqual(link.code, "482913")
-    }
-}
