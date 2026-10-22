@@ -14,11 +14,18 @@ the dashboard. If you change a shape here, change all three.
 | Caller | How it authenticates |
 |---|---|
 | Dashboard (admin) | `blinder_session` cookie from `POST /api/auth/login` (HttpOnly, SameSite=Lax). Browser requests use `credentials: "include"`. |
-| iPhone (device) | `Authorization: Bearer <device_token>` from pairing. The phone never holds a third-party API key. |
+| iPhone (device) | `Authorization: Bearer <token>` from signing in to an **account** (Sign in with Apple, or email + password). One token per signed-in phone; every device belongs to exactly one account. The phone never holds a third-party API key. |
 | Feedback participants | No login; `POST /api/feedback` is public and rate limited. |
 
 Routes marked **admin** accept the cookie. Routes marked **device** accept a
-device token. Routes marked **admin|device** accept either.
+signed-in phone's token. Routes marked **admin|device** accept either.
+
+**Privacy rule for accounts:** a phone only ever sees, searches and is answered from its
+own account's frames. The dashboard (admin) sees every account, and filters by one with `user_id`.
+
+Any device route answers `401` when the token was signed out, reset or deleted (the app
+goes back to its sign-in screen), and `403 {"detail":"account disabled"}` when an admin
+disabled the account.
 
 ## Health and metrics (no auth)
 
@@ -32,16 +39,66 @@ device token. Routes marked **admin|device** accept either.
 - `POST /api/auth/logout` → `200 {"ok":true}`
 - `GET /api/auth/me` → `200 {"role":"admin"}` or `401`
 
-## Pairing a phone
+## Accounts (the iPhone app)
 
-1. Dashboard: `POST /api/pair/code` (**admin**) →
-   `{"code":"482913","expires_at":"...","server_url":"http://172.16.186.59:8000","qr":"blinder://pair?server=http%3A%2F%2F172.16.186.59%3A8000&code=482913"}`
-   The dashboard renders `qr` as a QR code. Codes live 5 minutes and work once.
-2. Phone scans it, then `POST /api/pair/claim` (no auth, 5/min/IP)
-   `{"code":"482913","device_name":"Maya's iPhone"}` → `{"device_id":"uuid","token":"blt_...","server_time":"..."}`
-   The phone stores the token in the Keychain.
-- `GET /api/devices` (**admin**) → `{"items":[{"id","name","created_at","last_seen_at","revoked":false}]}`
-- `DELETE /api/devices/{id}` (**admin**) → `204` (token stops working immediately)
+The app opens on the disclaimer, then **Sign in with Apple**, **Sign in** (email) or
+**Create account**. Every sign-in returns a new token for that phone; the app keeps it in
+the Keychain.
+
+```json
+// Account
+{"id": "uuid", "email": "maya@example.com", "name": "Maya",
+ "sign_in": ["apple", "password"],   // which ways this account can sign in
+ "plan": "free",                      // reserved for payments (added later); "free" for everyone now
+ "created_at": "..."}
+```
+`email` and `name` may be `null` (Apple lets people hide their email; it then gives a
+private relay address, or none at all on later sign-ins).
+
+- `POST /api/account/signup` (no auth, 10/hour/IP)
+  `{"email":"maya@example.com","password":"at least 8 chars","name":"Maya","device_name":"iPhone 15"}`
+  → `201 {"token":"blt_...","account":Account}`.
+  `409` when the email already has an account, `422` for a bad email or a password shorter than 8.
+  `name` is optional (≤ 120 chars); emails are trimmed and lowercased.
+- `POST /api/account/signin` (no auth, 10/min/IP and 5/min/email)
+  `{"email":"...","password":"...","device_name":"iPhone 15"}` → `200 {"token":"blt_...","account":Account}`;
+  `401 {"detail":"wrong email or password"}` (same message whether or not the email exists).
+- `POST /api/account/apple` (no auth, 20/min/IP)
+  `{"identity_token":"<JWT from Apple>","nonce":"<raw nonce>","name":"Maya","device_name":"iPhone 15"}`
+  → `200 {"token":"blt_...","account":Account,"created":true}` (`created: false` for a returning user).
+  - The app generates a random raw nonce, puts **SHA-256(raw nonce) as lowercase hex** in the
+    Apple request, and sends the **raw** nonce here. The server checks Apple's signature (Apple's
+    public keys), `iss = https://appleid.apple.com`, `aud` = the app's bundle ID (`APPLE_AUDIENCE`),
+    expiry, and that the token's `nonce` claim equals SHA-256 of the raw nonce.
+  - `name` is optional: Apple only gives the name on the very first sign-in, so the app sends it then.
+  - If Apple's (verified) email already belongs to an email+password account, the Apple ID is
+    linked to that account instead of creating a second one.
+  - `401` for an invalid or expired Apple token; `503` when the server has no `APPLE_AUDIENCE`.
+- `GET /api/account` (**device**) → `Account`
+- `POST /api/account/signout` (**device**) → `204` — this phone's token stops working.
+- `DELETE /api/account` (**device**) → `204` — deletes the account and everything that came from
+  it, at once: its frames (PostgreSQL rows, Qdrant vectors, MinIO images), questions, alerts and
+  every signed-in phone. Apple requires in-app account deletion.
+
+`device_name`: 1–120 characters, shown on the dashboard (e.g. "iPhone 15").
+
+## Accounts (dashboard admin)
+
+```json
+// AccountAdmin = Account + what the dashboard needs
+{"id": "uuid", "email": "...", "name": "...", "sign_in": ["password"], "plan": "free",
+ "created_at": "...", "last_login_at": "...", "last_seen_at": "...",   // last API call from any of its phones
+ "devices": 1,                  // phones signed in right now
+ "disabled": false, "frames": 52, "questions": 7}
+```
+
+- `GET /api/accounts` (**admin**) → `{"items":[AccountAdmin]}`, newest first.
+- `PATCH /api/accounts/{id}` (**admin**) `{"disabled": true}` → `AccountAdmin`. Disabling also signs out every phone.
+- `POST /api/accounts/{id}/password` (**admin**) `{"password":"at least 8 chars"}` → `204`. Sets a new
+  password (this is the "forgot password" path until the server can send email) and signs out every
+  phone of that account. Works for Apple-only accounts too (adds email sign-in only if the account has an email).
+- `POST /api/accounts/{id}/signout` (**admin**) → `204` — signs out every phone of that account.
+- `DELETE /api/accounts/{id}` (**admin**) → `204` — the same full deletion as `DELETE /api/account`.
 
 ## Config
 
@@ -64,8 +121,10 @@ device token. Routes marked **admin|device** accept either.
 ## LiveKit (live video)
 
 - `POST /api/livekit/token` (**admin|device**) → `{"url":"ws://...:7880","token":"<jwt>","room":"blinder","identity":"phone-<device_id>"}`
-  - device token: may publish video + data, cannot subscribe.
+  - device token: may publish video + data, **cannot subscribe** (no phone can watch another).
   - admin token: subscribe only (identity `dashboard-<random>`).
+  - Every phone of every account publishes into the same room; the server maps
+    `phone-<device_id>` to its account. The dashboard finds an account's phones in `status.phones`.
 - The phone publishes **one video track named `camera`** (source: camera, H.264, no simulcast).
   Every frame in it already has faces blurred on the phone.
 - The phone publishes a JSON data packet on topic **`stats`** about once per second (lossy).
@@ -81,17 +140,17 @@ device token. Routes marked **admin|device** accept either.
 
 - `POST /api/frames` (**device**) — used when `stream == "http"` (lite mode) or as a fallback.
   `multipart/form-data`: `image` (JPEG, ≤ 2 MB, faces already blurred), `captured_at`, `session_id`,
-  optional `sharpness`, `brightness`, `novelty` (phone Metal scores).
+  optional `sharpness`, `brightness`, `novelty` (phone Metal scores). Stored under the phone's account.
   → `202 {"accepted":true,"kept":true,"frame_id":"uuid"|null}`
-- `GET /api/frames?limit=50&before=<iso>&since=<iso>&q=<text>` (**admin**) → `{"items":[Frame],"next_before":"<iso>"|null}`
-  newest first; `q` searches OCR text.
+- `GET /api/frames?limit=50&before=<iso>&since=<iso>&q=<text>&user_id=<uuid>` (**admin**) → `{"items":[Frame],"next_before":"<iso>"|null}`
+  newest first; `q` searches OCR text; `user_id` keeps one account's frames (all accounts when absent).
 - `GET /api/frames/{id}` (**admin**) → `Frame`
 - `GET /api/frames/{id}/image` (**admin**) → `image/jpeg`
 
 ```json
 // Frame
 {
-  "id": "uuid", "session_id": "s-…", "captured_at": "...", "expires_at": "...",
+  "id": "uuid", "user_id": "uuid", "session_id": "s-…", "captured_at": "...", "expires_at": "...",
   "image_url": "/api/frames/<id>/image",
   "ocr_text": "PHARMACIE\nOuvert 8h-20h", "ocr_confidence": 0.93,
   "ocr_lines": [{"text": "PHARMACIE", "confidence": 0.97, "box": [0.1, 0.2, 0.5, 0.3]}],
@@ -112,6 +171,8 @@ device token. Routes marked **admin|device** accept either.
 
 - `question`: 1–500 characters. `language`: optional; the server detects it when missing.
 - `audio`: `false` skips text-to-speech (dashboard test box, eval runs).
+- A phone always asks about **its own account's** camera. The dashboard must add
+  `"user_id": "<account id>"` (which account's camera to search); without it the server answers `422`.
 
 Response: `200`, `Content-Type: application/x-ndjson`, one JSON object per line, streamed:
 
@@ -153,12 +214,12 @@ Response: `200`, `Content-Type: application/x-ndjson`, one JSON object per line,
 `POST /api/questions/{id}/client-timing` (**device**)
 `{"speech_end_to_first_audio_ms": 1830, "request_to_first_audio_ms": 1610, "stt_ms": 220}` → `204`
 
-`GET /api/questions?limit=50&before=<iso>` (**admin**) → `{"items":[Question],"next_before":...}`
+`GET /api/questions?limit=50&before=<iso>&user_id=<uuid>` (**admin**) → `{"items":[Question],"next_before":...}`
 
 ```json
 // Question
 {
-  "id": "uuid", "asked_at": "...", "language": "fr", "question": "...", "answer": "...",
+  "id": "uuid", "user_id": "uuid", "asked_at": "...", "language": "fr", "question": "...", "answer": "...",
   "intent": "read",                // "describe" | "read" | "find"
   "frame_ids": ["..."],
   "frames": [{"id": "...", "captured_at": "...", "image_url": "/api/frames/<id>/image"}],  // only frames not yet deleted
@@ -179,7 +240,7 @@ Response: `200`, `Content-Type: application/x-ndjson`, one JSON object per line,
 ## Door alerts
 
 - `POST /api/alerts` (**device**) `{"kind":"door","confidence":0.82,"box":[0.3,0.1,0.6,0.95],"at":"..."}` → `202 {"id":"uuid"}`
-- `GET /api/alerts?limit=50` (**admin**) → `{"items":[{"id","kind","confidence","box","at"}]}`
+- `GET /api/alerts?limit=50&user_id=<uuid>` (**admin**) → `{"items":[{"id","user_id","kind","confidence","box","at"}]}`
 
 ## Live status
 
@@ -188,7 +249,10 @@ Response: `200`, `Content-Type: application/x-ndjson`, one JSON object per line,
 ```json
 {
   "mode": "full",
-  "phone": {"connected": true, "identity": "phone-…", "last_frame_at": "...", "stats": { /* last stats packet */ }},
+  "phones": [                     // every phone streaming right now (or in the last few seconds), any account
+    {"identity": "phone-<device_id>", "device_id": "uuid", "user_id": "uuid", "connected": true,
+     "last_frame_at": "...", "stats": { /* last stats packet */ }}
+  ],
   "pipeline": {"received_fps": 9.8, "kept_fps": 0.9, "kept_last_minute": 52,
                "lag": {"ocr": 0, "objects": 1, "embed": 0}},
   "storage": {"frames": 412, "oldest_at": "...", "newest_at": "..."},
@@ -200,16 +264,17 @@ Response: `200`, `Content-Type: application/x-ndjson`, one JSON object per line,
 
 ## WebSocket (dashboard)
 
-`GET /api/ws` (**admin** cookie). Server → client messages:
+`GET /api/ws` (**admin** cookie). Server → client messages (every frame, question and
+alert carries its `user_id`, so the dashboard can show one account):
 
 | `type` | payload |
 |---|---|
 | `hello` | `{"mode","retention_seconds"}` |
 | `status` | same body as `GET /api/status`, every 2 s |
-| `frame.kept` | `{"frame": {"id","captured_at","image_url"}}` |
+| `frame.kept` | `{"frame": {"id","user_id","captured_at","image_url"}}` |
 | `frame.ready` | `{"frame": Frame}` |
 | `frames.deleted` | `{"ids": [...], "count": 9}` |
-| `alert` | `{"alert": {"id","kind","confidence","box","at"}}` |
+| `alert` | `{"alert": {"id","user_id","kind","confidence","box","at"}}` |
 | `question` | `{"question": Question}` |
 
 Client → server: `{"type":"ping"}` → `{"type":"pong"}`.
@@ -229,10 +294,11 @@ Client → server: `{"type":"ping"}` → `{"type":"pong"}`.
 
 | Topic | Producer | Message |
 |---|---|---|
-| `frames.kept` | ingest | `{"frame_id","session_id","captured_at","image_key","width","height"}` |
+| `frames.kept` | ingest | `{"frame_id","user_id","session_id","captured_at","image_key","width","height"}` |
 | `frames.ready` | last worker to finish a frame | `{"frame_id"}` |
-| `frames.deleted` | cleanup job | `{"ids":[...]}` |
-| `alerts` | API (`POST /api/alerts`) | `{"id","kind","confidence","box","at","device_id"}` |
+| `frames.deleted` | cleanup job, account deletion | `{"ids":[...]}` |
+| `alerts` | API (`POST /api/alerts`) | `{"id","user_id","kind","confidence","box","at","device_id"}` |
 | `qa` | API (after each answer) | `{"question_id"}` |
 
-Images never travel through Kafka; workers read them from MinIO by `image_key`.
+Images never travel through Kafka; workers read them from MinIO by `image_key`
+(`u-<user_id>/<session_id>/<yyyymmdd>/<frame_id>.jpg`).
