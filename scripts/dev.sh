@@ -3,6 +3,10 @@
 # with its own log file in .run/. Used by `make dev` and, on Apple silicon, by `make up`
 # for the PaddleOCR worker.
 #
+# LiveKit too, when it is installed (brew install livekit): Docker on the Mac (Colima) cannot
+# forward UDP, so a real iPhone's WebRTC video falls back to TCP through the port forwarder and
+# drops after ~25 s ("short ice connection"). Native LiveKit answers UDP on the Wi-Fi directly.
+#
 #   scripts/dev.sh start | stop | status
 #   scripts/dev.sh start-one <name> | stop-one <name>
 set -euo pipefail
@@ -21,6 +25,7 @@ fi
 # name -> command (run from server/). A function, not an associative array: macOS ships bash 3.2.
 cmd_for() {
   case "$1" in
+    livekit) echo "livekit-server --config $ROOT/infra/livekit/livekit.yaml --node-ip ${PUBLIC_HOST:-127.0.0.1} --bind 0.0.0.0" ;;
     api) echo "uv run $EXTRAS blinder api --migrate --reload" ;;
     ingest) echo "uv run $EXTRAS blinder ingest" ;;
     worker-objects) echo "uv run $EXTRAS blinder worker objects" ;;
@@ -31,6 +36,9 @@ cmd_for() {
   esac
 }
 ORDER=(api ingest worker-objects worker-embed worker-ocr cleanup)
+if command -v livekit-server >/dev/null 2>&1; then
+  ORDER=(livekit "${ORDER[@]}")  # the Makefile then leaves the LiveKit container stopped
+fi
 
 load_env() {
   # Host-side addresses: containers publish their ports on localhost.
@@ -41,6 +49,7 @@ load_env() {
   export S3_ACCESS_KEY="${S3_ACCESS_KEY:-${MINIO_ROOT_USER:-blinder}}"
   export S3_SECRET_KEY="${S3_SECRET_KEY:-${MINIO_ROOT_PASSWORD:-}}"
   export LIVEKIT_PUBLIC_URL="${LIVEKIT_PUBLIC_URL:-ws://${PUBLIC_HOST:-127.0.0.1}:7880}"
+  export LIVEKIT_KEYS="${LIVEKIT_API_KEY:-blinder}: ${LIVEKIT_API_SECRET:-}"  # native LiveKit's API keys
   export BLINDER_MODELS_DIR="${BLINDER_MODELS_DIR:-$ROOT/models/weights}"
   export HF_HOME="${HF_HOME:-$ROOT/models/weights/hf}"
   export YOLO_CONFIG_DIR="${YOLO_CONFIG_DIR:-$ROOT/models/weights/ultralytics}"
@@ -53,9 +62,10 @@ is_running() { [[ -f "$RUN/$1.pid" ]] && kill -0 "$(cat "$RUN/$1.pid")" 2>/dev/n
 
 start_one() {
   local name="$1" cmd
+  load_env  # first: the commands use PUBLIC_HOST
   cmd="$(cmd_for "$name")" || exit 1
   if is_running "$name"; then echo "$name already running (pid $(cat "$RUN/$name.pid"))"; return; fi
-  load_env
+  # shellcheck disable=SC2086  # $cmd is a command line: it must be split into words
   (cd "$ROOT/server" && nohup $cmd >"$RUN/$name.log" 2>&1 & echo $! >"$RUN/$name.pid")
   echo "started $name (pid $(cat "$RUN/$name.pid"), log .run/$name.log)"
 }

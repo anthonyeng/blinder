@@ -6,6 +6,11 @@ COMPOSE := docker compose
 INFRA := postgres qdrant minio redpanda redpanda-init livekit otel-collector tempo prometheus grafana
 RUN_DIR := .run
 
+# Docker on the Mac (Colima) cannot forward UDP, which an iPhone's WebRTC video needs, so
+# `make dev` runs LiveKit natively when it is installed (brew install livekit).
+NATIVE_LIVEKIT := $(shell command -v livekit-server >/dev/null 2>&1 && echo 1)
+DEV_INFRA := $(if $(NATIVE_LIVEKIT),$(filter-out livekit,$(INFRA)),$(INFRA))
+
 # On Apple silicon PaddleOCR cannot run in a Linux container, so the OCR worker runs natively.
 ifeq ($(UNAME_S)-$(UNAME_M),Darwin-arm64)
   NATIVE_OCR := 1
@@ -56,7 +61,8 @@ lite-docker: ## Fallback mode fully in Docker (x86 hosts: OCR included; ARM: no 
 
 dev: ## Infra in Docker, all Python services natively (fast reload, MPS on the Mac)
 	@test -f .env || ./scripts/make-env.sh
-	$(COMPOSE) up -d $(INFRA)
+	$(if $(NATIVE_LIVEKIT),-$(COMPOSE) stop livekit)
+	$(COMPOSE) up -d $(DEV_INFRA)
 	./scripts/dev.sh start
 
 dev-stop: ## Stop the native Python services started by `make dev`
