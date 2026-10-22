@@ -12,7 +12,8 @@ ifeq ($(UNAME_S)-$(UNAME_M),Darwin-arm64)
 endif
 
 .PHONY: help env infra up down lite dev dev-stop ocr-native ocr-stop logs ps migrate \
-        test test-server test-dashboard test-ios lint fmt models ios simulate-phone testset eval report clean-data
+        test test-server test-dashboard test-ios lint fmt models ios simulate-phone testset eval report clean-data \
+        aws-bootstrap aws-plan aws-apply aws-secrets aws-build aws-deploy aws-stop aws-start aws-destroy aws-outputs
 
 # On the Mac one virtualenv holds everything (vision + PaddleOCR); Linux ARM has no Paddle wheel.
 ifeq ($(UNAME_S),Darwin)
@@ -124,3 +125,35 @@ report: ## results.md + charts from the newest calibration run (CONFIRM=<run dir
 
 clean-data: ## Delete ALL stored frames, vectors and images (keeps question history)
 	cd server && uv run blinder cleanup --all
+
+# ------------------------------------------------------------------ AWS (infra/aws, see its README)
+# Profile and region: AWS_PROFILE (default blinder), AWS_REGION (default eu-central-1).
+aws-bootstrap: ## AWS: once - the OpenTofu state bucket (writes infra/aws/backend.hcl)
+	./scripts/aws/bootstrap.sh
+
+aws-plan: ## AWS: show what aws-apply would change
+	./scripts/aws/tf.sh plan
+
+aws-apply: ## AWS: create or update the infrastructure (asks before changing anything)
+	./scripts/aws/tf.sh apply
+
+aws-secrets: ## AWS: put the API keys (.env) and generated secrets into Secrets Manager
+	./scripts/aws/secrets.sh
+
+aws-build: ## AWS: build both images in CodeBuild from the committed code (DIRTY=1 to include changes)
+	./scripts/aws/build.sh $(if $(DIRTY),--dirty,)
+
+aws-deploy: ## AWS: run the newest build (TAG=<sha> to pick one) and print the app URL
+	./scripts/aws/deploy.sh $(TAG)
+
+aws-stop: ## AWS: pause between demos (containers 0, LiveKit off, database stopped)
+	./scripts/aws/stop.sh
+
+aws-start: ## AWS: resume after aws-stop
+	./scripts/aws/start.sh
+
+aws-destroy: ## AWS: delete everything (asks you to type the region first)
+	./scripts/aws/destroy.sh
+
+aws-outputs: ## AWS: the app URL, LiveKit URL and resource names
+	./scripts/aws/tf.sh output

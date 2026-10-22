@@ -1,0 +1,36 @@
+# CodeBuild: build and push both Blinder images (run by scripts/aws/build.sh).
+# Environment (set by the CodeBuild project, build.tf): ACCOUNT_ID, SERVER_REPO, DASHBOARD_REPO,
+# IMAGE_TAG (the short commit SHA, passed by build.sh). AWS_REGION is set by CodeBuild itself.
+version: 0.2
+
+phases:
+  pre_build:
+    commands:
+      - test -n "$IMAGE_TAG" && test "$IMAGE_TAG" != latest
+      - aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "$ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com"
+      - docker version --format 'docker {{.Server.Version}}'
+
+  build:
+    commands:
+      # Server: every Python service (API, ingest, workers, cleanup) in one x86_64 image, with
+      # PaddleOCR, and the model weights baked in (BAKE_MODELS) so tasks start without downloads.
+      - >-
+        docker build --platform linux/amd64
+        -f server/Dockerfile
+        --build-arg EXTRAS="--extra vision --extra ocr"
+        --build-arg BAKE_MODELS=1
+        -t "$SERVER_REPO:$IMAGE_TAG" -t "$SERVER_REPO:latest"
+        .
+      # Dashboard (Next.js standalone). Its API address is read at run time (BLINDER_API_URL).
+      - >-
+        docker build --platform linux/amd64
+        -f dashboard/Dockerfile
+        -t "$DASHBOARD_REPO:$IMAGE_TAG" -t "$DASHBOARD_REPO:latest"
+        dashboard
+
+  post_build:
+    commands:
+      - test "$CODEBUILD_BUILD_SUCCEEDING" = 1
+      - docker push --all-tags "$SERVER_REPO"
+      - docker push --all-tags "$DASHBOARD_REPO"
+      - echo "pushed $SERVER_REPO:$IMAGE_TAG and $DASHBOARD_REPO:$IMAGE_TAG"

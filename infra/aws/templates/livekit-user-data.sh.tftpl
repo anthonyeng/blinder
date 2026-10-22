@@ -1,0 +1,68 @@
+#!/bin/bash
+# LiveKit host setup. Rendered by OpenTofu (infra/aws/livekit.tf) and run once on every new
+# instance of the LiveKit Auto Scaling Group. Log: /var/log/blinder-livekit-setup.log
+set -euo pipefail
+exec > >(tee -a /var/log/blinder-livekit-setup.log) 2>&1
+echo "== Blinder LiveKit host setup $(date -u +%FT%TZ)"
+
+REGION="${region}"
+
+dnf install -y docker jq
+systemctl enable --now docker
+
+# 1. Take the fixed public IP, so the address (and its HTTPS name) never changes.
+TOKEN=$(curl -sS -X PUT http://169.254.169.254/latest/api/token -H "X-aws-ec2-metadata-token-ttl-seconds: 300")
+INSTANCE_ID=$(curl -sS -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/instance-id)
+aws ec2 associate-address --region "$REGION" --allocation-id "${eip_allocation_id}" \
+  --instance-id "$INSTANCE_ID" --allow-reassociation
+
+# 2. The LiveKit API key and secret (written by scripts/aws/secrets.sh). This host can only read
+#    its own small secret: it never sees the Anthropic or ElevenLabs keys.
+SECRET_JSON=""
+for _ in $(seq 1 120); do
+  if SECRET_JSON=$(aws secretsmanager get-secret-value --region "$REGION" \
+      --secret-id "${livekit_secret_id}" --query SecretString --output text 2>/dev/null); then
+    break
+  fi
+  echo "waiting for the LiveKit secret (run: make aws-secrets) ..."
+  sleep 30
+done
+test -n "$SECRET_JSON"
+API_KEY=$(jq -r .LIVEKIT_API_KEY <<<"$SECRET_JSON")
+API_SECRET=$(jq -r .LIVEKIT_API_SECRET <<<"$SECRET_JSON")
+
+install -d -m 755 /etc/blinder
+(umask 077 && printf 'LIVEKIT_KEYS=%s: %s\n' "$API_KEY" "$API_SECRET" > /etc/blinder/livekit.env)
+
+cat > /etc/blinder/livekit.yaml <<'YAML'
+# Same settings as infra/livekit/livekit.yaml locally; the keys come from LIVEKIT_KEYS.
+port: 7880
+log_level: info
+rtc:
+  tcp_port: 7881
+  udp_port: 7882          # one muxed UDP port
+  use_external_ip: false  # the address is given with --node-ip (the Elastic IP)
+room:
+  auto_create: true
+  empty_timeout: 300
+  max_participants: 200   # every signed-in phone of every account, plus the ingest and dashboards
+YAML
+
+cat > /etc/blinder/Caddyfile <<'CADDY'
+${livekit_host} {
+	reverse_proxy 127.0.0.1:7880
+}
+CADDY
+
+# 3. LiveKit (signalling on 7880 behind Caddy; media on 7881/tcp and 7882/udp) and Caddy (HTTPS).
+docker rm -f livekit caddy 2>/dev/null || true
+docker run -d --name livekit --restart unless-stopped --network host \
+  --env-file /etc/blinder/livekit.env \
+  -v /etc/blinder/livekit.yaml:/etc/livekit.yaml:ro \
+  "${livekit_image}" --config /etc/livekit.yaml --node-ip "${eip_public_ip}"
+docker run -d --name caddy --restart unless-stopped --network host \
+  -v /etc/blinder/Caddyfile:/etc/caddy/Caddyfile:ro \
+  -v caddy_data:/data -v caddy_config:/config \
+  "${caddy_image}"
+
+echo "== done: wss://${livekit_host}"

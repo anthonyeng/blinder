@@ -51,3 +51,13 @@ tests/eval/runs/
 .DS_Store
 .venv-*/
 !server/blinder/assets/*.onnx
+
+# OpenTofu / AWS (infra/aws)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+infra/aws/backend.hcl
+infra/aws/terraform.tfvars
+infra/aws/*.auto.tfvars
+infra/aws/.build/

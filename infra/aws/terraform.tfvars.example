@@ -1,0 +1,18 @@
+# Copy to terraform.tfvars (gitignored) and change what you need; every value has a sensible default.
+# Which images run (image_tag) and whether the stack is paused are kept by the scripts in
+# deploy.auto.tfvars - don't set them here.
+
+# region             = "eu-central-1"     # Frankfurt: the closest full-service region to Lebanon
+# alert_email        = "team@example.com" # alarms and budget alerts (confirm the email AWS sends)
+# monthly_budget_usd = 700
+
+# Cheaper while developing:
+# db_multi_az        = false              # no standby database (about -$30/month)
+# workers_on_spot    = true               # already the default
+# container_insights = false              # fewer CloudWatch metrics (also removes the "not running" alarms)
+
+# More resilient:
+# single_nat_gateway = false              # one NAT gateway per zone (about +$40/month)
+# enable_waf         = true               # per-IP rate limit in front of CloudFront (about +$6/month)
+
+# apple_audience     = "com.onecallproduction.blinder"   # the iPhone app's bundle ID (Sign in with Apple)

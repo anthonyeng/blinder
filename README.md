@@ -131,6 +131,22 @@ The phone sees `"stream": "http"` in `/api/config` and uploads one frame per sec
 instead of WebRTC, and speaks answers with its own voice. Everything else (search, confidence,
 "I'm not sure", the "safe" filter, retention) works the same. On x86 hosts `make lite-docker` runs it in Docker.
 
+## Deploy to AWS
+
+[`infra/aws/`](infra/aws/README.md) runs the same system on managed AWS services, written as
+OpenTofu (Terraform-compatible) code: CloudFront (free `*.cloudfront.net` HTTPS name) in front of
+an internal load balancer, ECS Fargate for the API, dashboard, ingest, workers (on Spot), cleanup
+and Qdrant, RDS PostgreSQL (Multi-AZ), Amazon MSK, S3, Secrets Manager, and a self-healing LiveKit
+host on EC2 (`live.<ip>.sslip.io`), so camera video never leaves the account. About $530/month
+running, about $155 paused; nothing is created until `make aws-apply`.
+
+```bash
+aws configure --profile blinder      # once, in your own terminal
+make aws-bootstrap && make aws-apply # state bucket, then the infrastructure (~40 min the first time)
+make aws-secrets && make aws-build && make aws-deploy   # keys, images, run -> prints the app URL
+make aws-stop / make aws-start / make aws-destroy
+```
+
 ## Test it
 
 ```bash
