@@ -174,16 +174,34 @@ class ClaudeClient:
             raise LLMRefused(str(getattr(final, "stop_details", "")))
 
     async def json_task(
-        self, *, instruction: str, user_text: str, schema: dict[str, Any], max_tokens: int = 200
+        self,
+        *,
+        instruction: str,
+        user_text: str,
+        schema: dict[str, Any],
+        max_tokens: int = 200,
+        image_b64: str | None = None,
+        time_limit: float = 4.0,
     ) -> dict[str, Any] | None:
-        """Small structured task on the fast model (Haiku). Returns None on any failure."""
+        """Small structured task on the fast model (Haiku), optionally about one JPEG image.
+        Returns None on any failure (callers carry on without it)."""
         if self.client is None:
             return None
+        content: str | list[dict[str, Any]] = user_text
+        if image_b64 is not None:
+            content = [
+                {
+                    "type": "image",
+                    "source": {"type": "base64", "media_type": "image/jpeg", "data": image_b64},
+                },
+                {"type": "text", "text": user_text},
+            ]
         params: dict[str, Any] = {
             "model": self.settings.claude_model_fast,
             "max_tokens": max_tokens,
-            "system": instruction,
-            "messages": [{"role": "user", "content": user_text}],
+            # The instructions never change, so they are cached (cheaper and faster every 5 s).
+            "system": [{"type": "text", "text": instruction, "cache_control": {"type": "ephemeral"}}],
+            "messages": [{"role": "user", "content": content}],
             **_request_options(self.settings.claude_model_fast),
         }
         params["output_config"] = {
@@ -191,7 +209,7 @@ class ClaudeClient:
             "format": {"type": "json_schema", "schema": schema},
         }
         try:
-            async with asyncio.timeout(4.0):
+            async with asyncio.timeout(time_limit):
                 response = await self.client.messages.create(**params)
         except (TimeoutError, anthropic.APIError) as exc:
             log.warning("llm.json_task_failed", error=str(exc)[:200])

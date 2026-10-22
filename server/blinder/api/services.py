@@ -23,6 +23,7 @@ from blinder.config import Settings
 from blinder.db.session import Database
 from blinder.ingest.service import IngestService
 from blinder.logs import get_logger
+from blinder.scene import SceneWatcher
 from blinder.storage.images import ImageStore, create_image_store
 from blinder.storage.vectors import VectorStore, create_vector_store
 from blinder.tts.elevenlabs import ElevenLabs
@@ -51,9 +52,11 @@ class Services:
     apple_verifier: AppleVerifier | None = None  # tests pass one that trusts their own keys
     accounts: AccountService = field(init=False)
     apple: AppleVerifier = field(init=False)
+    scene: SceneWatcher = field(init=False)
 
     def __post_init__(self) -> None:
         self.accounts = AccountService(self.settings, self.db, self.images, self.vectors, self.bus)
+        self.scene = SceneWatcher(self.settings, self.db, self.images, self.llm, self.bus, self.safety)
         self.apple = self.apple_verifier or AppleVerifier(self.settings.apple_audiences)
 
 

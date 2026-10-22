@@ -24,6 +24,7 @@ import numpy as np
 from sqlalchemy import select
 
 from blinder.accounts.service import can_use
+from blinder.bus import DETECTIONS
 from blinder.config import Settings
 from blinder.db.models import Device, User
 from blinder.db.session import Database
@@ -36,6 +37,7 @@ INGEST_IDENTITY = "blinder-ingest"
 PHONE_PREFIX = "phone-"
 RECHECK_SECONDS = 15.0  # how quickly a signed-out phone stops being recorded
 FORGET_AFTER = timedelta(minutes=5)  # drop a disconnected phone from the status page
+MAX_PACKET = 16_384  # bytes; stats and detection packets are far smaller
 
 
 @dataclass
@@ -49,6 +51,7 @@ class PhoneLink:
     connected: bool = False
     last_frame_at: datetime | None = None
     stats: dict[str, Any] | None = None
+    detections_sent_at: float = 0.0  # monotonic time the last detections went to Kafka
 
 
 def ingest_token(settings: Settings) -> str:
@@ -91,6 +94,7 @@ class LiveKitSource:
         self.ingest = ingest
         self.db = db
         self.phones: dict[str, PhoneLink] = {}  # identity -> phone
+        self._background: set[asyncio.Task[None]] = set()
         self._min_interval = 1.0 / max(0.5, settings.ingest_sample_fps)
 
     async def run(self) -> None:
@@ -125,14 +129,19 @@ class LiveKitSource:
         @room.on("data_received")
         def _on_data(packet: Any) -> None:
             participant = getattr(packet, "participant", None)
-            if getattr(packet, "topic", None) != "stats" or participant is None:
+            topic = getattr(packet, "topic", None)
+            if topic not in ("stats", "detections") or participant is None or len(packet.data) > MAX_PACKET:
                 return
             try:
-                stats = json.loads(bytes(packet.data).decode())
+                data = json.loads(bytes(packet.data).decode())
             except (ValueError, UnicodeDecodeError):
-                log.warning("livekit.bad_stats_packet")
+                log.warning("livekit.bad_data_packet", topic=topic)
                 return
-            self.phones.setdefault(participant.identity, PhoneLink(participant.identity)).stats = stats
+            phone = self.phones.setdefault(participant.identity, PhoneLink(participant.identity))
+            if topic == "stats":
+                phone.stats = data
+            elif isinstance(data, dict) and phone.user_id is not None:
+                self._forward_detections(phone, data)
 
         @room.on("participant_disconnected")
         def _on_left(participant: Any) -> None:
@@ -156,6 +165,26 @@ class LiveKitSource:
             for task in tasks:
                 task.cancel()
             await room.disconnect()
+
+    def _forward_detections(self, phone: PhoneLink, packet: dict[str, Any]) -> None:
+        """The phone sends up to 5 detection packets a second (the dashboard draws them straight
+        from LiveKit); Claude's scene check only needs the latest, so 1 per second goes to Kafka."""
+        now = time.monotonic()
+        if now - phone.detections_sent_at < 1.0:
+            return
+        phone.detections_sent_at = now
+        message = {
+            "user_id": str(phone.user_id),
+            "device_id": str(phone.device_id),
+            "t": packet.get("t"),
+            "lang": packet.get("lang"),
+            "items": packet.get("items", [])[:40],
+        }
+        task = asyncio.get_running_loop().create_task(
+            self.ingest.bus.publish(DETECTIONS, message, key=str(phone.user_id))
+        )
+        self._background.add(task)
+        task.add_done_callback(self._background.discard)
 
     async def account_for(self, identity: str) -> tuple[uuid.UUID, uuid.UUID] | None:
         """(device id, account id) when `identity` is a phone signed in to an account that may

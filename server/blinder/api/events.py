@@ -17,7 +17,7 @@ from sqlalchemy import select
 from blinder.api.serialize import frame_json, iso, question_json
 from blinder.api.services import Services
 from blinder.api.status import build_status
-from blinder.bus import ALERTS, FRAMES_DELETED, FRAMES_KEPT, FRAMES_READY, QA, Message
+from blinder.bus import ALERTS, DETECTIONS, FRAMES_DELETED, FRAMES_KEPT, FRAMES_READY, QA, SCENE, Message
 from blinder.db.models import Frame, Question
 from blinder.logs import get_logger
 from blinder.metrics import WS_CLIENTS
@@ -30,6 +30,7 @@ Event = dict[str, Any]
 class EventHub:
     def __init__(self) -> None:
         self._clients: set[asyncio.Queue[Event]] = set()
+        self._watching: dict[asyncio.Queue[Event], uuid.UUID] = {}  # client -> account it shows
 
     def subscribe(self) -> asyncio.Queue[Event]:
         queue: asyncio.Queue[Event] = asyncio.Queue(maxsize=200)
@@ -39,7 +40,19 @@ class EventHub:
 
     def unsubscribe(self, queue: asyncio.Queue[Event]) -> None:
         self._clients.discard(queue)
+        self._watching.pop(queue, None)
         WS_CLIENTS.set(len(self._clients))
+
+    def watch(self, queue: asyncio.Queue[Event], user_id: uuid.UUID | None) -> None:
+        """The dashboard behind `queue` now shows this account (None: no single account)."""
+        if user_id is None:
+            self._watching.pop(queue, None)
+        else:
+            self._watching[queue] = user_id
+
+    def watched_accounts(self) -> set[uuid.UUID]:
+        """Accounts some dashboard is looking at right now: only these get Claude's scene check."""
+        return set(self._watching.values())
 
     @property
     def has_clients(self) -> bool:
@@ -113,6 +126,13 @@ def start_bridges(services: Services, hub: EventHub) -> list[asyncio.Task[None]]
         if hub.has_clients and (event := await question_event(services, msg["question_id"])):
             hub.broadcast(event)
 
+    async def on_detections(msg: Message) -> None:
+        services.scene.on_detections(msg)
+
+    async def on_scene(msg: Message) -> None:
+        services.scene.on_scene(msg)  # every API process learns the focus, whichever ran Claude
+        hub.broadcast({"type": "scene", "scene": msg})
+
     async def status_loop() -> None:
         while True:
             await asyncio.sleep(2)
@@ -130,5 +150,8 @@ def start_bridges(services: Services, hub: EventHub) -> list[asyncio.Task[None]]
         asyncio.create_task(bus.consume(FRAMES_DELETED, group, on_deleted, from_beginning=False)),
         asyncio.create_task(bus.consume(ALERTS, group, on_alert, from_beginning=False)),
         asyncio.create_task(bus.consume(QA, group, on_qa, from_beginning=False)),
+        asyncio.create_task(bus.consume(DETECTIONS, group, on_detections, from_beginning=False)),
+        asyncio.create_task(bus.consume(SCENE, group, on_scene, from_beginning=False)),
+        asyncio.create_task(services.scene.loop(hub.watched_accounts)),
         asyncio.create_task(status_loop()),
     ]

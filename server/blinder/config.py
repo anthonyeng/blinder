@@ -77,6 +77,10 @@ class Settings(BaseSettings):
     heartbeat_keep_seconds: float = 5.0  # keep a fresh frame this often even if the scene did not change
     ingest_sample_fps: float = 5.0  # how many frames/s the ingest looks at (the picker keeps <= max_kept_fps)
 
+    # ------------------------------------------------------------------ item detection
+    # Claude's "what's around" for the family dashboard: how often, per watched account.
+    scene_interval_seconds: float = 5.0
+
     # ------------------------------------------------------------------ storage
     database_url: str = "postgresql+asyncpg://blinder:blinder@localhost:55435/blinder"
     # On AWS the database comes in parts (the password is injected from Secrets Manager); when

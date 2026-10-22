@@ -469,7 +469,7 @@ class AskPipeline:
         data = await self.images.get(ranked.frame.image_key)
         if data is None:
             return None  # deleted by the retention job a moment ago
-        return await asyncio.to_thread(_shrink_jpeg_b64, data)
+        return await asyncio.to_thread(shrink_jpeg_b64, data)
 
     # ------------------------------------------------------------------ persistence
     async def _save(self, req: AskRequest, out: _Outcome) -> None:
@@ -526,7 +526,7 @@ class AskPipeline:
             log.exception("ask.save_failed", question_id=str(out.question_id))
 
 
-def _shrink_jpeg_b64(data: bytes) -> str:
+def shrink_jpeg_b64(data: bytes) -> str:
     original = Image.open(io.BytesIO(data))
     if original.width > CLAUDE_IMAGE_WIDTH:
         height = round(original.height * CLAUDE_IMAGE_WIDTH / original.width)

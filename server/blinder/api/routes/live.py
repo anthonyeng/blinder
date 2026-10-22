@@ -66,6 +66,14 @@ async def list_alerts(
     return {"items": [alert_json(a) for a in alerts]}
 
 
+@router.get("/vocabulary")
+async def vocabulary(who: DeviceAuth, services: ServicesDep) -> dict[str, Any]:
+    """The items this phone should score now: Claude's latest focus for its account, else the default."""
+    assert who.user_id is not None
+    focus, updated_at = services.scene.focus_for(who.user_id)
+    return {"focus": focus, "updated_at": updated_at}
+
+
 @router.get("/status")
 async def status_snapshot(_: Admin, services: ServicesDep) -> dict[str, Any]:
     return await build_status(services)
@@ -87,8 +95,17 @@ async def websocket(ws: WebSocket) -> None:
     async def receive() -> None:
         while True:
             message = await ws.receive_json()
-            if isinstance(message, dict) and message.get("type") == "ping":
+            if not isinstance(message, dict):
+                continue
+            if message.get("type") == "ping":
                 await ws.send_json({"type": "pong"})
+            elif message.get("type") == "watch":
+                # Which account this dashboard shows: Claude's scene check runs only for watched accounts.
+                try:
+                    watched = uuid.UUID(str(message["user_id"])) if message.get("user_id") else None
+                except ValueError:
+                    watched = None
+                hub.watch(queue, watched)
 
     receiver = asyncio.create_task(receive())
     try:
