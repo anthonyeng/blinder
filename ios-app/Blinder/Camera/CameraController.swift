@@ -24,9 +24,22 @@ actor CameraController {
     nonisolated let sessionQueue = DispatchSerialQueue(label: "edu.blinder.camera.session", qos: .userInitiated)
     nonisolated var unownedExecutor: UnownedSerialExecutor { sessionQueue.asUnownedSerialExecutor() }
 
-    private let session = AVCaptureSession()
+    private let session: AVCaptureSession
     private let output = AVCaptureVideoDataOutput()
     private var isConfigured = false
+
+    /// The same capture session, for the on-screen preview only (UI/CameraPreview.swift).
+    ///
+    /// `AVCaptureSession` is not Sendable, so this actor alone configures, starts and stops it.
+    /// The preview only hands this reference to an `AVCaptureVideoPreviewLayer` on the main
+    /// thread, which AVFoundation supports; nothing else may use it from outside the actor.
+    nonisolated(unsafe) let previewSession: AVCaptureSession
+
+    init() {
+        let session = AVCaptureSession()
+        self.session = session
+        previewSession = session
+    }
 
     /// Frames are delivered to `delegate` on `frameQueue` (the frame pipeline's queue).
     func start(delegate: any AVCaptureVideoDataOutputSampleBufferDelegate, frameQueue: DispatchQueue) async throws {

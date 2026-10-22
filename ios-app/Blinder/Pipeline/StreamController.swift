@@ -1,3 +1,4 @@
+import AVFoundation
 import Foundation
 import LiveKit
 import Observation
@@ -42,6 +43,10 @@ final class StreamController {
         if case .running = state { return true }
         return false
     }
+
+    /// The camera's capture session, for the preview on the main screen. The preview stays on
+    /// this phone; what leaves it is the pipeline's output, with faces already blurred.
+    var previewSession: AVCaptureSession { camera.previewSession }
 
     func start(api: APIClient, config: ServerConfig?, doorWarnings: Bool, recordWalks: Bool) async {
         guard state != .starting, !isRunning else { return }

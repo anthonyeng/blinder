@@ -433,6 +433,22 @@
         }
       }
     },
+    "Faces are blurred before anything is sent.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تُموَّه الوجوه قبل إرسال أي شيء."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les visages sont floutés avant tout envoi."
+          }
+        }
+      }
+    },
     "Faces blurred (last second)": {
       "localizations": {
         "ar": {
@@ -541,6 +557,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Je n'ai pas entendu de question. Veuillez réessayer."
+          }
+        }
+      }
+    },
+    "LIVE": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مباشر"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EN DIRECT"
           }
         }
       }

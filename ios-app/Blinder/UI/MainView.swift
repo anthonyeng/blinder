@@ -1,9 +1,11 @@
 import SwiftUI
 
-/// The main screen: one huge Ask button, what was heard, what Blinder answered, and a small
-/// status line. Designed for VoiceOver first: the whole screen is three or four elements.
+/// The main screen: a small status line, what the camera sees, one huge Ask button, what was
+/// heard and what Blinder answered. Designed for VoiceOver first: the camera picture is hidden
+/// from it, so the whole screen is still a handful of elements.
 struct MainView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var showSettings = false
 
     var body: some View {
@@ -22,8 +24,15 @@ struct MainView: View {
                 .accessibilityIdentifier("main.settings")
             }
 
+            // About 40% of the screen; less with the largest text sizes, so the Ask button and
+            // the answer keep their room.
+            CameraCard()
+                .containerRelativeFrame(.vertical) { height, _ in
+                    height * (typeSize.isAccessibilitySize ? 0.28 : 0.42)
+                }
+
             AskButton()
-                .frame(maxHeight: .infinity)
+                .frame(minHeight: 140, maxHeight: .infinity)
 
             ConversationCard()
         }
@@ -35,6 +44,94 @@ struct MainView: View {
                 .environment(model)
                 .environment(\.locale, Locale(identifier: model.settings.language.rawValue))
                 .environment(\.layoutDirection, model.settings.language.layoutDirection)
+        }
+    }
+}
+
+/// Which badge the camera card shows for a stream state.
+enum CameraBadge: Equatable {
+    /// Streaming (LiveKit, or HTTP uploads in lite mode).
+    case live
+    case connecting
+    /// Stopped or failed: a dark "Camera off" placeholder instead of the picture.
+    case off
+
+    init(_ state: StreamController.State) {
+        switch state {
+        case .running: self = .live
+        case .starting: self = .connecting
+        case .stopped, .failed: self = .off
+        }
+    }
+}
+
+/// The camera card on the main screen: the live picture with a LIVE / Connecting… badge, or
+/// "Camera off", and a line saying faces are blurred before anything is sent.
+///
+/// For VoiceOver the picture and its badge are hidden: they say nothing a blind user needs,
+/// and the status line above already reads "Live", "Connecting…" or "Camera off".
+struct CameraCard: View {
+    @Environment(AppModel.self) private var model
+
+    private var badge: CameraBadge { CameraBadge(model.stream.state) }
+
+    var body: some View {
+        VStack(spacing: 6) {
+            ZStack(alignment: .topLeading) {
+                CameraPreview(session: model.stream.previewSession, isRunning: model.stream.isRunning)
+                if badge == .off {
+                    placeholder
+                } else {
+                    badgeView
+                        .padding(12)
+                }
+            }
+            .clipShape(.rect(cornerRadius: 24))
+            .accessibilityHidden(true)
+
+            Text("Faces are blurred before anything is sent.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+                .accessibilityIdentifier("main.privacy")
+        }
+    }
+
+    private var badgeView: some View {
+        HStack(spacing: 6) {
+            if badge == .live {
+                Circle()
+                    .fill(.red)
+                    .frame(width: 10, height: 10)
+                Text("LIVE")
+                    .font(.caption.bold())
+            } else {
+                ProgressView()
+                    .controlSize(.small)
+                    .tint(.white)
+                Text("Connecting…")
+                    .font(.caption.bold())
+            }
+        }
+        .foregroundStyle(.white)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .background(.black.opacity(0.65), in: .capsule)
+    }
+
+    private var placeholder: some View {
+        ZStack {
+            Color(white: 0.12)
+            VStack(spacing: 8) {
+                Image(systemName: "video.slash.fill")
+                    .font(.largeTitle)
+                    .accessibilityHidden(true)
+                Text("Camera off")
+                    .font(.title3.bold())
+            }
+            .foregroundStyle(.white.opacity(0.85))
+            .padding()
         }
     }
 }
