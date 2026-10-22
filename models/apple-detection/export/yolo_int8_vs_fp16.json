@@ -1,0 +1,9 @@
+{
+  "photos": 120,
+  "int8": 161,
+  "fp16": 162,
+  "int8_found_by_fp16": 160,
+  "fp16_found_by_int8": 160,
+  "fp16_detections_kept_by_int8": 0.988,
+  "int8_detections_confirmed_by_fp16": 0.994
+}

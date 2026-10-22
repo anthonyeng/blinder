@@ -74,6 +74,12 @@ final class LiveKitPublisher {
         try? await room.localParticipant.publish(data: data, options: DataPublishOptions(topic: "stats", reliable: false))
     }
 
+    /// Sends one item-detection packet on topic "detections" (lossy, at most 5 per second).
+    func send(_ detections: DetectionPacket) async {
+        guard let room, case .connected = state, let data = try? detections.json() else { return }
+        try? await room.localParticipant.publish(data: data, options: DataPublishOptions(topic: "detections", reliable: false))
+    }
+
     func disconnect() async {
         await disconnectRoom()
         track = nil

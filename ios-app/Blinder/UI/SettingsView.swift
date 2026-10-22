@@ -21,6 +21,7 @@ struct SettingsView: View {
                     }
                     .pickerStyle(.inline)
                     .labelsHidden()
+                    .onChange(of: settings.language) { model.languageChanged() }
                 }
 
                 Section {
@@ -75,6 +76,11 @@ struct SettingsView: View {
                         Text(verbatim: model.ask.speechEngine.isEmpty ? "—" : model.ask.speechEngine)
                     } label: {
                         Text("Speech recognition")
+                    }
+                    LabeledContent {
+                        Text(verbatim: model.stream.itemDetectionStatus.isEmpty ? "—" : model.stream.itemDetectionStatus)
+                    } label: {
+                        Text("Item detection")
                     }
                     if let stats = model.stream.lastStats {
                         LabeledContent {

@@ -48,7 +48,25 @@ camera 30 fps (AVFoundation, 720x1280 portrait, BGRA)
     or POST /api/frames once a second in lite mode
   → walk recorder (VideoToolbox HEVC .mov, test mode)             Recording/WalkRecorder.swift
   → door detector (Core ML on the Neural Engine, 5 checks/s)       Warnings/
+  → item detector, on its own queue (skips frames while busy)      Detection/
+      YOLOv3 (Apple, 8-bit) ~5/s → COCO items with boxes
+      MobileCLIP-S0 image encoder ~2/s, whole frame + 3x3 grid → the focus items
+      → LiveKit data packet "detections" + boxes on the camera card
 ```
+
+## Item detection (Detection/)
+
+Apple's own models from models/apple-detection (README there: licences, sizes, calibration):
+**YOLOv3** names the vocabulary's COCO items (darknet names like `motorbike`, `sofa` are mapped
+first); **MobileCLIP-S0** compares the whole frame and 9 grid cells with the precomputed text
+embeddings of the current **focus** items (`VocabularyEmbeddings.bin` — the phone never tokenizes)
+and names a region when the softmax probability is ≥ 0.4 (calibrated on real photos). The focus
+list comes from `GET /api/vocabulary` every 10 s while streaming, or `default_focus` of the bundled
+`shared/vocabulary.json`. Each result goes out as a LiveKit data packet on topic `detections`
+(≤ 5/s, the contract's exact JSON) and is drawn on the phone's camera card. A hot phone (thermal
+state serious or worse) keeps only the door warnings; Low Power Mode keeps YOLO at 2/s without
+MobileCLIP. Settings → Status shows the measured rates. MobileCLIP's licence is research-only:
+replace it before any commercial use.
 
 ## Asking (Ask/, Speech/)
 
@@ -81,6 +99,7 @@ camera 30 fps (AVFoundation, 720x1280 portrait, BGRA)
 | `Ask/` | API client and contract types, NDJSON parsing, `AskCoordinator`, `AnswerPlayback` |
 | `Safety/` | `SafetyFilter` — same word lists and test cases as the server (`shared/`) |
 | `Warnings/` | `DoorDetector` (Core ML), `DoorAlertPolicy` (4 frames in a row, centred, close, 10 s cooldown), haptics |
+| `Detection/` | Item detection: `ItemDetector` (YOLOv3 + MobileCLIP via Vision), vocabulary, text embeddings, `ClipMatcher`, the `detections` packet |
 | `Intents/` | Siri: "Open Blinder", "Ask Blinder" (Siri then asks "What's your question?" — D6) |
 | `Account/` | Sign in with Apple (nonce + SHA-256), the email form's checks and messages, the phone's model name |
 | `UI/` | SwiftUI screens: disclaimer, sign in / create account, main (Ask button), settings |
@@ -122,6 +141,10 @@ copied into the app: `project.yml` bundles `../shared/phrases.json` and
   on sign-in, 401/403/409; a wrong password never signs anyone out).
 - `AccountFlowTests`: signed out → signed in → signed out, sign-out without a server, deletion
   (and a failed deletion staying signed in), a refused or disabled token, the server address setting.
+- `ItemDetectionTests`: vocabulary + embeddings agree, YOLO label mapping, focus fallback, the
+  packet's exact JSON (`box: null` kept), grid and Vision-region math, the aspect-fill overlay,
+  MobileCLIP matching and selection, and the real models on a real room photo (chairs + a door).
+- `CameraCardTests`: the camera card's badge and its translations.
 - UI tests: the notice is the first screen, mentions the white cane, has a ≥ 60 pt button, and
   follows the language setting; then a signed-out phone gets Sign in with Apple and the email
   form, and a bad email is caught on the phone.

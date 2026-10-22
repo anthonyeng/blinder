@@ -99,6 +99,11 @@ nonisolated struct APIClient: Sendable {
         try await send(request("GET", "/api/config"))
     }
 
+    /// The items the phone's MobileCLIP should look for now (asked every 10 s while streaming).
+    func vocabulary() async throws -> VocabularyFocus {
+        try await send(request("GET", "/api/vocabulary"))
+    }
+
     func liveKitToken() async throws -> LiveKitTokenResponse {
         try await send(request("POST", "/api/livekit/token"))
     }

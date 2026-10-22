@@ -24,6 +24,10 @@ final class StreamController {
     private(set) var gpuAPI = ""
     private(set) var doorDetectionActive = false
     private(set) var lastRecording: URL?
+    /// The latest item detection (drawn on the camera card); nil when not streaming.
+    private(set) var detections: DetectionResult?
+    /// "YOLO 4.9/s · MobileCLIP 2.1/s · 31 ms", for Settings → Status.
+    private(set) var itemDetectionStatus = ""
 
     @ObservationIgnored let pipeline = FramePipeline()
     @ObservationIgnored private let camera = CameraController()
@@ -31,6 +35,11 @@ final class StreamController {
     /// Receives camera frames for the pipeline. Owned here so it lives as long as the stream.
     @ObservationIgnored private lazy var frameReceiver = FrameDelegate(pipeline: pipeline)
     @ObservationIgnored private var uploadInFlight = false
+    /// YOLO + MobileCLIP (Detection/); its focus list comes from GET /api/vocabulary.
+    @ObservationIgnored private let itemDetector = ItemDetector()
+    @ObservationIgnored private var focusTask: Task<Void, Never>?
+    @ObservationIgnored private var detectionLog: [DetectionTiming] = []
+    @ObservationIgnored private var lastStatusUpdate = ContinuousClock.now
     @ObservationIgnored private var api: APIClient?
 
     /// One id per app launch, sent with frames and questions.
@@ -48,7 +57,7 @@ final class StreamController {
     /// this phone; what leaves it is the pipeline's output, with faces already blurred.
     var previewSession: AVCaptureSession { camera.previewSession }
 
-    func start(api: APIClient, config: ServerConfig?, doorWarnings: Bool, recordWalks: Bool) async {
+    func start(api: APIClient, config: ServerConfig?, doorWarnings: Bool, recordWalks: Bool, language: AppLanguage) async {
         guard state != .starting, !isRunning else { return }
         self.api = api
         state = .starting
@@ -66,6 +75,7 @@ final class StreamController {
             doorWarnings: doorAlerts,
             callbacks: callbacks
         )
+        await pipeline.setItemDetection(itemDetector, language: language)
         _ = await pipeline.setRecording(recordWalks)
         gpuAPI = await pipeline.gpuAPIName
         doorDetectionActive = await pipeline.doorDetectionAvailable
@@ -96,15 +106,41 @@ final class StreamController {
             }
         }
         state = .running(transport)
+        startFocusUpdates(api: api)
     }
 
     func stop() async {
+        focusTask?.cancel()
+        focusTask = nil
         await camera.stop()
+        detections = nil
+        detectionLog.removeAll()
+        itemDetectionStatus = ""
         if let url = await pipeline.setRecording(false) {
             lastRecording = url
         }
         await publisher.disconnect()
         state = .stopped
+    }
+
+    /// The language of the item names in the detection packets.
+    func setLanguage(_ language: AppLanguage) async {
+        await pipeline.setItemLanguage(language)
+    }
+
+    /// Every 10 s while streaming: the items MobileCLIP should look for (Claude's focus for this
+    /// account, else the server's default), or the bundled default focus when the server
+    /// cannot be reached.
+    private func startFocusUpdates(api: APIClient) {
+        focusTask?.cancel()
+        let detector = itemDetector
+        focusTask = Task {
+            while !Task.isCancelled {
+                let server = try? await api.vocabulary()
+                await detector.setFocus(Vocabulary.bundled.focus(fromServer: server?.focus))
+                try? await Task.sleep(for: .seconds(10))
+            }
+        }
     }
 
     /// Test mode switched on or off while streaming.
@@ -126,8 +162,30 @@ final class StreamController {
             },
             onDoorAlert: { [weak self] alert in
                 Task { @MainActor in self?.onDoorAlert?(alert) }
+            },
+            onDetections: { [weak self] result in
+                Task { @MainActor in self?.handleDetections(result) }
             }
         )
+    }
+
+    /// A detection result: draw it on the camera card and send it to the dashboard (LiveKit
+    /// data, topic "detections"; nothing is sent in lite mode, which has no LiveKit).
+    private func handleDetections(_ result: DetectionResult) {
+        guard isRunning else { return }
+        detections = result
+        Task { await publisher.send(result.packet) }
+
+        let now = ContinuousClock.now
+        detectionLog.append(DetectionTiming(at: now, clip: result.ranClip, ms: result.milliseconds))
+        detectionLog.removeAll { now - $0.at > .seconds(5) }
+        guard now - lastStatusUpdate >= .seconds(1), let first = detectionLog.first else { return }
+        lastStatusUpdate = now
+        let span = max(1, (now - first.at) / .seconds(1))
+        let yolo = Double(detectionLog.count) / span
+        let clip = Double(detectionLog.filter(\.clip).count) / span
+        let ms = detectionLog.map(\.ms).reduce(0, +) / Double(detectionLog.count)
+        itemDetectionStatus = String(format: "YOLO %.1f/s · MobileCLIP %.1f/s · %.0f ms", yolo, clip, ms)
     }
 
     private func handleStats(_ packet: StreamStatsPacket) {
@@ -151,4 +209,11 @@ final class StreamController {
             }
         }
     }
+}
+
+/// When an item detection finished, whether MobileCLIP ran, and how long it took.
+private struct DetectionTiming {
+    let at: ContinuousClock.Instant
+    let clip: Bool
+    let ms: Double
 }

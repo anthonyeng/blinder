@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+# downloads (fetch_models.py); the two models the app ships are copied to export/
+/weights/
+# ...but the shipped MobileCLIP package keeps its own weights in a "weights" folder, which the
+# repository's root rule would drop
+!export/MobileCLIPImage.mlpackage/Data/com.apple.CoreML/weights/

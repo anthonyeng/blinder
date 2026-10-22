@@ -79,6 +79,9 @@ struct CameraCard: View {
         VStack(spacing: 6) {
             ZStack(alignment: .topLeading) {
                 CameraPreview(session: model.stream.previewSession, isRunning: model.stream.isRunning)
+                if badge == .live, let detections = model.stream.detections {
+                    DetectionOverlay(result: detections, language: model.settings.language)
+                }
                 if badge == .off {
                     placeholder
                 } else {

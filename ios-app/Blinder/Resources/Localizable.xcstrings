@@ -561,6 +561,22 @@
         }
       }
     },
+    "Item detection": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اكتشاف الأشياء"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Détection d'objets"
+          }
+        }
+      }
+    },
     "LIVE": {
       "localizations": {
         "ar": {

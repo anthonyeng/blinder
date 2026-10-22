@@ -1,0 +1,23 @@
+{
+  "model": "apple/coreml-mobileclip mobileclip_s0_text",
+  "templates": [
+    "a photo of a {}.",
+    "a photo of the {}.",
+    "a close-up photo of a {}."
+  ],
+  "background": {
+    "_bg:wall": "a photo of a plain wall.",
+    "_bg:floor": "a photo of the floor.",
+    "_bg:ceiling": "a photo of a ceiling.",
+    "_bg:room": "a photo of a room.",
+    "_bg:hallway": "a photo of a hallway.",
+    "_bg:street": "a photo of a street.",
+    "_bg:sky": "a photo of the sky.",
+    "_bg:blurry": "a blurry photo.",
+    "_bg:dark": "a dark photo."
+  },
+  "dim": 512,
+  "count": 148,
+  "vocabulary_sha256": "f09c7dfcb472580557e2171f62a3662e4c51f416402b7d9b9fafa36aa68919eb",
+  "bytes": 152734
+}

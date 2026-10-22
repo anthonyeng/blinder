@@ -47,9 +47,22 @@ targets:
       - path: ../shared/safety_terms.json
         buildPhase: resources
         group: Shared
+      - path: ../shared/vocabulary.json
+        buildPhase: resources
+        group: Shared
       # The door detector straight from models/ (trained and exported there; Xcode compiles
       # the .mlpackage into DoorYOLO.mlmodelc, loaded by name in Warnings/DoorDetector.swift).
       - path: ../models/door-yolo/export/DoorYOLO.mlpackage
+        group: Models
+      # Item detection (models/apple-detection): Apple's YOLOv3 (8-bit) and MobileCLIP-S0 image
+      # encoder, compiled by Xcode to YOLOv3.mlmodelc / MobileCLIPImage.mlmodelc and loaded by
+      # name in Detection/ItemDetector.swift, plus the precomputed vocabulary text embeddings.
+      - path: ../models/apple-detection/export/YOLOv3.mlmodel
+        group: Models
+      - path: ../models/apple-detection/export/MobileCLIPImage.mlpackage
+        group: Models
+      - path: ../models/apple-detection/export/VocabularyEmbeddings.bin
+        buildPhase: resources
         group: Models
     dependencies:
       - package: LiveKit

@@ -1,0 +1,144 @@
+{
+  "scale": 100.0,
+  "threshold": 0.4,
+  "photos": 244,
+  "focus": [
+    "door",
+    "stairs",
+    "step",
+    "curb",
+    "crosswalk",
+    "pole",
+    "bench",
+    "trash_can",
+    "exit_sign",
+    "pharmacy",
+    "bus_stop",
+    "elevator",
+    "keys",
+    "wallet",
+    "cone",
+    "barrier",
+    "hole",
+    "cable"
+  ],
+  "background": [
+    "_bg:wall",
+    "_bg:floor",
+    "_bg:ceiling",
+    "_bg:room",
+    "_bg:hallway",
+    "_bg:street",
+    "_bg:sky",
+    "_bg:blurry",
+    "_bg:dark"
+  ],
+  "rows": {
+    "whole": [
+      {
+        "threshold": 0.2,
+        "recall": 0.364,
+        "false_alarm_rate": 0.02,
+        "precision": 0.986,
+        "n_pos": 195,
+        "n_neg": 49
+      },
+      {
+        "threshold": 0.3,
+        "recall": 0.308,
+        "false_alarm_rate": 0.0,
+        "precision": 1.0,
+        "n_pos": 195,
+        "n_neg": 49
+      },
+      {
+        "threshold": 0.4,
+        "recall": 0.282,
+        "false_alarm_rate": 0.0,
+        "precision": 1.0,
+        "n_pos": 195,
+        "n_neg": 49
+      },
+      {
+        "threshold": 0.5,
+        "recall": 0.272,
+        "false_alarm_rate": 0.0,
+        "precision": 1.0,
+        "n_pos": 195,
+        "n_neg": 49
+      },
+      {
+        "threshold": 0.6,
+        "recall": 0.241,
+        "false_alarm_rate": 0.0,
+        "precision": 1.0,
+        "n_pos": 195,
+        "n_neg": 49
+      },
+      {
+        "threshold": 0.7,
+        "recall": 0.221,
+        "false_alarm_rate": 0.0,
+        "precision": 1.0,
+        "n_pos": 195,
+        "n_neg": 49
+      }
+    ],
+    "grid": [
+      {
+        "threshold": 0.2,
+        "recall": 0.744,
+        "false_alarm_rate": 0.146,
+        "precision": 0.594,
+        "n_pos": 489,
+        "n_neg": 1707,
+        "false_alarm_rate_door_free_photos": 0.023
+      },
+      {
+        "threshold": 0.3,
+        "recall": 0.699,
+        "false_alarm_rate": 0.118,
+        "precision": 0.629,
+        "n_pos": 489,
+        "n_neg": 1707,
+        "false_alarm_rate_door_free_photos": 0.014
+      },
+      {
+        "threshold": 0.4,
+        "recall": 0.654,
+        "false_alarm_rate": 0.098,
+        "precision": 0.656,
+        "n_pos": 489,
+        "n_neg": 1707,
+        "false_alarm_rate_door_free_photos": 0.011
+      },
+      {
+        "threshold": 0.5,
+        "recall": 0.616,
+        "false_alarm_rate": 0.085,
+        "precision": 0.675,
+        "n_pos": 489,
+        "n_neg": 1707,
+        "false_alarm_rate_door_free_photos": 0.005
+      },
+      {
+        "threshold": 0.6,
+        "recall": 0.577,
+        "false_alarm_rate": 0.071,
+        "precision": 0.698,
+        "n_pos": 489,
+        "n_neg": 1707,
+        "false_alarm_rate_door_free_photos": 0.005
+      },
+      {
+        "threshold": 0.7,
+        "recall": 0.544,
+        "false_alarm_rate": 0.057,
+        "precision": 0.731,
+        "n_pos": 489,
+        "n_neg": 1707,
+        "false_alarm_rate_door_free_photos": 0.002
+      }
+    ]
+  }
+}

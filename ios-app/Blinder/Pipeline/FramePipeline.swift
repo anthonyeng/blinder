@@ -21,6 +21,8 @@ nonisolated struct PipelineCallbacks: Sendable {
     var onStats: @Sendable (StreamStatsPacket) -> Void = { _ in }
     var onUpload: (@Sendable (FrameUpload) -> Void)?
     var onDoorAlert: (@Sendable (DoorAlert) -> Void)?
+    /// Item detection results (YOLO + MobileCLIP), about 5 per second while streaming.
+    var onDetections: (@Sendable (DetectionResult) -> Void)?
 }
 
 /// Everything that happens to a camera frame on the phone, in order:
@@ -30,8 +32,8 @@ nonisolated struct PipelineCallbacks: Sendable {
 ///  3. Vision face detection → drop the frame if it fails             (Privacy/, fail closed)
 ///  4. Core Image: brighten / sharpen, then blur every face           (rule 4)
 ///  5. Render into a fresh buffer — the raw camera buffer never leaves this function
-///  6. Hand the processed frame to LiveKit, the HTTP uploader, the walk recorder and the
-///     door detector.
+///  6. Hand the processed frame to LiveKit, the HTTP uploader, the walk recorder, the
+///     door detector and the item detector (YOLO + MobileCLIP, on its own queue).
 ///
 /// The actor runs on its own serial dispatch queue, which is also the queue the camera
 /// delivers frames on — so the capture callback can enter the actor synchronously with
@@ -61,6 +63,16 @@ actor FramePipeline {
     private var lastDoorCheckAt = -Double.infinity
     /// Door detection rate: about 5 times per second is plenty at walking speed.
     private let doorCheckInterval = 0.2
+
+    private var itemDetector: ItemDetector?
+    private var itemLanguage = AppLanguage.english
+    private var itemsInFlight = false
+    private var lastItemsAt = -Double.infinity
+    private var lastClipAt = -Double.infinity
+    /// YOLO about 5 times a second (the contract allows at most 5 packets per second),
+    /// MobileCLIP about twice.
+    private let itemsInterval = 0.2
+    private let clipInterval = 0.45
 
     private var wantsRecording = false
     private var recorder: WalkRecorder?
@@ -93,6 +105,18 @@ actor FramePipeline {
         doorPolicy = DoorAlertPolicy()
         policy = KeepPolicy()
         filter?.reset()
+    }
+
+    /// Item detection on (with the language its packets say) or off.
+    func setItemDetection(_ detector: ItemDetector?, language: AppLanguage) {
+        itemDetector = detector
+        itemLanguage = language
+        lastItemsAt = -.infinity
+        lastClipAt = -.infinity
+    }
+
+    func setItemLanguage(_ language: AppLanguage) {
+        itemLanguage = language
     }
 
     /// Test mode: start or stop recording processed frames. Returns the finished file.
@@ -146,6 +170,7 @@ actor FramePipeline {
         uploadIfDue(output, scores: scores, at: time)
         record(output, pts: pts, scores: scores, faces: faces.count)
         checkForDoors(in: output, sharpness: scores.sharpness, at: time)
+        detectItems(in: output, at: time)
     }
 
     // MARK: - Steps
@@ -193,6 +218,38 @@ actor FramePipeline {
         if let door = doorPolicy.update(detections: detections, sharpness: sharpness, at: time) {
             onDoorAlert(DoorAlert(detection: door, at: Date()))
         }
+    }
+
+    /// Hands a frame to the item detector when it is free and one is due. It runs on its own
+    /// queue, so the camera never waits for it; a busy detector just skips frames.
+    private func detectItems(in output: CVPixelBuffer, at time: Double) {
+        guard let itemDetector, let onDetections = callbacks.onDetections, !itemsInFlight else { return }
+        let info = ProcessInfo.processInfo
+        // Heat and battery: a hot phone keeps only the door warnings; Low Power Mode keeps YOLO
+        // at 2 frames per second and skips MobileCLIP.
+        guard info.thermalState.rawValue < ProcessInfo.ThermalState.serious.rawValue else { return }
+        let lowPower = info.isLowPowerModeEnabled
+        guard time - lastItemsAt >= (lowPower ? 0.5 : itemsInterval) else { return }
+        let runClip = !lowPower && time - lastClipAt >= clipInterval
+        lastItemsAt = time
+        if runClip {
+            lastClipAt = time
+        }
+        itemsInFlight = true
+        let frame = DetectionFrame(buffer: output, capturedAt: Self.captureDate(hostTime: time), runClip: runClip)
+        let language = itemLanguage
+        Task {
+            let result = await itemDetector.detect(frame, language: language)
+            itemsInFlight = false
+            onDetections(result)
+        }
+    }
+
+    /// A frame's presentation time (host clock, seconds) as a wall-clock date: the packet's `t`
+    /// is the capture time, so the dashboard can line the boxes up with the video.
+    static func captureDate(hostTime: Double) -> Date {
+        let now = CMClockGetTime(CMClockGetHostTimeClock()).seconds
+        return Date().addingTimeInterval(-max(0, now - hostTime))
     }
 
     private func reportStatsIfDue(at time: Double) {

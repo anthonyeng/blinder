@@ -94,7 +94,7 @@ final class AppModel {
         }
         guard isSignedIn else { return }
         await stream.start(api: api, config: serverConfig, doorWarnings: settings.doorWarnings,
-                           recordWalks: settings.recordWalks)
+                           recordWalks: settings.recordWalks, language: settings.language)
     }
 
     func stopSession() async {
@@ -195,6 +195,11 @@ final class AppModel {
 
     func speechRateChanged() {
         voice.rateMultiplier = settings.speechRate
+    }
+
+    /// Item names in the detection packets follow the app's language.
+    func languageChanged() {
+        Task { await stream.setLanguage(settings.language) }
     }
 
     func recordingChanged() {

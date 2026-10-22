@@ -70,6 +70,12 @@ nonisolated struct SignInResponse: Codable, Sendable, Equatable {
     var created: Bool?
 }
 
+/// GET /api/vocabulary
+nonisolated struct VocabularyFocus: Codable, Sendable, Equatable {
+    var focus: [String]
+    var updatedAt: String?
+}
+
 /// POST /api/livekit/token
 nonisolated struct LiveKitTokenResponse: Codable, Sendable {
     var url: String

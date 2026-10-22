@@ -1,0 +1,196 @@
+import CoreImage
+import XCTest
+@testable import Blinder
+
+/// Item detection on the phone (docs/API.md → Item detection): the vocabulary and its
+/// embeddings, YOLO label mapping, the focus fallback, the packet's exact JSON, the grid and
+/// overlay box math, MobileCLIP matching, and the real models on a real photo.
+final class ItemDetectionTests: XCTestCase {
+    // MARK: Vocabulary
+
+    func testTheBundledVocabularyAndItsEmbeddingsAgree() throws {
+        let vocabulary = Vocabulary.bundled
+        XCTAssertEqual(vocabulary.items.count, 139)
+        XCTAssertFalse(vocabulary.defaultFocus.isEmpty)
+        let embeddings = try XCTUnwrap(TextEmbeddings.bundled, "VocabularyEmbeddings.bin must be bundled")
+        XCTAssertEqual(embeddings.dimension, 512)
+        for item in vocabulary.items {
+            XCTAssertNotNil(embeddings.row(of: item.id), "\(item.id) has no text embedding: run embed_vocabulary.py")
+        }
+        XCTAssertEqual(embeddings.backgroundIDs.count, 9)
+        for row in [0, embeddings.ids.count - 1] {
+            let start = row * embeddings.dimension
+            let norm = embeddings.vectors[start..<start + embeddings.dimension].reduce(0) { $0 + $1 * $1 }.squareRoot()
+            XCTAssertEqual(norm, 1, accuracy: 0.01, "vectors are normalized")
+        }
+    }
+
+    func testNamesComeInTheAppLanguage() {
+        let vocabulary = Vocabulary.bundled
+        XCTAssertEqual(vocabulary.name("chair", .english), "chair")
+        XCTAssertEqual(vocabulary.name("chair", .french), "chaise")
+        XCTAssertEqual(vocabulary.name("chair", .arabic), "كرسي")
+        XCTAssertEqual(vocabulary.name("not-an-item", .french), "not-an-item")
+    }
+
+    func testYOLOLabelsMapToVocabularyIDs() {
+        let vocabulary = Vocabulary.bundled
+        XCTAssertEqual(vocabulary.id(forYOLOLabel: "person"), "person")
+        XCTAssertEqual(vocabulary.id(forYOLOLabel: "chair"), "chair")
+        // Apple's YOLOv3 keeps darknet's names for these
+        XCTAssertEqual(vocabulary.id(forYOLOLabel: "motorbike"), "motorcycle")
+        XCTAssertEqual(vocabulary.id(forYOLOLabel: "sofa"), "couch")
+        XCTAssertEqual(vocabulary.id(forYOLOLabel: "tvmonitor"), "tv")
+        XCTAssertEqual(vocabulary.id(forYOLOLabel: "diningtable"), "dining_table")
+        XCTAssertEqual(vocabulary.id(forYOLOLabel: "pottedplant"), "potted_plant")
+        // Not in Blinder's vocabulary: dropped
+        XCTAssertNil(vocabulary.id(forYOLOLabel: "elephant"))
+        XCTAssertNil(vocabulary.id(forYOLOLabel: "kite"))
+    }
+
+    func testFocusFallsBackToTheDefaults() {
+        let vocabulary = Vocabulary.bundled
+        XCTAssertEqual(vocabulary.focus(fromServer: nil), vocabulary.defaultFocus, "server unreachable")
+        XCTAssertEqual(vocabulary.focus(fromServer: []), vocabulary.defaultFocus, "nothing usable")
+        XCTAssertEqual(vocabulary.focus(fromServer: ["made-up"]), vocabulary.defaultFocus)
+        XCTAssertEqual(vocabulary.focus(fromServer: ["stairs", "made-up", "pharmacy"]), ["stairs", "pharmacy"])
+    }
+
+    // MARK: The packet
+
+    func testThePacketIsExactlyTheContractsJSON() throws {
+        let packet = DetectionPacket(
+            capturedAt: Date(timeIntervalSince1970: 1_761_055_387.123),
+            language: .french,
+            items: [
+                .init(id: "chair", conf: 0.823_456, box: CGRect(x: 0.1, y: 0.5, width: 0.3, height: 0.4), src: .yolo),
+                .init(id: "stairs", conf: 0.31, box: nil, src: .clip),
+            ]
+        )
+        let object = try XCTUnwrap(JSONSerialization.jsonObject(with: packet.json()) as? [String: Any])
+        XCTAssertEqual(Set(object.keys), ["t", "lang", "items"])
+        XCTAssertEqual(object["t"] as? Int64, 1_761_055_387_123)
+        XCTAssertEqual(object["lang"] as? String, "fr")
+        let items = try XCTUnwrap(object["items"] as? [[String: Any]])
+        XCTAssertEqual(items.count, 2)
+        XCTAssertEqual(Set(items[0].keys), ["id", "conf", "box", "src"])
+        XCTAssertEqual(items[0]["id"] as? String, "chair")
+        XCTAssertEqual(items[0]["conf"] as? Double, 0.823)
+        XCTAssertEqual(items[0]["box"] as? [Double], [0.1, 0.5, 0.4, 0.9])
+        XCTAssertEqual(items[0]["src"] as? String, "yolo")
+        XCTAssertEqual(Set(items[1].keys), ["id", "conf", "box", "src"], "a whole-frame match keeps its box key")
+        XCTAssertTrue(items[1]["box"] is NSNull, "box is null, not missing")
+        XCTAssertEqual(items[1]["src"] as? String, "clip")
+    }
+
+    // MARK: Boxes
+
+    func testGridRegionsCoverTheFrame() {
+        let regions = ClipRegions.all
+        XCTAssertEqual(regions.count, 10)
+        XCTAssertNil(regions[0], "the whole frame first")
+        let third = 1.0 / 3.0
+        let middle = regions[5]
+        XCTAssertEqual(middle?.minX ?? -1, third, accuracy: 1e-9)
+        XCTAssertEqual(middle?.minY ?? -1, third, accuracy: 1e-9)
+        let last = regions[9]
+        XCTAssertEqual(last?.maxX ?? -1, 1, accuracy: 1e-9)
+        XCTAssertEqual(last?.maxY ?? -1, 1, accuracy: 1e-9)
+        let area = regions.compactMap { $0 }.reduce(0) { $0 + $1.width * $1.height }
+        XCTAssertEqual(area, 1, accuracy: 1e-9)
+    }
+
+    func testVisionRegionsAreFlippedToABottomLeftOrigin() {
+        let topRow = CGRect(x: 0, y: 0, width: 1.0 / 3, height: 1.0 / 3)
+        let vision = ClipRegions.visionRegion(for: topRow)
+        XCTAssertEqual(vision.minY, 2.0 / 3, accuracy: 1e-9)
+        XCTAssertEqual(vision.height, 1.0 / 3, accuracy: 1e-9)
+        XCTAssertEqual(ClipRegions.visionRegion(for: nil), CGRect(x: 0, y: 0, width: 1, height: 1))
+    }
+
+    func testBoxesLandWhereTheAspectFillPictureShowsThem() {
+        // A 720 x 1280 portrait frame in a 360 x 360 card: scaled to 360 x 640, 140 pt cut top and bottom.
+        let frame = CGSize(width: 720, height: 1280)
+        let card = CGSize(width: 360, height: 360)
+        let centre = OverlayGeometry.viewRect(for: CGRect(x: 0.25, y: 0.25, width: 0.5, height: 0.5), imageSize: frame, in: card)
+        XCTAssertEqual(centre.minX, 90, accuracy: 0.01)
+        XCTAssertEqual(centre.minY, 20, accuracy: 0.01)
+        XCTAssertEqual(centre.width, 180, accuracy: 0.01)
+        XCTAssertEqual(centre.height, 320, accuracy: 0.01)
+        let top = OverlayGeometry.viewRect(for: CGRect(x: 0, y: 0, width: 1, height: 0.1), imageSize: frame, in: card)
+        XCTAssertEqual(top.minY, -140, accuracy: 0.01, "the top of the frame is cut off by aspect fill")
+    }
+
+    // MARK: MobileCLIP matching
+
+    func testMatcherNamesFocusItemsAndKeepsTheWallQuiet() {
+        // Three orthogonal "text" directions: door, stairs, and a background wall.
+        let embeddings = TextEmbeddings(ids: ["door", "stairs", "_bg:wall"], dimension: 3,
+                                        vectors: [1, 0, 0, 0, 1, 0, 0, 0, 1])
+        let matcher = ClipMatcher()
+        let cell = CGRect(x: 0, y: 0, width: 1.0 / 3, height: 1.0 / 3)
+        let found = matcher.matches(
+            regions: [(nil, [0, 0, 1]), (cell, Self.normalized([0.3, 0.05, 0.2]))],
+            focus: ["door", "stairs"], embeddings: embeddings
+        )
+        XCTAssertEqual(found.map(\.id), ["door"], "the wall region names nothing; the cell is a door")
+        XCTAssertEqual(found.first?.box, cell)
+        XCTAssertTrue(matcher.matches(regions: [(cell, [0.8, 0, 0.6])], focus: ["stairs"], embeddings: embeddings).isEmpty,
+                      "a door-and-wall region does not become stairs, and door is not in focus")
+    }
+
+    func testSelectionKeepsAtMostFiveAndPrefersRegions() {
+        let cell = CGRect(x: 0, y: 0, width: 0.3, height: 0.3)
+        let found: [ClipMatcher.Match] = [
+            .init(id: "door", probability: 0.9, box: nil),
+            .init(id: "door", probability: 0.8, box: cell),
+            .init(id: "door", probability: 0.7, box: cell),
+            .init(id: "door", probability: 0.6, box: cell),
+            .init(id: "a", probability: 0.5, box: cell), .init(id: "b", probability: 0.5, box: cell),
+            .init(id: "c", probability: 0.5, box: cell), .init(id: "d", probability: 0.5, box: cell),
+        ]
+        let chosen = ClipMatcher.select(found, maxItems: 5, perItem: 2)
+        XCTAssertEqual(chosen.count, 5)
+        XCTAssertEqual(chosen.filter { $0.id == "door" }.count, 2, "two regions per item at most")
+        XCTAssertFalse(chosen.contains { $0.box == nil }, "a whole-frame match is dropped when a region named it")
+    }
+
+    // MARK: The real models
+
+    func testTheModelsFindChairsAndADoorInARealRoom() async throws {
+        let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "room-sample", withExtension: "jpg"))
+        let buffer = try XCTUnwrap(Self.pixelBuffer(from: XCTUnwrap(CIImage(contentsOf: url))))
+        let detector = ItemDetector()
+        let available = await detector.modelsAvailable
+        XCTAssertTrue(available, "YOLOv3 / MobileCLIP missing from the app bundle")
+        await detector.setFocus(Vocabulary.bundled.defaultFocus)
+
+        let result = await detector.detect(DetectionFrame(buffer: buffer, capturedAt: Date(), runClip: true), language: .english)
+        let items = result.packet.items
+        XCTAssertTrue(items.contains { $0.id == "chair" && $0.src == .yolo }, "YOLO should see the chairs: \(items)")
+        XCTAssertTrue(items.contains { $0.id == "door" && $0.src == .clip }, "MobileCLIP should name a door: \(items)")
+        XCTAssertLessThanOrEqual(items.filter { $0.src == .clip }.count, 5)
+        XCTAssertTrue(result.ranClip)
+        XCTAssertEqual(result.frameSize, CGSize(width: 640, height: 480))
+        for item in items {
+            if let box = item.box {
+                XCTAssertTrue(box.minX >= -0.01 && box.maxX <= 1.01 && box.minY >= -0.01 && box.maxY <= 1.01, "\(box)")
+            }
+        }
+    }
+
+    private static func normalized(_ values: [Float]) -> [Float] {
+        let norm = values.reduce(0) { $0 + $1 * $1 }.squareRoot()
+        return values.map { $0 / norm }
+    }
+
+    private static func pixelBuffer(from image: CIImage) -> CVPixelBuffer? {
+        var buffer: CVPixelBuffer?
+        let attributes = [kCVPixelBufferIOSurfacePropertiesKey: [:]] as CFDictionary
+        CVPixelBufferCreate(kCFAllocatorDefault, Int(image.extent.width), Int(image.extent.height),
+                            kCVPixelFormatType_32BGRA, attributes, &buffer)
+        guard let buffer else { return nil }
+        CIContext().render(image, to: buffer)
+        return buffer
+    }
+}
