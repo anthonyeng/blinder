@@ -24,7 +24,7 @@ from blinder.db.session import Database
 from blinder.ingest.service import IngestService
 from blinder.logs import get_logger
 from blinder.storage.images import ImageStore, create_image_store
-from blinder.storage.vectors import VectorStore
+from blinder.storage.vectors import VectorStore, create_vector_store
 from blinder.tts.elevenlabs import ElevenLabs
 
 log = get_logger(__name__)
@@ -60,7 +60,7 @@ class Services:
 def build_services(settings: Settings) -> Services:
     db = Database(settings.database_url)
     images = create_image_store(settings)
-    vectors = VectorStore(settings.effective_qdrant_url, settings.data_dir / "qdrant")
+    vectors = create_vector_store(settings)
     bus = create_bus(settings)
     llm = ClaudeClient(settings)
     tts = ElevenLabs(settings)

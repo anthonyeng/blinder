@@ -106,7 +106,7 @@ async def run_worker(kind: str) -> None:
     from blinder.bus import create_bus
     from blinder.db.session import Database
     from blinder.storage.images import create_image_store
-    from blinder.storage.vectors import VectorStore
+    from blinder.storage.vectors import create_vector_store
     from blinder.workers.base import FrameWorker
     from blinder.workers.kinds import EmbedWorker, ObjectWorker, OcrWorker
 
@@ -121,7 +121,7 @@ async def run_worker(kind: str) -> None:
     elif kind == "objects":
         worker = ObjectWorker(settings, db, images, bus)
     else:
-        vectors = VectorStore(settings.effective_qdrant_url, settings.data_dir / "qdrant")
+        vectors = create_vector_store(settings)
         worker = EmbedWorker(settings, db, images, bus, vectors)
     try:
         await worker.run()
@@ -135,12 +135,12 @@ async def run_cleanup(loop: bool, delete_all: bool) -> None:
     from blinder.cleanup.retention import RetentionJob
     from blinder.db.session import Database
     from blinder.storage.images import create_image_store
-    from blinder.storage.vectors import VectorStore
+    from blinder.storage.vectors import create_vector_store
 
     settings = get_settings()
     db = Database(settings.database_url, pool_size=2)
     images = create_image_store(settings)
-    vectors = VectorStore(settings.effective_qdrant_url, settings.data_dir / "qdrant")
+    vectors = create_vector_store(settings)
     bus = create_bus(settings)
     await bus.start()
     job = RetentionJob(settings, db, images, vectors, bus)

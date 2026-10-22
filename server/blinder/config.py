@@ -9,8 +9,9 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
+from urllib.parse import quote
 
-from pydantic import AliasChoices, Field, SecretStr, field_validator
+from pydantic import AliasChoices, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # server/blinder/config.py -> repo root is two levels above the package
@@ -78,10 +79,22 @@ class Settings(BaseSettings):
 
     # ------------------------------------------------------------------ storage
     database_url: str = "postgresql+asyncpg://blinder:blinder@localhost:55435/blinder"
+    # On AWS the database comes in parts (the password is injected from Secrets Manager); when
+    # DB_HOST is set, database_url is built from them (see _database_from_parts).
+    db_host: str | None = None
+    db_port: int = 5432
+    db_name: str = "blinder"
+    db_user: str = "blinder"
+    db_password: SecretStr | None = None
+    db_ssl: Literal["disable", "require"] = "disable"
     qdrant_url: str | None = "http://localhost:6333"
+    qdrant_api_key: SecretStr | None = None  # only for a hosted Qdrant (Qdrant Cloud)
     storage_backend: Literal["s3", "local"] = "s3"
     s3_endpoint: str = "http://localhost:9000"
     s3_bucket: str = "frames"
+    s3_region: str | None = None  # e.g. eu-central-1 on AWS
+    # "static" = access key + secret (MinIO); "iam" = the AWS role of the container (no keys anywhere)
+    s3_credentials: Literal["static", "iam"] = "static"
     s3_access_key: str = Field("blinder", validation_alias=AliasChoices("S3_ACCESS_KEY", "MINIO_ROOT_USER"))
     s3_secret_key: SecretStr = Field(
         SecretStr("change-me-minio-secret"),
@@ -91,6 +104,8 @@ class Settings(BaseSettings):
 
     # ------------------------------------------------------------------ messaging
     kafka_bootstrap: str = "localhost:19092"
+    kafka_security_protocol: Literal["PLAINTEXT", "SSL"] = "PLAINTEXT"  # SSL on Amazon MSK
+    kafka_replication_factor: int = 1  # 2 on a 2-broker MSK cluster
 
     # ------------------------------------------------------------------ models
     models_dir: Path = Field(
@@ -113,6 +128,23 @@ class Settings(BaseSettings):
     @classmethod
     def _empty_to_none(cls, v: str | None) -> str | None:
         return v or None
+
+    @field_validator("anthropic_api_key", "elevenlabs_api_key", "qdrant_api_key", "db_password", mode="after")
+    @classmethod
+    def _empty_secret_to_none(cls, v: SecretStr | None) -> SecretStr | None:
+        # An empty key (e.g. an unset field of the AWS secret) means "not configured".
+        return v if v is not None and v.get_secret_value().strip() else None
+
+    @model_validator(mode="after")
+    def _database_from_parts(self) -> Settings:
+        if self.db_host:
+            password = self.db_password.get_secret_value() if self.db_password else ""
+            self.database_url = (
+                f"postgresql+asyncpg://{quote(self.db_user, safe='')}:{quote(password, safe='')}"
+                f"@{self.db_host}:{self.db_port}/{self.db_name}"
+                + ("?ssl=require" if self.db_ssl == "require" else "")
+            )
+        return self
 
     # ------------------------------------------------------------------ derived
     @property

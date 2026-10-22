@@ -43,5 +43,11 @@ RUN useradd --create-home --uid 10001 blinder \
  && chown blinder:blinder /models /data
 USER blinder
 
+# AWS images (BAKE_MODELS=1, built by CodeBuild) carry the model weights inside the image:
+# containers start without downloading ~2 GB and never need Hugging Face at runtime.
+# Locally the weights live in the `models` volume instead (make models).
+ARG BAKE_MODELS=0
+RUN if [ "$BAKE_MODELS" = "1" ]; then PADDLE_PDX_MODEL_SOURCE=huggingface blinder models; fi
+
 EXPOSE 8000
 CMD ["blinder", "api", "--migrate"]

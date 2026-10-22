@@ -40,4 +40,8 @@ def create_bus(settings: Settings) -> Bus:
         return MemoryBus()
     from blinder.bus.kafka import KafkaBus
 
-    return KafkaBus(settings.kafka_bootstrap)
+    return KafkaBus(
+        settings.kafka_bootstrap,
+        security_protocol=settings.kafka_security_protocol,
+        replication_factor=settings.kafka_replication_factor,
+    )

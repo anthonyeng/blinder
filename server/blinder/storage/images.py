@@ -1,5 +1,7 @@
 """Image files: MinIO (S3 API) in full mode, a local folder in lite mode and tests.
 
+The same S3 client talks to MinIO locally and to Amazon S3 on AWS. On AWS it has no keys
+at all: S3_CREDENTIALS=iam makes it use the container's IAM role (ECS task role).
 The MinIO Python client is synchronous, so every call runs in a worker thread.
 """
 
@@ -27,13 +29,28 @@ class ImageStore(Protocol):
 
 
 class MinioImageStore:
-    def __init__(self, endpoint: str, access_key: str, secret_key: str, bucket: str) -> None:
+    def __init__(
+        self,
+        endpoint: str,
+        access_key: str | None,
+        secret_key: str | None,
+        bucket: str,
+        *,
+        region: str | None = None,
+        use_iam_role: bool = False,
+    ) -> None:
         from minio import Minio
+        from minio.credentials import IamAwsProvider
 
         url = urlparse(endpoint)
         self.bucket = bucket
         self.client = Minio(
-            url.netloc or url.path, access_key=access_key, secret_key=secret_key, secure=url.scheme == "https"
+            url.netloc or url.path,
+            access_key=None if use_iam_role else access_key,
+            secret_key=None if use_iam_role else secret_key,
+            credentials=IamAwsProvider() if use_iam_role else None,
+            secure=url.scheme == "https",
+            region=region,
         )
 
     async def ensure_ready(self) -> None:
@@ -174,4 +191,6 @@ def create_image_store(settings: Settings) -> ImageStore:
         settings.s3_access_key,
         settings.s3_secret_key.get_secret_value(),
         settings.s3_bucket,
+        region=settings.s3_region,
+        use_iam_role=settings.s3_credentials == "iam",
     )

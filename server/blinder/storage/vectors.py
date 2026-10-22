@@ -15,6 +15,8 @@ from pathlib import Path
 
 from qdrant_client import AsyncQdrantClient, models
 
+from blinder.config import Settings
+
 COLLECTION = "frames"
 
 
@@ -25,11 +27,11 @@ class VectorHit:
 
 
 class VectorStore:
-    def __init__(self, url: str | None, local_path: Path | None = None) -> None:
+    def __init__(self, url: str | None, local_path: Path | None = None, api_key: str | None = None) -> None:
         self.embedded = not url
         self._collection_known = False
         if url:
-            self.client = AsyncQdrantClient(url=url, timeout=10)
+            self.client = AsyncQdrantClient(url=url, api_key=api_key, timeout=10)
         else:
             assert local_path is not None, "lite mode needs a local path for embedded Qdrant"
             local_path.mkdir(parents=True, exist_ok=True)
@@ -144,3 +146,9 @@ class VectorStore:
 
 def _is_account(user_id: uuid.UUID) -> models.FieldCondition:
     return models.FieldCondition(key="user_id", match=models.MatchValue(value=str(user_id)))
+
+
+def create_vector_store(settings: Settings) -> VectorStore:
+    """The Qdrant server (full mode; with an API key for a hosted Qdrant), or embedded on disk (lite)."""
+    key = settings.qdrant_api_key.get_secret_value() if settings.qdrant_api_key else None
+    return VectorStore(settings.effective_qdrant_url, settings.data_dir / "qdrant", api_key=key)
