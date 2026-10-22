@@ -279,6 +279,52 @@ alert carries its `user_id`, so the dashboard can show one account):
 
 Client → server: `{"type":"ping"}` → `{"type":"pong"}`.
 
+## Item detection (for the family dashboard)
+
+Three parts work together:
+
+1. **The phone** (Apple-native, Neural Engine, offline): Apple's **YOLOv3** Core ML model (from
+   huggingface.co/apple/coreml-YOLOv3) finds the 80 everyday objects as boxes about 5 times a second;
+   Apple's **MobileCLIP-S0** image encoder (huggingface.co/apple/coreml-mobileclip) scores the whole
+   frame and a 3x3 grid of regions about twice a second against the text embeddings of the
+   items in `shared/vocabulary.json` (precomputed into the app, so the phone needs no tokenizer),
+   giving names YOLO does not know (door, stairs, pharmacy…) with a region box.
+2. **Claude** (server, Claude Haiku, every 5 s per account, **only while a dashboard watches that
+   account**, needs ANTHROPIC_API_KEY): looks at the newest kept frame plus the phone's latest
+   detections and writes a short "what's around" list in the phone's language, and picks which
+   vocabulary items the phone should focus on. Text passes the same "safe" filter; it never
+   identifies people.
+3. **The dashboard** draws the phone's boxes over the live video (straight from LiveKit, in sync)
+   and shows the live item list and Claude's card.
+
+Items are identified by the `id`s of `shared/vocabulary.json` (139 items, EN/FR/AR names; the ones
+with a `coco` label come from YOLO). Detections are labels and boxes only: no identities, nothing stored.
+
+**Phone → LiveKit data packet, topic `detections`** (lossy, at most 5 per second):
+```json
+{"t": 1761055387123,                 // capture time of the frame, ms since epoch (to sync with the video)
+ "lang": "fr",                        // the phone's language
+ "items": [
+   {"id": "chair", "conf": 0.82, "box": [0.10, 0.50, 0.40, 0.90], "src": "yolo"},
+   {"id": "stairs", "conf": 0.31, "box": [0.33, 0.66, 0.66, 1.00], "src": "clip"}
+ ]}
+```
+`box` is normalized `[x1, y1, x2, y2]` on the portrait frame the phone publishes (MobileCLIP boxes are
+grid regions; `box` may be null for a whole-scene match). The ingest forwards one packet per phone
+per second to Kafka topic `detections` (`{"user_id","device_id", ...packet}`) for Claude's context.
+
+**`GET /api/vocabulary`** (**device**) → `{"focus": ["door", "stairs", ...], "updated_at": "..."|null}`:
+the items the phone should score now (Claude's latest focus for this account, else
+`default_focus`). The phone asks every 10 s.
+
+**WebSocket** additions:
+- Client → server `{"type": "watch", "user_id": "<account>"|null}`: the dashboard says which account it
+  shows; Claude's scene check runs only for watched accounts.
+- Server → client `scene`: `{"scene": {"user_id", "at", "language", "summary": "A door ahead, a chair on your left.",
+  "items": [{"id": "door"|null, "name": "door", "where": "ahead"}], "focus": ["door", ...], "model": "claude-haiku-5-5"}}`.
+
+Kafka topics added: `detections` (ingest) and `scene` (API, so every API process can tell its dashboards).
+
 ## Participant feedback
 
 - `POST /api/feedback` (public, 10/hour/IP)
@@ -299,6 +345,8 @@ Client → server: `{"type":"ping"}` → `{"type":"pong"}`.
 | `frames.deleted` | cleanup job, account deletion | `{"ids":[...]}` |
 | `alerts` | API (`POST /api/alerts`) | `{"id","user_id","kind","confidence","box","at","device_id"}` |
 | `qa` | API (after each answer) | `{"question_id"}` |
+| `detections` | ingest (1 per phone per second) | `{"user_id","device_id","t","lang","items"}` |
+| `scene` | API (Claude's scene check) | the WebSocket `scene` payload |
 
 Images never travel through Kafka; workers read them from MinIO by `image_key`
 (`u-<user_id>/<session_id>/<yyyymmdd>/<frame_id>.jpg`).
