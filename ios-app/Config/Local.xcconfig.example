@@ -6,6 +6,8 @@ DEVELOPMENT_TEAM = ABCDE12345
 // Bundle IDs are unique per Apple account; change this if signing complains it is taken.
 // Sign in with Apple only works when the server's APPLE_AUDIENCE is this same bundle ID.
 BLINDER_BUNDLE_ID = edu.blinder.app.yourname
+// The Apple Watch app is $(BLINDER_BUNDLE_ID).watchkitapp, its complication
+// .watchkitapp.complications, and both share the App Group group.$(BLINDER_BUNDLE_ID).
 
 // The server on your Wi-Fi: the Mac's LAN IP (`ipconfig getifaddr en0`) and the API port.
 // "//" starts a comment in xcconfig files, hence the empty $() between the slashes.

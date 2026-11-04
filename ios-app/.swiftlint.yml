@@ -3,6 +3,9 @@ included:
   - Blinder
   - BlinderTests
   - BlinderUITests
+  - BlinderWatch
+  - BlinderWatchWidgets
+  - Shared
 excluded:
   - build
   - Blinder.xcodeproj

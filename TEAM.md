@@ -6,7 +6,7 @@
 
 | Area | Owner | Folders / files |
 |---|---|---|
-| 1. App + Streaming | **Member 1 — (name)** | `ios-app/` (Camera, Filters/Metal 4, Privacy, Streaming, Recording, Speech, Warnings, Intents, UI), `infra/livekit/` |
+| 1. App + Streaming | **Member 1 — (name)** | `ios-app/` (Camera, Filters/Metal 4, Privacy, Streaming, Recording, Speech, Warnings, Intents, UI, Apple Watch app), `infra/livekit/` |
 | 2. Images + Database | **Member 2 — (name)** | `server/blinder/vision/` (picker, quality, enhance, faces, ocr, yolo, siglip), `server/blinder/ingest/`, `server/blinder/workers/`, `server/blinder/db/`, `server/blinder/storage/`, `server/alembic/`, `server/blinder/cleanup/`, `models/` |
 | 3. AI Assistant | **Member 3 — (name)** | `server/blinder/ask/` (time words, intent, search, confidence, prompt, Claude client, safe filter, sentences, pipeline), `server/blinder/tts/`, `shared/` |
 | 4. Dashboard + Testing | **Member 4 — (name)** | `dashboard/`, `server/blinder/api/`, `tests/` (test set, eval harness, report), `infra/grafana`, `infra/prometheus`, `infra/otel`, `.github/workflows/` |
@@ -25,6 +25,9 @@
   and the offline backup with `AVSpeechSynthesizer` (which also runs the "safe" filter).
 - Door warnings: Core ML on the Neural Engine, "4 frames in a row, centred, close", 10 s cooldown, haptics.
 - Siri: why "Ask Blinder" then asks for the question (App Shortcuts can't take free text).
+- Apple Watch: why the watch is only a remote (no token, no server address on the wrist); how a
+  question recorded on the watch reaches the phone (WatchConnectivity message data vs file
+  transfer) and gets transcribed there; status as "application context"; the complication.
 - Accessibility: VoiceOver labels and focus, magic tap, Dynamic Type, ≥ 60 pt targets, RTL Arabic.
 
 ## 2. Images + Database — be ready to explain

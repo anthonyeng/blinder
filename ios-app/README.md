@@ -84,6 +84,30 @@ replace it before any commercial use.
 5. The phone reports `speech_end_to_first_audio_ms` to `POST /api/questions/{id}/client-timing`
    for the latency report.
 
+## Apple Watch (BlinderWatch/, BlinderWatchWidgets/, Shared/, Watch/)
+
+The watch is a remote for the phone, not a second client: it has no camera, no account and
+never talks to the server. The two apps speak WatchConnectivity (`Shared/WatchMessages.swift`,
+compiled into both).
+
+| On the watch | What happens |
+|---|---|
+| Tap the big **Ask** button (or the magic tap), speak, tap again | The watch records AAC 16 kHz mono (max 12 s) and sends it to the phone as message data (file transfer if it is long or the phone is asleep). The phone transcribes it with the same three engines as live listening (`Speech/RecordedQuestion.swift`), asks as usual, and **speaks the answer on the phone / AirPods**. The watch taps the wrist when the answer starts and shows its text. |
+| "Hey Siri, ask Blinder" on the watch | Siri asks "What's your question?", the text goes to the phone, the answer comes back and Siri reads it on the watch; the phone stays quiet. |
+| Door ahead | The phone forwards its door warning: three strong taps on the wrist and a yellow "Door ahead" screen. An extended runtime session keeps this working for up to an hour with the wrist down. |
+| Complication | Camera live / starting / off / stopped, or "No news from your iPhone" after 2 minutes of silence. Tapping it opens the Ask button. |
+
+The phone side is `Watch/WatchLink.swift`: it sends the phone's status every time it changes
+(and every 30 s), takes questions from the watch and forwards door warnings. Every watch
+sentence is in `Shared/WatchText.swift` (EN/FR/AR, following the phone's language) and is
+checked against the "safe" word lists in `BlinderTests/WatchTests.swift`; answers arrive
+already filtered by the phone.
+
+Bundle IDs: the watch app is `$(BLINDER_BUNDLE_ID).watchkitapp`, the complication
+`.watchkitapp.complications`; both share the App Group `group.$(BLINDER_BUNDLE_ID)`.
+The watch app is built and embedded with the phone app; installing the phone app on an
+iPhone paired with a watch (Developer Mode on) installs it on the watch too.
+
 ## Folders (who explains what in the oral exam)
 
 | Folder | What it does |
@@ -100,6 +124,7 @@ replace it before any commercial use.
 | `Safety/` | `SafetyFilter` — same word lists and test cases as the server (`shared/`) |
 | `Warnings/` | `DoorDetector` (Core ML), `DoorAlertPolicy` (4 frames in a row, centred, close, 10 s cooldown), haptics |
 | `Detection/` | Item detection: `ItemDetector` (YOLOv3 + MobileCLIP via Vision), vocabulary, text embeddings, `ClipMatcher`, the `detections` packet |
+| `Watch/` | `WatchLink`: the phone's side of the Apple Watch app (status, questions from the wrist, door warnings) |
 | `Intents/` | Siri: "Open Blinder", "Ask Blinder" (Siri then asks "What's your question?" — D6) |
 | `Account/` | Sign in with Apple (nonce + SHA-256), the email form's checks and messages, the phone's model name |
 | `UI/` | SwiftUI screens: disclaimer, sign in / create account, main (Ask button), settings |
@@ -156,4 +181,5 @@ Lint: `swiftlint --strict` from this folder.
 Camera capture, the Metal 4 code path, Vision face detection on real faces, LiveKit/WebRTC
 streaming, on-device speech recognition per language (Arabic availability included), the
 door model on the Neural Engine, haptics, Siri, Sign in with Apple (needs an Apple ID on the
-phone), and the latency numbers.
+phone), the Apple Watch link (watch recording, wrist haptics, the complication), and the
+latency numbers.

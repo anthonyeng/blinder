@@ -3,6 +3,9 @@
 // Config/Local.xcconfig, which is gitignored. Copy Local.xcconfig.example to start.
 
 BLINDER_BUNDLE_ID = edu.blinder.app
+
+// Shared by the Apple Watch app and its complication (the phone's last status).
+BLINDER_APP_GROUP = group.$(BLINDER_BUNDLE_ID)
 DEVELOPMENT_TEAM =
 
 // The Blinder server the app talks to (Info.plist → BlinderServerURL; Settings → Advanced on

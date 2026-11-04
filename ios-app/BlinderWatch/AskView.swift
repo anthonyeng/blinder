@@ -1,0 +1,136 @@
+import SwiftUI
+
+/// The watch's one screen: the phone's camera status, a big Ask button, and the last answer.
+/// Everything is in the phone's language and reads well with VoiceOver: the button comes
+/// first, a two-finger double tap (magic tap) presses it from anywhere.
+struct AskView: View {
+    @Environment(WatchModel.self) private var model
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 8) {
+                StatusLine()
+                askButton
+                if !model.lastAnswer.isEmpty {
+                    AnswerCard(question: model.lastQuestion, answer: model.lastAnswer)
+                }
+            }
+        }
+        .overlay {
+            if model.doorAlertAt != nil {
+                DoorBanner(text: model.text(.doorAhead))
+            }
+        }
+        .accessibilityAction(.magicTap) { model.tap() }
+        .environment(\.layoutDirection, WatchText.isRightToLeft(model.language) ? .rightToLeft : .leftToRight)
+    }
+
+    private var askButton: some View {
+        Button(action: model.tap) {
+            VStack(spacing: 6) {
+                Image(systemName: symbol)
+                    .font(.system(size: 34, weight: .semibold))
+                    .symbolEffect(.pulse, isActive: model.askState == .recording)
+                    .accessibilityHidden(true)
+                Text(verbatim: title)
+                    .font(.headline)
+                    .multilineTextAlignment(.center)
+                    .minimumScaleFactor(0.7)
+            }
+            .frame(maxWidth: .infinity, minHeight: 120)
+        }
+        .buttonStyle(.borderedProminent)
+        .tint(tint)
+        .accessibilityLabel(Text(verbatim: title))
+        .accessibilityHint(Text(verbatim: model.askState == .recording ? "" : model.text(.askHint)))
+    }
+
+    private var title: String {
+        switch model.askState {
+        case .idle: model.text(.askBlinder)
+        case .recording: model.text(.listening)
+        case .waiting: model.text(model.status?.phase == .speaking ? .answering : .thinking)
+        case let .failed(message): message
+        }
+    }
+
+    private var symbol: String {
+        switch model.askState {
+        case .idle: "mic.fill"
+        case .recording: "waveform"
+        case .waiting: model.status?.phase == .speaking ? "speaker.wave.2.fill" : "ellipsis"
+        case .failed: "exclamationmark.circle"
+        }
+    }
+
+    /// Yellow on black, like the phone; red while the microphone is open.
+    private var tint: Color {
+        switch model.askState {
+        case .recording: .red
+        case .failed: .orange
+        default: .yellow
+        }
+    }
+}
+
+/// "Camera live" with an icon; tells the person when the phone isn't there to help.
+private struct StatusLine: View {
+    @Environment(WatchModel.self) private var model
+
+    var body: some View {
+        // Re-evaluated every 15 s, so an old status turns into "no news" on its own.
+        TimelineView(.periodic(from: .now, by: 15)) { context in
+            let line = WatchText.status(model.status, now: context.date)
+            Label {
+                Text(verbatim: WatchText.string(line.phrase, model.language))
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
+            } icon: {
+                Image(systemName: line.symbol)
+                    .foregroundStyle(line.phrase == .cameraLive ? .green : .secondary)
+            }
+            .font(.footnote)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
+        }
+    }
+}
+
+private struct AnswerCard: View {
+    @Environment(WatchModel.self) private var model
+    let question: String
+    let answer: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if !question.isEmpty {
+                Text(verbatim: model.text(.youAsked)).font(.caption2).foregroundStyle(.secondary)
+                Text(verbatim: question).font(.footnote)
+            }
+            Text(verbatim: model.text(.answer)).font(.caption2).foregroundStyle(.secondary)
+            Text(verbatim: answer).font(.body)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(8)
+        .background(.quaternary, in: .rect(cornerRadius: 12))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private struct DoorBanner: View {
+    let text: String
+
+    var body: some View {
+        VStack(spacing: 6) {
+            Image(systemName: "door.left.hand.open")
+                .font(.system(size: 40, weight: .bold))
+                .accessibilityHidden(true)
+            Text(verbatim: text).font(.title3.bold()).multilineTextAlignment(.center)
+        }
+        .foregroundStyle(.black)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(.yellow)
+        .accessibilityElement(children: .combine)
+        .allowsHitTesting(false)
+    }
+}
