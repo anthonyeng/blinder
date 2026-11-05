@@ -30,6 +30,12 @@ struct AskView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
+                #if DEBUG
+                if let answer = model.uiTestSiriAnswer {
+                    // The watch end-to-end test's Siri question (BlinderWatch/UITestHooks.swift).
+                    Text(verbatim: answer).font(.footnote).accessibilityIdentifier("uitest.siriAnswer")
+                }
+                #endif
             }
         }
         .overlay {
