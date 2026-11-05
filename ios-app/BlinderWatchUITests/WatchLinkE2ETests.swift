@@ -61,8 +61,8 @@ final class WatchLinkE2ETests: XCTestCase {
 
     @MainActor
     func test4_AskButtonRecordsAndShowsTheAnswer() async throws {
-        // The simulator's on-device speech engines never finish a recorded file (a real bug:
-        // RecordedQuestion has no timeout), so the phone uses its server STT fallback here.
+        // The simulator's on-device speech engines never finish a recorded file; the phone would
+        // fall through to server STT after their time limits (18 s), this goes straight there.
         try await launchPhone(["-uiTestSkipDisclaimer", "-uiTestFakeCamera", "-uiTestServerSTT"])
         try await post("/_test/log/clear")
         let watch = launchWatch()
@@ -95,6 +95,29 @@ final class WatchLinkE2ETests: XCTestCase {
         XCTAssertGreaterThan(log.sttBytes.first ?? 0, 0, "the recording must not be empty")
         // Back to the Ask button, ready for the next question.
         XCTAssertTrue(watch.buttons["Ask Blinder"].waitForExistence(timeout: 5))
+    }
+
+    // MARK: - Quick questions
+
+    @MainActor
+    func test4b_QuickQuestionAsksWithoutRecording() async throws {
+        try await launchPhone(["-uiTestSkipDisclaimer", "-uiTestFakeCamera"])
+        try await post("/_test/log/clear")
+        let watch = launchWatch()
+        waitForText("Camera live", in: watch, timeout: 30)
+
+        let quick = watch.buttons["What's in front of me?"]
+        if !quick.waitForExistence(timeout: 5) || !quick.isHittable { watch.swipeUp() }
+        XCTAssertTrue(quick.waitForExistence(timeout: 10), watch.debugDescription)
+        quick.tap()
+
+        let card = watch.descendants(matching: .any).matching(
+            NSPredicate(format: "label CONTAINS %@", Self.answer)
+        ).firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 30), watch.debugDescription)
+        let log = try await serverLog()
+        XCTAssertEqual(log.questions, ["What's in front of me?"], "the button's own question, asked once")
+        XCTAssertEqual(log.stt, 0, "no recording, no speech-to-text")
     }
 
     // MARK: - 4. Door alert
