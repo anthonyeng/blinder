@@ -210,6 +210,8 @@ final class WatchModel: NSObject {
         answerTimeout = Task { [weak self] in
             try? await Task.sleep(for: .seconds(Self.answerTimeoutSeconds))
             guard !Task.isCancelled, let self, self.askState == .waiting(id) else { return }
+            // Stop the phone too: an answer spoken after the watch gave up would surprise.
+            self.send(.cancel)
             self.fail(.error)
         }
     }

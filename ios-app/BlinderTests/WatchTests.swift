@@ -163,4 +163,26 @@ final class WatchTests: XCTestCase {
         XCTAssertEqual(items[0].name, "voiture")
         XCTAssertEqual(WatchText.describe(items[0], "fr"), "voiture, devant vous, proche")
     }
+
+    // MARK: - A watch question can't hang the phone
+
+    @MainActor
+    func testTimeLimitGivesUpOnWorkThatNeverFinishes() async {
+        let started = Date()
+        do {
+            _ = try await RecordedQuestion.withTimeout(seconds: 0.3) {
+                try await withCheckedThrowingContinuation { (_: CheckedContinuation<String, any Error>) in } // never resumes
+            }
+            XCTFail("should have timed out")
+        } catch {
+            XCTAssertTrue(error is RecordedQuestion.TimedOut)
+        }
+        XCTAssertLessThan(Date().timeIntervalSince(started), 2)
+    }
+
+    @MainActor
+    func testTimeLimitReturnsQuickWork() async throws {
+        let text = try await RecordedQuestion.withTimeout(seconds: 5) { "what does the sign say" }
+        XCTAssertEqual(text, "what does the sign say")
+    }
 }
