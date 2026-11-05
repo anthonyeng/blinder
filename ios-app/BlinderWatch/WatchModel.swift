@@ -29,8 +29,23 @@ final class WatchModel: NSObject {
     private(set) var status: WatchStatus?
     private(set) var lastQuestion = ""
     private(set) var lastAnswer = ""
-    /// While set, the screen shows "Door ahead".
-    private(set) var doorAlertAt: Date?
+    /// A full-screen alert ("Door ahead.", "Vehicle ahead."), shown for a few seconds.
+    struct Banner: Equatable {
+        let text: String
+        let symbol: String
+        let at: Date
+    }
+
+    private(set) var banner: Banner?
+    /// What the phone's camera sees right now (the Digital Crown list).
+    private(set) var around: [WatchItem] = []
+    /// Which things tap the wrist (Settings on the watch). People are off at first: in a busy
+    /// street they would tap all the time.
+    var wristAlerts: Set<WatchObject> {
+        didSet { UserDefaults.standard.set(wristAlerts.map(\.rawValue), forKey: Self.wristAlertsKey) }
+    }
+
+    private static let wristAlertsKey = "wristAlerts"
 
     /// The language of everything on the watch: the phone's.
     var language: String { WatchText.language(status?.language) }
@@ -60,6 +75,13 @@ final class WatchModel: NSObject {
     static let answerTimeoutSeconds: Double = 40
 
     private static let log = Logger(subsystem: "edu.blinder.watch", category: "watch")
+
+    override init() {
+        let saved = UserDefaults.standard.stringArray(forKey: Self.wristAlertsKey)
+        wristAlerts = saved.map { Set($0.compactMap(WatchObject.init(rawValue:))) }
+            ?? Set(WatchObject.allCases).subtracting([.person])
+        super.init()
+    }
 
     func activate() {
         guard !activated, let session else { return }
@@ -130,11 +152,52 @@ final class WatchModel: NSObject {
         }
         WKInterfaceDevice.current().play(.stop)
         let id = UUID()
+        waitForAnswer(id)
+        sendRecording(id: id, url: url)
+    }
+
+    /// A ready-made question from its button: no recording, the phone asks and speaks the answer.
+    func askQuick(_ phrase: WatchPhrase) {
+        if case .recording = askState {
+            autoStop?.cancel()
+            _ = recorder.stop()
+        }
+        if case .waiting = askState { send(.cancel) }
+        guard let status = freshStatus else {
+            fail(.openPhone)
+            return
+        }
+        guard status.signedIn else {
+            fail(.signIn)
+            return
+        }
+        let question = text(phrase)
+        let id = UUID()
+        WKInterfaceDevice.current().play(.click)
+        waitForAnswer(id)
+        lastQuestion = question
+        send(.askQuick(id: id, question: question))
+    }
+
+    /// Settings → "Repeat the last answer": the phone says it again.
+    func repeatLast() {
+        WKInterfaceDevice.current().play(.click)
+        send(.repeatLast)
+    }
+
+    func setLanguage(_ code: String) {
+        send(.setLanguage(code))
+    }
+
+    func setDoorWarnings(_ on: Bool) {
+        send(.setDoorWarnings(on))
+    }
+
+    private func waitForAnswer(_ id: UUID) {
         askState = .waiting(id)
         tappedForAnswer = false
         lastQuestion = ""
         lastAnswer = ""
-        sendRecording(id: id, url: url)
         answerTimeout?.cancel()
         answerTimeout = Task { [weak self] in
             try? await Task.sleep(for: .seconds(Self.answerTimeoutSeconds))
@@ -206,8 +269,15 @@ final class WatchModel: NSObject {
         case let .answer(id, question, answer):
             received(answer, question: question, for: id)
         case .doorAhead:
-            doorAhead()
-        case .askText, .cancel, .statusRequest:
+            alert(Banner(text: text(.doorAhead), symbol: "door.left.hand.open", at: Date()),
+                  taps: Array(repeating: .notification, count: 3), announce: false) // the phone says it aloud
+        case let .around(items):
+            around = items
+        case let .objectAhead(object):
+            guard wristAlerts.contains(object) else { return }
+            alert(Banner(text: text(WatchText.alert(object)), symbol: Self.symbol(object), at: Date()),
+                  taps: Self.taps(object), announce: true) // the phone stays quiet for these
+        case .askText, .askQuick, .repeatLast, .setLanguage, .setDoorWarnings, .cancel, .statusRequest:
             break // watch → phone only
         }
     }
@@ -242,17 +312,39 @@ final class WatchModel: NSObject {
         }
     }
 
-    /// Three strong taps, like the phone's "door ahead" vibration. The phone says it aloud.
-    private func doorAhead() {
-        let at = Date()
-        doorAlertAt = at
+    /// A banner for a few seconds and a pattern of taps. Each thing has its own pattern, so it
+    /// can be told apart without looking: door = 3 strong taps, vehicle = 3 fast urgent ones...
+    private func alert(_ new: Banner, taps: [WKHapticType], announce: Bool) {
+        banner = new
+        if announce { AccessibilityNotification.Announcement(new.text).post() }
         Task { [weak self] in
-            for index in 0..<3 {
-                if index > 0 { try? await Task.sleep(for: .milliseconds(350)) }
-                WKInterfaceDevice.current().play(.notification)
+            for (index, tap) in taps.enumerated() {
+                if index > 0 { try? await Task.sleep(for: .milliseconds(300)) }
+                WKInterfaceDevice.current().play(tap)
             }
             try? await Task.sleep(for: .seconds(4))
-            if self?.doorAlertAt == at { self?.doorAlertAt = nil }
+            if self?.banner == new { self?.banner = nil }
+        }
+    }
+
+    static func taps(_ object: WatchObject) -> [WKHapticType] {
+        switch object {
+        case .person: [.directionUp, .directionUp]
+        case .car: [.retry, .retry, .retry]
+        case .bicycle: [.retry, .retry]
+        case .stairs: [.directionDown, .directionDown]
+        case .pole: [.click, .click, .click]
+        case .obstacle: [.failure]
+        }
+    }
+
+    static func symbol(_ object: WatchObject) -> String {
+        switch object {
+        case .person: "figure.walk"
+        case .car: "car.fill"
+        case .bicycle: "bicycle"
+        case .stairs: "figure.stairs"
+        case .pole, .obstacle: "exclamationmark.triangle.fill"
         }
     }
 

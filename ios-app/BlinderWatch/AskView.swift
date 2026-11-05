@@ -1,24 +1,40 @@
 import SwiftUI
 
-/// The watch's one screen: the phone's camera status, a big Ask button, and the last answer.
+/// The watch's main screen, top to bottom: the phone's camera status, the big Ask button, the
+/// quick questions, the last answer, then "What's around" and Settings.
 /// Everything is in the phone's language and reads well with VoiceOver: the button comes
 /// first, a two-finger double tap (magic tap) presses it from anywhere.
 struct AskView: View {
     @Environment(WatchModel.self) private var model
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 8) {
-                StatusLine()
-                askButton
-                if !model.lastAnswer.isEmpty {
-                    AnswerCard(question: model.lastQuestion, answer: model.lastAnswer)
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 8) {
+                    StatusLine()
+                    askButton
+                    QuickQuestions()
+                    if !model.lastAnswer.isEmpty {
+                        AnswerCard(question: model.lastQuestion, answer: model.lastAnswer)
+                    }
+                    NavigationLink {
+                        AroundView()
+                    } label: {
+                        Label { Text(verbatim: model.text(.aroundTitle)) } icon: { Image(systemName: "dot.radiowaves.left.and.right") }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    NavigationLink {
+                        WatchSettingsView()
+                    } label: {
+                        Label { Text(verbatim: model.text(.settings)) } icon: { Image(systemName: "gearshape") }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                 }
             }
         }
         .overlay {
-            if model.doorAlertAt != nil {
-                DoorBanner(text: model.text(.doorAhead))
+            if let banner = model.banner {
+                AlertBanner(banner: banner)
             }
         }
         .accessibilityAction(.magicTap) { model.tap() }
@@ -120,15 +136,38 @@ private struct AnswerCard: View {
     }
 }
 
-private struct DoorBanner: View {
-    let text: String
+/// One tap each, no speaking: handy in a noisy street.
+private struct QuickQuestions: View {
+    @Environment(WatchModel.self) private var model
 
     var body: some View {
         VStack(spacing: 6) {
-            Image(systemName: "door.left.hand.open")
+            ForEach(WatchText.quickQuestions, id: \.self) { phrase in
+                Button {
+                    model.askQuick(phrase)
+                } label: {
+                    Text(verbatim: model.text(phrase))
+                        .font(.footnote.weight(.semibold))
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity, minHeight: 36)
+                }
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text(verbatim: model.text(.quickTitle)))
+    }
+}
+
+/// "Door ahead.", "Vehicle ahead." over everything for a few seconds, black on yellow.
+private struct AlertBanner: View {
+    let banner: WatchModel.Banner
+
+    var body: some View {
+        VStack(spacing: 6) {
+            Image(systemName: banner.symbol)
                 .font(.system(size: 40, weight: .bold))
                 .accessibilityHidden(true)
-            Text(verbatim: text).font(.title3.bold()).multilineTextAlignment(.center)
+            Text(verbatim: banner.text).font(.title3.bold()).multilineTextAlignment(.center)
         }
         .foregroundStyle(.black)
         .frame(maxWidth: .infinity, maxHeight: .infinity)

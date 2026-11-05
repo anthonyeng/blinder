@@ -16,6 +16,13 @@ final class WatchTests: XCTestCase {
             .status(status),
             .answer(id: id, question: "Qu'est-ce qui est écrit ?", text: "Le panneau indique « SORTIE »."),
             .doorAhead,
+            .askQuick(id: id, question: "What's in front of me?"),
+            .repeatLast,
+            .setLanguage("ar"),
+            .setDoorWarnings(false),
+            .around([WatchItem(id: "person", name: "شخص", position: .ahead, close: true),
+                     WatchItem(id: "supermarket", name: "supermarket", position: .around, close: false)]),
+            .objectAhead(.car),
         ]
         for message in messages {
             XCTAssertEqual(WatchMessage(dictionary: message.dictionary), message)
@@ -91,5 +98,69 @@ final class WatchTests: XCTestCase {
             XCTAssertEqual(WatchText.string(.doorAhead, language.rawValue), Phrases.bundled.text(.doorAhead, language))
             XCTAssertEqual(WatchText.string(.error, language.rawValue), Phrases.bundled.text(.error, language))
         }
+    }
+
+    // MARK: - What's around and wrist alerts
+
+    private func item(_ id: String, _ box: CGRect?, conf: Double = 0.9) -> DetectionPacket.Item {
+        DetectionPacket.Item(id: id, conf: conf, box: box, src: box == nil ? .clip : .yolo)
+    }
+
+    /// Close (tall) and in the middle of the picture.
+    private let ahead = CGRect(x: 0.4, y: 0.3, width: 0.2, height: 0.5)
+
+    func testWristAlertNeedsThreePacketsInARowThenRests() {
+        var policy = ObjectAlertPolicy()
+        let start = Date()
+        XCTAssertEqual(policy.update([item("car", ahead)], at: start), [])
+        XCTAssertEqual(policy.update([item("car", ahead)], at: start.addingTimeInterval(0.2)), [])
+        XCTAssertEqual(policy.update([item("car", ahead)], at: start.addingTimeInterval(0.4)), [.car])
+        XCTAssertEqual(policy.update([item("car", ahead)], at: start.addingTimeInterval(0.6)), [], "cooldown")
+        XCTAssertEqual(policy.update([item("car", ahead)], at: start.addingTimeInterval(9)), [.car], "after the cooldown")
+    }
+
+    func testWristAlertIgnoresFarSideWeakAndUnlistedThings() {
+        var policy = ObjectAlertPolicy()
+        let now = Date()
+        let far = CGRect(x: 0.45, y: 0.4, width: 0.1, height: 0.1)
+        let left = CGRect(x: 0.0, y: 0.3, width: 0.2, height: 0.6)
+        for step in 0..<5 {
+            let alerts = policy.update([item("person", far), item("bicycle", left), item("pole", ahead, conf: 0.3),
+                                        item("cup", ahead), item("door", ahead)], at: now.addingTimeInterval(Double(step)))
+            XCTAssertEqual(alerts, [])
+        }
+    }
+
+    func testAStreakBreaksWhenTheThingIsGone() {
+        var policy = ObjectAlertPolicy()
+        let now = Date()
+        _ = policy.update([item("stairs", ahead)], at: now)
+        _ = policy.update([item("stairs", ahead)], at: now)
+        _ = policy.update([], at: now)
+        XCTAssertEqual(policy.update([item("stairs", ahead)], at: now), [])
+    }
+
+    func testEveryWristAlertKindCoversRealVocabularyIDs() {
+        let known = Set(Vocabulary.bundled.items.map(\.id))
+        for object in WatchObject.allCases {
+            XCTAssertTrue(object.vocabularyIDs.isSubset(of: known), "\(object) names an id not in shared/vocabulary.json")
+        }
+        XCTAssertEqual(WatchObject.matching("taxi"), .car)
+        XCTAssertNil(WatchObject.matching("door"), "doors have their own model and alert")
+    }
+
+    func testAroundListIsClosestFirstWithPlacesAndNames() throws {
+        let packet = DetectionPacket(capturedAt: Date(), language: .french, items: [
+            item("supermarket", nil),
+            item("person", CGRect(x: 0.7, y: 0.2, width: 0.2, height: 0.3)),
+            item("car", ahead),
+            item("car", ahead), // the same thing twice: once in the list
+        ])
+        let items = AroundList.items(packet, language: .french, vocabulary: .bundled, safety: try TestSupport.safetyFilter())
+        XCTAssertEqual(items.map(\.id), ["car", "person", "supermarket"])
+        XCTAssertEqual(items.map(\.position), [.ahead, .right, .around])
+        XCTAssertEqual(items.map(\.close), [true, false, false])
+        XCTAssertEqual(items[0].name, "voiture")
+        XCTAssertEqual(WatchText.describe(items[0], "fr"), "voiture, devant vous, proche")
     }
 }

@@ -25,6 +25,37 @@ nonisolated enum WatchPhrase: String, CaseIterable, Sendable {
     case noNews
     case complicationName
     case complicationDescription
+    case quickAhead
+    case quickSign
+    case quickPassed
+    case quickTitle
+    case aroundTitle
+    case aroundHint
+    case aroundEmpty
+    case onLeft
+    case inFront
+    case onRight
+    case aroundYou
+    case close
+    case personAhead
+    case carAhead
+    case bicycleAhead
+    case stairsAhead
+    case poleAhead
+    case obstacleAhead
+    case people
+    case vehicles
+    case bikes
+    case steps
+    case poles
+    case obstacles
+    case settings
+    case repeatLast
+    case language
+    case doorWarnings
+    case wristAlerts
+    case iPhoneBattery
+    case charging
 }
 
 nonisolated enum WatchText {
@@ -48,6 +79,55 @@ nonisolated enum WatchText {
         default: row.en
         }
     }
+
+    /// Each language's name in itself, for the watch's language picker.
+    static func languageName(_ code: String) -> String {
+        switch code {
+        case "fr": "Français"
+        case "ar": "العربية"
+        default: "English"
+        }
+    }
+
+    /// "personne, devant vous, proche": one item as the Digital Crown reads it.
+    static func describe(_ item: WatchItem, _ code: String?) -> String {
+        let place: WatchPhrase = switch item.position {
+        case .left: .onLeft
+        case .ahead: .inFront
+        case .right: .onRight
+        case .around: .aroundYou
+        }
+        var parts = [item.name, string(place, code)]
+        if item.close { parts.append(string(.close, code)) }
+        return parts.joined(separator: language(code) == "ar" ? "، " : ", ")
+    }
+
+    /// The wrist alert's sentence ("Person ahead.").
+    static func alert(_ object: WatchObject) -> WatchPhrase {
+        switch object {
+        case .person: .personAhead
+        case .car: .carAhead
+        case .bicycle: .bicycleAhead
+        case .stairs: .stairsAhead
+        case .pole: .poleAhead
+        case .obstacle: .obstacleAhead
+        }
+    }
+
+    /// The setting's name ("People").
+    static func setting(_ object: WatchObject) -> WatchPhrase {
+        switch object {
+        case .person: .people
+        case .car: .vehicles
+        case .bicycle: .bikes
+        case .stairs: .steps
+        case .pole: .poles
+        case .obstacle: .obstacles
+        }
+    }
+
+    /// The quick questions, in the order of their buttons.
+    static let quickQuestions: [WatchPhrase] = [.quickAhead, .quickSign, .quickPassed]
 
     /// The status line: what the camera is doing, or why it can't be known.
     static func status(_ status: WatchStatus?, now: Date = Date()) -> (phrase: WatchPhrase, symbol: String) {
@@ -96,6 +176,37 @@ nonisolated enum WatchText {
         .noNews: Row("No news from your iPhone", "Aucune nouvelle de votre iPhone", "لا توجد أخبار من هاتف iPhone"),
         .complicationName: Row("Blinder status", "État de Blinder", "حالة بليندر"),
         .complicationDescription: Row("Shows whether Blinder's camera is live.", "Indique si la caméra de Blinder est en direct.", "يوضّح ما إذا كانت كاميرا بليندر تعمل."),
+        .quickAhead: Row("What's in front of me?", "Qu'est-ce qu'il y a devant moi ?", "ماذا يوجد أمامي؟"),
+        .quickSign: Row("What does the sign say?", "Que dit le panneau ?", "ماذا تقول اللافتة؟"),
+        .quickPassed: Row("What have I just passed?", "Qu'est-ce que je viens de passer ?", "ما الذي مررت به للتو؟"),
+        .quickTitle: Row("Quick questions", "Questions rapides", "أسئلة سريعة"),
+        .aroundTitle: Row("What's around", "Autour de vous", "ما حولك"),
+        .aroundHint: Row("Turn the Digital Crown to go through them.", "Tournez la Digital Crown pour les parcourir.", "أدِر التاج الرقمي للتنقل بينها."),
+        .aroundEmpty: Row("Nothing detected right now.", "Rien de détecté pour le moment.", "لا شيء مكتشف الآن."),
+        .onLeft: Row("on your left", "à votre gauche", "على يسارك"),
+        .inFront: Row("ahead", "devant vous", "أمامك"),
+        .onRight: Row("on your right", "à votre droite", "على يمينك"),
+        .aroundYou: Row("around you", "autour de vous", "حولك"),
+        .close: Row("close", "proche", "قريب"),
+        .personAhead: Row("Person ahead.", "Personne devant vous.", "شخص أمامك."),
+        .carAhead: Row("Vehicle ahead.", "Véhicule devant vous.", "مركبة أمامك."),
+        .bicycleAhead: Row("Bike or scooter ahead.", "Vélo ou trottinette devant vous.", "دراجة أو سكوتر أمامك."),
+        .stairsAhead: Row("Step or stairs ahead.", "Marche ou escalier devant vous.", "درجة أو سلالم أمامك."),
+        .poleAhead: Row("Pole ahead.", "Poteau devant vous.", "عمود أمامك."),
+        .obstacleAhead: Row("Obstacle ahead.", "Obstacle devant vous.", "عائق أمامك."),
+        .people: Row("People", "Personnes", "الأشخاص"),
+        .vehicles: Row("Vehicles", "Véhicules", "المركبات"),
+        .bikes: Row("Bikes and scooters", "Vélos et trottinettes", "الدراجات والسكوترات"),
+        .steps: Row("Steps and stairs", "Marches et escaliers", "الدرجات والسلالم"),
+        .poles: Row("Poles", "Poteaux", "الأعمدة"),
+        .obstacles: Row("Obstacles", "Obstacles", "العوائق"),
+        .settings: Row("Settings", "Réglages", "الإعدادات"),
+        .repeatLast: Row("Repeat the last answer", "Répéter la dernière réponse", "أعد الإجابة الأخيرة"),
+        .language: Row("Language", "Langue", "اللغة"),
+        .doorWarnings: Row("Door warnings", "Alertes de porte", "تنبيهات الأبواب"),
+        .wristAlerts: Row("Wrist alerts", "Alertes au poignet", "تنبيهات على المعصم"),
+        .iPhoneBattery: Row("iPhone battery", "Batterie de l'iPhone", "بطارية iPhone"),
+        .charging: Row("charging", "en charge", "قيد الشحن"),
     ]
     // swiftlint:enable line_length
 }

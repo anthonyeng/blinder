@@ -31,6 +31,9 @@ nonisolated struct WatchStatus: Codable, Equatable, Sendable {
     var language: String
     var doorWarnings: Bool
     var updatedAt: Date
+    /// The phone's battery in percent (nil: unknown, e.g. the simulator).
+    var battery: Int?
+    var charging: Bool?
 
     static let signedOut = WatchStatus(signedIn: false, camera: .off, phase: .idle, language: "en",
                                        doorWarnings: false, updatedAt: .distantPast)
@@ -48,6 +51,14 @@ nonisolated enum WatchMessage: Codable, Equatable, Sendable {
     // watch → phone
     /// A question typed by Siri on the watch ("Hey Siri, ask Blinder").
     case askText(id: UUID, question: String)
+    /// A ready-made question from a button on the watch ("What's in front of me?"): asked
+    /// like a spoken one, and the phone speaks the answer.
+    case askQuick(id: UUID, question: String)
+    /// Say the last answer again (on the phone).
+    case repeatLast
+    /// Settings changed on the watch.
+    case setLanguage(String)
+    case setDoorWarnings(Bool)
     /// Stop listening, thinking or speaking.
     case cancel
     /// "Send me your status now" (the watch app just opened).
@@ -62,6 +73,11 @@ nonisolated enum WatchMessage: Codable, Equatable, Sendable {
     case answer(id: UUID, question: String, text: String)
     /// Door warning: tap the wrist.
     case doorAhead
+    /// What the camera sees right now, for the Digital Crown list (names in the phone's language,
+    /// already through the "safe" filter).
+    case around([WatchItem])
+    /// Something close and straight ahead: a pattern of taps of its own.
+    case objectAhead(WatchObject)
 
     /// The WatchConnectivity dictionary for this message.
     var dictionary: [String: Any] {
@@ -77,6 +93,43 @@ nonisolated enum WatchMessage: Codable, Equatable, Sendable {
     }
 
     private static let key = "blinder"
+}
+
+/// One thing the camera sees, as the watch reads it out: "person, ahead, close".
+nonisolated struct WatchItem: Codable, Equatable, Sendable, Identifiable {
+    enum Position: String, Codable, Sendable {
+        case left, ahead, right
+        /// The whole view ("supermarket"): no box, no direction.
+        case around
+    }
+
+    /// The vocabulary id ("person"), stable across languages.
+    let id: String
+    /// The name in the phone's language ("personne").
+    let name: String
+    let position: Position
+    let close: Bool
+}
+
+/// The things that tap the wrist when they are close and straight ahead (besides doors).
+nonisolated enum WatchObject: String, Codable, CaseIterable, Sendable {
+    case person, car, bicycle, stairs, pole, obstacle
+
+    /// The vocabulary ids each one covers.
+    var vocabularyIDs: Set<String> {
+        switch self {
+        case .person: ["person"]
+        case .car: ["car", "bus", "truck", "taxi", "motorcycle"]
+        case .bicycle: ["bicycle", "scooter", "motor_scooter"]
+        case .stairs: ["stairs", "step", "escalator", "curb"]
+        case .pole: ["pole", "pillar", "traffic_light", "street_sign", "parking_meter", "fire_hydrant"]
+        case .obstacle: ["barrier", "cone", "construction", "hole", "puddle", "trash_can", "bench"]
+        }
+    }
+
+    static func matching(_ vocabularyID: String) -> WatchObject? {
+        allCases.first { $0.vocabularyIDs.contains(vocabularyID) }
+    }
 }
 
 /// A spoken question recorded on the watch: the question's id followed by AAC audio, sent as

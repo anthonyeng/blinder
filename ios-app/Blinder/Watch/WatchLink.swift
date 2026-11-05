@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 import WatchConnectivity
 
 /// The iPhone's side of the Apple Watch app (WatchConnectivity).
@@ -18,6 +19,10 @@ final class WatchLink: NSObject {
     /// The question from the watch being answered, so a newer one (or "cancel") can stop it.
     private var questionTask: Task<Void, Never>?
     private var currentQuestion: UUID?
+    /// The detection packet last looked at (its capture time), so each one is used once.
+    private var lastPacketTime: Int64?
+    private var lastAround: [WatchItem]?
+    private var objectAlerts = ObjectAlertPolicy()
 
     /// The watch's view goes stale after `WatchStatusStore.staleAfter`; refresh well before.
     private static let refreshEvery: TimeInterval = 30
@@ -37,10 +42,12 @@ final class WatchLink: NSObject {
         guard let session else { return }
         session.delegate = self
         session.activate()
+        UIDevice.current.isBatteryMonitoringEnabled = true
         statusTask = Task { [weak self] in
             while !Task.isCancelled {
                 guard let self else { return }
                 self.pushStatus()
+                self.pushDetections()
                 try? await Task.sleep(for: .milliseconds(500))
             }
         }
@@ -50,7 +57,8 @@ final class WatchLink: NSObject {
 
     /// The phone's state as the watch sees it.
     static func status(signedIn: Bool, stream: StreamController.State, phase: AskCoordinator.Phase,
-                       language: AppLanguage, doorWarnings: Bool, now: Date = Date()) -> WatchStatus {
+                       language: AppLanguage, doorWarnings: Bool, battery: Int? = nil, charging: Bool? = nil,
+                       now: Date = Date()) -> WatchStatus {
         let camera: WatchStatus.Camera = switch stream {
         case .running: .live
         case .starting: .starting
@@ -65,7 +73,8 @@ final class WatchLink: NSObject {
         case .failed: .failed
         }
         return WatchStatus(signedIn: signedIn, camera: signedIn ? camera : .off, phase: watchPhase,
-                           language: language.rawValue, doorWarnings: doorWarnings, updatedAt: now)
+                           language: language.rawValue, doorWarnings: doorWarnings, updatedAt: now,
+                           battery: battery, charging: charging)
     }
 
     private var canTalk: Bool {
@@ -75,8 +84,13 @@ final class WatchLink: NSObject {
 
     private func pushStatus(force: Bool = false) {
         guard canTalk, let session else { return }
+        let device = UIDevice.current
+        // -1 when unknown (the simulator); rounded to 5 % so small changes don't resend.
+        let battery = device.batteryLevel < 0 ? nil : Int((device.batteryLevel * 20).rounded()) * 5
+        let charging = device.batteryState == .charging || device.batteryState == .full
         let status = Self.status(signedIn: model.isSignedIn, stream: model.stream.state, phase: model.ask.phase,
-                                 language: model.settings.language, doorWarnings: model.settings.doorWarnings)
+                                 language: model.settings.language, doorWarnings: model.settings.doorWarnings,
+                                 battery: battery, charging: battery == nil ? nil : charging)
         if !force, let lastSent, lastSent.sameState(as: status),
            status.updatedAt.timeIntervalSince(lastSent.updatedAt) < Self.refreshEvery {
             return
@@ -90,6 +104,33 @@ final class WatchLink: NSObject {
         }
         if session.isReachable {
             session.sendMessage(message.dictionary, replyHandler: nil, errorHandler: nil)
+        }
+    }
+
+    // MARK: - What the camera sees
+
+    /// Each new detection packet: the Digital Crown list (when it changed) and wrist alerts
+    /// for things close and straight ahead.
+    private func pushDetections() {
+        guard canTalk, let session, session.isReachable else { return }
+        guard let result = model.stream.detections, model.stream.isRunning else {
+            if lastAround?.isEmpty == false {
+                lastAround = []
+                session.sendMessage(WatchMessage.around([]).dictionary, replyHandler: nil, errorHandler: nil)
+            }
+            return
+        }
+        guard result.packet.t != lastPacketTime else { return }
+        lastPacketTime = result.packet.t
+
+        let items = AroundList.items(result.packet, language: model.settings.language, vocabulary: .bundled,
+                                     safety: SafetyFilter.bundled)
+        if items != lastAround {
+            lastAround = items
+            session.sendMessage(WatchMessage.around(items).dictionary, replyHandler: nil, errorHandler: nil)
+        }
+        for object in objectAlerts.update(result.packet.items, at: Date()) {
+            session.sendMessage(WatchMessage.objectAhead(object).dictionary, replyHandler: nil, errorHandler: nil)
         }
     }
 
@@ -112,13 +153,43 @@ final class WatchLink: NSObject {
                 let answer = await link.model.ask.ask(question, speakAloud: false)
                 return (question: "", answer: answer)
             }
+        case let .askQuick(id, question):
+            start(id) { link in
+                let answer = await link.model.ask.ask(question, speakAloud: true)
+                return (question: question, answer: answer)
+            }
+        case .repeatLast:
+            repeatLastAnswer()
+        case let .setLanguage(code):
+            if let language = AppLanguage(rawValue: code), language != model.settings.language {
+                model.settings.language = language
+                model.languageChanged()
+                lastAround = nil // names in the new language
+            }
+            pushStatus(force: true)
+        case let .setDoorWarnings(on):
+            if on != model.settings.doorWarnings {
+                model.settings.doorWarnings = on
+                model.restartStream() // as the phone's own Settings switch does
+            }
+            pushStatus(force: true)
         case .cancel:
             stopQuestion()
         case .statusRequest:
+            lastAround = nil // send the list again too
             pushStatus(force: true)
-        case .status, .answer, .doorAhead:
+        case .status, .answer, .doorAhead, .around, .objectAhead:
             break // phone → watch only
         }
+    }
+
+    /// The last answer again, in the phone's own voice (it runs the "safe" filter itself).
+    private func repeatLastAnswer() {
+        stopQuestion()
+        let answer = model.ask.answer
+        guard !answer.isEmpty else { return }
+        let language = model.settings.language
+        Task { _ = await model.voice.speak(answer, language: language) }
     }
 
     /// A question spoken into the watch: transcribe it here, then ask as usual.
@@ -137,13 +208,13 @@ final class WatchLink: NSObject {
             } catch {
                 Log.speech.error("Watch question not transcribed: \(error.localizedDescription, privacy: .public)")
                 let text = model.phrases.text(.error, language)
-                await model.voice.speak(text, language: language)
+                _ = await model.voice.speak(text, language: language)
                 return (question: "", answer: text)
             }
             guard !Task.isCancelled else { return nil }
             guard !question.isEmpty else {
                 let text = L10n.string("I didn't hear a question. Please try again.", language)
-                await model.voice.speak(text, language: language)
+                _ = await model.voice.speak(text, language: language)
                 return (question: "", answer: text)
             }
             let answer = await model.ask.ask(question, speakAloud: true)
