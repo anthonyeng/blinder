@@ -92,7 +92,7 @@ compiled into both).
 
 | On the watch | What happens |
 |---|---|
-| Tap the big **Ask** button (or the magic tap), speak, tap again | The watch records AAC 16 kHz mono (max 12 s) and sends it to the phone as message data (file transfer if it is long or the phone is asleep). The phone transcribes it with the same three engines as live listening (`Speech/RecordedQuestion.swift`), asks as usual, and **speaks the answer on the phone / AirPods**. The watch taps the wrist when the answer starts and shows its text. |
+| Tap the big **Ask** button (or the magic tap, Double Tap on Series 9 / Ultra 2 and newer, or an AssistiveTouch clench), speak, tap again | The watch records AAC 16 kHz mono (max 12 s) and sends it to the phone as message data (file transfer if it is long or the phone is asleep). The phone transcribes it with the same three engines as live listening (`Speech/RecordedQuestion.swift`), asks as usual, and **speaks the answer on the phone / AirPods**. The watch taps the wrist when the answer starts and shows its text. |
 | "Hey Siri, ask Blinder" on the watch | Siri asks "What's your question?", the text goes to the phone, the answer comes back and Siri reads it on the watch; the phone stays quiet. |
 | Door ahead | The phone forwards its door warning: three strong taps on the wrist and a yellow "Door ahead" screen. An extended runtime session keeps this working for up to an hour with the wrist down. |
 | Complication | Camera live / starting / off / stopped, or "No news from your iPhone" after 2 minutes of silence. Tapping it opens the Ask button. |

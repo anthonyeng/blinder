@@ -40,6 +40,9 @@ struct AskView: View {
             .frame(maxWidth: .infinity, minHeight: 120)
         }
         .buttonStyle(.borderedProminent)
+        // Double Tap (index finger + thumb, Series 9 / Ultra 2 and newer) presses Ask. Older
+        // watches like the SE get the same with AssistiveTouch's clench, a system setting.
+        .handGestureShortcut(.primaryAction)
         .tint(tint)
         .accessibilityLabel(Text(verbatim: title))
         .accessibilityHint(Text(verbatim: model.askState == .recording ? "" : model.text(.askHint)))
