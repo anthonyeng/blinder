@@ -215,6 +215,21 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         TEST_TARGET_NAME: Blinder
 
+  # The watch ↔ phone end-to-end test (scripts/watch-e2e.sh): runs on the watch simulator
+  # against Blinder on the paired iPhone simulator and a stand-in server.
+  BlinderWatchUITests:
+    type: bundle.ui-testing
+    platform: watchOS
+    sources:
+      - path: BlinderWatchUITests
+    dependencies:
+      - target: BlinderWatch
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BLINDER_BUNDLE_ID).watchuitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: BlinderWatch
+
 schemes:
   BlinderWatch:
     build:
@@ -222,6 +237,10 @@ schemes:
         BlinderWatch: all
     run:
       config: Debug
+    test:
+      config: Debug
+      targets:
+        - BlinderWatchUITests
   Blinder:
     build:
       targets:

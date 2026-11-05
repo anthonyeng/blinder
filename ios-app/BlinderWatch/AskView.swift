@@ -14,6 +14,12 @@ struct AskView: View {
                 if !model.lastAnswer.isEmpty {
                     AnswerCard(question: model.lastQuestion, answer: model.lastAnswer)
                 }
+                #if DEBUG
+                if let answer = model.uiTestSiriAnswer {
+                    // The watch end-to-end test's Siri question (BlinderWatch/UITestHooks.swift).
+                    Text(verbatim: answer).font(.footnote).accessibilityIdentifier("uitest.siriAnswer")
+                }
+                #endif
             }
         }
         .overlay {

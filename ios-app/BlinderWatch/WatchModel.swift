@@ -31,6 +31,11 @@ final class WatchModel: NSObject {
     private(set) var lastAnswer = ""
     /// While set, the screen shows "Door ahead".
     private(set) var doorAlertAt: Date?
+    #if DEBUG
+    /// What the Siri path answered to the `-uiTestAskText` question (BlinderWatch/UITestHooks.swift).
+    var uiTestSiriAnswer: String?
+    @ObservationIgnored var uiTestAskStarted = false
+    #endif
 
     /// The language of everything on the watch: the phone's.
     var language: String { WatchText.language(status?.language) }
@@ -74,6 +79,9 @@ final class WatchModel: NSObject {
         activate()
         send(.statusRequest)
         alerts.start()
+        #if DEBUG
+        runUITestHooks()
+        #endif
     }
 
     // MARK: - The big button

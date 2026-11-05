@@ -12,7 +12,13 @@ enum RecordedQuestion {
 
     static func transcribe(fileURL: URL, language: AppLanguage, api: () -> APIClient?) async throws -> Transcript {
         let locale = language.speechLocale
-        if SpeechTranscriber.isAvailable,
+        #if DEBUG
+        // The watch end-to-end test: the simulator's on-device engines never finish a file.
+        let onDevice = !UITestHooks.serverSTT
+        #else
+        let onDevice = true
+        #endif
+        if onDevice, SpeechTranscriber.isAvailable,
            let supported = await SpeechTranscriber.supportedLocale(equivalentTo: locale) {
             do {
                 return Transcript(text: try await analyzer(fileURL: fileURL, locale: supported), engine: "SpeechAnalyzer")
@@ -20,7 +26,7 @@ enum RecordedQuestion {
                 Log.speech.error("SpeechAnalyzer failed on a watch recording: \(error.localizedDescription, privacy: .public)")
             }
         }
-        if let recognizer = SFSpeechRecognizer(locale: locale), recognizer.supportsOnDeviceRecognition,
+        if onDevice, let recognizer = SFSpeechRecognizer(locale: locale), recognizer.supportsOnDeviceRecognition,
            await authorized() {
             return Transcript(text: try await recognize(fileURL: fileURL, recognizer: recognizer),
                               engine: "SFSpeechRecognizer (on device)")

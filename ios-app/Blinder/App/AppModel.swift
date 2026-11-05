@@ -48,6 +48,11 @@ final class AppModel {
         if ProcessInfo.processInfo.arguments.contains("-signedOut") {
             keychain.delete(Self.tokenAccount)
         }
+        // The watch end-to-end test drives the phone with launch arguments (App/UITestHooks.swift).
+        if UITestHooks.skipDisclaimer {
+            disclaimerAccepted = true
+        }
+        UITestHooks.listenForDoorAlerts(stream)
         #endif
         token = keychain.read(Self.tokenAccount)
         voice.rateMultiplier = settings.speechRate

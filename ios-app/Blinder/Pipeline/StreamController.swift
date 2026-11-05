@@ -82,7 +82,14 @@ final class StreamController {
 
         // 2. The camera: the preview shows at once and frames start flowing.
         do {
+            #if DEBUG
+            // The watch end-to-end test: the simulator has no camera (App/UITestHooks.swift).
+            if !UITestHooks.fakeCamera {
+                try await camera.start(delegate: frameReceiver, frameQueue: pipeline.queue)
+            }
+            #else
             try await camera.start(delegate: frameReceiver, frameQueue: pipeline.queue)
+            #endif
         } catch {
             state = .failed(error.localizedDescription)
             await publisher.disconnect()
