@@ -346,7 +346,7 @@ export function AccountsView() {
     <>
       <PageHeader
         title="Accounts"
-        description="People who signed in to the Blinder app, with Apple or with an email and password. Each account only ever sees its own camera."
+        description="People who signed in to the Sighter app, with Apple or with an email and password. Each account only ever sees its own camera."
         actions={
           <Button variant="outline" onClick={reloadAccounts}>
             <RefreshCwIcon /> Refresh
@@ -374,7 +374,7 @@ export function AccountsView() {
           <div className="mx-auto max-w-md py-16 text-center">
             <p className="text-lg font-semibold">No accounts yet</p>
             <p className="mt-1 text-muted-foreground">
-              People create one in the Blinder app: Sign in with Apple, or an email and password.
+              People create one in the Sighter app: Sign in with Apple, or an email and password.
             </p>
           </div>
         ) : (
@@ -399,8 +399,8 @@ export function AccountsView() {
                 const forWhom = <span className="sr-only"> for {title}</span>;
                 return (
                   <TableRow key={a.id} data-testid="account-row" data-account-id={a.id} className="align-top">
-                    <TableCell className="py-3 whitespace-normal">
-                      <p className="font-medium break-all">{title}</p>
+                    <TableCell className="min-w-[14rem] py-3 whitespace-normal">
+                      <p className="font-medium [overflow-wrap:anywhere]">{title}</p>
                       {a.name && <p className="text-sm text-muted-foreground">{a.name}</p>}
                       <p className="font-mono text-[0.7rem] text-muted-foreground">{a.id.slice(0, 8)}</p>
                     </TableCell>

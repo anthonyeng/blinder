@@ -16,7 +16,7 @@ async function answerEverything(page: Page) {
 
 test("the form refuses to send without consent, then sends with it", async ({ page, request }) => {
   await page.goto("/feedback");
-  await expect(page.getByRole("heading", { name: "Tell us how Blinder worked for you" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Tell us how Sighter worked for you" })).toBeVisible();
   await answerEverything(page);
   const before = (await mockState(request)).feedbackPosts;
 
@@ -46,7 +46,7 @@ test("the Arabic form is right-to-left", async ({ page }) => {
   const root = page.getByTestId("feedback-root");
   await expect(root).toHaveAttribute("dir", "rtl");
   await expect(root).toHaveAttribute("lang", "ar");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("أخبرنا كيف كانت تجربتك مع بليندر");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("أخبرنا كيف كانت تجربتك مع سايتر");
   await expect(page.getByRole("button", { name: "أرسل إجاباتي" })).toBeVisible();
 
   // French keeps left-to-right, and ?lang= links open the right language.

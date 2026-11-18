@@ -24,6 +24,15 @@ const LANGS: { value: LangChoice; label: string }[] = [
   { value: "ar", label: "AR" },
 ];
 
+/** Questions people actually ask on a walk; clicking one fills the box. */
+const EXAMPLES: { text: string; lang: Language }[] = [
+  { text: "What's in front of me?", lang: "en" },
+  { text: "What did that sign say?", lang: "en" },
+  { text: "Is there a door ahead?", lang: "en" },
+  { text: "Qu'est-ce qui était écrit sur le panneau ?", lang: "fr" },
+  { text: "ماذا يوجد أمامي؟", lang: "ar" },
+];
+
 interface Run {
   question: string;
   meta: Extract<AskEvent, { type: "meta" }> | null;
@@ -45,6 +54,7 @@ export function AskBox() {
   const [run, setRun] = useState<Run | null>(null);
   const [busy, setBusy] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const threshold = useConfidenceThreshold();
 
   async function ask(e: FormEvent) {
@@ -94,7 +104,7 @@ export function AskBox() {
   const account = accountById(accountId);
 
   return (
-    <section className="rounded-lg border border-border bg-card p-4" aria-labelledby="ask-title">
+    <section className="rounded-xl border border-border bg-card p-4" aria-labelledby="ask-title">
       <h2 id="ask-title" className="font-semibold">
         Ask a test question
       </h2>
@@ -117,6 +127,7 @@ export function AskBox() {
         </label>
         <div className="flex gap-2">
           <Input
+            ref={inputRef}
             id="ask-input"
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
@@ -162,6 +173,30 @@ export function AskBox() {
           ))}
         </fieldset>
       </form>
+
+      {!run && accountId && (
+        <div className="mt-4 border-t border-border pt-3">
+          <p className="mb-2 text-xs font-medium text-muted-foreground">Try one</p>
+          <ul className="flex flex-wrap gap-1.5" aria-label="Example questions">
+            {EXAMPLES.map((ex) => (
+              <li key={ex.text}>
+                <button
+                  type="button"
+                  lang={ex.lang}
+                  dir="auto"
+                  onClick={() => {
+                    setQuestion(ex.text);
+                    inputRef.current?.focus();
+                  }}
+                  className="rounded-full border border-border bg-raised px-3 py-1 text-sm transition-colors hover:border-foreground/40 hover:bg-card"
+                >
+                  {ex.text}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {run && (
         <div

@@ -19,7 +19,7 @@ declare global {
 }
 
 /**
- * Base URL of the Blinder API: the runtime setting from /runtime-config.js, else
+ * Base URL of the Sighter API: the runtime setting from /runtime-config.js, else
  * NEXT_PUBLIC_API_URL from the build, else <same host>:8000.
  */
 export function apiBase(): string {
@@ -78,7 +78,7 @@ export async function apiFetch(path: string, options: FetchOptions = {}): Promis
       credentials: "include",
     });
   } catch {
-    throw new ApiError(0, "Cannot reach the Blinder server.");
+    throw new ApiError(0, "Cannot reach the Sighter server.");
   }
   if (res.status === 401 && !allowUnauthorized) {
     goToLogin();

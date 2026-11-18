@@ -5,7 +5,7 @@ import { useNow } from "@/lib/use-now";
 import { useLiveStatus } from "@/lib/ws";
 
 /**
- * Blinder's memory: how far back the stored frames reach, against the retention
+ * Sighter's memory: how far back the stored frames reach, against the retention
  * window. Everything older than the window has been deleted (frames, vectors, images).
  */
 export function MemoryGauge() {

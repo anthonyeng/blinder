@@ -3,6 +3,7 @@
 import { SmartphoneIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { FrameImage } from "@/components/frames/frame-image";
+import { LiveBadge, STAGE_SIZE } from "@/components/live/live-badge";
 import { belongsTo, useAccounts, withAccount } from "@/lib/accounts";
 import { apiJson } from "@/lib/api";
 import { clock } from "@/lib/format";
@@ -37,10 +38,7 @@ export function LatestFrame() {
   });
 
   return (
-    <div
-      className="relative h-[min(60dvh,34rem)] min-h-64 overflow-hidden rounded-lg bg-[oklch(0.16_0.006_250)]"
-      data-testid="latest-frame"
-    >
+    <div className={STAGE_SIZE} data-testid="latest-frame">
       {frame ? (
         <FrameImage
           key={frame.id}
@@ -58,11 +56,11 @@ export function LatestFrame() {
           </p>
         </div>
       )}
-      <span className="absolute start-3 top-3 rounded-sm bg-black/65 px-2 py-1 text-xs font-semibold tracking-wide text-white">
-        LITE MODE · NEWEST FRAME
+      <span className="absolute start-3 top-3">
+        <LiveBadge label="LITE MODE · NEWEST FRAME" />
       </span>
       {frame && (
-        <span className="absolute end-3 bottom-3 rounded-sm bg-black/65 px-2 py-1 font-mono text-[0.7rem] text-white/85">
+        <span className="absolute start-3 bottom-3 rounded-full bg-black/55 px-2.5 py-1 text-xs font-medium text-white/90 backdrop-blur-sm">
           {clock(frame.captured_at)} · faces blurred
         </span>
       )}

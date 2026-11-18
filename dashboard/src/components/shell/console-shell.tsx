@@ -56,11 +56,13 @@ function NavLinks({ orientation }: { orientation: "vertical" | "horizontal" }) {
               aria-current={active ? "page" : undefined}
               className={cn(
                 "relative flex items-center gap-2.5 rounded-md px-3 py-2 text-[0.95rem] transition-colors",
-                "hover:bg-sidebar-accent hover:text-foreground",
-                active ? "bg-sidebar-accent font-semibold text-foreground" : "text-muted-foreground",
+                "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+                active
+                  ? "bg-sidebar-accent font-semibold text-sidebar-accent-foreground"
+                  : "text-muted-foreground",
                 orientation === "vertical" &&
                   active &&
-                  "before:absolute before:inset-y-1.5 before:start-0 before:w-[3px] before:rounded-full before:bg-tactile",
+                  "before:absolute before:inset-y-2 before:start-0 before:w-[3px] before:rounded-full before:bg-tactile",
               )}
             >
               <Icon className="size-4 shrink-0" aria-hidden="true" />
@@ -119,7 +121,7 @@ function AuthGate({ children }: { children: ReactNode }) {
       if (err instanceof ApiError && err.status === 401) return; // redirecting to /login
       setState({
         kind: "unreachable",
-        message: err instanceof Error ? err.message : "Cannot reach the Blinder server.",
+        message: err instanceof Error ? err.message : "Cannot reach the Sighter server.",
       });
     }
   }, []);
@@ -139,7 +141,7 @@ function AuthGate({ children }: { children: ReactNode }) {
       )}
       {state.kind === "unreachable" && (
         <div className="mx-auto max-w-lg px-6 py-24" role="alert">
-          <h1 className="text-2xl font-bold">The Blinder server is not answering</h1>
+          <h1 className="text-2xl font-bold">The Sighter server is not answering</h1>
           <p className="mt-3 text-muted-foreground">
             The dashboard tried <span className="font-mono text-foreground">{apiBase()}</span>. Start it with{" "}
             <span className="font-mono text-foreground">make up</span>, then try again.
@@ -172,11 +174,11 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
           >
             Skip to content
           </a>
-          <div className="min-h-dvh lg:grid lg:grid-cols-[15.5rem_minmax(0,1fr)]">
+          <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
             {/* Desktop sidebar */}
-            <aside className="hidden border-e border-sidebar-border bg-sidebar lg:block">
+            <aside className="ink hidden border-e border-sidebar-border bg-sidebar lg:block">
               <div className="sticky top-0 flex h-dvh flex-col gap-6 overflow-y-auto px-4 py-5">
-                <Link href="/live" className="rounded-md px-1 py-1" aria-label="Blinder — live view">
+                <Link href="/live" className="rounded-md px-1 py-1" aria-label="Sighter — live view">
                   <Wordmark />
                 </Link>
                 <nav aria-label="Main">
@@ -205,9 +207,9 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
 
             <div className="flex min-w-0 flex-col">
               {/* Tablet / narrow header */}
-              <header className="border-b border-border bg-sidebar lg:hidden">
+              <header className="ink border-b border-sidebar-border bg-sidebar lg:hidden">
                 <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-                  <Link href="/live" className="rounded-md" aria-label="Blinder — live view">
+                  <Link href="/live" className="rounded-md" aria-label="Sighter — live view">
                     <Wordmark />
                   </Link>
                   <div className="flex flex-wrap items-center gap-2">
@@ -243,9 +245,9 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-border px-5 pt-6 pb-5 sm:px-8">
+    <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 px-4 pt-6 pb-2 sm:px-6 lg:pt-8">
       <div className="min-w-0">
-        <h1 className="text-[1.65rem] leading-tight font-bold">{title}</h1>
+        <h1 className="text-[1.75rem] leading-tight font-bold tracking-[-0.02em]">{title}</h1>
         {description && <p className="mt-1 max-w-prose text-muted-foreground">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}

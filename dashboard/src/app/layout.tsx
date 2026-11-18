@@ -43,15 +43,15 @@ const notoArabic = localFont({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Blinder", template: "%s · Blinder" },
-  description: "Blinder research dashboard: live stream, stored frames, questions and answers.",
+  title: { default: "Sighter", template: "%s · Sighter" },
+  description: "Sighter dashboard: live stream, stored frames, questions and answers.",
   robots: { index: false, follow: false },
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f4ef" },
-    { media: "(prefers-color-scheme: dark)", color: "#141619" },
+    { media: "(prefers-color-scheme: light)", color: "#f4f6fa" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b1226" },
   ],
 };
 

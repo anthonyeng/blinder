@@ -12,14 +12,17 @@ import { ConnectionState, RoomEvent, Track, type RemoteParticipant } from "livek
 import { RefreshCwIcon, SmartphoneIcon, VideoOffIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DetectionsOverlay } from "@/components/live/detections-overlay";
+import { LiveBadge, STAGE_SIZE } from "@/components/live/live-badge";
+import { FrameImage } from "@/components/frames/frame-image";
 import { Button } from "@/components/ui/button";
 import { accountLabel, pickPhone, useAccounts } from "@/lib/accounts";
 import { apiJson } from "@/lib/api";
 import { pushDetections } from "@/lib/detections";
+import { useNewestFrame } from "@/lib/use-newest-frame";
 import type { LiveKitToken } from "@/lib/types";
 import { useLiveStatus } from "@/lib/ws";
 
-/** Shown inside the video frame when there is no picture. */
+/** Shown on the stage when there is no live picture: a card over the newest kept frame. */
 function Placeholder({
   icon: Icon,
   title,
@@ -32,16 +35,38 @@ function Placeholder({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex size-full flex-col items-center justify-center gap-2 px-6 text-center text-white/80">
-      <Icon className="size-7 text-white/50" aria-hidden="true" />
-      <p className="text-base font-semibold text-white">{title}</p>
-      <p className="max-w-xs text-sm">{body}</p>
-      {action}
+    <div className="relative flex size-full items-center justify-center p-6">
+      <div className="flex max-w-sm flex-col items-center gap-2 rounded-xl bg-stage/80 px-6 py-5 text-center text-white/80 ring-1 ring-white/10 backdrop-blur-md">
+        <Icon className="size-6 text-tactile" aria-hidden="true" />
+        <p className="text-base font-semibold text-white">{title}</p>
+        <p className="text-sm">{body}</p>
+        {action}
+      </div>
     </div>
   );
 }
 
-function PhoneCamera() {
+/** The newest kept frame, dimmed, behind the stage while the video is not playing. */
+function Poster() {
+  const frame = useNewestFrame({ readyOnly: true });
+  if (!frame) return null;
+  return (
+    <div className="absolute inset-0" aria-hidden="true">
+      <FrameImage
+        key={frame.id}
+        src={frame.image_url}
+        alt=""
+        fit="cover"
+        className="size-full scale-105 bg-transparent opacity-45 blur-[2px]"
+      />
+      <div className="absolute inset-0 bg-gradient-to-t from-stage via-stage/30 to-stage/50" />
+    </div>
+  );
+}
+
+const CHIP = "rounded-full bg-black/55 px-2.5 py-1 text-xs font-medium text-white/90 backdrop-blur-sm";
+
+function PhoneCamera({ onPlaying }: { onPlaying: (playing: boolean) => void }) {
   const state = useConnectionState();
   const tracks = useTracks([Track.Source.Camera], { onlySubscribed: true });
   const status = useLiveStatus();
@@ -73,6 +98,9 @@ function PhoneCamera() {
       ? `Account ${ownerId.slice(0, 8)}`
       : "Unknown account";
 
+  const playing = state === ConnectionState.Connected && Boolean(camera);
+  useEffect(() => onPlaying(playing), [playing, onPlaying]);
+
   if (state !== ConnectionState.Connected) {
     return (
       <Placeholder
@@ -93,8 +121,8 @@ function PhoneCamera() {
         title={accountId ? "Waiting for this account's phone" : "Waiting for a phone"}
         body={
           accountId
-            ? `Open Blinder on an iPhone signed in as ${ownerLabel}. Its camera appears here as soon as it starts streaming.`
-            : "Open Blinder on an iPhone signed in to an account. Its camera appears here as soon as it starts streaming."
+            ? `Open Sighter on an iPhone signed in as ${ownerLabel}. Its camera appears here as soon as it starts streaming.`
+            : "Open Sighter on an iPhone signed in to an account. Its camera appears here as soon as it starts streaming."
         }
       />
     );
@@ -106,19 +134,13 @@ function PhoneCamera() {
         className="size-full object-contain"
         aria-label={`Live camera from the phone of ${ownerLabel}`}
       />
-      <span
-        className="absolute end-3 top-3 max-w-[60%] truncate rounded-sm bg-black/65 px-2 py-1 text-xs font-medium text-white"
-        data-testid="live-video-account"
-      >
+      <span className={`absolute end-3 top-3 max-w-[55%] truncate ${CHIP}`} data-testid="live-video-account">
         {ownerLabel}
       </span>
-      <span className="absolute start-3 top-3 inline-flex items-center gap-1.5 rounded-sm bg-black/65 px-2 py-1 text-xs font-semibold tracking-wide text-white">
-        <span className="size-2 animate-pulse rounded-full bg-signal" aria-hidden="true" />
-        LIVE
+      <span className="absolute start-3 top-3">
+        <LiveBadge />
       </span>
-      <span className="absolute end-3 bottom-3 rounded-sm bg-black/65 px-2 py-1 font-mono text-[0.7rem] text-white/85">
-        faces blurred on the phone
-      </span>
+      <span className={`absolute start-3 bottom-3 ${CHIP}`}>Faces blurred on the phone</span>
     </>
   );
 }
@@ -161,6 +183,7 @@ export default function LiveVideo() {
   const [token, setToken] = useState<LiveKitToken | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [playing, setPlaying] = useState(false);
   const retryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const retrySoon = useCallback((delay = 8000) => {
@@ -179,6 +202,7 @@ export default function LiveVideo() {
       .catch((err: unknown) => {
         if (!alive) return;
         setToken(null);
+        setPlaying(false);
         setError(err instanceof Error ? err.message : "Could not get a video token.");
         retrySoon();
       });
@@ -195,17 +219,19 @@ export default function LiveVideo() {
   );
 
   return (
-    <div
-      className="relative h-[min(60dvh,34rem)] min-h-64 overflow-hidden rounded-lg bg-[oklch(0.16_0.006_250)]"
-      data-testid="live-video"
-    >
+    <div className={STAGE_SIZE} data-testid="live-video">
+      {!playing && <Poster />}
       {error ? (
         <Placeholder
           icon={VideoOffIcon}
           title="Live video unavailable"
           body={`${error} Retrying shortly.`}
           action={
-            <Button variant="secondary" size="sm" className="mt-2" onClick={() => setAttempt((a) => a + 1)}>
+            <Button
+              size="sm"
+              className="mt-2 bg-tactile text-tactile-foreground hover:bg-tactile/85"
+              onClick={() => setAttempt((a) => a + 1)}
+            >
               <RefreshCwIcon /> Retry now
             </Button>
           }
@@ -226,7 +252,7 @@ export default function LiveVideo() {
           onDisconnected={() => retrySoon(4000)}
           className="size-full"
         >
-          <PhoneCamera />
+          <PhoneCamera onPlaying={setPlaying} />
           <DetectionsListener />
         </LiveKitRoom>
       ) : (

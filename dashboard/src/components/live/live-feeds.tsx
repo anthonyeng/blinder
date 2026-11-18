@@ -56,7 +56,7 @@ function Panel({
 }) {
   return (
     <section
-      className="min-w-0 rounded-lg border border-border bg-card p-4"
+      className="min-w-0 rounded-xl border border-border bg-card p-4"
       aria-label={title}
       data-testid={testId}
     >
@@ -125,13 +125,13 @@ export function RecentQuestions() {
 export function AlertsList() {
   const { accountId } = useAccounts();
   const [page, setPage, error] = useInitial<{ items: Alert[] }>(
-    withAccount("/api/alerts?limit=8", accountId),
+    withAccount("/api/alerts?limit=5", accountId),
   );
   const [newest, setNewest] = useState<string | null>(null);
   const now = useNow();
   useWsEvent("alert", ({ alert }) => {
     if (!belongsTo(alert.user_id, accountId)) return;
-    setPage((p) => ({ items: [alert, ...(p?.items ?? []).filter((a) => a.id !== alert.id)].slice(0, 8) }));
+    setPage((p) => ({ items: [alert, ...(p?.items ?? []).filter((a) => a.id !== alert.id)].slice(0, 5) }));
     setNewest(alert.id);
   });
   const items = page?.items ?? [];

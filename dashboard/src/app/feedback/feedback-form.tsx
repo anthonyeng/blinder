@@ -3,7 +3,7 @@
 import { CheckCircle2Icon, LoaderCircleIcon } from "lucide-react";
 import { Direction } from "radix-ui";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { BrandMark } from "@/components/shell/brand-mark";
+import { Wordmark } from "@/components/shell/brand-mark";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -174,11 +174,10 @@ export function FeedbackForm() {
   return (
     <Direction.Provider dir={s.dir}>
       <div lang={lang} dir={s.dir} className="min-h-dvh" data-testid="feedback-root">
-        <header className="border-b border-border bg-sidebar">
+        <header className="ink border-b border-sidebar-border bg-sidebar">
           <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-5 py-4">
-            <span className="flex items-center gap-2.5" dir="ltr" lang="en">
-              <BrandMark />
-              <span className="text-lg font-bold tracking-tight">Blinder</span>
+            <span dir="ltr" lang="en">
+              <Wordmark />
             </span>
             <fieldset className="flex flex-wrap items-center gap-1.5">
               <legend className="sr-only">{s.languageLabel}</legend>

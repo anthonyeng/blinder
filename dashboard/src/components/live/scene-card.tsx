@@ -27,7 +27,7 @@ export function SceneCard() {
 
   return (
     <section
-      className="rounded-lg border border-border bg-card p-4"
+      className="rounded-xl border border-border bg-card p-4"
       aria-labelledby="scene-title"
       data-testid="scene-card"
     >

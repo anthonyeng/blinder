@@ -48,7 +48,7 @@ export function LoginForm() {
       else if (err instanceof ApiError && err.status === 429)
         setError("Too many attempts. Wait a minute and try again.");
       else if (err instanceof ApiError && err.status === 0)
-        setError(`Cannot reach the Blinder server at ${apiBase()}.`);
+        setError(`Cannot reach the Sighter server at ${apiBase()}.`);
       else setError(err instanceof Error ? err.message : "Sign-in failed.");
       inputRef.current?.select();
     }

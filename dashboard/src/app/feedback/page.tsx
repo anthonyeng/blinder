@@ -3,7 +3,7 @@ import { FeedbackForm } from "./feedback-form";
 
 export const metadata: Metadata = {
   title: "Participant feedback",
-  description: "Tell the Blinder team how the assistant worked for you.",
+  description: "Tell the Sighter team how the assistant worked for you.",
 };
 
 export default function FeedbackPage() {

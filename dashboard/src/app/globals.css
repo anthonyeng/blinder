@@ -43,6 +43,7 @@
   --color-track: var(--track);
   --color-ocr: var(--ocr);
   --color-ocr-foreground: var(--ocr-foreground);
+  --color-stage: var(--stage);
 
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
@@ -68,106 +69,126 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Colour world: braille paper, kerb concrete, asphalt, tactile-paving yellow,
-   the red band of a white cane. One accent (tactile yellow); red only for alerts. */
+/* Sighter colour world, taken from the logo: deep ink navy (the eye's disc), signal yellow
+   (the sound waves and the glint, also tactile paving), paper white (the almond of the eye).
+   One accent, yellow. Red only for door alerts. The sidebar is always navy ("ink" scope). */
 :root {
   color-scheme: light;
-  --radius: 0.375rem;
+  --radius: 0.5rem;
 
-  --background: oklch(0.968 0.006 85); /* braille paper */
-  --foreground: oklch(0.22 0.006 250); /* asphalt */
-  --card: oklch(0.995 0.003 85);
+  --background: oklch(0.972 0.005 255); /* cool paper */
+  --foreground: oklch(0.255 0.075 265); /* ink navy */
+  --card: oklch(0.997 0.002 255);
   --card-foreground: var(--foreground);
-  --raised: oklch(0.94 0.008 85); /* kerb concrete */
+  --raised: oklch(0.948 0.01 262);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
-  --primary: oklch(0.22 0.006 250);
-  --primary-foreground: oklch(0.975 0.005 85);
-  --secondary: oklch(0.925 0.009 85);
+  --primary: oklch(0.29 0.1 266); /* the logo's navy */
+  --primary-foreground: oklch(0.985 0.004 90);
+  --secondary: oklch(0.935 0.012 262);
   --secondary-foreground: var(--foreground);
-  --muted: oklch(0.935 0.008 85);
-  --muted-foreground: oklch(0.45 0.01 250);
-  --accent: oklch(0.925 0.009 85);
+  --muted: oklch(0.94 0.01 262);
+  --muted-foreground: oklch(0.47 0.035 264);
+  --accent: oklch(0.935 0.012 262);
   --accent-foreground: var(--foreground);
-  --destructive: oklch(0.52 0.18 28); /* cane band red */
-  --border: oklch(0.875 0.012 85);
-  --input: oklch(0.83 0.012 85);
-  --ring: oklch(0.52 0.12 75);
+  --destructive: oklch(0.55 0.2 27); /* alert red */
+  --border: oklch(0.895 0.014 262);
+  --input: oklch(0.85 0.018 262);
+  --ring: oklch(0.55 0.14 85);
 
-  --tactile: oklch(0.84 0.16 88); /* tactile paving yellow (fill) */
-  --tactile-foreground: oklch(0.22 0.006 250);
-  --tactile-ink: oklch(0.5 0.11 75); /* yellow as readable text on paper */
-  --signal: oklch(0.52 0.18 28);
+  --tactile: oklch(0.86 0.175 92); /* signal yellow (fill) */
+  --tactile-foreground: oklch(0.22 0.07 265);
+  --tactile-ink: oklch(0.52 0.12 78); /* yellow as readable text on paper */
+  --signal: oklch(0.56 0.2 27);
   --signal-foreground: oklch(0.985 0 0);
-  --ok: oklch(0.5 0.11 155);
-  --warn: oklch(0.55 0.13 70);
-  --track: oklch(0.9 0.01 85);
-  --ocr: oklch(0.62 0.13 240); /* enamel street-sign blue: text boxes */
+  --ok: oklch(0.52 0.12 158);
+  --warn: oklch(0.58 0.14 68);
+  --track: oklch(0.91 0.014 262);
+  --ocr: oklch(0.55 0.15 250); /* street-sign blue: text boxes */
   --ocr-foreground: oklch(0.99 0 0);
+  --stage: oklch(0.16 0.045 266); /* behind the live video */
 
-  --chart-1: oklch(0.45 0.08 250); /* parse */
-  --chart-2: oklch(0.55 0.09 200); /* embed */
-  --chart-3: oklch(0.6 0.08 160); /* search */
-  --chart-4: oklch(0.62 0.03 250); /* model */
-  --chart-5: oklch(0.84 0.16 88); /* audio */
+  --chart-1: oklch(0.36 0.1 266); /* parse */
+  --chart-2: oklch(0.55 0.12 245); /* embed */
+  --chart-3: oklch(0.62 0.1 190); /* search */
+  --chart-4: oklch(0.66 0.04 264); /* model */
+  --chart-5: oklch(0.86 0.175 92); /* audio */
 
-  --sidebar: oklch(0.945 0.008 85);
-  --sidebar-foreground: var(--foreground);
-  --sidebar-primary: var(--primary);
-  --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: oklch(0.905 0.01 85);
-  --sidebar-accent-foreground: var(--foreground);
-  --sidebar-border: var(--border);
-  --sidebar-ring: var(--ring);
+  --sidebar: oklch(0.225 0.075 266);
+  --sidebar-foreground: oklch(0.96 0.008 255);
+  --sidebar-primary: oklch(0.86 0.175 92);
+  --sidebar-primary-foreground: oklch(0.22 0.07 265);
+  --sidebar-accent: oklch(0.29 0.08 266);
+  --sidebar-accent-foreground: oklch(0.985 0.004 90);
+  --sidebar-border: oklch(0.33 0.07 266);
+  --sidebar-ring: oklch(0.86 0.175 92);
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --background: oklch(0.185 0.006 250); /* asphalt at night */
-  --foreground: oklch(0.94 0.006 85);
-  --card: oklch(0.225 0.007 250);
+  --background: oklch(0.165 0.035 266); /* navy at night */
+  --foreground: oklch(0.955 0.006 255);
+  --card: oklch(0.205 0.04 266);
   --card-foreground: var(--foreground);
-  --raised: oklch(0.255 0.008 250);
-  --popover: oklch(0.245 0.008 250);
+  --raised: oklch(0.245 0.045 266);
+  --popover: oklch(0.225 0.045 266);
   --popover-foreground: var(--foreground);
-  --primary: oklch(0.84 0.16 88);
-  --primary-foreground: oklch(0.2 0.006 250);
-  --secondary: oklch(0.28 0.008 250);
+  --primary: oklch(0.86 0.175 92);
+  --primary-foreground: oklch(0.2 0.06 266);
+  --secondary: oklch(0.26 0.045 266);
   --secondary-foreground: var(--foreground);
-  --muted: oklch(0.27 0.008 250);
-  --muted-foreground: oklch(0.74 0.01 250);
-  --accent: oklch(0.29 0.01 250);
+  --muted: oklch(0.255 0.045 266);
+  --muted-foreground: oklch(0.75 0.03 262);
+  --accent: oklch(0.27 0.05 266);
   --accent-foreground: var(--foreground);
-  --destructive: oklch(0.66 0.19 27);
-  --border: oklch(0.32 0.01 250);
-  --input: oklch(0.38 0.012 250);
-  --ring: oklch(0.84 0.16 88);
+  --destructive: oklch(0.68 0.19 27);
+  --border: oklch(0.3 0.045 266);
+  --input: oklch(0.36 0.05 266);
+  --ring: oklch(0.86 0.175 92);
 
-  --tactile: oklch(0.84 0.16 88);
-  --tactile-foreground: oklch(0.2 0.006 250);
-  --tactile-ink: oklch(0.84 0.16 88);
-  --signal: oklch(0.66 0.19 27);
-  --signal-foreground: oklch(0.15 0.01 27);
-  --ok: oklch(0.74 0.13 155);
-  --warn: oklch(0.8 0.13 80);
-  --track: oklch(0.3 0.01 250);
-  --ocr: oklch(0.72 0.12 235);
-  --ocr-foreground: oklch(0.18 0.01 250);
+  --tactile: oklch(0.86 0.175 92);
+  --tactile-foreground: oklch(0.2 0.06 266);
+  --tactile-ink: oklch(0.86 0.175 92);
+  --signal: oklch(0.68 0.19 27);
+  --signal-foreground: oklch(0.15 0.02 27);
+  --ok: oklch(0.76 0.14 158);
+  --warn: oklch(0.82 0.14 80);
+  --track: oklch(0.29 0.045 266);
+  --ocr: oklch(0.72 0.13 245);
+  --ocr-foreground: oklch(0.18 0.04 266);
+  --stage: oklch(0.12 0.035 266);
 
-  --chart-1: oklch(0.7 0.08 250);
-  --chart-2: oklch(0.72 0.09 200);
-  --chart-3: oklch(0.74 0.1 160);
-  --chart-4: oklch(0.6 0.03 250);
-  --chart-5: oklch(0.84 0.16 88);
+  --chart-1: oklch(0.72 0.1 266);
+  --chart-2: oklch(0.72 0.12 245);
+  --chart-3: oklch(0.76 0.1 190);
+  --chart-4: oklch(0.6 0.04 264);
+  --chart-5: oklch(0.86 0.175 92);
 
-  --sidebar: oklch(0.205 0.007 250);
-  --sidebar-foreground: var(--foreground);
-  --sidebar-primary: var(--primary);
-  --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: oklch(0.27 0.009 250);
-  --sidebar-accent-foreground: var(--foreground);
-  --sidebar-border: var(--border);
-  --sidebar-ring: var(--ring);
+  --sidebar: oklch(0.13 0.035 266);
+  --sidebar-foreground: oklch(0.955 0.006 255);
+  --sidebar-primary: oklch(0.86 0.175 92);
+  --sidebar-primary-foreground: oklch(0.2 0.06 266);
+  --sidebar-accent: oklch(0.21 0.045 266);
+  --sidebar-accent-foreground: oklch(0.985 0.004 90);
+  --sidebar-border: oklch(0.24 0.045 266);
+  --sidebar-ring: oklch(0.86 0.175 92);
+}
+
+/* Everything inside the navy sidebar and top bar reads as light-on-ink in both themes:
+   the shared widgets (account picker, memory, connection, buttons) take these values. */
+.ink {
+  color-scheme: dark;
+  --foreground: var(--sidebar-foreground);
+  --background: color-mix(in oklch, var(--sidebar), black 18%);
+  --muted: var(--sidebar-accent);
+  --muted-foreground: oklch(0.78 0.035 262);
+  --border: var(--sidebar-border);
+  --input: oklch(0.4 0.07 266);
+  --track: oklch(0.34 0.07 266);
+  --ring: var(--sidebar-ring);
+  --ok: oklch(0.78 0.14 158);
+  --warn: oklch(0.84 0.14 80);
+  color: var(--foreground);
 }
 
 @layer base {
@@ -207,6 +228,31 @@
   /* The decay bar on frame cards: how much of the retention window is left. */
   .decay {
     transition: width 1s linear;
+  }
+  /* The signature: sound waves leaving the eye. Used on the LIVE badge of the video. */
+  .sonar {
+    animation: sonar 2.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+    transform-origin: center;
+  }
+  .sonar-2 {
+    animation-delay: 0.8s;
+  }
+  .sonar-3 {
+    animation-delay: 1.6s;
+  }
+}
+
+@keyframes sonar {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.35);
   }
 }
 

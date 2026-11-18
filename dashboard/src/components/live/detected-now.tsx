@@ -68,7 +68,7 @@ export function DetectedNow() {
   }, [spoken]);
 
   return (
-    <section className="rounded-lg border border-border bg-card p-4" aria-labelledby="detected-title">
+    <section className="rounded-xl border border-border bg-card p-4" aria-labelledby="detected-title">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 id="detected-title" className="font-semibold">
           Detected now
@@ -102,7 +102,7 @@ export function DetectedNow() {
       {items.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           {phone
-            ? "Nothing detected right now. The phone names everyday objects and the items in Blinder's list as it sees them."
+            ? "Nothing detected right now. The phone names everyday objects and the items in Sighter's list as it sees them."
             : "No phone is streaming for this view."}
         </p>
       ) : (
