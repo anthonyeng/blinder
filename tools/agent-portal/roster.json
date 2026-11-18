@@ -1,0 +1,386 @@
+{
+ "groups": [
+  {
+   "id": "design",
+   "name": "Product & Design"
+  },
+  {
+   "id": "apps",
+   "name": "Apps & AI"
+  },
+  {
+   "id": "platform",
+   "name": "Platform & Quality"
+  }
+ ],
+ "agents": [
+  {
+   "id": "product",
+   "name": "Product Manager",
+   "team": "Leadership",
+   "group": "design",
+   "scope": "README.md, DEMO.md, docs/API.md, dashboard/src/app, ios-app/Blinder/UI",
+   "focus": "What v1 of Sighter must do for each user (blind person, family member, research team); features to add, cut or merge; the new Dashboard page vs a separate Live tab",
+   "role": "specialist"
+  },
+  {
+   "id": "apple-director",
+   "name": "Apple Design Director",
+   "team": "Design",
+   "group": "design",
+   "scope": "dashboard/src (all), ios-app/Blinder/UI, screenshots",
+   "focus": "The whole visual system against Apple's Human Interface Guidelines and apple.com quality: type, colour, spacing, materials, consistency between web and iPhone",
+   "role": "specialist"
+  },
+  {
+   "id": "dashboard-page",
+   "name": "Dashboard Page Designer",
+   "team": "Design",
+   "group": "design",
+   "scope": "dashboard/src/app/(console), dashboard/src/components/live, lib/types.ts, screenshots",
+   "focus": "Design the NEW overview Dashboard page (separate from Live): which data the API offers, what a pro iOS-grade overview shows, layout and components",
+   "role": "specialist"
+  },
+  {
+   "id": "live-tab",
+   "name": "Live Tab Designer",
+   "team": "Design",
+   "group": "design",
+   "scope": "dashboard/src/app/(console)/live, components/live, screenshots",
+   "focus": "The Live tab as its own page: the video as hero, detections, ask, alerts; Apple-grade layout and states (connecting, unavailable, lite mode)",
+   "role": "specialist"
+  },
+  {
+   "id": "pages",
+   "name": "Other Pages Designer",
+   "team": "Design",
+   "group": "design",
+   "scope": "dashboard/src/app/(console)/{timeline,questions,accounts,feedback}, app/login, app/feedback, screenshots",
+   "focus": "Timeline, Questions, Accounts, Feedback, Sign-in, participant form: Apple-grade layouts, tables vs lists, empty/loading/error states",
+   "role": "specialist"
+  },
+  {
+   "id": "ios-screens",
+   "name": "iPhone App Screens",
+   "team": "Design",
+   "group": "design",
+   "scope": "ios-app/Blinder/UI, ios-app/Blinder/App, Resources",
+   "focus": "SwiftUI screens and flows of the iPhone app (incl. the uncommitted MainView redesign) against the HIG",
+   "role": "specialist"
+  },
+  {
+   "id": "watch-screens",
+   "name": "Watch Screens",
+   "team": "Design",
+   "group": "design",
+   "scope": "ios-app/BlinderWatch, BlinderWatchWidgets",
+   "focus": "watchOS screens, complication, glanceability, Digital Crown and Double Tap use",
+   "role": "specialist"
+  },
+  {
+   "id": "motion",
+   "name": "Motion & Interaction",
+   "team": "Design",
+   "group": "design",
+   "scope": "dashboard/src (components, globals.css), ios-app/Blinder/UI",
+   "focus": "Animations, press feedback, transitions, loading states, reduced motion; Apple spring and fluid-interface principles",
+   "role": "specialist"
+  },
+  {
+   "id": "copy",
+   "name": "Brand & Copy",
+   "team": "Design",
+   "group": "design",
+   "scope": "dashboard/src (all user-facing strings), app/feedback/strings.ts, ios-app/Blinder (Localizable/xcstrings, Info.plist), README.md",
+   "focus": "Sighter naming everywhere (leftover 'Blinder'), wording and tone, plain language, App Store text",
+   "role": "specialist"
+  },
+  {
+   "id": "voiceover",
+   "name": "VoiceOver / Blind-User Advocate",
+   "team": "People",
+   "group": "design",
+   "scope": "ios-app/Blinder (UI, Speech, Warnings, Intents), ios-app/BlinderWatch",
+   "focus": "Can a blind person use every flow with VoiceOver, Siri and haptics alone? Focus order, labels, announcements, gestures",
+   "role": "specialist"
+  },
+  {
+   "id": "low-vision",
+   "name": "Low Vision",
+   "team": "People",
+   "group": "design",
+   "scope": "dashboard/src, ios-app/Blinder/UI, screenshots",
+   "focus": "Dynamic Type, contrast (both themes), text size, target sizes, colour-only meaning",
+   "role": "specialist"
+  },
+  {
+   "id": "family",
+   "name": "Family Member",
+   "team": "People",
+   "group": "design",
+   "scope": "dashboard/src, screenshots",
+   "focus": "Would a non-technical parent understand the dashboard? Jargon, what they need first, reassurance, alerts",
+   "role": "specialist"
+  },
+  {
+   "id": "languages",
+   "name": "Languages & RTL",
+   "team": "People",
+   "group": "design",
+   "scope": "dashboard/src (feedback strings, detections names), ios-app (xcstrings), server/blinder/i18n.py",
+   "focus": "English / French / Arabic coverage, right-to-left layout, mixed-direction text, number formats",
+   "role": "specialist"
+  },
+  {
+   "id": "swift-arch",
+   "name": "Swift Architecture & Concurrency",
+   "team": "iPhone & Watch",
+   "group": "apps",
+   "scope": "ios-app/Blinder (App, Pipeline, Ask, Account, Streaming)",
+   "focus": "Swift 6 data-race safety, actors, main-actor use, state management, retain cycles, testability",
+   "role": "specialist"
+  },
+  {
+   "id": "camera-ml",
+   "name": "Camera & On-Device ML",
+   "team": "iPhone & Watch",
+   "group": "apps",
+   "scope": "ios-app/Blinder (Camera, Detection, Privacy, Filters, Warnings), models/",
+   "focus": "Core ML (YOLOv3, MobileCLIP, door model), face blur, Metal filters, thermal throttling, battery",
+   "role": "specialist"
+  },
+  {
+   "id": "speech",
+   "name": "Speech In & Out",
+   "team": "iPhone & Watch",
+   "group": "apps",
+   "scope": "ios-app/Blinder/Speech, ios-app/Blinder/Ask, server/blinder/tts",
+   "focus": "On-device speech recognition, streamed voice playback, latency, interruptions, audio session",
+   "role": "specialist"
+  },
+  {
+   "id": "watch-link",
+   "name": "Watch Link & Background",
+   "team": "iPhone & Watch",
+   "group": "apps",
+   "scope": "ios-app/Blinder/Watch, ios-app/BlinderWatch, ios-app/Shared",
+   "focus": "WatchConnectivity messaging, background runtime, failure modes, what is untested on real devices",
+   "role": "specialist"
+  },
+  {
+   "id": "appstore",
+   "name": "App Store Readiness",
+   "team": "iPhone & Watch",
+   "group": "apps",
+   "scope": "ios-app/project.yml, Info.plist files, entitlements, PrivacyInfo, ios-app/Config",
+   "focus": "Privacy manifest, permission texts, signing, Sign in with Apple, review guidelines that could reject it",
+   "role": "specialist"
+  },
+  {
+   "id": "api-contract",
+   "name": "API Contract",
+   "team": "Server & AI",
+   "group": "apps",
+   "scope": "docs/API.md, server/blinder/api, dashboard/src/lib, ios-app networking",
+   "focus": "Where routes, payloads and events drifted from docs/API.md between server, iPhone and dashboard",
+   "role": "specialist"
+  },
+  {
+   "id": "accounts",
+   "name": "Accounts & Sign-in",
+   "team": "Server & AI",
+   "group": "apps",
+   "scope": "server/blinder/accounts, server/blinder/api/routes/{auth,accounts}.py, ios-app/Blinder/Account",
+   "focus": "Account model, Apple sign-in, passwords, sessions, family-member access (dashboard is admin-only today)",
+   "role": "specialist"
+  },
+  {
+   "id": "ask-pipeline",
+   "name": "Answer Pipeline & Prompts",
+   "team": "Server & AI",
+   "group": "apps",
+   "scope": "server/blinder/ask",
+   "focus": "Prompts, intent and time words, confidence, streaming, answer quality, failure handling",
+   "role": "specialist"
+  },
+  {
+   "id": "ai-cost",
+   "name": "AI Cost & Model Choice",
+   "team": "Server & AI",
+   "group": "apps",
+   "scope": "server/blinder/ask/llm.py, server/blinder/scene.py, server/blinder/config.py, server/blinder/tts",
+   "focus": "Which Claude/ElevenLabs model for which step, tokens per question, scene-check cost every 5 s, caching",
+   "role": "specialist"
+  },
+  {
+   "id": "vision-workers",
+   "name": "Vision Workers",
+   "team": "Server & AI",
+   "group": "apps",
+   "scope": "server/blinder/vision, server/blinder/workers",
+   "focus": "YOLO, SigLIP 2, PaddleOCR: accuracy, speed on Apple silicon, batching, model loading",
+   "role": "specialist"
+  },
+  {
+   "id": "ingest",
+   "name": "Frame Ingest & Picking",
+   "team": "Server & AI",
+   "group": "apps",
+   "scope": "server/blinder/ingest, server/blinder/vision/picker.py, quality.py, enhance.py",
+   "focus": "Frame picking (sharpness, novelty), brightening, server face guard, error handling in the ingest loop",
+   "role": "specialist"
+  },
+  {
+   "id": "search",
+   "name": "Search Quality",
+   "team": "Server & AI",
+   "group": "apps",
+   "scope": "server/blinder/ask/search.py, server/blinder/storage/vectors.py",
+   "focus": "Hybrid search (vectors + OCR + objects), Qdrant usage, ranking, time windows",
+   "role": "specialist"
+  },
+  {
+   "id": "database",
+   "name": "Database & Migrations",
+   "team": "Server & AI",
+   "group": "apps",
+   "scope": "server/blinder/db, server/alembic, server/blinder/cleanup",
+   "focus": "Schema, indexes, migrations, retention deletes, transactions",
+   "role": "specialist"
+  },
+  {
+   "id": "streaming",
+   "name": "Live Streaming",
+   "team": "Platform",
+   "group": "platform",
+   "scope": "ios-app/Blinder/Streaming, server/blinder/ingest/livekit_source.py, server/blinder/api/livekit_rooms.py, infra/livekit, dashboard/src/components/live/live-video.tsx",
+   "focus": "LiveKit/WebRTC setup, UDP vs TCP, reconnects, video quality, token scopes",
+   "role": "specialist"
+  },
+  {
+   "id": "bus",
+   "name": "Message Bus",
+   "team": "Platform",
+   "group": "platform",
+   "scope": "server/blinder/bus, infra/redpanda, server/blinder/api/events.py",
+   "focus": "Topics, keys, consumer groups, retention of detections/scene, delivery guarantees, lite in-memory bus",
+   "role": "specialist"
+  },
+  {
+   "id": "reliability",
+   "name": "Reliability & Errors",
+   "team": "Platform",
+   "group": "platform",
+   "scope": "server/blinder (cli.py, workers/base.py, ingest), docker-compose.yml, scripts/dev.sh",
+   "focus": "Crashes, missing try/except, retries, health checks, graceful shutdown, restart behaviour",
+   "role": "specialist"
+  },
+  {
+   "id": "monitoring",
+   "name": "Monitoring",
+   "team": "Platform",
+   "group": "platform",
+   "scope": "server/blinder/{logs,metrics,telemetry}.py, infra/{otel,prometheus,grafana,tempo}",
+   "focus": "Logs, metrics, traces, dashboards, alerts that would catch real problems",
+   "role": "specialist"
+  },
+  {
+   "id": "cloud",
+   "name": "Cloud & Deploy",
+   "team": "Platform",
+   "group": "platform",
+   "scope": "infra/aws, scripts/aws, docker-compose.yml, server/Dockerfile, dashboard/Dockerfile",
+   "focus": "The AWS plan, cost, scaling, secrets, the simplest production deploy for v1",
+   "role": "specialist"
+  },
+  {
+   "id": "performance",
+   "name": "Performance",
+   "team": "Platform",
+   "group": "platform",
+   "scope": "server/blinder/ask/pipeline.py, server/blinder/api, dashboard/src (bundle, ws.tsx)",
+   "focus": "The under-2.5 s answer goal end to end, hot paths, dashboard load and WebSocket fan-out",
+   "role": "specialist"
+  },
+  {
+   "id": "security",
+   "name": "Security",
+   "team": "Security & Quality",
+   "group": "platform",
+   "scope": "server/blinder/accounts, server/blinder/api/security.py, deps.py, dashboard/src/app/login, .env handling",
+   "focus": "Apple sign-in account takeover, open redirect, session cookies, CORS, rate limits, secrets in code",
+   "role": "specialist"
+  },
+  {
+   "id": "privacy",
+   "name": "Privacy & Data Deletion",
+   "team": "Security & Quality",
+   "group": "platform",
+   "scope": "server/blinder/vision/faces.py, server/blinder/cleanup, server/blinder/api/events.py, ios-app/Blinder/Privacy",
+   "focus": "Face blur on phone and server, 10-minute deletion everywhere, account deletion, one family seeing another's events",
+   "role": "specialist"
+  },
+  {
+   "id": "safety",
+   "name": "Safety Rules",
+   "team": "Security & Quality",
+   "group": "platform",
+   "scope": "server/blinder/ask/safety.py, prompt.py, shared/safety_*.json, ios-app/Blinder/Safety",
+   "focus": "Never saying 'safe', hallucinated answers, disclaimers, low-confidence handling",
+   "role": "specialist"
+  },
+  {
+   "id": "server-tests",
+   "name": "Server Tests",
+   "team": "Security & Quality",
+   "group": "platform",
+   "scope": "server/tests, server/pyproject.toml",
+   "focus": "Coverage gaps, missing failure-path tests, slow or flaky tests",
+   "role": "specialist"
+  },
+  {
+   "id": "dashboard-tests",
+   "name": "Dashboard Tests",
+   "team": "Security & Quality",
+   "group": "platform",
+   "scope": "dashboard/e2e, dashboard/playwright.config.ts",
+   "focus": "E2E coverage of the planned Dashboard + Live tab, flaky waits, mock-api gaps",
+   "role": "specialist"
+  },
+  {
+   "id": "ci-quality",
+   "name": "CI & Code Quality",
+   "team": "Security & Quality",
+   "group": "platform",
+   "scope": ".github/workflows/ci.yml, Makefile, lint configs, whole repo",
+   "focus": "CI failures (ruff format, SwiftLint), dead code, duplication, typing, the Blinder→Sighter rename in code",
+   "role": "specialist"
+  }
+ ],
+ "leads": [
+  {
+   "id": "orch-design",
+   "name": "Orchestrator · Product & Design",
+   "group": "design",
+   "role": "orchestrator"
+  },
+  {
+   "id": "orch-apps",
+   "name": "Orchestrator · Apps & AI",
+   "group": "apps",
+   "role": "orchestrator"
+  },
+  {
+   "id": "orch-platform",
+   "name": "Orchestrator · Platform & Quality",
+   "group": "platform",
+   "role": "orchestrator"
+  },
+  {
+   "id": "chief",
+   "name": "Chief · Final Roadmap",
+   "group": "chief",
+   "role": "chief"
+  }
+ ]
+}
