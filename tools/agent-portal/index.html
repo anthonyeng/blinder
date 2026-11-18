@@ -410,7 +410,9 @@ function fillSheet() {
     ${a.focus ? `<div class="box"><div class="pills"><span class="pill tag">${esc(a.team)}</span><span class="pill tag">${esc(st)}</span></div><div><b>Looks at:</b> <span class="muted">${esc(a.focus)}</span></div><div class="ff" style="font:11.5px var(--mono);color:var(--tertiary)">${esc(a.scope)}</div></div>` : ""}
     ${st === "running" && live?.current ? `<div class="box"><h3>Now</h3><div><b>${esc(live.current.verb)}</b> <span class="mono muted">${esc(live.current.what)}</span></div></div>` : ""}
     ${r?.summary ? `<div class="box"><h3>Summary</h3><p class="muted" style="margin:0">${esc(r.summary)}</p></div>` : ""}
+    ${(r?.threats || []).length ? `<div class="box"><h3>Threat model</h3>${r.threats.map((t) => `<div class="finding"><div class="pills"><span class="pill sev-${esc(t.risk)}">${esc(t.risk)}</span></div><div class="ft">${esc(t.threat)}</div><div class="fx">${esc(t.how)}</div><div class="fx"><b style="color:var(--label)">Today:</b> ${esc(t.today)}</div></div>`).join("")}</div>` : ""}
     ${(r?.findings || []).length ? `<div class="box"><h3>Findings</h3>${r.findings.map(findingBlock).join("")}</div>` : ""}
+    ${(r?.hardening || []).length ? `<div class="box"><h3>AWS hardening checklist</h3>${r.hardening.map((h) => `<div class="finding"><div class="pills"><span class="pill tag">${esc(h.when)}</span></div><div class="ft">${esc(h.item)}</div><div class="fx">${esc(h.how)}</div></div>`).join("")}</div>` : ""}
     ${(r?.phases || []).length ? `<div class="box"><h3>Roadmap</h3><p class="muted" style="margin:0">Open the Roadmap tab.</p></div>` : ""}
     ${evs.length ? `<div class="box timeline"><h3>Activity</h3><div class="feed">${evs.map((e) => `<div class="ev"><time>${clock(e.t)}</time><div class="doing"><b style="color:var(--label)">${esc(e.verb)}</b> <code>${esc(e.what)}</code></div></div>`).join("")}</div></div>` : ""}`;
 }

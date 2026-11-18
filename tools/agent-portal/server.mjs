@@ -136,15 +136,17 @@ function parseTranscript(file) {
   return rec;
 }
 
-function liveAgents(dir) {
+function liveAgents(dirs) {
   const out = {};
-  if (!dir || !existsSync(dir)) return out;
+  for (const dir of [dirs].flat()) {
+  if (!dir || !existsSync(dir)) continue;
   for (const f of readdirSync(dir)) {
     if (!f.startsWith("agent-") || !f.endsWith(".jsonl")) continue;
     const rec = parseTranscript(join(dir, f));
     if (!rec) continue;
     const prev = out[rec.label];
     if (!prev || (rec.start ?? 0) > (prev.start ?? 0)) out[rec.label] = rec;
+  }
   }
   return out;
 }

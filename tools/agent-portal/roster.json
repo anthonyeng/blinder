@@ -355,6 +355,15 @@
    "scope": ".github/workflows/ci.yml, Makefile, lint configs, whole repo",
    "focus": "CI failures (ruff format, SwiftLint), dead code, duplication, typing, the Blinder→Sighter rename in code",
    "role": "specialist"
+  },
+  {
+   "id": "security-expert",
+   "name": "Security Expert",
+   "team": "Security & Quality",
+   "group": "platform",
+   "role": "specialist",
+   "scope": "whole repo: server/blinder (api, accounts, ask, ingest, storage), ios-app/Blinder (Account, Streaming, networking, entitlements, Info.plist), dashboard/src (auth, api client), infra/aws, infra/livekit, docker-compose.yml, scripts, .env.example",
+   "focus": "Senior application and cloud security review: threat model for a blind person's live camera, authentication and session abuse, cross-account access (IDOR), LiveKit token scopes, injection and SSRF, secrets, dependencies, iOS app security, and an AWS hardening checklist for a one-user launch"
   }
  ],
  "leads": [
