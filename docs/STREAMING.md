@@ -81,12 +81,34 @@ arrival time (detections, the phone's `stats`, and after the fix the phone's `st
 5. 2 freezes (0.5 s) per minute, 7 NACKs (Wi-Fi retransmissions), 0 packets lost after repair,
    time to first frame 1.25 s. RTT browser↔SFU 0–1 ms (same Mac).
 
+## Round 2: "the phone is HD but the PC isn't"
+
+After the 1080p simulcast build, a viewer that joined with the phone lying still got **360x640
+for the whole minute**. The phone's own `stream` packet showed why: uplink bandwidth estimate
+**84–970 kbps**, `qualityLimitationReason = bandwidth`, the 1080p and 720p layers **0x0 (off)**,
+only 360p sent at ~40 kbps, uplink RTT **24–515 ms**, thermal `serious`. WebRTC switches a
+simulcast layer on only when its estimate covers it; a still scene sends almost nothing, the
+estimate can only grow to ~1.5x what is sent, and Wi-Fi power save (little traffic → the radio
+dozes → RTT spikes) pushes it down further. The browser and the SFU were fine: they showed what
+arrived.
+
+Fixes: **one 1080p layer** (no layer gate; one hardware encoder instead of three, less heat)
+with a **2 Mbps floor** on the WebRTC sender (`minBitrateBps`; libwebrtc's estimator does not go
+below the streams' minimum — the LiveKit Swift SDK has no option for it, so it is set with KVC on
+the sender, found by reflection, and logged). Under real congestion WebRTC still lowers the
+resolution (720p) rather than the frame rate.
+
+The same round found a second "no connection" cause: the app never disabled **iOS auto-lock**,
+so the phone locked itself, the app went to the background, and that stops the camera and
+leaves the room (clean leaves 8–70 s after starting, nobody touching the phone). Like a video
+call, the screen now stays on while live.
+
 ## What changed, and why
 
 | Change | Where | Why |
 |---|---|---|
-| Simulcast **1080x1920 (5.5 Mbps) / 720x1280 (2 Mbps) / 360x640 (500 kbps)**, hardware H.264 | `Streaming/LiveKitPublisher.swift` | A poor link gets a smaller layer instead of a frozen or blocky picture (what video-call apps do). |
-| **Dynacast** on the phone | same | A layer nobody watches is paused: on a good link the phone encodes only the top one (no extra heat). |
+| **One 1080x1920 layer**, hardware H.264, 2–6 Mbps, **2 Mbps floor** (`minBitrateBps`), `maintainFramerate` | `Streaming/LiveKitPublisher.swift` | Round 2: simulcast kept the 1080p layer off on this Wi-Fi (see above). Congestion lowers resolution, not fps. |
+| No auto-lock while live (`isIdleTimerDisabled`) | same | Auto-lock backgrounded the app and stopped the stream. |
 | Camera **1920x1080** (was 1280x720) | `Camera/CameraController.swift` | Full HD live view. Vision / Core ML downscale internally; the Metal quick filter samples every 3rd pixel at 1080p so its sharpness thresholds keep their 720p calibration. |
 | Connect retries 3x (0.5 s, 1 s); on an unexpected disconnect: **reconnect with a fresh token**, back-off 0.25 s → 5 s, republish the same track | `LiveKitPublisher.swift` | Fixes "no connection" after a Wi-Fi blip or a server restart. |
 | A `stream` data packet each second: each layer's size, fps, kbps, target; `qualityLimitationReason`; encoder; uplink RTT; bandwidth estimate | `Streaming/UplinkStats.swift` | The phone's side was invisible; now "bandwidth or CPU?" is measurable. |

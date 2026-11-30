@@ -69,9 +69,23 @@ load_env() {
 
 is_running() { [[ -f "$RUN/$1.pid" ]] && kill -0 "$(cat "$RUN/$1.pid")" 2>/dev/null; }
 
+# The phone reaches LiveKit and the API at PUBLIC_HOST. If the Mac has moved to another Wi-Fi
+# network (new address), every video connection fails silently: say so loudly
+# (docs/STREAMING.md, "Mac changed networks").
+check_public_host() {
+  [[ -z "${PUBLIC_HOST:-}" || "$PUBLIC_HOST" == "127.0.0.1" ]] && return
+  if ! ifconfig 2>/dev/null | grep -q "inet ${PUBLIC_HOST} "; then
+    echo "WARNING: PUBLIC_HOST=${PUBLIC_HOST} is not an address of this Mac any more" \
+      "(now: $(ipconfig getifaddr en0 2>/dev/null || echo unknown))." >&2
+    echo "         Put the Mac back on the phone's Wi-Fi, or run 'make env' and restart, and set" \
+      "the new address in the phone's server settings." >&2
+  fi
+}
+
 start_one() {
   local name="$1" cmd
   load_env  # first: the commands use PUBLIC_HOST
+  [[ "$name" == "livekit" || "$name" == "api" ]] && check_public_host
   cmd="$(cmd_for "$name")" || exit 1
   if is_running "$name"; then echo "$name already running (pid $(cat "$RUN/$name.pid"))"; return; fi
   # shellcheck disable=SC2086  # $cmd is a command line: it must be split into words
@@ -93,7 +107,7 @@ stop_one() {
 case "${1:-}" in
   start) for n in "${ORDER[@]}"; do start_one "$n"; done ;;
   stop) for n in "${ORDER[@]}"; do stop_one "$n"; done ;;
-  status) for n in "${ORDER[@]}"; do is_running "$n" && echo "$n: running" || echo "$n: stopped"; done ;;
+  status) load_env; check_public_host; for n in "${ORDER[@]}"; do is_running "$n" && echo "$n: running" || echo "$n: stopped"; done ;;
   start-one) start_one "$2" ;;
   stop-one) stop_one "$2" ;;
   *) echo "usage: $0 start|stop|status|start-one <name>|stop-one <name>"; exit 2 ;;
