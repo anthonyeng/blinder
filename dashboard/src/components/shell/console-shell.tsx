@@ -4,6 +4,7 @@ import {
   ClipboardListIcon,
   ExternalLinkIcon,
   ImagesIcon,
+  LayoutGridIcon,
   LogOutIcon,
   MessageSquareTextIcon,
   RadioIcon,
@@ -32,6 +33,7 @@ interface NavItem {
 }
 
 const NAV: NavItem[] = [
+  { href: "/", label: "Dashboard", icon: LayoutGridIcon },
   { href: "/live", label: "Live", icon: RadioIcon },
   { href: "/timeline", label: "Timeline", icon: ImagesIcon },
   { href: "/questions", label: "Questions", icon: MessageSquareTextIcon },
@@ -40,13 +42,14 @@ const NAV: NavItem[] = [
 ];
 
 function isActive(pathname: string, href: string) {
+  if (href === "/") return pathname === "/";
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
 function NavLinks({ orientation }: { orientation: "vertical" | "horizontal" }) {
   const pathname = usePathname();
   return (
-    <ul className={cn(orientation === "vertical" ? "flex flex-col gap-0.5" : "flex flex-wrap gap-1")}>
+    <ul className={cn(orientation === "vertical" ? "flex flex-col gap-px" : "flex flex-wrap gap-1")}>
       {NAV.map(({ href, label, icon: Icon }) => {
         const active = isActive(pathname, href);
         return (
@@ -55,17 +58,12 @@ function NavLinks({ orientation }: { orientation: "vertical" | "horizontal" }) {
               href={href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "relative flex items-center gap-2.5 rounded-md px-3 py-2 text-[0.95rem] transition-colors",
-                "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-                active
-                  ? "bg-sidebar-accent font-semibold text-sidebar-accent-foreground"
-                  : "text-muted-foreground",
-                orientation === "vertical" &&
-                  active &&
-                  "before:absolute before:inset-y-2 before:start-0 before:w-[3px] before:rounded-full before:bg-tactile",
+                "flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[0.9375rem] text-foreground transition-colors",
+                orientation === "horizontal" && "rounded-full px-3",
+                active ? "bg-sidebar-accent font-medium" : "hover:bg-sidebar-accent/60",
               )}
             >
-              <Icon className="size-4 shrink-0" aria-hidden="true" />
+              <Icon className="size-[1.1rem] shrink-0 text-primary" strokeWidth={2} aria-hidden="true" />
               <span className="whitespace-nowrap">{label}</span>
             </Link>
           </li>
@@ -143,8 +141,8 @@ function AuthGate({ children }: { children: ReactNode }) {
         <div className="mx-auto max-w-lg px-6 py-24" role="alert">
           <h1 className="text-2xl font-bold">The Sighter server is not answering</h1>
           <p className="mt-3 text-muted-foreground">
-            The dashboard tried <span className="font-mono text-foreground">{apiBase()}</span>. Start it with{" "}
-            <span className="font-mono text-foreground">make up</span>, then try again.
+            The dashboard tried <span className="text-foreground">{apiBase()}</span>. Check that the server is
+            running, then try again.
           </p>
           <p className="mt-2 text-sm text-muted-foreground">{state.message}</p>
           <Button
@@ -176,16 +174,16 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
           </a>
           <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
             {/* Desktop sidebar */}
-            <aside className="ink hidden border-e border-sidebar-border bg-sidebar lg:block">
-              <div className="sticky top-0 flex h-dvh flex-col gap-6 overflow-y-auto px-4 py-5">
-                <Link href="/live" className="rounded-md px-1 py-1" aria-label="Sighter — live view">
+            <aside className="material hidden border-e border-sidebar-border lg:block">
+              <div className="sticky top-0 flex h-dvh flex-col gap-6 overflow-y-auto px-3 py-5">
+                <Link href="/" className="rounded-lg px-2 py-1" aria-label="Sighter — dashboard">
                   <Wordmark />
                 </Link>
                 <nav aria-label="Main">
                   <NavLinks orientation="vertical" />
                 </nav>
-                <AccountPicker id="account-picker-side" className="px-1" />
-                <div className="mt-auto space-y-5">
+                <AccountPicker id="account-picker-side" className="px-2" />
+                <div className="mt-auto space-y-5 px-2">
                   <MemoryGauge />
                   <ConnectionIndicator />
                   <Link
@@ -207,9 +205,9 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
 
             <div className="flex min-w-0 flex-col">
               {/* Tablet / narrow header */}
-              <header className="ink border-b border-sidebar-border bg-sidebar lg:hidden">
+              <header className="material sticky top-0 z-30 border-b border-sidebar-border lg:hidden">
                 <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-                  <Link href="/live" className="rounded-md" aria-label="Sighter — live view">
+                  <Link href="/" className="rounded-md" aria-label="Sighter — dashboard">
                     <Wordmark />
                   </Link>
                   <div className="flex flex-wrap items-center gap-2">
@@ -247,7 +245,7 @@ export function PageHeader({
   return (
     <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 px-4 pt-6 pb-2 sm:px-6 lg:pt-8">
       <div className="min-w-0">
-        <h1 className="text-[1.75rem] leading-tight font-bold tracking-[-0.02em]">{title}</h1>
+        <h1 className="text-[2.125rem] leading-[1.1] font-bold tracking-[-0.025em]">{title}</h1>
         {description && <p className="mt-1 max-w-prose text-muted-foreground">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}

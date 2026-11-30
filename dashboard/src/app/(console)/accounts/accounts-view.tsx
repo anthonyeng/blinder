@@ -491,8 +491,7 @@ export function AccountsView() {
           </Table>
         )}
         <p className="mt-4 max-w-prose text-sm text-muted-foreground">
-          Plan is kept for payments, which come later; every account is on &ldquo;free&rdquo; for now. A
-          forgotten password is reset here until the server can send email.
+          Every account is on the free plan for now. Reset a forgotten password here.
         </p>
       </section>
 

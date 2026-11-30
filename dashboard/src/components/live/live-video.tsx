@@ -110,7 +110,7 @@ function PhoneCamera({ onPlaying }: { onPlaying: (playing: boolean) => void }) {
             ? "Reconnecting to the video server…"
             : "Connecting to the video server…"
         }
-        body="The live picture comes from the phone through LiveKit (WebRTC)."
+        body="The picture appears as soon as the phone is connected."
       />
     );
   }
@@ -225,13 +225,9 @@ export default function LiveVideo() {
         <Placeholder
           icon={VideoOffIcon}
           title="Live video unavailable"
-          body={`${error} Retrying shortly.`}
+          body="Sighter can't reach the video server right now. It tries again on its own."
           action={
-            <Button
-              size="sm"
-              className="mt-2 bg-tactile text-tactile-foreground hover:bg-tactile/85"
-              onClick={() => setAttempt((a) => a + 1)}
-            >
+            <Button size="sm" className="mt-2 rounded-full px-3.5" onClick={() => setAttempt((a) => a + 1)}>
               <RefreshCwIcon /> Retry now
             </Button>
           }

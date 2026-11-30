@@ -7,7 +7,6 @@ import { LatestFrame } from "@/components/live/latest-frame";
 import { STAGE_SIZE } from "@/components/live/live-badge";
 import { AlertsList, RecentFrames, RecentQuestions } from "@/components/live/live-feeds";
 import { SceneCard } from "@/components/live/scene-card";
-import { StatusPanel } from "@/components/live/status-panel";
 import { PageHeader } from "@/components/shell/console-shell";
 import { useAccounts } from "@/lib/accounts";
 import { useServerConfig } from "@/lib/use-config";
@@ -20,9 +19,10 @@ const LiveVideo = dynamic(() => import("@/components/live/live-video"), {
 });
 
 /**
- * The dashboard, in the order someone watching uses it: is everything running (status strip),
- * what does the phone see (the stage, with what it detects and Claude's description beside it),
- * then ask, read the answers, check the alerts, and look back at the kept frames.
+ * Video first: the stage is the hero, right under the title. Below it, what Sighter makes of the
+ * picture (detected now, what's around, alerts) beside the conversation (ask, latest answers).
+ * On a phone the order is the one someone watching needs: video, ask, detected now, alerts.
+ * The health numbers live on the Dashboard overview.
  */
 export function LiveView() {
   // Lite mode streams frames over HTTP instead of WebRTC: show the newest one, not a video.
@@ -36,38 +36,36 @@ export function LiveView() {
   return (
     <>
       <PageHeader title="Live" description="What the phone sees right now, and what Sighter makes of it." />
-      {/* On narrow screens the picture comes first; the status strip follows it. */}
-      <div className="flex flex-col gap-4 px-3 pt-3 pb-8 sm:px-6">
-        <div className="order-2 xl:order-none">
-          <StatusPanel />
-        </div>
-
-        <div className="order-1 grid gap-4 xl:order-none xl:grid-cols-[minmax(0,1fr)_24rem]">
-          <div className="flex min-w-0 flex-col">
-            {config?.stream === "http" ? ready && <LatestFrame key={`latest-${key}`} /> : <LiveVideo />}
-          </div>
-          <div className="flex min-w-0 flex-col gap-4">
-            {ready && (
-              <>
-                <DetectedNow />
-                <SceneCard key={`scene-${key}`} />
-                <AlertsList key={`alerts-${key}`} />
-              </>
-            )}
-          </div>
-        </div>
+      <div className="mx-auto flex w-full max-w-[90rem] flex-col gap-4 px-3 pt-3 pb-10 sm:px-6">
+        {config?.stream === "http" ? ready && <LatestFrame key={`latest-${key}`} /> : <LiveVideo />}
 
         {ready && (
-          <div className="order-3 grid gap-4 lg:grid-cols-2 xl:order-none">
-            <AskBox key={`ask-${key}`} />
-            <RecentQuestions key={`questions-${key}`} />
-          </div>
-        )}
-
-        {ready && (
-          <div className="order-4 xl:order-none">
+          <>
+            {/* Two columns from lg up. Below that the columns dissolve (display: contents) so the
+                cards fall into one list in phone order. */}
+            <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start">
+              <div className="contents lg:flex lg:flex-col lg:gap-4">
+                <div className="order-2 lg:order-none">
+                  <DetectedNow />
+                </div>
+                <div className="order-4 lg:order-none">
+                  <SceneCard key={`scene-${key}`} />
+                </div>
+                <div className="order-3 lg:order-none">
+                  <AlertsList key={`alerts-${key}`} />
+                </div>
+              </div>
+              <div className="contents lg:flex lg:flex-col lg:gap-4">
+                <div className="order-1 lg:order-none">
+                  <AskBox key={`ask-${key}`} />
+                </div>
+                <div className="order-5 lg:order-none">
+                  <RecentQuestions key={`questions-${key}`} />
+                </div>
+              </div>
+            </div>
             <RecentFrames key={`frames-${key}`} />
-          </div>
+          </>
         )}
       </div>
     </>

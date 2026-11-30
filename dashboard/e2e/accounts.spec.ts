@@ -205,5 +205,7 @@ test("View shows the account on the Live page", async ({ page }) => {
     .click();
   await expect(page).toHaveURL(/\/live$/);
   await expect(page.getByRole("combobox", { name: "Account" })).toHaveValue(MAYA.id);
+  // The status numbers live on the Dashboard overview; the chosen account follows there.
+  await page.getByRole("link", { name: "Dashboard", exact: true }).first().click();
   await expect(page.getByTestId("status-phone")).toContainText("phone-7f3a");
 });

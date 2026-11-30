@@ -68,7 +68,7 @@ export function DetectedNow() {
   }, [spoken]);
 
   return (
-    <section className="rounded-xl border border-border bg-card p-4" aria-labelledby="detected-title">
+    <section className="rounded-2xl bg-card p-5 shadow-card" aria-labelledby="detected-title">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 id="detected-title" className="font-semibold">
           Detected now

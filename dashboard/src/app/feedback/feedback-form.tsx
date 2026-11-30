@@ -174,7 +174,7 @@ export function FeedbackForm() {
   return (
     <Direction.Provider dir={s.dir}>
       <div lang={lang} dir={s.dir} className="min-h-dvh" data-testid="feedback-root">
-        <header className="ink border-b border-sidebar-border bg-sidebar">
+        <header className="material sticky top-0 z-30 border-b border-sidebar-border">
           <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-5 py-4">
             <span dir="ltr" lang="en">
               <Wordmark />

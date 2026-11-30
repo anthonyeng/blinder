@@ -7,30 +7,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { themeBootScript } from "@/lib/theme";
 import "./globals.css";
 
-// Atkinson Hyperlegible was designed by the Braille Institute for low-vision readers.
-// Self-hosted WOFF2, preloaded; display "block" + metric-matched fallback = no pop-in.
-const atkinson = localFont({
-  src: [
-    { path: "./fonts/atkinson-hyperlegible-next-latin-400-normal.woff2", weight: "400" },
-    { path: "./fonts/atkinson-hyperlegible-next-latin-500-normal.woff2", weight: "500" },
-    { path: "./fonts/atkinson-hyperlegible-next-latin-600-normal.woff2", weight: "600" },
-    { path: "./fonts/atkinson-hyperlegible-next-latin-700-normal.woff2", weight: "700" },
-  ],
-  variable: "--font-atkinson",
-  display: "block",
-  adjustFontFallback: "Arial",
-});
-
-const atkinsonMono = localFont({
-  src: [
-    { path: "./fonts/atkinson-hyperlegible-mono-latin-400-normal.woff2", weight: "400" },
-    { path: "./fonts/atkinson-hyperlegible-mono-latin-500-normal.woff2", weight: "500" },
-  ],
-  variable: "--font-atkinson-mono",
-  display: "block",
-  adjustFontFallback: false,
-});
-
+// The UI font is the system's: San Francisco on Apple devices (see globals.css).
 // Only the Arabic feedback form uses it, so it is not preloaded everywhere.
 const notoArabic = localFont({
   src: [
@@ -50,18 +27,14 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f4f6fa" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b1226" },
+    { media: "(prefers-color-scheme: light)", color: "#f5f5f7" },
+    { media: "(prefers-color-scheme: dark)", color: "#000000" },
   ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className={`${atkinson.variable} ${atkinsonMono.variable} ${notoArabic.variable} h-full antialiased`}
-    >
+    <html lang="en" suppressHydrationWarning className={`${notoArabic.variable} h-full antialiased`}>
       <head>
         <InlineScript html={themeBootScript} />
       </head>

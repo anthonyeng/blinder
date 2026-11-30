@@ -2,15 +2,13 @@
 
 import { ArrowRightIcon, LoaderCircleIcon } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { ApiError, apiBase, apiFetch } from "@/lib/api";
+import { cn } from "@/lib/utils";
 
 function nextPath(): string {
   const raw = new URLSearchParams(window.location.search).get("next");
   // Only same-site paths; never an absolute URL.
-  return raw && raw.startsWith("/") && !raw.startsWith("//") ? raw : "/live";
+  return raw && raw.startsWith("/") && !raw.startsWith("//") ? raw : "/";
 }
 
 export function LoginForm() {
@@ -29,7 +27,7 @@ export function LoginForm() {
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!password) {
-      setError("Enter the dashboard password.");
+      setError("Enter the password.");
       inputRef.current?.focus();
       return;
     }
@@ -55,39 +53,53 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-5" noValidate>
-      <div className="space-y-2">
-        <Label htmlFor="password" className="text-base">
-          Dashboard password
-        </Label>
-        <Input
+    <form onSubmit={submit} className="mt-8 text-start" noValidate>
+      <label htmlFor="password" className="sr-only">
+        Dashboard password
+      </label>
+      <div
+        className={cn(
+          "flex items-center rounded-xl bg-card shadow-card ring-1 transition-shadow focus-within:ring-2",
+          error ? "ring-destructive" : "ring-border focus-within:ring-primary",
+        )}
+      >
+        <input
           ref={inputRef}
           id="password"
           name="password"
           type="password"
+          placeholder="Password"
           autoComplete="current-password"
           autoFocus
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          onChange={(e) => {
+            setPassword(e.target.value);
+            if (error) setError(null);
+          }}
           aria-invalid={error ? true : undefined}
-          aria-describedby={error ? "login-error" : "login-hint"}
-          className="h-11 text-base"
+          aria-describedby={error ? "login-error" : undefined}
+          className="h-12 min-w-0 flex-1 rounded-xl bg-transparent px-4 text-[1.0625rem] outline-none placeholder:text-muted-foreground"
         />
-        {error ? (
-          <p id="login-error" role="alert" className="text-sm font-medium text-destructive">
-            {error}
-          </p>
-        ) : (
-          <p id="login-hint" className="text-sm text-muted-foreground">
-            It is DASHBOARD_PASSWORD in the server&apos;s .env (printed by make env).
-          </p>
-        )}
+        <button
+          type="submit"
+          disabled={busy || !password}
+          aria-label="Sign in"
+          className="me-2 grid size-8 shrink-0 place-items-center rounded-full border border-border text-muted-foreground transition-colors enabled:border-primary enabled:bg-primary enabled:text-primary-foreground disabled:opacity-60"
+        >
+          {busy ? (
+            <LoaderCircleIcon className="size-4 animate-spin" />
+          ) : (
+            <ArrowRightIcon className="size-4" />
+          )}
+        </button>
       </div>
-      <Button type="submit" size="lg" className="h-11 w-full text-base" disabled={busy}>
-        {busy ? <LoaderCircleIcon className="animate-spin" /> : null}
-        Sign in
-        {!busy ? <ArrowRightIcon data-icon="inline-end" /> : null}
-      </Button>
+      <p
+        id="login-error"
+        role="alert"
+        className={cn("mt-3 min-h-5 text-center text-sm", error ? "text-destructive" : "invisible")}
+      >
+        {error ?? "\u00a0"}
+      </p>
     </form>
   );
 }

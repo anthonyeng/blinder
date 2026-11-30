@@ -104,7 +104,7 @@ export function AskBox() {
   const account = accountById(accountId);
 
   return (
-    <section className="rounded-xl border border-border bg-card p-4" aria-labelledby="ask-title">
+    <section className="rounded-2xl bg-card p-5 shadow-card" aria-labelledby="ask-title">
       <h2 id="ask-title" className="font-semibold">
         Ask a test question
       </h2>

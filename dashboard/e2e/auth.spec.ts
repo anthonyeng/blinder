@@ -24,7 +24,7 @@ test("signing out returns to the login page", async ({ page }) => {
   await page.goto("/login");
   await page.getByLabel("Dashboard password").fill(PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page).toHaveURL(/\/live$/);
+  await expect(page).toHaveURL(/localhost:\d+\/$/);
   await page.getByRole("button", { name: "Sign out" }).first().click();
   await expect(page).toHaveURL(/\/login$/);
   await page.goto("/questions");

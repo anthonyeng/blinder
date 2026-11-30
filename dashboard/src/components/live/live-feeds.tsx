@@ -55,11 +55,7 @@ function Panel({
   testId?: string;
 }) {
   return (
-    <section
-      className="min-w-0 rounded-xl border border-border bg-card p-4"
-      aria-label={title}
-      data-testid={testId}
-    >
+    <section className="min-w-0 rounded-2xl bg-card p-5 shadow-card" aria-label={title} data-testid={testId}>
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="font-semibold">{title}</h2>
         {action}

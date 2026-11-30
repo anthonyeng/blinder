@@ -63,7 +63,7 @@ export function FeedbackResultsView() {
           <Link
             href="/feedback"
             target="_blank"
-            className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-sm hover:bg-muted"
+            className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3.5 py-1.5 text-sm font-medium text-primary hover:bg-accent"
           >
             Open the participant form <ExternalLinkIcon className="size-3.5" aria-hidden="true" />
             <span className="sr-only">(opens in a new tab)</span>
@@ -81,7 +81,7 @@ export function FeedbackResultsView() {
         ) : data ? (
           <>
             <div className="grid gap-4 lg:grid-cols-[16rem_minmax(0,1fr)]">
-              <section className="rounded-lg border border-border bg-card p-5" aria-label="Totals">
+              <section className="rounded-2xl bg-card p-5 shadow-card" aria-label="Totals">
                 <p className="tabular font-mono text-[2.4rem] leading-none font-medium">
                   {data.summary.count}
                 </p>
@@ -94,7 +94,7 @@ export function FeedbackResultsView() {
                 <p className="mt-1 text-muted-foreground">would use Sighter again</p>
               </section>
               <section
-                className="grid gap-4 rounded-lg border border-border bg-card p-5 sm:grid-cols-2"
+                className="grid gap-4 rounded-2xl bg-card p-5 shadow-card sm:grid-cols-2"
                 aria-label="Average ratings"
               >
                 {KEYS.map((k) => (
@@ -102,7 +102,10 @@ export function FeedbackResultsView() {
                 ))}
               </section>
             </div>
-            <section className="rounded-lg border border-border bg-card" aria-labelledby="entries-title">
+            <section
+              className="overflow-hidden rounded-2xl bg-card shadow-card"
+              aria-labelledby="entries-title"
+            >
               <h2 id="entries-title" className="border-b border-border px-5 py-3 font-semibold">
                 Individual answers
               </h2>

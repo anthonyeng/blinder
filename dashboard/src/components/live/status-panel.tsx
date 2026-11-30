@@ -8,7 +8,7 @@ import { useNow } from "@/lib/use-now";
 import { cn } from "@/lib/utils";
 import { useLiveStatus } from "@/lib/ws";
 
-/** Status arrives every ~2 s: 60 samples is the last two minutes. */
+/** Status arrives about every 2 s: 60 samples is the last two minutes. */
 const HISTORY = 60;
 
 interface Sample {
@@ -112,18 +112,16 @@ function Instrument({
 }) {
   return (
     <section
-      className="flex min-w-0 flex-col gap-3 rounded-xl border border-border bg-card p-4"
+      className="flex min-w-0 flex-col gap-3 rounded-2xl bg-card p-5 shadow-card"
       aria-label={title}
       data-testid={testId}
     >
       <div className="flex min-h-5 items-center justify-between gap-2">
-        <h2 className="text-[0.78rem] font-semibold tracking-[0.06em] text-muted-foreground uppercase">
-          {title}
-        </h2>
+        <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em]">{title}</h2>
         {state && (
           <span
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold",
+              "inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium",
               state.tone === "ok" && "bg-ok/12 text-ok",
               state.tone === "warn" && "bg-warn/15 text-warn",
               state.tone === "off" && "bg-muted text-muted-foreground",
@@ -170,7 +168,7 @@ function Reading({
           <span className="ms-1 text-sm font-medium tracking-normal text-muted-foreground">{unit}</span>
         )}
       </p>
-      <p className="mt-1.5 text-xs text-muted-foreground">{label}</p>
+      <p className="mt-1.5 text-xs text-muted-foreground first-letter:uppercase">{label}</p>
     </div>
   );
 }
@@ -179,7 +177,7 @@ function Line({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex items-baseline justify-between gap-3 text-[0.82rem]">
       <dt className="text-muted-foreground">{label}</dt>
-      <dd className="tabular min-w-0 text-end font-mono text-[0.8rem]">{children}</dd>
+      <dd className="tabular min-w-0 text-end text-[0.82rem]">{children}</dd>
     </div>
   );
 }
@@ -190,7 +188,7 @@ function workerAge(iso: string | null | undefined, now: number): string {
   return s < 15 ? "ok" : `${ago(iso, now)}`;
 }
 
-const GRID = "grid gap-3 sm:grid-cols-2 xl:grid-cols-4";
+const GRID = "grid gap-4 md:grid-cols-2";
 
 export function StatusPanel() {
   const status = useLiveStatus();
@@ -200,7 +198,7 @@ export function StatusPanel() {
       <div className={GRID} aria-busy="true">
         {["Phone", "Camera", "Pipeline", "Memory"].map((t) => (
           <Instrument key={t} title={t}>
-            <div className="h-[8.5rem] animate-pulse rounded-md bg-raised" />
+            <div className="h-[8.5rem] animate-pulse rounded-lg bg-raised" />
             <p className="sr-only">Waiting for live status…</p>
           </Instrument>
         ))}

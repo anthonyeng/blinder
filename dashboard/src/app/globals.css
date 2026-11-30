@@ -9,10 +9,16 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-atkinson-mono), ui-monospace, monospace;
-  --font-heading: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
-  --font-arabic: var(--font-noto-arabic), var(--font-atkinson), sans-serif;
+  /* San Francisco on Apple devices; the platform's own UI font elsewhere. */
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro", system-ui, "Segoe UI", Roboto,
+    "Helvetica Neue", sans-serif;
+  /* Numbers use SF with tabular figures (the `tabular` class), as Apple does, not a monospace face. */
+  --font-mono:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro", system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-heading: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro", system-ui, sans-serif;
+  --font-arabic: var(--font-noto-arabic), -apple-system, system-ui, sans-serif;
+  --shadow-card: var(--card-shadow);
 
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
@@ -69,126 +75,129 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Sighter colour world, taken from the logo: deep ink navy (the eye's disc), signal yellow
-   (the sound waves and the glint, also tactile paving), paper white (the almond of the eye).
-   One accent, yellow. Red only for door alerts. The sidebar is always navy ("ink" scope). */
+/* Apple system colours (apple.com + iOS/macOS semantic colours). Grouped background, white
+   cards, system blue as the one tint; green / orange / red only for state. Sighter yellow
+   appears only in the logo. Dark mode is true black with elevated greys, as on iOS. */
 :root {
   color-scheme: light;
-  --radius: 0.5rem;
+  --radius: 0.75rem;
 
-  --background: oklch(0.972 0.005 255); /* cool paper */
-  --foreground: oklch(0.255 0.075 265); /* ink navy */
-  --card: oklch(0.997 0.002 255);
+  --background: #f5f5f7; /* systemGroupedBackground (apple.com) */
+  --foreground: #1d1d1f; /* label */
+  --card: #ffffff;
   --card-foreground: var(--foreground);
-  --raised: oklch(0.948 0.01 262);
-  --popover: var(--card);
+  --raised: #f2f2f7; /* secondarySystemFill on white */
+  --popover: #ffffff;
   --popover-foreground: var(--foreground);
-  --primary: oklch(0.29 0.1 266); /* the logo's navy */
-  --primary-foreground: oklch(0.985 0.004 90);
-  --secondary: oklch(0.935 0.012 262);
+  --primary: #0071e3; /* tint */
+  --primary-foreground: #ffffff;
+  --secondary: #e8e8ed;
   --secondary-foreground: var(--foreground);
-  --muted: oklch(0.94 0.01 262);
-  --muted-foreground: oklch(0.47 0.035 264);
-  --accent: oklch(0.935 0.012 262);
+  --muted: #f2f2f7;
+  --muted-foreground: #6e6e73; /* secondaryLabel */
+  --accent: #e8e8ed;
   --accent-foreground: var(--foreground);
-  --destructive: oklch(0.55 0.2 27); /* alert red */
-  --border: oklch(0.895 0.014 262);
-  --input: oklch(0.85 0.018 262);
-  --ring: oklch(0.55 0.14 85);
+  --destructive: #e3241b;
+  --border: #e5e5ea; /* separator */
+  --input: #d2d2d7;
+  --ring: #0071e3;
 
-  --tactile: oklch(0.86 0.175 92); /* signal yellow (fill) */
-  --tactile-foreground: oklch(0.22 0.07 265);
-  --tactile-ink: oklch(0.52 0.12 78); /* yellow as readable text on paper */
-  --signal: oklch(0.56 0.2 27);
-  --signal-foreground: oklch(0.985 0 0);
-  --ok: oklch(0.52 0.12 158);
-  --warn: oklch(0.58 0.14 68);
-  --track: oklch(0.91 0.014 262);
-  --ocr: oklch(0.55 0.15 250); /* street-sign blue: text boxes */
-  --ocr-foreground: oklch(0.99 0 0);
-  --stage: oklch(0.16 0.045 266); /* behind the live video */
+  /* Accent fills (gauges, sparklines, detection boxes) follow the tint; Sighter yellow lives
+     only inside the logo (brand-mark.tsx). */
+  --tactile: #0071e3;
+  --tactile-foreground: #ffffff;
+  --tactile-ink: #0071e3; /* lines and accents follow the tint */
+  --signal: #ff3b30;
+  --signal-foreground: #ffffff;
+  --ok: #248a3d;
+  --warn: #c93400;
+  --track: #e5e5ea;
+  --ocr: #ff9500; /* text-reading boxes: systemOrange, apart from the blue object boxes */
+  --ocr-foreground: #ffffff;
+  --stage: #000000;
 
-  --chart-1: oklch(0.36 0.1 266); /* parse */
-  --chart-2: oklch(0.55 0.12 245); /* embed */
-  --chart-3: oklch(0.62 0.1 190); /* search */
-  --chart-4: oklch(0.66 0.04 264); /* model */
-  --chart-5: oklch(0.86 0.175 92); /* audio */
+  --chart-1: #007aff; /* parse */
+  --chart-2: #5ac8fa; /* embed */
+  --chart-3: #34c759; /* search */
+  --chart-4: #8e8e93; /* model */
+  --chart-5: #ff9500; /* audio */
 
-  --sidebar: oklch(0.225 0.075 266);
-  --sidebar-foreground: oklch(0.96 0.008 255);
-  --sidebar-primary: oklch(0.86 0.175 92);
-  --sidebar-primary-foreground: oklch(0.22 0.07 265);
-  --sidebar-accent: oklch(0.29 0.08 266);
-  --sidebar-accent-foreground: oklch(0.985 0.004 90);
-  --sidebar-border: oklch(0.33 0.07 266);
-  --sidebar-ring: oklch(0.86 0.175 92);
+  --sidebar: rgb(242 242 247 / 0.78);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: rgb(0 0 0 / 0.06);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: rgb(0 0 0 / 0.08);
+  --sidebar-ring: var(--ring);
+
+  --card-shadow: 0 1px 1px rgb(0 0 0 / 0.02), 0 2px 8px rgb(0 0 0 / 0.04);
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --background: oklch(0.165 0.035 266); /* navy at night */
-  --foreground: oklch(0.955 0.006 255);
-  --card: oklch(0.205 0.04 266);
+  --background: #000000;
+  --foreground: #f5f5f7;
+  --card: #1c1c1e; /* secondarySystemGroupedBackground */
   --card-foreground: var(--foreground);
-  --raised: oklch(0.245 0.045 266);
-  --popover: oklch(0.225 0.045 266);
+  --raised: #2c2c2e;
+  --popover: #2c2c2e;
   --popover-foreground: var(--foreground);
-  --primary: oklch(0.86 0.175 92);
-  --primary-foreground: oklch(0.2 0.06 266);
-  --secondary: oklch(0.26 0.045 266);
+  --primary: #0a84ff;
+  --primary-foreground: #ffffff;
+  --secondary: #2c2c2e;
   --secondary-foreground: var(--foreground);
-  --muted: oklch(0.255 0.045 266);
-  --muted-foreground: oklch(0.75 0.03 262);
-  --accent: oklch(0.27 0.05 266);
+  --muted: #2c2c2e;
+  --muted-foreground: #98989d;
+  --accent: #2c2c2e;
   --accent-foreground: var(--foreground);
-  --destructive: oklch(0.68 0.19 27);
-  --border: oklch(0.3 0.045 266);
-  --input: oklch(0.36 0.05 266);
-  --ring: oklch(0.86 0.175 92);
+  --destructive: #ff453a;
+  --border: #38383a;
+  --input: #3a3a3c;
+  --ring: #0a84ff;
 
-  --tactile: oklch(0.86 0.175 92);
-  --tactile-foreground: oklch(0.2 0.06 266);
-  --tactile-ink: oklch(0.86 0.175 92);
-  --signal: oklch(0.68 0.19 27);
-  --signal-foreground: oklch(0.15 0.02 27);
-  --ok: oklch(0.76 0.14 158);
-  --warn: oklch(0.82 0.14 80);
-  --track: oklch(0.29 0.045 266);
-  --ocr: oklch(0.72 0.13 245);
-  --ocr-foreground: oklch(0.18 0.04 266);
-  --stage: oklch(0.12 0.035 266);
+  --tactile: #0a84ff;
+  --tactile-foreground: #ffffff;
+  --tactile-ink: #0a84ff;
+  --signal: #ff453a;
+  --signal-foreground: #ffffff;
+  --ok: #30d158;
+  --warn: #ff9f0a;
+  --track: #2c2c2e;
+  --ocr: #ff9f0a;
+  --ocr-foreground: #ffffff;
+  --stage: #000000;
 
-  --chart-1: oklch(0.72 0.1 266);
-  --chart-2: oklch(0.72 0.12 245);
-  --chart-3: oklch(0.76 0.1 190);
-  --chart-4: oklch(0.6 0.04 264);
-  --chart-5: oklch(0.86 0.175 92);
+  --chart-1: #0a84ff;
+  --chart-2: #64d2ff;
+  --chart-3: #30d158;
+  --chart-4: #8e8e93;
+  --chart-5: #ff9f0a;
 
-  --sidebar: oklch(0.13 0.035 266);
-  --sidebar-foreground: oklch(0.955 0.006 255);
-  --sidebar-primary: oklch(0.86 0.175 92);
-  --sidebar-primary-foreground: oklch(0.2 0.06 266);
-  --sidebar-accent: oklch(0.21 0.045 266);
-  --sidebar-accent-foreground: oklch(0.985 0.004 90);
-  --sidebar-border: oklch(0.24 0.045 266);
-  --sidebar-ring: oklch(0.86 0.175 92);
+  --sidebar: rgb(28 28 30 / 0.78);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: rgb(255 255 255 / 0.08);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: rgb(255 255 255 / 0.08);
+  --sidebar-ring: var(--ring);
+
+  --card-shadow: none;
 }
 
-/* Everything inside the navy sidebar and top bar reads as light-on-ink in both themes:
-   the shared widgets (account picker, memory, connection, buttons) take these values. */
-.ink {
-  color-scheme: dark;
-  --foreground: var(--sidebar-foreground);
-  --background: color-mix(in oklch, var(--sidebar), black 18%);
-  --muted: var(--sidebar-accent);
-  --muted-foreground: oklch(0.78 0.035 262);
-  --border: var(--sidebar-border);
-  --input: oklch(0.4 0.07 266);
-  --track: oklch(0.34 0.07 266);
-  --ring: var(--sidebar-ring);
-  --ok: oklch(0.78 0.14 158);
-  --warn: oklch(0.84 0.14 80);
-  color: var(--foreground);
+/* Translucent chrome (sidebar, toolbars, tab bar): content shows through, blurred. */
+.material {
+  background: var(--sidebar);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .material {
+    background: var(--card);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 @layer base {
@@ -198,6 +207,8 @@
   html {
     @apply font-sans;
     text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    letter-spacing: -0.006em;
   }
   body {
     @apply bg-background text-foreground;
@@ -210,7 +221,14 @@
   h1,
   h2,
   h3 {
-    letter-spacing: -0.012em;
+    font-family: var(--font-heading);
+    letter-spacing: -0.015em;
+  }
+  /* Press feedback on the press itself, as on iOS. */
+  button:not(:disabled):active,
+  [role="button"]:not(:disabled):active {
+    transform: scale(0.97);
+    transition: transform 100ms ease-out;
   }
   :focus-visible {
     outline: 2px solid var(--ring);

@@ -1,6 +1,6 @@
-/** The live picture's box: tall on its own, and as tall as the column beside it on wide screens. */
+/** The live picture's box: the hero of the Live tab. Tall on a phone, 16:9 across the page on wider screens. */
 export const STAGE_SIZE =
-  "relative h-[min(64dvh,38rem)] min-h-72 overflow-hidden rounded-xl bg-stage ring-1 ring-border xl:h-auto xl:min-h-[36rem] xl:flex-1";
+  "relative h-[min(64dvh,38rem)] min-h-72 w-full overflow-hidden rounded-2xl bg-stage ring-white/10 md:aspect-video dark:ring-1 md:h-auto md:max-h-[min(72dvh,46rem)] md:min-h-0";
 
 /** "LIVE" with sound waves leaving it: the one moving thing on the page. */
 export function LiveBadge({ label = "LIVE" }: { label?: string }) {

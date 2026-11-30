@@ -6,8 +6,8 @@ test.beforeEach(async ({ request, context }) => {
   await signIn(context);
 });
 
-test("the live page shows status pushed over the WebSocket", async ({ page, request }) => {
-  await page.goto("/live");
+test("the dashboard shows status pushed over the WebSocket", async ({ page, request }) => {
+  await page.goto("/");
   await waitForSocket(page);
 
   const phone = page.getByTestId("status-phone");
@@ -76,7 +76,7 @@ test("the live page lists recent frames, alerts and answers, and reacts to new a
 });
 
 test("the status panel follows the account picker", async ({ page }) => {
-  await page.goto("/live");
+  await page.goto("/");
   await waitForSocket(page);
   const phone = page.getByTestId("status-phone");
   await expect(phone).toContainText("phone-7f3a");

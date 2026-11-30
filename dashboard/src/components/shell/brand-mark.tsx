@@ -11,22 +11,22 @@ function arc(r: number, side: "left" | "right"): string {
 
 const WAVES = [arc(14.5, "left"), arc(19.5, "left"), arc(14.5, "right"), arc(19.5, "right")];
 
-/**
- * Sighter's mark: an eye inside a disc, with sound waves on both sides — it sees, then says.
- * `tone="paper"` is the logo as drawn (navy disc) for light backgrounds; `tone="ink"` inverts
- * the disc for the navy sidebar so it never disappears into it.
- */
+/* The logo keeps its own colours in both themes: the brand lives here and nowhere else. */
+const NAVY = "#17214a";
+const YELLOW = "#ffcc00";
+
+/** Sighter's mark: an eye inside a disc, with sound waves on both sides — it sees, then says. */
 export function BrandMark({
   className = "h-7 w-10",
-  tone = "ink",
   waves = true,
+  disc = NAVY,
 }: {
   className?: string;
-  tone?: "ink" | "paper";
   waves?: boolean;
+  /** Colour of the disc and pupil. White on the navy app icon. */
+  disc?: string;
 }) {
-  const disc = tone === "ink" ? "fill-sidebar-foreground" : "fill-primary";
-  const eye = tone === "ink" ? "fill-sidebar" : "fill-background";
+  const eye = disc === NAVY ? "#ffffff" : NAVY;
   return (
     <svg
       viewBox={waves ? "6 3 36 26" : "12 4 24 24"}
@@ -36,22 +36,15 @@ export function BrandMark({
     >
       {waves &&
         WAVES.map((d) => (
-          <path
-            key={d}
-            d={d}
-            fill="none"
-            className="stroke-tactile"
-            strokeWidth={2.6}
-            strokeLinecap="round"
-          />
+          <path key={d} d={d} fill="none" stroke={YELLOW} strokeWidth={2.6} strokeLinecap="round" />
         ))}
-      <circle cx={24} cy={16} r={11} className={disc} />
-      <path d="M15.2 16 Q24 6.2 32.8 16 Q24 25.8 15.2 16 Z" className={eye} />
-      <circle cx={24} cy={16} r={4.3} className={disc} />
+      <circle cx={24} cy={16} r={11} fill={disc} />
+      <path d="M15.2 16 Q24 6.2 32.8 16 Q24 25.8 15.2 16 Z" fill={eye} />
+      <circle cx={24} cy={16} r={4.3} fill={disc} />
       <path
         d="M24.7 13.4 A2.7 2.7 0 0 1 26.6 15.3"
         fill="none"
-        className="stroke-tactile"
+        stroke={YELLOW}
         strokeWidth={1.3}
         strokeLinecap="round"
       />
@@ -59,11 +52,27 @@ export function BrandMark({
   );
 }
 
-export function Wordmark({ tone = "ink" }: { tone?: "ink" | "paper" }) {
+/** The app icon: the mark on a navy squircle, as on the iPhone home screen. */
+export function AppIcon({ className = "size-8" }: { className?: string }) {
   return (
-    <span className="flex items-center gap-2">
-      <BrandMark tone={tone} />
-      <span className="text-[1.2rem] leading-none font-bold tracking-[-0.02em]">Sighter</span>
+    <span
+      className={cn(
+        "inline-grid shrink-0 place-items-center rounded-[22.5%] shadow-[0_1px_2px_rgb(0_0_0/0.18),inset_0_0_0_0.5px_rgb(255_255_255/0.12)]",
+        className,
+      )}
+      style={{ background: `linear-gradient(180deg, #22306a 0%, ${NAVY} 100%)` }}
+      aria-hidden="true"
+    >
+      <BrandMark className="h-[62%] w-[86%]" disc="#ffffff" />
+    </span>
+  );
+}
+
+export function Wordmark() {
+  return (
+    <span className="flex items-center gap-2.5">
+      <AppIcon className="size-7" />
+      <span className="text-[1.05rem] leading-none font-semibold tracking-[-0.01em]">Sighter</span>
     </span>
   );
 }

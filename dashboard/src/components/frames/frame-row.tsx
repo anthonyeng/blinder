@@ -24,7 +24,7 @@ export function FrameRow({
       data-testid="frame-row"
       data-frame-id={frame.id}
       className={cn(
-        "group relative grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-4 gap-y-3 rounded-md border border-border bg-card p-3 transition-colors hover:border-foreground/25 md:grid-cols-[4.75rem_7.5rem_minmax(0,1fr)_11rem]",
+        "group relative grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-4 gap-y-3 rounded-xl bg-card p-3 shadow-card transition-colors hover:bg-raised/50 md:grid-cols-[4.75rem_7.5rem_minmax(0,1fr)_11rem]",
         highlight && "animate-in duration-300 fade-in-0 slide-in-from-top-1",
       )}
     >
@@ -89,7 +89,7 @@ export function PendingFrameRow({ frame }: { frame: KeptFrame }) {
   return (
     <li
       data-testid="pending-frame-row"
-      className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-x-4 rounded-md border border-dashed border-border bg-card/60 p-3 md:grid-cols-[4.75rem_7.5rem_minmax(0,1fr)]"
+      className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-x-4 rounded-xl border border-dashed border-border bg-card/60 p-3 md:grid-cols-[4.75rem_7.5rem_minmax(0,1fr)]"
       aria-busy="true"
     >
       <p className="tabular hidden font-mono text-sm font-medium md:block">{time}</p>
