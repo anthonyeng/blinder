@@ -31,6 +31,14 @@ packages:
   LiveKit:
     url: https://github.com/livekit/client-sdk-swift
     exactVersion: 2.18.0
+  # Offline descriptions (Ask/Offline/): Apple's FastVLM through MLX Swift. mlx-swift-lm's MLXVLM
+  # has FastVLM built in; swift-transformers provides its tokenizer.
+  MLXSwiftLM:
+    url: https://github.com/ml-explore/mlx-swift-lm
+    exactVersion: 3.33.0
+  SwiftTransformers:
+    url: https://github.com/huggingface/swift-transformers
+    exactVersion: 1.4.0
 
 targets:
   Blinder:
@@ -70,6 +78,12 @@ targets:
         group: Models
     dependencies:
       - package: LiveKit
+      - package: MLXSwiftLM
+        product: MLXVLM
+      - package: MLXSwiftLM
+        product: MLXLMCommon
+      - package: SwiftTransformers
+        product: Tokenizers
       # The Apple Watch app ships inside the iPhone app, in Blinder.app/Watch.
       - target: BlinderWatch
         copy:

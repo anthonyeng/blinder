@@ -11,6 +11,8 @@ final class AppModel {
     let phrases: Phrases
     let stream: StreamController
     let ask: AskCoordinator
+    /// FastVLM on the phone, for questions when the server can't be reached (Ask/Offline/).
+    let offline = OfflineDescriber()
 
     /// The disclaimer is shown once at every app start (rule 7).
     var disclaimerAccepted = false
@@ -64,6 +66,8 @@ final class AppModel {
                              sessionID: stream.sessionID)
         // The coordinator asks for the API client each time, so a new sign-in applies at once.
         ask.apiProvider = { [weak self] in self?.api }
+        ask.offline = offline
+        offline.frameProvider = { [pipeline = stream.pipeline] in await pipeline.latestFrameImage() }
         stream.onDoorAlert = { [weak self] alert in self?.handleDoorAlert(alert) }
         stream.onLensDirty = { [weak self] in
             guard let self else { return }

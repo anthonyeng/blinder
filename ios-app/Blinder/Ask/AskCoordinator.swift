@@ -34,6 +34,8 @@ final class AskCoordinator {
     @ObservationIgnored private let feedback: WarningFeedback
     /// Returns the current API client (nil when the phone is signed out).
     @ObservationIgnored var apiProvider: () -> APIClient? = { nil }
+    /// The phone's own model, used when the server can't be reached (Ask/Offline/).
+    @ObservationIgnored var offline: OfflineDescriber?
     @ObservationIgnored private let sessionID: String
     @ObservationIgnored private let player = PCMStreamPlayer()
     @ObservationIgnored private var input: (any SpeechInput)?
@@ -187,12 +189,24 @@ final class AskCoordinator {
         let requestStarted = ContinuousClock.now
         let request = AskRequest(question: question, language: language.rawValue, sessionId: sessionID, audio: speakAloud)
         do {
+            if offline?.skipsServer == true { throw URLError(.notConnectedToInternet) } // offline: no server
             for try await event in api.ask(request) {
+                if case let .error(code, _) = event, run.sentences.isEmpty,
+                   OfflineFallback.afterServerError(code: code, modelReady: offline?.isReady == true) {
+                    throw URLError(.cannotLoadFromNetwork) // Claude is down: the phone answers instead
+                }
                 handle(event, run: run)
             }
         } catch {
             Log.network.error("Ask failed: \(error.localizedDescription, privacy: .public)")
-            if run.sentences.isEmpty, !run.isCancelled {
+            if run.sentences.isEmpty, !run.isCancelled, let offline,
+               OfflineFallback.afterFailure(error, modelReady: offline.isReady) {
+                let text = await offline.answer(language: language)
+                if !run.isCancelled {
+                    answer = text
+                    run.receivedText(text, isTextEvent: false, forceLocal: true)
+                }
+            } else if run.sentences.isEmpty, !run.isCancelled {
                 let text = phrases.text(.error, language)
                 answer = text
                 run.receivedText(text, isTextEvent: false, forceLocal: true)

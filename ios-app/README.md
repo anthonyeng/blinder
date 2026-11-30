@@ -84,6 +84,22 @@ replace it before any commercial use.
 5. The phone reports `speech_end_to_first_audio_ms` to `POST /api/questions/{id}/client-timing`
    for the latency report.
 
+### Offline descriptions (Ask/Offline/)
+
+When the server can't be reached, the phone answers by itself: Apple's **FastVLM-0.5B**
+(CVPR 2025) describes the latest analysed camera frame (faces already blurred) on the GPU with
+**MLX Swift** (`mlx-swift-lm` 3.33.0, whose MLXVLM has FastVLM built in; `swift-transformers`
+for the tokenizer). `OfflineFallback` decides when: no network or "Always describe on the phone"
+→ straight to the phone; `URLError` "can't connect / timed out / offline", a 502–504 from a
+tunnel, or the server's `llm_unavailable` error → the phone answers instead of the apology.
+Refused tokens and an ended plan keep their own messages. The weights (1.25 GB, the MLX
+conversion `mlx-community/FastVLM-0.5B-bf16`, pinned revision) are not bundled: Settings →
+Offline descriptions downloads them once into Application Support (excluded from backups).
+FastVLM answers in English; for French and Arabic the phone translates with Apple's on-device
+Translation framework when the language is installed (button in the same section), otherwise
+it says so and speaks the English. The answer passes the SafetyFilter like any other. MLX needs
+a real GPU: in the simulator the section says "Not available".
+
 ## Apple Watch (BlinderWatch/, BlinderWatchWidgets/, Shared/, Watch/)
 
 The watch is a remote for the phone, not a second client: it has no camera, no account and
@@ -124,7 +140,7 @@ iPhone paired with a watch (Developer Mode on) installs it on the watch too.
 | `Streaming/` | LiveKit publishing and the once-per-second `stats` packet |
 | `Recording/` | Test-set recorder: VideoToolbox HEVC + sidecar JSON with per-frame timestamps and scores |
 | `Speech/` | Microphone, the three speech-to-text engines, PCM player, the offline voice |
-| `Ask/` | API client and contract types, NDJSON parsing, `AskCoordinator`, `AnswerPlayback` |
+| `Ask/` | API client and contract types, NDJSON parsing, `AskCoordinator`, `AnswerPlayback`; `Offline/`: FastVLM on the phone when the server is unreachable |
 | `Safety/` | `SafetyFilter` — same word lists and test cases as the server (`shared/`) |
 | `Warnings/` | `DoorDetector` (Core ML), `DoorAlertPolicy` (4 frames in a row, centred, close, 10 s cooldown), haptics |
 | `Detection/` | Item detection: `ItemDetector` (YOLOv3 + MobileCLIP via Vision), vocabulary, text embeddings, `ClipMatcher`, the `detections` packet |
