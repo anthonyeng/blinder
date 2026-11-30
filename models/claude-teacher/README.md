@@ -77,7 +77,7 @@ adds `anthropic`, `pillow-heif`, `openai-clip` (the tokenizer YOLOE's text encod
     --budget 19.90 --max-side 1024 --val-frac 0.1 --test-frac 0.1 --max-wave 400
 ./models/claude-teacher/run.sh stats.py         # -> data/dataset/stats.json
 
-# then fine-tune (from models/door-yolo, which has ultralytics)
+# then fine-tune: round 1 (YOLOE-Blinder, vocabulary kept) is in FINETUNE.md + finetune/; a plain YOLO11 run:
 cd models/door-yolo && uv run yolo detect train data=../claude-teacher/data/dataset/data.yaml model=../weights/yolo/yolo11n.pt imgsz=640 epochs=50 device=mps
 ```
 
