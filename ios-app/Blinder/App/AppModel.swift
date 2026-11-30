@@ -65,6 +65,10 @@ final class AppModel {
         // The coordinator asks for the API client each time, so a new sign-in applies at once.
         ask.apiProvider = { [weak self] in self?.api }
         stream.onDoorAlert = { [weak self] alert in self?.handleDoorAlert(alert) }
+        stream.onLensDirty = { [weak self] in
+            guard let self else { return }
+            say(L10n.string("Your camera lens looks smudged. Wipe it gently for better answers.", settings.language))
+        }
         Self.configureAudioSession()
     }
 

@@ -77,7 +77,7 @@ actor ItemDetector {
         return yoloRequest != nil || !clipRequests.isEmpty
     }
 
-    func detect(_ frame: DetectionFrame, language: AppLanguage) -> DetectionResult {
+    func detect(_ frame: DetectionFrame, language: AppLanguage) async -> DetectionResult {
         let started = ContinuousClock.now
         loadIfNeeded()
         let handler = VNImageRequestHandler(cvPixelBuffer: frame.buffer, orientation: .up)
@@ -93,12 +93,31 @@ actor ItemDetector {
         }
 
         let size = CGSize(width: CVPixelBufferGetWidth(frame.buffer), height: CVPixelBufferGetHeight(frame.buffer))
+        let milliseconds = (ContinuousClock.now - started) / .milliseconds(1)
         return DetectionResult(
             packet: DetectionPacket(capturedAt: frame.capturedAt, language: language, items: items),
             frameSize: size,
             ranClip: ranClip,
-            milliseconds: (ContinuousClock.now - started) / .milliseconds(1)
+            milliseconds: milliseconds,
+            lensSmudge: await lensSmudgeIfDue(frame)
         )
+    }
+
+    private var lastLensCheck: Date?
+
+    /// Apple Vision's lens smudge score, about every 10 s (nil otherwise, and where it cannot
+    /// run: the simulator has no Neural Engine).
+    private func lensSmudgeIfDue(_ frame: DetectionFrame) async -> Float? {
+        if let lastLensCheck, frame.capturedAt.timeIntervalSince(lastLensCheck) < LensCheckPolicy.interval {
+            return nil
+        }
+        lastLensCheck = frame.capturedAt
+        do {
+            return try await DetectLensSmudgeRequest().perform(on: frame.buffer).confidence
+        } catch {
+            Self.reportOnce("lens smudge", error)
+            return nil
+        }
     }
 
     // MARK: - Models

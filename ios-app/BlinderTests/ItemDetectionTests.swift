@@ -241,6 +241,20 @@ final class ItemDetectionTests: XCTestCase {
         #endif
     }
 
+    func testALensIsCalledDirtyOnlyAfterThreeSmudgedReadingsAndNotTooOften() {
+        var policy = LensCheckPolicy()
+        let start = Date(timeIntervalSince1970: 0)
+        XCTAssertFalse(policy.record(0.9, at: start))
+        XCTAssertFalse(policy.record(0.2, at: start.addingTimeInterval(10)), "a clean reading resets the count")
+        XCTAssertFalse(policy.record(0.9, at: start.addingTimeInterval(20)))
+        XCTAssertFalse(policy.record(0.9, at: start.addingTimeInterval(30)))
+        XCTAssertTrue(policy.record(0.9, at: start.addingTimeInterval(40)), "third dirty reading in a row")
+        for second in stride(from: 50.0, to: 600, by: 10) {
+            XCTAssertFalse(policy.record(0.95, at: start.addingTimeInterval(second)), "not again within 10 minutes")
+        }
+        XCTAssertTrue(policy.record(0.95, at: start.addingTimeInterval(650)))
+    }
+
     // MARK: The real models
 
     func testTheModelsFindChairsAndADoorInARealRoom() async throws {

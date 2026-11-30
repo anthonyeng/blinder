@@ -1825,6 +1825,22 @@
         }
       }
     },
+    "Your camera lens looks smudged. Wipe it gently for better answers.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تبدو عدسة الكاميرا متّسخة. امسحها برفق لتحصل على إجابات أفضل."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'objectif de l'appareil photo semble sale. Essuyez-le doucement pour de meilleures réponses."
+          }
+        }
+      }
+    },
     "Your plan is active again.": {
       "localizations": {
         "ar": {

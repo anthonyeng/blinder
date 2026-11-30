@@ -74,6 +74,9 @@ nonisolated struct DetectionResult: Sendable, Equatable {
     /// Whether MobileCLIP ran on this frame (it runs on fewer frames than YOLO).
     let ranClip: Bool
     let milliseconds: Double
+    /// Apple Vision's lens smudge score (0 clean … 1 smudged) when it was checked on this frame
+    /// (about every 10 s; see LensCheckPolicy).
+    var lensSmudge: Float?
 }
 
 /// Where a frame box lands on a view showing the frame with aspect fill (the camera card).

@@ -47,6 +47,9 @@ final class StreamController {
 
     /// Called on the main actor when a door passes the alert policy.
     @ObservationIgnored var onDoorAlert: ((DoorAlert) -> Void)?
+    /// Called on the main actor when the camera lens has looked smudged for a while.
+    @ObservationIgnored var onLensDirty: (() -> Void)?
+    @ObservationIgnored private var lensCheck = LensCheckPolicy()
 
     var isRunning: Bool {
         if case .running = state { return true }
@@ -182,6 +185,9 @@ final class StreamController {
         guard isRunning else { return }
         detections = result
         Task { await publisher.send(result.packet) }
+        if let smudge = result.lensSmudge, lensCheck.record(smudge, at: Date()) {
+            onLensDirty?()
+        }
 
         let now = ContinuousClock.now
         detectionLog.append(DetectionTiming(at: now, clip: result.ranClip, ms: result.milliseconds))
