@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Live build log Claude writes for the "Agent work" tab (not product data)
+/public/agent-work.json

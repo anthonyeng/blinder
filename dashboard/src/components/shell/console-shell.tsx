@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  BotIcon,
   ClipboardListIcon,
   ExternalLinkIcon,
   ImagesIcon,
@@ -39,6 +40,7 @@ const NAV: NavItem[] = [
   { href: "/questions", label: "Questions", icon: MessageSquareTextIcon },
   { href: "/accounts", label: "Accounts", icon: UsersIcon },
   { href: "/feedback/results", label: "Feedback", icon: ClipboardListIcon },
+  { href: "/agents", label: "Agent work", icon: BotIcon },
 ];
 
 function isActive(pathname: string, href: string) {
