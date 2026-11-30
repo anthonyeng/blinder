@@ -2,6 +2,7 @@
 
 blinder api [--migrate] [--reload]     FastAPI (+ workers and cleanup in lite mode)
 blinder ingest                         LiveKit subscriber + OpenCV frame picker
+blinder verify                         Claude checks the phones' detection boxes live
 blinder worker ocr|objects|embed       one model worker
 blinder cleanup [--loop] [--all]       retention job
 blinder migrate                        apply database migrations
@@ -22,7 +23,7 @@ from blinder.metrics import serve_metrics
 from blinder.telemetry import setup_tracing
 
 SERVER_DIR = Path(__file__).resolve().parents[1]
-METRICS_PORTS = {"ingest": 9101, "ocr": 9102, "objects": 9103, "embed": 9104, "cleanup": 9105}
+METRICS_PORTS = {"ingest": 9101, "ocr": 9102, "objects": 9103, "embed": 9104, "cleanup": 9105, "verify": 9106}
 
 
 def _model_env() -> None:
@@ -185,6 +186,7 @@ def main(argv: list[str] | None = None) -> None:
     api.add_argument("--host", default="0.0.0.0")  # noqa: S104 - the phone on the LAN must reach it
     api.add_argument("--port", type=int, default=0)
     sub.add_parser("ingest", help="pull the phone's video from LiveKit and pick frames")
+    sub.add_parser("verify", help="Claude checks the phones' detection boxes against the live video")
     worker = sub.add_parser("worker", help="run one model worker")
     worker.add_argument("kind", choices=["ocr", "objects", "embed"])
     cleanup = sub.add_parser("cleanup", help="delete frames older than the retention window")
@@ -205,6 +207,11 @@ def main(argv: list[str] | None = None) -> None:
     elif args.command == "ingest":
         serve_metrics(METRICS_PORTS["ingest"])
         asyncio.run(run_ingest())
+    elif args.command == "verify":
+        from blinder.verify.service import run_verify
+
+        serve_metrics(METRICS_PORTS["verify"])
+        asyncio.run(run_verify(settings))
     elif args.command == "worker":
         serve_metrics(METRICS_PORTS[args.kind])
         asyncio.run(run_worker(args.kind))

@@ -34,6 +34,7 @@ cmd_for() {
     hls) echo "uv run $EXTRAS python -m blinder.ingest.hls_bridge" ;;
     api) echo "uv run $EXTRAS blinder api --migrate --reload" ;;
     ingest) echo "uv run $EXTRAS blinder ingest" ;;
+    verify) echo "uv run $EXTRAS blinder verify" ;;
     worker-objects) echo "uv run $EXTRAS blinder worker objects" ;;
     worker-embed) echo "uv run $EXTRAS blinder worker embed" ;;
     cleanup) echo "uv run $EXTRAS blinder cleanup --loop" ;;
@@ -41,7 +42,7 @@ cmd_for() {
     *) echo "unknown service: $1" >&2; return 1 ;;
   esac
 }
-ORDER=(api ingest worker-objects worker-embed worker-ocr cleanup)
+ORDER=(api ingest verify worker-objects worker-embed worker-ocr cleanup)
 if command -v livekit-server >/dev/null 2>&1; then
   ORDER=(livekit "${ORDER[@]}")  # the Makefile then leaves the LiveKit container stopped
   if command -v mediamtx >/dev/null 2>&1 && command -v ffmpeg >/dev/null 2>&1; then

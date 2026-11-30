@@ -80,6 +80,15 @@ class Settings(BaseSettings):
     # ------------------------------------------------------------------ item detection
     # Claude's "what's around" for the family dashboard: how often, per watched account.
     scene_interval_seconds: float = 5.0
+    # Claude live verifier (blinder verify): checks the phone's boxes against the video every
+    # VERIFY_INTERVAL_SECONDS per streaming phone, under a hard hourly budget.
+    verify_model: str = "claude-haiku-5-5"
+    verify_interval_seconds: float = 2.0
+    verify_max_usd_per_hour: float = 2.0
+    verify_watched_only: bool = False  # True: only while a dashboard is in the LiveKit room
+    # Also keep the (face-blurred, downscaled) frame next to a correction, for fine-tuning.
+    # Off by default: everything else of the camera is deleted after RETENTION_SECONDS.
+    verify_save_frames: bool = False
 
     # ------------------------------------------------------------------ storage
     database_url: str = "postgresql+asyncpg://blinder:blinder@localhost:55435/blinder"
