@@ -98,6 +98,8 @@ start_one() {
   [[ "$name" == "livekit" || "$name" == "api" ]] && check_public_host
   cmd="$(cmd_for "$name")" || exit 1
   if is_running "$name"; then echo "$name already running (pid $(cat "$RUN/$name.pid"))"; return; fi
+  # Keep the last run's log: a restart used to overwrite exactly the lines that explain it.
+  [[ -f "$RUN/$name.log" ]] && mv -f "$RUN/$name.log" "$RUN/$name.prev.log"
   # shellcheck disable=SC2086  # $cmd is a command line: it must be split into words
   (cd "$ROOT/server" && nohup $cmd >"$RUN/$name.log" 2>&1 & echo $! >"$RUN/$name.pid")
   echo "started $name (pid $(cat "$RUN/$name.pid"), log .run/$name.log)"
