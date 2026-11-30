@@ -28,12 +28,14 @@ nonisolated struct PipelineCallbacks: Sendable {
 /// Everything that happens to a camera frame on the phone, in order:
 ///
 ///  1. Metal quick filter → sharpness, brightness, novelty           (Filters/)
-///  2. Keep policy → drop blurry and repeated frames, keep ≥ 5 fps    (D2)
+///  2. Keep policy → is this frame worth analysing? (sharp and new, ≥ 5 fps)  (D2)
 ///  3. Vision face detection → drop the frame if it fails             (Privacy/, fail closed)
 ///  4. Core Image: brighten / sharpen, then blur every face           (rule 4)
 ///  5. Render into a fresh buffer — the raw camera buffer never leaves this function
-///  6. Hand the processed frame to LiveKit, the HTTP uploader, the walk recorder, the
-///     door detector and the item detector (YOLO + MobileCLIP, on its own queue).
+///  6. Every frame goes to LiveKit, at a steady 30 fps (15 when the phone is hot), so the
+///     family's live view is smooth. Only the frames the keep policy chose go on to the HTTP
+///     uploader, the walk recorder, the door detector and the item detector (YOLO +
+///     MobileCLIP, on its own queue): their rates are the same as before.
 ///
 /// The actor runs on its own serial dispatch queue, which is also the queue the camera
 /// delivers frames on — so the capture callback can enter the actor synchronously with
@@ -54,6 +56,9 @@ actor FramePipeline {
     private var poolHeight = 0
 
     private var capturer: BufferCapturer?
+    /// The live video's frame rate: every camera frame at 30 fps; 15 when the phone is hot.
+    private var liveFPS: Double = 30
+    private var lastLiveAt = -Double.infinity
     private var callbacks = PipelineCallbacks()
     private var uploadInterval: Double?
     private var lastUploadAt = -Double.infinity
@@ -104,6 +109,7 @@ actor FramePipeline {
         }
         doorPolicy = DoorAlertPolicy()
         policy = KeepPolicy()
+        lastLiveAt = -.infinity
         filter?.reset()
     }
 
@@ -135,13 +141,13 @@ actor FramePipeline {
         stats.cameraFrame(at: time)
         defer { reportStatsIfDue(at: time) }
 
-        // 1–2. Quick filter on the GPU, then the keep/drop decision.
+        // The live video's pace (a hot phone halves it). Small tolerance so a 30 fps camera
+        // really reaches 30 / 15 fps.
+        guard time - lastLiveAt + 0.004 >= 1 / liveFPS else { return }
+
+        // 1–2. Quick filter on the GPU, then: is this frame worth analysing?
         let scores = filter?.analyze(pixelBuffer) ?? FrameScores(sharpness: 1000, brightness: 0.5, novelty: 1)
         let decision = policy.decide(scores, at: time)
-        guard decision.shouldSend else {
-            if case let .drop(reason) = decision { stats.dropped(reason) }
-            return
-        }
 
         // 3. Faces. If detection fails we cannot promise the frame is anonymous: drop it.
         let faces: [CGRect]
@@ -162,11 +168,18 @@ actor FramePipeline {
         // 5. Render into our own buffer.
         guard let output = render(image, width: CVPixelBufferGetWidth(pixelBuffer), height: CVPixelBufferGetHeight(pixelBuffer))
         else { return }
-        filter?.markKept()
+
+        // 6. Live video: every frame, evenly paced (the timestamp is the camera's own).
+        capturer?.capture(output, timeStampNs: Int64(time * 1_000_000_000), rotation: ._0)
+        lastLiveAt = time
         stats.sent(scores, faces: faces.count, enhanced: !plan.isNone)
 
-        // 6. Outputs.
-        capturer?.capture(output, timeStampNs: Int64(time * 1_000_000_000), rotation: ._0)
+        // Analysis: only the sharp, new frames the keep policy chose.
+        guard decision.shouldSend else {
+            if case let .drop(reason) = decision { stats.dropped(reason) }
+            return
+        }
+        filter?.markKept()
         uploadIfDue(output, scores: scores, at: time)
         record(output, pts: pts, scores: scores, faces: faces.count)
         checkForDoors(in: output, sharpness: scores.sharpness, at: time)
@@ -254,8 +267,10 @@ actor FramePipeline {
 
     private func reportStatsIfDue(at time: Double) {
         let thermal = ProcessInfo.processInfo.thermalState
-        // A hot phone sends fewer frames rather than shutting the camera down.
-        policy.configuration.maxFPS = thermal.rawValue >= ProcessInfo.ThermalState.serious.rawValue ? 8 : 15
+        // A hot phone sends and analyses fewer frames rather than shutting the camera down.
+        let hot = thermal.rawValue >= ProcessInfo.ThermalState.serious.rawValue
+        liveFPS = hot ? 15 : 30
+        policy.configuration.maxFPS = hot ? 8 : 15
         if let packet = stats.snapshotIfDue(at: time, thermal: thermal.apiName) {
             callbacks.onStats(packet)
         }

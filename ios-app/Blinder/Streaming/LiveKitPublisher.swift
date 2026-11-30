@@ -6,7 +6,9 @@ import LiveKit
 /// - The video track is a *buffer track*: LiveKit does not open the camera itself; it only
 ///   receives the frames our pipeline hands it, which already have faces blurred.
 /// - Encoding is done by WebRTC, which uses the iPhone's VideoToolbox hardware H.264 encoder
-///   (decision D1). One track named "camera", no simulcast.
+///   (decision D1). One track named "camera", no simulcast: 720x1280 at a steady 30 fps.
+///   Under a weak network WebRTC lowers the resolution, never the frame rate, so the live view
+///   stays fluid.
 /// - About once per second a small JSON packet on topic "stats" tells the server and the
 ///   dashboard how the phone-side filter is doing.
 final class LiveKitPublisher {
@@ -23,7 +25,9 @@ final class LiveKitPublisher {
 
     /// The frame size we publish: the pipeline delivers portrait 720x1280 frames.
     static let dimensions = Dimensions(width: 720, height: 1280)
-    static let maxFPS = 15
+    static let maxFPS = 30
+    /// 720p at 30 fps: enough for a sharp picture on the Wi-Fi without queueing.
+    static let maxBitrate = 2_500_000
 
     /// Makes the "camera" track and returns the capturer the pipeline feeds. Call this before the
     /// camera starts: LiveKit's publish waits for the first frame (to learn its size), so frames
@@ -54,9 +58,10 @@ final class LiveKitPublisher {
             try await room.connect(url: grant.url, token: grant.token, connectOptions: ConnectOptions(autoSubscribe: false))
             let options = VideoPublishOptions(
                 name: "camera",
-                encoding: VideoEncoding(maxBitrate: 1_500_000, maxFps: Self.maxFPS),
+                encoding: VideoEncoding(maxBitrate: Self.maxBitrate, maxFps: Self.maxFPS),
                 simulcast: false,
-                preferredCodec: .h264
+                preferredCodec: .h264,
+                degradationPreference: .maintainFramerate
             )
             try await room.localParticipant.publish(videoTrack: track, options: options)
             self.room = room

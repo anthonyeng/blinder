@@ -61,6 +61,39 @@ test("the shown phone's detections are drawn over the video and listed, then fad
   await expect(list).toContainText("Nothing detected right now", { timeout: 5000 });
 });
 
+test("a box glides to its new position between packets instead of jumping", async ({ page }) => {
+  await page.goto("/live");
+  await waitForSocket(page);
+  await pickAccount(page, "Maya · maya@example.com");
+  const overlay = page.getByTestId("detections-overlay");
+  const chairAt = (x: number) => ({
+    t: Date.now(),
+    lang: "en",
+    items: [{ id: "chair", conf: 0.8, box: [x, 0.5, x + 0.2, 0.9], src: "yolo" }],
+  });
+
+  await injectDetections(page, MAYAS_PHONE, chairAt(0.1));
+  await expect(overlay).toHaveAttribute("data-first-x", "0.100");
+
+  // The same chair, moved a little (packets come every 200 ms): the drawn box passes through
+  // positions in between.
+  await injectDetections(page, MAYAS_PHONE, chairAt(0.25));
+  const seen = await page.evaluate(async () => {
+    const canvas = document.querySelector<HTMLCanvasElement>('[data-testid="detections-overlay"]')!;
+    const xs: number[] = [];
+    const end = performance.now() + 400;
+    while (performance.now() < end) {
+      await new Promise(requestAnimationFrame);
+      xs.push(Number(canvas.dataset.firstX));
+    }
+    return xs;
+  });
+  expect(seen.some((x) => x > 0.115 && x < 0.235)).toBe(true);
+  expect(seen.every((x, i) => i === 0 || x >= seen[i - 1] - 1e-9)).toBe(true); // never goes back
+  await expect(overlay).toHaveAttribute("data-first-x", "0.250");
+  await expect(overlay).toHaveAttribute("data-boxes", "1"); // followed, not a second chair
+});
+
 test("the Live page watches the chosen account and shows Claude's scene", async ({ page, request }) => {
   await page.goto("/live");
   await waitForSocket(page);

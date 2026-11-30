@@ -12,12 +12,14 @@ nonisolated struct FrameScores: Sendable, Equatable {
     var novelty: Double
 }
 
-/// Decides which camera frames leave the phone (decision D2).
+/// Decides which camera frames are worth analysing on the phone (decision D2): uploaded in
+/// lite mode, recorded on test walks, checked for doors and items. The live video does not ask
+/// it: every frame goes there (FramePipeline), so the family's view stays fluid.
 ///
-/// - Never more than `maxFPS` (bandwidth, battery).
-/// - Blurry frames and repeats of the last sent frame are dropped ...
-/// - ... but at least `minFPS` frames per second are always sent, so the dashboard's live
-///   video never freezes and the server always has a recent frame for "what's in front of me".
+/// - Never more than `maxFPS` (battery, heat).
+/// - Blurry frames and repeats of the last kept frame are skipped ...
+/// - ... but at least `minFPS` frames per second are always kept, so doors and items are
+///   checked even while the camera shakes.
 ///
 /// A pure value type: it only looks at the scores and the clock, so it is fully unit-tested.
 nonisolated struct KeepPolicy: Sendable {

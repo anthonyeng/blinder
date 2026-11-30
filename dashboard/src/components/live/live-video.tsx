@@ -8,7 +8,7 @@ import {
   useTracks,
   VideoTrack,
 } from "@livekit/components-react";
-import { ConnectionState, RoomEvent, Track, type RemoteParticipant } from "livekit-client";
+import { ConnectionState, RemoteVideoTrack, RoomEvent, Track, type RemoteParticipant } from "livekit-client";
 import { RefreshCwIcon, SmartphoneIcon, VideoOffIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DetectionsOverlay } from "@/components/live/detections-overlay";
@@ -100,6 +100,13 @@ function PhoneCamera({ onPlaying }: { onPlaying: (playing: boolean) => void }) {
 
   const playing = state === ConnectionState.Connected && Boolean(camera);
   useEffect(() => onPlaying(playing), [playing, onPlaying]);
+
+  // Lowest latency: show each frame as soon as it is decoded instead of buffering for
+  // smoothness. The phone paces its frames evenly (30 fps), so there is little to smooth.
+  const track = camera?.publication.track;
+  useEffect(() => {
+    if (track instanceof RemoteVideoTrack) track.setPlayoutDelay(0);
+  }, [track]);
 
   if (state !== ConnectionState.Connected) {
     return (
