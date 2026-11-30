@@ -64,6 +64,8 @@ struct SettingsView: View {
 
                 accountSection
 
+                OfflineSection()
+
                 ServerAddressSection { model.restartStream() }
 
                 Section("Status") {

@@ -109,6 +109,14 @@ stop_one() {
     local pid; pid="$(cat "$RUN/$name.pid")"
     pkill -TERM -P "$pid" 2>/dev/null || true
     kill -TERM "$pid" 2>/dev/null || true
+    if [[ "$name" == "livekit" ]]; then
+      # LiveKit only drains on the first SIGTERM and keeps its ports until every room is empty,
+      # so an immediate start-one failed with "address already in use" and the phone could not
+      # rejoin the draining server. A second signal makes it exit at once (clients reconnect).
+      sleep 1
+      kill -0 "$pid" 2>/dev/null && kill -TERM "$pid" 2>/dev/null
+      for _ in 1 2 3 4 5 6 7 8 9 10; do kill -0 "$pid" 2>/dev/null || break; sleep 0.5; done
+    fi
     echo "stopped $name"
   fi
   rm -f "$RUN/$name.pid"

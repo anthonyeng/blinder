@@ -83,6 +83,8 @@ actor FramePipeline {
 
     private var wantsRecording = false
     private var recorder: WalkRecorder?
+    /// The last analysed frame (faces blurred) and its host time, for offline descriptions.
+    private var latestFrame: (buffer: CVPixelBuffer, at: Double)?
 
     init() {
         let filter = MetalQuickFilter()
@@ -98,6 +100,15 @@ actor FramePipeline {
     var gpuAPIName: String { filter?.apiName ?? "none" }
 
     var doorDetectionAvailable: Bool { doorDetector != nil }
+
+    /// The last analysed frame as an image, if the camera took it in the last `maxAge` seconds
+    /// (Ask/Offline/OfflineDescriber). Converted only when asked, not for every frame.
+    func latestFrameImage(maxAge: Double = 2) -> CGImage? {
+        guard let latestFrame, CMClockGetTime(CMClockGetHostTimeClock()).seconds - latestFrame.at <= maxAge
+        else { return nil }
+        let image = CIImage(cvPixelBuffer: latestFrame.buffer)
+        return context.createCGImage(image, from: image.extent)
+    }
 
     /// Connects the outputs. `uploadInterval` is nil when frames go to LiveKit instead.
     func configure(capturer: BufferCapturer?, uploadInterval: Double?, doorWarnings: Bool, callbacks: PipelineCallbacks) {
@@ -196,6 +207,7 @@ actor FramePipeline {
             return
         }
         filter?.markKept()
+        latestFrame = (output, time)
         uploadIfDue(output, scores: scores, at: time)
         record(output, pts: pts, scores: scores, faces: faces.count)
         checkForDoors(in: output, sharpness: scores.sharpness, at: time)
