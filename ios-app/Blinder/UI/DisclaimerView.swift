@@ -11,39 +11,30 @@ struct DisclaimerView: View {
     }
 
     var body: some View {
-        VStack(spacing: 28) {
-            Image(systemName: "figure.walk.motion")
-                .font(.system(size: 72, weight: .semibold))
-                .foregroundStyle(.tint)
-                .accessibilityHidden(true)
+        OnboardingScreen {
+            BrandMark()
+                .padding(.bottom, 28)
 
-            Text("Before you start")
-                .font(.largeTitle.bold())
-                .multilineTextAlignment(.center)
-                .accessibilityAddTraits(.isHeader)
+            OnboardingHeader(title: "Before you start", subtitle: nil)
+                .padding(.bottom, 20)
 
-            ScrollView {
-                Text(notice)
-                    .font(.title2)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
-                    .accessibilityIdentifier("disclaimer.text")
-                    .accessibilityFocused($noticeFocused)
-            }
-
+            Text(notice)
+                .font(.title3)
+                .foregroundStyle(.white.opacity(0.85))
+                .lineSpacing(3)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("disclaimer.text")
+                .accessibilityFocused($noticeFocused)
+        } actions: {
             Button(action: accept) {
                 Text("Continue")
-                    .font(.title.bold())
-                    .frame(maxWidth: .infinity, minHeight: 72)
             }
-            .buttonStyle(.borderedProminent)
-            .foregroundStyle(.black)
+            .buttonStyle(PrimaryButtonStyle())
             .accessibilityHint(model.isSignedIn
                 ? Text("Starts the camera and the Ask button.")
                 : Text("Then sign in or create your account."))
             .accessibilityIdentifier("disclaimer.continue")
         }
-        .padding(24)
         .task {
             noticeFocused = true
             // VoiceOver reads the focused notice itself; otherwise the phone's voice reads it.

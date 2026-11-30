@@ -10,60 +10,52 @@ struct PlanEndedView: View {
     @State private var checking = false
 
     var body: some View {
-        VStack(spacing: 28) {
-            Image(systemName: "pause.circle")
-                .font(.system(size: 72, weight: .semibold))
-                .foregroundStyle(.tint)
+        OnboardingScreen {
+            Image(systemName: "pause.fill")
+                .font(.system(size: 34, weight: .semibold))
+                .foregroundStyle(.orange)
+                .frame(width: 88, height: 88)
+                .background(.orange.opacity(0.16), in: .rect(cornerRadius: 20, style: .continuous))
                 .accessibilityHidden(true)
+                .padding(.bottom, 28)
 
-            Text("Your Blinder plan has ended")
-                .font(.largeTitle.bold())
-                .multilineTextAlignment(.center)
-                .accessibilityAddTraits(.isHeader)
+            OnboardingHeader(title: "Your Blinder plan has ended", subtitle: nil)
                 .accessibilityFocused($titleFocused)
                 .accessibilityIdentifier("plan.heading")
+                .padding(.bottom, 16)
 
-            ScrollView {
-                VStack(spacing: 16) {
-                    // swiftlint:disable:next line_length
-                    Text("Blinder can't describe what's around you until the plan is restarted. Ask the family member who set it up to restart it on the Blinder website.")
-                        .font(.title2)
-                    if let notice = model.notice {
-                        Text(notice)
-                            .font(.body.bold())
-                            .accessibilityIdentifier("plan.notice")
-                    }
-                }
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
+            // swiftlint:disable:next line_length
+            Text("Blinder can't describe what's around you until the plan is restarted. Ask the family member who set it up to restart it on the Blinder website.")
+                .font(.title3)
+                .foregroundStyle(.white.opacity(0.85))
+                .lineSpacing(3)
+                .fixedSize(horizontal: false, vertical: true)
+
+            if let notice = model.notice {
+                NoticeCard(text: notice)
+                    .padding(.top, 20)
+                    .accessibilityIdentifier("plan.notice")
             }
-
+        } actions: {
             Button(action: checkAgain) {
-                Group {
-                    if checking {
-                        Text("Checking…")
-                    } else {
-                        Text("Try again")
-                    }
+                if checking {
+                    Text("Checking…")
+                } else {
+                    Text("Try again")
                 }
-                .font(.title.bold())
-                .frame(maxWidth: .infinity, minHeight: 72)
             }
-            .buttonStyle(.borderedProminent)
-            .foregroundStyle(.black)
+            .buttonStyle(PrimaryButtonStyle(working: checking))
             .disabled(checking)
             .accessibilityHint(Text("Checks whether the plan was restarted."))
             .accessibilityIdentifier("plan.retry")
 
             Button(action: signOut) {
                 Text("Sign out")
-                    .font(.title3)
-                    .frame(maxWidth: .infinity, minHeight: 44)
             }
+            .buttonStyle(SecondaryButtonStyle())
             .disabled(checking)
             .accessibilityIdentifier("plan.signOut")
         }
-        .padding(24)
         .onAppear { titleFocused = true }
     }
 

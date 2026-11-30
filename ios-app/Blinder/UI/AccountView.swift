@@ -6,13 +6,13 @@ import SwiftUI
 /// camera, so a phone signs in before its camera starts.
 struct AccountView: View {
     @Environment(AppModel.self) private var model
-    @Environment(\.colorScheme) private var colorScheme
     @State private var mode: AccountForm.Mode = .signIn
     @State private var name = ""
     @State private var email = ""
     @State private var password = ""
     @State private var working = false
     @State private var message: String?
+    @State private var showServer = false
     /// The raw nonce of the Sign in with Apple request in progress (Apple only sees its hash).
     @State private var appleNonce = ""
     @FocusState private var focus: Field?
@@ -26,42 +26,43 @@ struct AccountView: View {
     private var language: AppLanguage { model.settings.language }
 
     var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    Text("Sign in so Blinder answers from your own camera. Nobody else hears your answers.")
-                        .font(.body)
-                    SignInWithAppleButton(.signIn) { request in
-                        prepareApple(request)
-                    } onCompletion: { result in
-                        finishApple(result)
-                    }
-                    .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
-                    .frame(minHeight: 60)
-                    .disabled(working)
-                    .accessibilityHint(Text("Uses your Apple ID. No password to type."))
-                    .accessibilityIdentifier("account.apple")
-                }
+        OnboardingScreen {
+            BrandMark()
+                .padding(.bottom, 28)
 
-                // Right above the form, so it stays in view once the keyboard is gone.
-                if let shown = message ?? model.notice {
-                    Section {
-                        Text(shown)
-                            .font(.body.bold())
-                            .accessibilityIdentifier("account.message")
-                    }
-                }
+            OnboardingHeader(
+                title: mode == .signIn ? "Welcome to Blinder" : "Create your account",
+                subtitle: "Sign in so Blinder answers from your own camera. Nobody else hears your answers."
+            )
+            .padding(.bottom, 32)
 
-                Section {
-                    if mode == .createAccount {
+            SignInWithAppleButton(.continue) { request in
+                prepareApple(request)
+            } onCompletion: { result in
+                finishApple(result)
+            }
+            .signInWithAppleButtonStyle(.white)
+            .frame(height: 56)
+            .clipShape(.rect(cornerRadius: 14, style: .continuous))
+            .disabled(working)
+            .accessibilityHint(Text("Uses your Apple ID. No password to type."))
+            .accessibilityIdentifier("account.apple")
+
+            OrDivider()
+                .padding(.vertical, 24)
+
+            FieldCard {
+                if mode == .createAccount {
+                    FieldRow(symbol: "person") {
                         TextField("Name (optional)", text: $name)
                             .textContentType(.name)
                             .submitLabel(.next)
                             .focused($focus, equals: .name)
                             .onSubmit { focus = .email }
-                            .frame(minHeight: 44)
                             .accessibilityIdentifier("account.name")
                     }
+                }
+                FieldRow(symbol: "envelope") {
                     TextField("Email", text: $email)
                         .textContentType(.username)
                         .keyboardType(.emailAddress)
@@ -70,51 +71,77 @@ struct AccountView: View {
                         .submitLabel(.next)
                         .focused($focus, equals: .email)
                         .onSubmit { focus = .password }
-                        .frame(minHeight: 44)
                         .accessibilityIdentifier("account.email")
+                }
+                FieldRow(symbol: "lock") {
                     SecureField("Password", text: $password)
                         .textContentType(mode == .createAccount ? .newPassword : .password)
                         .submitLabel(.go)
                         .focused($focus, equals: .password)
                         .onSubmit(submit)
-                        .frame(minHeight: 44)
                         .accessibilityIdentifier("account.password")
-                    Button(action: submit) {
-                        Text(submitTitle)
-                            .font(.title3.bold())
-                            .frame(maxWidth: .infinity, minHeight: 60)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .foregroundStyle(.black)
-                    .disabled(working)
-                    .accessibilityIdentifier("account.submit")
-                } header: {
-                    Text("Or use your email")
-                } footer: {
-                    if mode == .createAccount {
-                        Text("At least 8 characters.")
-                    }
                 }
-
-                Section {
-                    Button(action: switchMode) {
-                        Group {
-                            if mode == .signIn {
-                                Text("New to Blinder? Create an account")
-                            } else {
-                                Text("Already have an account? Sign in")
-                            }
-                        }
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                    }
-                    .disabled(working)
-                    .accessibilityIdentifier("account.switch")
-                }
-
-                ServerAddressSection()
             }
-            .scrollDismissesKeyboard(.interactively)
-            .navigationTitle(Text("Your account"))
+
+            if mode == .createAccount {
+                Text("At least 8 characters.")
+                    .font(.footnote)
+                    .foregroundStyle(.white.opacity(0.55))
+                    .padding(.horizontal, 16)
+                    .padding(.top, 8)
+            }
+
+            if let shown = message ?? model.notice {
+                NoticeCard(text: shown)
+                    .padding(.top, 16)
+                    .accessibilityIdentifier("account.message")
+            }
+
+            Button {
+                showServer = true
+            } label: {
+                Label("Server address", systemImage: "network")
+                    .font(.footnote)
+                    .foregroundStyle(.white.opacity(0.45))
+                    .frame(minHeight: 44)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.top, 28)
+            .accessibilityIdentifier("account.server")
+        } actions: {
+            Button(action: submit) {
+                Text(submitTitle)
+            }
+            .buttonStyle(PrimaryButtonStyle(working: working))
+            .disabled(working)
+            .accessibilityIdentifier("account.submit")
+
+            Button(action: switchMode) {
+                if mode == .signIn {
+                    Text("New to Blinder? Create an account")
+                } else {
+                    Text("Already have an account? Sign in")
+                }
+            }
+            .buttonStyle(SecondaryButtonStyle())
+            .disabled(working)
+            .accessibilityIdentifier("account.switch")
+        }
+        .animation(.spring(response: 0.4, dampingFraction: 0.9), value: mode)
+        .sheet(isPresented: $showServer) {
+            NavigationStack {
+                Form {
+                    ServerAddressSection()
+                }
+                .navigationTitle(Text("Server address"))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Done") { showServer = false }
+                    }
+                }
+            }
+            .presentationDetents([.medium])
         }
     }
 
@@ -197,5 +224,25 @@ struct AccountView: View {
     private func show(_ text: String) {
         message = text
         model.say(text)
+    }
+}
+
+/// "or" between Sign in with Apple and the email form, with hairlines either side.
+private struct OrDivider: View {
+    var body: some View {
+        HStack(spacing: 14) {
+            line
+            Text("or")
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(.white.opacity(0.45))
+            line
+        }
+        .accessibilityHidden(true)
+    }
+
+    private var line: some View {
+        Rectangle()
+            .fill(.white.opacity(0.18))
+            .frame(height: 1 / 3)
     }
 }

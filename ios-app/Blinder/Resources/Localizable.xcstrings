@@ -321,6 +321,22 @@
         }
       }
     },
+    "Create your account": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أنشئ حسابك"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créez votre compte"
+          }
+        }
+      }
+    },
     "Creating your account…": {
       "localizations": {
         "ar": {
@@ -1665,6 +1681,22 @@
         }
       }
     },
+    "Welcome to Blinder": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مرحبًا بك في بليندر"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bienvenue sur Blinder"
+          }
+        }
+      }
+    },
     "What's your question?": {
       "localizations": {
         "ar": {
@@ -1805,6 +1837,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Votre abonnement est de nouveau actif."
+          }
+        }
+      }
+    },
+    "or": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أو"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ou"
           }
         }
       }
