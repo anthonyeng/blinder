@@ -57,7 +57,17 @@ load_env() {
   set +a
   export S3_ACCESS_KEY="${S3_ACCESS_KEY:-${MINIO_ROOT_USER:-blinder}}"
   export S3_SECRET_KEY="${S3_SECRET_KEY:-${MINIO_ROOT_PASSWORD:-}}"
-  export LIVEKIT_PUBLIC_URL="${LIVEKIT_PUBLIC_URL:-ws://${PUBLIC_HOST:-127.0.0.1}:7880}"
+  # Follow the Mac across Wi-Fi networks: the router hands it a new address now and then
+  # (2026-11-30: .20.175 -> .10.36 -> .10.53 in one evening). PUBLIC_HOST (LiveKit's ICE address)
+  # is the Mac's CURRENT Wi-Fi address, and phones reach the Mac by its Bonjour name, so a new
+  # address only needs a restart, never a new app build. PUBLIC_HOST_AUTO=0 keeps .env's value.
+  if [[ "${PUBLIC_HOST_AUTO:-1}" == "1" ]]; then
+    local current
+    current="$(ipconfig getifaddr en0 2>/dev/null || true)"
+    [[ -n "$current" ]] && export PUBLIC_HOST="$current"
+  fi
+  export PUBLIC_NAME="${PUBLIC_NAME:-$(scutil --get LocalHostName 2>/dev/null).local}"
+  export LIVEKIT_PUBLIC_URL="${LIVEKIT_PUBLIC_URL:-ws://${PUBLIC_NAME}:7880}"
   export LIVEKIT_KEYS="${LIVEKIT_API_KEY:-blinder}: ${LIVEKIT_API_SECRET:-}"  # native LiveKit's API keys
   export BLINDER_MODELS_DIR="${BLINDER_MODELS_DIR:-$ROOT/models/weights}"
   export HF_HOME="${HF_HOME:-$ROOT/models/weights/hf}"
