@@ -7,10 +7,28 @@ import { ApiError, apiBase, apiFetch } from "@/lib/api";
 import { family, nextStep } from "@/lib/family";
 import { cn } from "@/lib/utils";
 
-/** Where to go after signing in: the ?next= path (same site only), else the default. */
-function nextPath(fallback: string): string {
+/** The ?next= path the browser came from (same site only), or null. */
+function requested(): string | null {
   const raw = new URLSearchParams(window.location.search).get("next");
-  return raw && raw.startsWith("/") && !raw.startsWith("//") ? raw : fallback;
+  return raw && raw.startsWith("/") && !raw.startsWith("//") ? raw : null;
+}
+
+/** Family pages: /home and /signup. Everything else is the team console. */
+function isFamilyPath(path: string): boolean {
+  return path === "/home" || path.startsWith("/home/") || path.startsWith("/signup");
+}
+
+/** Where a signed-in family member goes: back to a family page they asked for, else home. */
+function familyDestination(done: boolean): string {
+  if (!done) return "/signup";
+  const next = requested();
+  return next && isFamilyPath(next) ? next : "/home";
+}
+
+/** Where the team goes: back to the console page they asked for, else the overview. */
+function teamDestination(): string {
+  const next = requested();
+  return next && !isFamilyPath(next) ? next : "/";
 }
 
 function failure(err: unknown, wrong: string): string {
@@ -37,16 +55,38 @@ export function LoginForm() {
   const [busy, setBusy] = useState(false);
   const firstRef = useRef<HTMLInputElement>(null);
 
-  // Already signed in? Skip the form.
+  // Sent here from a team page (e.g. ?next=/live)? Show the team password form first.
   useEffect(() => {
-    family
-      .me()
-      .then((me) => window.location.replace(nextStep(me) === "done" ? nextPath("/home") : "/signup"))
-      .catch(() =>
-        apiFetch("/api/auth/me", { allowUnauthorized: true })
-          .then(() => window.location.replace(nextPath("/")))
-          .catch(() => undefined),
-      );
+    const next = requested();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reads the URL once, after hydration
+    if (next !== null && !isFamilyPath(next)) setTeam(true);
+  }, []);
+
+  // Already signed in? Skip the form, but only towards a page that session may open: a family
+  // member sent here by a team page stays on this form (going back would bounce here again).
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        await apiFetch("/api/auth/me", { allowUnauthorized: true });
+        if (!cancelled) window.location.replace(teamDestination());
+        return;
+      } catch {
+        // not the team
+      }
+      try {
+        const me = await family.me();
+        const next = requested();
+        if (!cancelled && (next === null || isFamilyPath(next))) {
+          window.location.replace(familyDestination(nextStep(me) === "done"));
+        }
+      } catch {
+        // signed out: show the form
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -64,10 +104,10 @@ export function LoginForm() {
     try {
       if (team) {
         await apiFetch("/api/auth/login", { method: "POST", json: { password }, allowUnauthorized: true });
-        window.location.replace(nextPath("/"));
+        window.location.replace(teamDestination());
       } else {
         const me = await family.login({ email: email.trim(), password });
-        window.location.replace(nextStep(me) === "done" ? nextPath("/home") : "/signup");
+        window.location.replace(familyDestination(nextStep(me) === "done"));
       }
     } catch (err) {
       setBusy(false);

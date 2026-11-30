@@ -112,8 +112,8 @@ class WsHub {
     this.socket = socket;
 
     socket.onopen = () => {
-      this.attempt = 0;
-      this.failuresSinceOpen = 0;
+      // Not a success yet: the server accepts and then closes with 4401 when signed out.
+      // The back-off resets on the first message instead (see onmessage).
       this.setState("open");
       this.sendWatch();
       if (this.pingTimer) clearInterval(this.pingTimer);
@@ -130,6 +130,8 @@ class WsHub {
         return;
       }
       this.lastMessageAt = Date.now();
+      this.attempt = 0;
+      this.failuresSinceOpen = 0;
       if (msg.type === "status") {
         const { type: _type, ...rest } = msg;
         void _type;
@@ -144,8 +146,14 @@ class WsHub {
       if (this.pingTimer) clearInterval(this.pingTimer);
       this.pingTimer = null;
       this.socket = null;
-      // 4401 = "login required" from the server; apiFetch sends the browser to /login.
-      if (event.code === 4401) void apiFetch("/api/auth/me").catch(() => undefined);
+      // 4401 = "login required" from the server: stop retrying (a retry would be refused the
+      // same way, once a second) and let apiFetch send the browser to /login.
+      if (event.code === 4401) {
+        this.stopped = true;
+        this.setState("reconnecting");
+        void apiFetch("/api/auth/me").catch(() => undefined);
+        return;
+      }
       this.scheduleRetry();
     };
     socket.onerror = () => {
