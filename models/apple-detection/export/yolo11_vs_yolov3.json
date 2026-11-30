@@ -1,0 +1,639 @@
+{
+  "setup": {
+    "image_sets": {
+      "holdout": "643 COCO val2017 images in darknet's 5k hold-out list: unseen by YOLOv3 and YOLO11 (632 have objects). Headline.",
+      "random500": "500 random COCO val2017 images (seed 0), 64 of them in the hold-out; the rest were YOLOv3 training images (492 have objects)"
+    },
+    "yolov3_training_overlap": "darknet trainvalno5k = COCO 2014 train+val minus 5k.part; 4357 of the 5000 val2017 images are in it",
+    "holdout_list_source": "https://raw.githubusercontent.com/NVlabs/DIODE/yolo/models/yolo/5k.txt",
+    "preprocessing": "stretched to the model input (Vision .scaleFill)",
+    "iou_threshold": 0.45,
+    "phone_confidence": 0.4,
+    "standard_confidence": 0.001,
+    "compute_units": "ALL (Neural Engine allowed)",
+    "metric": "pycocotools COCOeval bbox",
+    "precision_recall": "COCOeval matching at IoU 0.5, crowd regions ignored, at confidence 0.4",
+    "timing": "mean MLModel.predict ms per image at confidence 0.4 over 1079 images (after 10 warm-up), this Mac",
+    "selection": "best holdout mAP@0.5:0.95 (conf 0.001) among YOLO11 with <= 25.0 ms and <= 45.0 MB",
+    "darknet_to_coco": {
+      "motorbike": "motorcycle",
+      "sofa": "couch",
+      "tvmonitor": "tv",
+      "diningtable": "dining table",
+      "pottedplant": "potted plant",
+      "aeroplane": "airplane"
+    }
+  },
+  "results": [
+    {
+      "model": "YOLOv3 int8 (Apple, current)",
+      "file": "export/YOLOv3.mlmodel",
+      "size_mb": 62.2,
+      "input": "416x416",
+      "ms_per_image": 13.53,
+      "metadata": {
+        "spec_type": "pipeline",
+        "spec_version": 3,
+        "pipeline_stages": [
+          "neuralNetwork",
+          "nonMaximumSuppression"
+        ],
+        "image_input": {
+          "name": "image",
+          "width": 416,
+          "height": 416,
+          "color_space": "RGB"
+        },
+        "inputs": {
+          "image": "imageType",
+          "iouThreshold": "doubleType",
+          "confidenceThreshold": "doubleType"
+        },
+        "inputs_optional": {
+          "image": false,
+          "iouThreshold": true,
+          "confidenceThreshold": true
+        },
+        "outputs": {
+          "confidence": "multiArrayType",
+          "coordinates": "multiArrayType"
+        },
+        "nms": {
+          "default_iou_threshold": 0.1,
+          "default_confidence_threshold": 0.5,
+          "per_class_suppression": true,
+          "iou_threshold_input": "iouThreshold",
+          "confidence_threshold_input": "confidenceThreshold"
+        },
+        "n_labels": 80
+      },
+      "holdout": {
+        "standard_conf_0.001": {
+          "map50": 0.5828,
+          "map50_95": 0.328,
+          "precision": 0.0861,
+          "recall": 0.7888,
+          "tp": 3417,
+          "fp": 36262,
+          "gt_objects": 4332,
+          "detections": 49914
+        },
+        "phone_conf_0.4": {
+          "map50": 0.4498,
+          "map50_95": 0.273,
+          "precision": 0.8205,
+          "recall": 0.5127,
+          "tp": 2221,
+          "fp": 486,
+          "gt_objects": 4332,
+          "detections": 2967
+        }
+      },
+      "random500": {
+        "standard_conf_0.001": {
+          "map50": 0.6704,
+          "map50_95": 0.3726,
+          "precision": 0.092,
+          "recall": 0.8301,
+          "tp": 3136,
+          "fp": 30947,
+          "gt_objects": 3778,
+          "detections": 46593
+        },
+        "phone_conf_0.4": {
+          "map50": 0.4759,
+          "map50_95": 0.2921,
+          "precision": 0.8411,
+          "recall": 0.5476,
+          "tp": 2069,
+          "fp": 391,
+          "gt_objects": 3778,
+          "detections": 2636
+        }
+      }
+    },
+    {
+      "model": "yolo11m-fp16",
+      "file": "weights/yolo11/yolo11m-fp16.mlpackage",
+      "size_mb": 40.5,
+      "input": "640x640",
+      "ms_per_image": 9.51,
+      "metadata": {
+        "spec_type": "pipeline",
+        "spec_version": 6,
+        "pipeline_stages": [
+          "mlProgram",
+          "nonMaximumSuppression"
+        ],
+        "image_input": {
+          "name": "image",
+          "width": 640,
+          "height": 640,
+          "color_space": "RGB"
+        },
+        "inputs": {
+          "image": "imageType",
+          "iouThreshold": "doubleType",
+          "confidenceThreshold": "doubleType"
+        },
+        "inputs_optional": {
+          "image": false,
+          "iouThreshold": false,
+          "confidenceThreshold": false
+        },
+        "outputs": {
+          "confidence": "multiArrayType",
+          "coordinates": "multiArrayType"
+        },
+        "nms": {
+          "default_iou_threshold": 0.7,
+          "default_confidence_threshold": 0.25,
+          "per_class_suppression": true,
+          "iou_threshold_input": "iouThreshold",
+          "confidence_threshold_input": "confidenceThreshold"
+        },
+        "n_labels": 80
+      },
+      "holdout": {
+        "standard_conf_0.001": {
+          "map50": 0.6634,
+          "map50_95": 0.495,
+          "precision": 0.1101,
+          "recall": 0.8659,
+          "tp": 3751,
+          "fp": 30303,
+          "gt_objects": 4332,
+          "detections": 37814
+        },
+        "phone_conf_0.4": {
+          "map50": 0.5255,
+          "map50_95": 0.4184,
+          "precision": 0.8472,
+          "recall": 0.5644,
+          "tp": 2445,
+          "fp": 441,
+          "gt_objects": 4332,
+          "detections": 2944
+        }
+      },
+      "random500": {
+        "standard_conf_0.001": {
+          "map50": 0.6422,
+          "map50_95": 0.4746,
+          "precision": 0.1116,
+          "recall": 0.8348,
+          "tp": 3154,
+          "fp": 25113,
+          "gt_objects": 3778,
+          "detections": 32352
+        },
+        "phone_conf_0.4": {
+          "map50": 0.4921,
+          "map50_95": 0.3934,
+          "precision": 0.85,
+          "recall": 0.5278,
+          "tp": 1994,
+          "fp": 352,
+          "gt_objects": 3778,
+          "detections": 2397
+        }
+      }
+    },
+    {
+      "model": "yolo11m-int8",
+      "file": "weights/yolo11/yolo11m-int8.mlpackage",
+      "size_mb": 20.4,
+      "input": "640x640",
+      "ms_per_image": 6.43,
+      "metadata": {
+        "spec_type": "pipeline",
+        "spec_version": 7,
+        "pipeline_stages": [
+          "mlProgram",
+          "nonMaximumSuppression"
+        ],
+        "image_input": {
+          "name": "image",
+          "width": 640,
+          "height": 640,
+          "color_space": "RGB"
+        },
+        "inputs": {
+          "image": "imageType",
+          "iouThreshold": "doubleType",
+          "confidenceThreshold": "doubleType"
+        },
+        "inputs_optional": {
+          "image": false,
+          "iouThreshold": false,
+          "confidenceThreshold": false
+        },
+        "outputs": {
+          "confidence": "multiArrayType",
+          "coordinates": "multiArrayType"
+        },
+        "nms": {
+          "default_iou_threshold": 0.7,
+          "default_confidence_threshold": 0.25,
+          "per_class_suppression": true,
+          "iou_threshold_input": "iouThreshold",
+          "confidence_threshold_input": "confidenceThreshold"
+        },
+        "n_labels": 80
+      },
+      "holdout": {
+        "standard_conf_0.001": {
+          "map50": 0.6685,
+          "map50_95": 0.4997,
+          "precision": 0.1094,
+          "recall": 0.8661,
+          "tp": 3752,
+          "fp": 30556,
+          "gt_objects": 4332,
+          "detections": 38081
+        },
+        "phone_conf_0.4": {
+          "map50": 0.5248,
+          "map50_95": 0.4184,
+          "precision": 0.85,
+          "recall": 0.5651,
+          "tp": 2448,
+          "fp": 432,
+          "gt_objects": 4332,
+          "detections": 2939
+        }
+      },
+      "random500": {
+        "standard_conf_0.001": {
+          "map50": 0.6416,
+          "map50_95": 0.4756,
+          "precision": 0.1102,
+          "recall": 0.833,
+          "tp": 3147,
+          "fp": 25410,
+          "gt_objects": 3778,
+          "detections": 32714
+        },
+        "phone_conf_0.4": {
+          "map50": 0.4949,
+          "map50_95": 0.3949,
+          "precision": 0.8525,
+          "recall": 0.5291,
+          "tp": 1999,
+          "fp": 346,
+          "gt_objects": 3778,
+          "detections": 2397
+        }
+      }
+    },
+    {
+      "model": "yolo11n-fp16",
+      "file": "weights/yolo11/yolo11n-fp16.mlpackage",
+      "size_mb": 5.5,
+      "input": "640x640",
+      "ms_per_image": 1.94,
+      "metadata": {
+        "spec_type": "pipeline",
+        "spec_version": 6,
+        "pipeline_stages": [
+          "mlProgram",
+          "nonMaximumSuppression"
+        ],
+        "image_input": {
+          "name": "image",
+          "width": 640,
+          "height": 640,
+          "color_space": "RGB"
+        },
+        "inputs": {
+          "image": "imageType",
+          "iouThreshold": "doubleType",
+          "confidenceThreshold": "doubleType"
+        },
+        "inputs_optional": {
+          "image": false,
+          "iouThreshold": false,
+          "confidenceThreshold": false
+        },
+        "outputs": {
+          "confidence": "multiArrayType",
+          "coordinates": "multiArrayType"
+        },
+        "nms": {
+          "default_iou_threshold": 0.7,
+          "default_confidence_threshold": 0.25,
+          "per_class_suppression": true,
+          "iou_threshold_input": "iouThreshold",
+          "confidence_threshold_input": "confidenceThreshold"
+        },
+        "n_labels": 80
+      },
+      "holdout": {
+        "standard_conf_0.001": {
+          "map50": 0.5657,
+          "map50_95": 0.3924,
+          "precision": 0.0687,
+          "recall": 0.8133,
+          "tp": 3523,
+          "fp": 47736,
+          "gt_objects": 4332,
+          "detections": 57205
+        },
+        "phone_conf_0.4": {
+          "map50": 0.3905,
+          "map50_95": 0.2989,
+          "precision": 0.8631,
+          "recall": 0.4236,
+          "tp": 1835,
+          "fp": 291,
+          "gt_objects": 4332,
+          "detections": 2169
+        }
+      },
+      "random500": {
+        "standard_conf_0.001": {
+          "map50": 0.5259,
+          "map50_95": 0.3668,
+          "precision": 0.0698,
+          "recall": 0.7779,
+          "tp": 2939,
+          "fp": 39191,
+          "gt_objects": 3778,
+          "detections": 49500
+        },
+        "phone_conf_0.4": {
+          "map50": 0.3697,
+          "map50_95": 0.2839,
+          "precision": 0.871,
+          "recall": 0.4058,
+          "tp": 1533,
+          "fp": 227,
+          "gt_objects": 3778,
+          "detections": 1795
+        }
+      }
+    },
+    {
+      "model": "yolo11n-int8",
+      "file": "weights/yolo11/yolo11n-int8.mlpackage",
+      "size_mb": 2.9,
+      "input": "640x640",
+      "ms_per_image": 1.88,
+      "metadata": {
+        "spec_type": "pipeline",
+        "spec_version": 7,
+        "pipeline_stages": [
+          "mlProgram",
+          "nonMaximumSuppression"
+        ],
+        "image_input": {
+          "name": "image",
+          "width": 640,
+          "height": 640,
+          "color_space": "RGB"
+        },
+        "inputs": {
+          "image": "imageType",
+          "iouThreshold": "doubleType",
+          "confidenceThreshold": "doubleType"
+        },
+        "inputs_optional": {
+          "image": false,
+          "iouThreshold": false,
+          "confidenceThreshold": false
+        },
+        "outputs": {
+          "confidence": "multiArrayType",
+          "coordinates": "multiArrayType"
+        },
+        "nms": {
+          "default_iou_threshold": 0.7,
+          "default_confidence_threshold": 0.25,
+          "per_class_suppression": true,
+          "iou_threshold_input": "iouThreshold",
+          "confidence_threshold_input": "confidenceThreshold"
+        },
+        "n_labels": 80
+      },
+      "holdout": {
+        "standard_conf_0.001": {
+          "map50": 0.5635,
+          "map50_95": 0.3889,
+          "precision": 0.0672,
+          "recall": 0.8153,
+          "tp": 3532,
+          "fp": 49031,
+          "gt_objects": 4332,
+          "detections": 58720
+        },
+        "phone_conf_0.4": {
+          "map50": 0.3891,
+          "map50_95": 0.2966,
+          "precision": 0.8614,
+          "recall": 0.4261,
+          "tp": 1846,
+          "fp": 297,
+          "gt_objects": 4332,
+          "detections": 2189
+        }
+      },
+      "random500": {
+        "standard_conf_0.001": {
+          "map50": 0.5291,
+          "map50_95": 0.3685,
+          "precision": 0.0681,
+          "recall": 0.7769,
+          "tp": 2935,
+          "fp": 40175,
+          "gt_objects": 3778,
+          "detections": 50659
+        },
+        "phone_conf_0.4": {
+          "map50": 0.3746,
+          "map50_95": 0.2873,
+          "precision": 0.8641,
+          "recall": 0.4074,
+          "tp": 1539,
+          "fp": 242,
+          "gt_objects": 3778,
+          "detections": 1817
+        }
+      }
+    },
+    {
+      "model": "yolo11s-fp16",
+      "file": "weights/yolo11/yolo11s-fp16.mlpackage",
+      "size_mb": 19.1,
+      "input": "640x640",
+      "ms_per_image": 3.44,
+      "metadata": {
+        "spec_type": "pipeline",
+        "spec_version": 6,
+        "pipeline_stages": [
+          "mlProgram",
+          "nonMaximumSuppression"
+        ],
+        "image_input": {
+          "name": "image",
+          "width": 640,
+          "height": 640,
+          "color_space": "RGB"
+        },
+        "inputs": {
+          "image": "imageType",
+          "iouThreshold": "doubleType",
+          "confidenceThreshold": "doubleType"
+        },
+        "inputs_optional": {
+          "image": false,
+          "iouThreshold": false,
+          "confidenceThreshold": false
+        },
+        "outputs": {
+          "confidence": "multiArrayType",
+          "coordinates": "multiArrayType"
+        },
+        "nms": {
+          "default_iou_threshold": 0.7,
+          "default_confidence_threshold": 0.25,
+          "per_class_suppression": true,
+          "iou_threshold_input": "iouThreshold",
+          "confidence_threshold_input": "confidenceThreshold"
+        },
+        "n_labels": 80
+      },
+      "holdout": {
+        "standard_conf_0.001": {
+          "map50": 0.6191,
+          "map50_95": 0.4478,
+          "precision": 0.088,
+          "recall": 0.8449,
+          "tp": 3660,
+          "fp": 37952,
+          "gt_objects": 4332,
+          "detections": 46377
+        },
+        "phone_conf_0.4": {
+          "map50": 0.4707,
+          "map50_95": 0.3672,
+          "precision": 0.8496,
+          "recall": 0.5046,
+          "tp": 2186,
+          "fp": 387,
+          "gt_objects": 4332,
+          "detections": 2621
+        }
+      },
+      "random500": {
+        "standard_conf_0.001": {
+          "map50": 0.5984,
+          "map50_95": 0.4313,
+          "precision": 0.0883,
+          "recall": 0.8102,
+          "tp": 3061,
+          "fp": 31609,
+          "gt_objects": 3778,
+          "detections": 40515
+        },
+        "phone_conf_0.4": {
+          "map50": 0.4327,
+          "map50_95": 0.3377,
+          "precision": 0.8468,
+          "recall": 0.4799,
+          "tp": 1813,
+          "fp": 328,
+          "gt_objects": 3778,
+          "detections": 2188
+        }
+      }
+    },
+    {
+      "model": "yolo11s-int8",
+      "file": "weights/yolo11/yolo11s-int8.mlpackage",
+      "size_mb": 9.7,
+      "input": "640x640",
+      "ms_per_image": 3.36,
+      "metadata": {
+        "spec_type": "pipeline",
+        "spec_version": 7,
+        "pipeline_stages": [
+          "mlProgram",
+          "nonMaximumSuppression"
+        ],
+        "image_input": {
+          "name": "image",
+          "width": 640,
+          "height": 640,
+          "color_space": "RGB"
+        },
+        "inputs": {
+          "image": "imageType",
+          "iouThreshold": "doubleType",
+          "confidenceThreshold": "doubleType"
+        },
+        "inputs_optional": {
+          "image": false,
+          "iouThreshold": false,
+          "confidenceThreshold": false
+        },
+        "outputs": {
+          "confidence": "multiArrayType",
+          "coordinates": "multiArrayType"
+        },
+        "nms": {
+          "default_iou_threshold": 0.7,
+          "default_confidence_threshold": 0.25,
+          "per_class_suppression": true,
+          "iou_threshold_input": "iouThreshold",
+          "confidence_threshold_input": "confidenceThreshold"
+        },
+        "n_labels": 80
+      },
+      "holdout": {
+        "standard_conf_0.001": {
+          "map50": 0.6145,
+          "map50_95": 0.4461,
+          "precision": 0.0874,
+          "recall": 0.843,
+          "tp": 3652,
+          "fp": 38127,
+          "gt_objects": 4332,
+          "detections": 46573
+        },
+        "phone_conf_0.4": {
+          "map50": 0.4707,
+          "map50_95": 0.3677,
+          "precision": 0.8497,
+          "recall": 0.5023,
+          "tp": 2176,
+          "fp": 385,
+          "gt_objects": 4332,
+          "detections": 2608
+        }
+      },
+      "random500": {
+        "standard_conf_0.001": {
+          "map50": 0.5908,
+          "map50_95": 0.4245,
+          "precision": 0.0881,
+          "recall": 0.8113,
+          "tp": 3065,
+          "fp": 31717,
+          "gt_objects": 3778,
+          "detections": 40666
+        },
+        "phone_conf_0.4": {
+          "map50": 0.4298,
+          "map50_95": 0.3352,
+          "precision": 0.8481,
+          "recall": 0.4759,
+          "tp": 1798,
+          "fp": 322,
+          "gt_objects": 3778,
+          "detections": 2165
+        }
+      }
+    }
+  ],
+  "chosen": "yolo11m-int8"
+}

@@ -5,3 +5,4 @@ __pycache__/
 # ...but the shipped MobileCLIP package keeps its own weights in a "weights" folder, which the
 # repository's root rule would drop
 !export/MobileCLIPImage.mlpackage/Data/com.apple.CoreML/weights/
+!export/YOLO11.mlpackage/Data/com.apple.CoreML/weights/
