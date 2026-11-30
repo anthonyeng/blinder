@@ -9,9 +9,10 @@ import {
   VideoTrack,
 } from "@livekit/components-react";
 import { ConnectionState, RemoteVideoTrack, RoomEvent, Track, type RemoteParticipant } from "livekit-client";
-import { RefreshCwIcon, SmartphoneIcon, VideoOffIcon } from "lucide-react";
+import { HistoryIcon, RadioIcon, RefreshCwIcon, SmartphoneIcon, VideoOffIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DetectionsOverlay } from "@/components/live/detections-overlay";
+import { HlsPlayer } from "@/components/live/hls-player";
 import { LiveBadge, STAGE_SIZE } from "@/components/live/live-badge";
 import { FrameImage } from "@/components/frames/frame-image";
 import { Button } from "@/components/ui/button";
@@ -261,6 +262,10 @@ export default function LiveVideo() {
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [playing, setPlaying] = useState(false);
+  // "replay": the last minute from the LL-HLS output (docs/STREAMING.md); live stays on WebRTC.
+  const [replay, setReplay] = useState(false);
+  const hlsUser = shownPhone?.connected ? shownPhone.user_id : null;
+  const endReplay = useCallback(() => setReplay(false), []);
   const retryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Reconnect fast: the phone side also reconnects within a second or two (docs/STREAMING.md).
@@ -298,8 +303,15 @@ export default function LiveVideo() {
 
   return (
     <div className={STAGE_SIZE} data-testid="live-video">
-      {!playing && <Poster />}
-      {error ? (
+      {!playing && !(error && hlsUser) && <Poster />}
+      {error && hlsUser ? (
+        // WebRTC can't connect: show the same camera from the HLS output (a few seconds behind)
+        // while the live connection keeps retrying in the background.
+        <>
+          <HlsPlayer userId={hlsUser} rewind={false} />
+          <span className={`absolute start-3 top-3 ${CHIP}`}>Backup player · a few seconds behind</span>
+        </>
+      ) : error ? (
         <Placeholder
           icon={VideoOffIcon}
           title="Live video unavailable"
@@ -335,7 +347,32 @@ export default function LiveVideo() {
       ) : (
         <Placeholder icon={RefreshCwIcon} title="Preparing live video…" body="Requesting a viewing token." />
       )}
-      <DetectionsOverlay identity={shownPhone?.identity ?? null} />
+      {!replay && !error && <DetectionsOverlay identity={shownPhone?.identity ?? null} />}
+      {replay && hlsUser && (
+        <div className="absolute inset-0 z-10 bg-black">
+          <HlsPlayer userId={hlsUser} rewind onUnavailable={endReplay} />
+          <span className={`absolute start-3 top-3 ${CHIP}`}>Replay · last minute</span>
+        </div>
+      )}
+      {playing && hlsUser && !error && (
+        <Button
+          size="sm"
+          variant="secondary"
+          className="absolute end-3 top-12 z-20 rounded-full bg-black/55 px-3 text-xs text-white/90 backdrop-blur-sm hover:bg-black/70"
+          onClick={() => setReplay((r) => !r)}
+          data-testid="live-replay-toggle"
+        >
+          {replay ? (
+            <>
+              <RadioIcon /> Back to live
+            </>
+          ) : (
+            <>
+              <HistoryIcon /> Replay last minute
+            </>
+          )}
+        </Button>
+      )}
     </div>
   );
 }

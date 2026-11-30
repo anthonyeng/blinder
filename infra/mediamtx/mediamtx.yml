@@ -1,0 +1,43 @@
+# MediaMTX for Blinder: the second video output, LL-HLS (docs/STREAMING.md).
+# The live helper view stays on WebRTC through LiveKit (~0.1-0.3 s). This server packages the same
+# picture as Low-Latency HLS (2-4 s behind) with a 60-second rewind window: "replay the last minute"
+# and a fallback player when WebRTC can't connect. The HLS bridge (server/blinder/ingest/hls_bridge.py)
+# publishes one path per account, live/<user_id>, only for phones signed in to an account that may
+# use Blinder. Everything listens on 127.0.0.1: browsers reach it only through the API
+# (GET /api/live/hls/<user_id>/..., admin session required), never directly.
+logLevel: warn
+logDestinations: [stdout]
+
+api: no
+metrics: no
+pprof: no
+playback: no
+rtmp: no
+webrtc: no
+srt: no
+moq: no
+
+rtsp: yes
+rtspTransports: [tcp]
+rtspAddress: 127.0.0.1:8554
+
+hls: yes
+hlsAddress: 127.0.0.1:8888
+hlsVariant: lowLatency
+# Mux as soon as a phone publishes, so the rewind window fills before anyone opens it.
+hlsAlwaysRemux: yes
+hlsSegmentDuration: 1s
+hlsPartDuration: 200ms
+hlsSegmentCount: 60       # 60 one-second segments: the last minute can be replayed
+
+authMethod: internal
+authInternalUsers:
+  - user: any
+    pass:
+    ips: ['127.0.0.1/32', '::1/128']
+    permissions:
+      - action: publish
+      - action: read
+
+paths:
+  "~^live/[0-9a-f-]{36}$": {}

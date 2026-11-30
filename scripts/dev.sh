@@ -7,6 +7,10 @@
 # forward UDP, so a real iPhone's WebRTC video falls back to TCP through the port forwarder and
 # drops after ~25 s ("short ice connection"). Native LiveKit answers UDP on the Wi-Fi directly.
 #
+# MediaMTX too, when it is installed (brew install mediamtx): the second video output, LL-HLS for
+# replay and as a fallback player (docs/STREAMING.md). "hls" is the bridge that feeds it from
+# LiveKit; both listen on 127.0.0.1 only.
+#
 #   scripts/dev.sh start | stop | status
 #   scripts/dev.sh start-one <name> | stop-one <name>
 set -euo pipefail
@@ -26,6 +30,8 @@ fi
 cmd_for() {
   case "$1" in
     livekit) echo "livekit-server --config $ROOT/infra/livekit/livekit.yaml --node-ip ${PUBLIC_HOST:-127.0.0.1} --bind 0.0.0.0" ;;
+    mediamtx) echo "mediamtx $ROOT/infra/mediamtx/mediamtx.yml" ;;
+    hls) echo "uv run $EXTRAS python -m blinder.ingest.hls_bridge" ;;
     api) echo "uv run $EXTRAS blinder api --migrate --reload" ;;
     ingest) echo "uv run $EXTRAS blinder ingest" ;;
     worker-objects) echo "uv run $EXTRAS blinder worker objects" ;;
@@ -38,6 +44,9 @@ cmd_for() {
 ORDER=(api ingest worker-objects worker-embed worker-ocr cleanup)
 if command -v livekit-server >/dev/null 2>&1; then
   ORDER=(livekit "${ORDER[@]}")  # the Makefile then leaves the LiveKit container stopped
+  if command -v mediamtx >/dev/null 2>&1 && command -v ffmpeg >/dev/null 2>&1; then
+    ORDER+=(mediamtx hls)
+  fi
 fi
 
 load_env() {
