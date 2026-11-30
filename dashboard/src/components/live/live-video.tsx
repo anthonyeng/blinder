@@ -101,8 +101,8 @@ function PhoneCamera({ onPlaying }: { onPlaying: (playing: boolean) => void }) {
   const playing = state === ConnectionState.Connected && Boolean(camera);
   useEffect(() => onPlaying(playing), [playing, onPlaying]);
 
-  // Lowest latency: show each frame as soon as it is decoded instead of buffering for
-  // smoothness. The phone paces its frames evenly (30 fps), so there is little to smooth.
+  // Lowest latency: no extra playout delay on top of Chrome's own adaptive jitter buffer
+  // (docs/STREAMING.md). The phone paces its frames evenly, so there is little to smooth.
   const track = camera?.publication.track;
   useEffect(() => {
     if (track instanceof RemoteVideoTrack) track.setPlayoutDelay(0);
@@ -148,7 +148,77 @@ function PhoneCamera({ onPlaying }: { onPlaying: (playing: boolean) => void }) {
         <LiveBadge />
       </span>
       <span className={`absolute start-3 bottom-3 ${CHIP}`}>Faces blurred on the phone</span>
+      {track instanceof RemoteVideoTrack && <StreamHealth track={track} />}
     </>
+  );
+}
+
+interface Health {
+  fps: number;
+  height: number;
+  /** Browser-side delay: network jitter buffer + decode, ms (the phone and Wi-Fi add ~50-100 ms). */
+  delayMs: number;
+  kbps: number;
+  freezes: number;
+}
+
+/**
+ * A small chip with what this browser receives (resolution, frame rate, buffer delay), from
+ * WebRTC's own statistics every 2 s: the numbers docs/STREAMING.md was measured with.
+ */
+function StreamHealth({ track }: { track: RemoteVideoTrack }) {
+  const [health, setHealth] = useState<Health | null>(null);
+  useEffect(() => {
+    let prev: { at: number; frames: number; bytes: number; jb: number; emitted: number; dec: number } | null = null;
+    let alive = true;
+    const read = async () => {
+      const report = await track.getRTCStatsReport().catch(() => undefined);
+      if (!alive || !report) return;
+      report.forEach((r: Record<string, number> & { type: string; kind?: string }) => {
+        if (r.type !== "inbound-rtp" || r.kind !== "video") return;
+        const cur = {
+          at: r.timestamp,
+          frames: r.framesDecoded ?? 0,
+          bytes: r.bytesReceived ?? 0,
+          jb: r.jitterBufferDelay ?? 0,
+          emitted: r.jitterBufferEmittedCount ?? 0,
+          dec: r.totalDecodeTime ?? 0,
+        };
+        if (prev && cur.at > prev.at) {
+          const s = (cur.at - prev.at) / 1000;
+          const frames = cur.frames - prev.frames;
+          const emitted = cur.emitted - prev.emitted;
+          setHealth({
+            fps: Math.round(frames / s),
+            height: r.frameHeight ?? 0,
+            delayMs: Math.round(
+              (emitted > 0 ? (1000 * (cur.jb - prev.jb)) / emitted : 0) +
+                (frames > 0 ? (1000 * (cur.dec - prev.dec)) / frames : 0),
+            ),
+            kbps: Math.round(((cur.bytes - prev.bytes) * 8) / s / 1000),
+            freezes: r.freezeCount ?? 0,
+          });
+        }
+        prev = cur;
+      });
+    };
+    void read();
+    const timer = setInterval(read, 2000);
+    return () => {
+      alive = false;
+      clearInterval(timer);
+    };
+  }, [track]);
+  if (!health) return null;
+  const quality = health.height >= 1000 ? "HD" : health.height >= 600 ? "SD" : "Low";
+  return (
+    <span
+      className={`absolute end-3 bottom-3 tabular-nums ${CHIP}`}
+      data-testid="live-video-health"
+      title={`${health.kbps} kbps, ${health.freezes} freezes since joining`}
+    >
+      {quality} {health.height}p · {health.fps} fps · {health.delayMs} ms
+    </span>
   );
 }
 
@@ -193,7 +263,8 @@ export default function LiveVideo() {
   const [playing, setPlaying] = useState(false);
   const retryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const retrySoon = useCallback((delay = 8000) => {
+  // Reconnect fast: the phone side also reconnects within a second or two (docs/STREAMING.md).
+  const retrySoon = useCallback((delay = 3000) => {
     if (retryTimer.current) clearTimeout(retryTimer.current);
     retryTimer.current = setTimeout(() => setAttempt((a) => a + 1), delay);
   }, []);
@@ -247,12 +318,15 @@ export default function LiveVideo() {
           connect
           audio={false}
           video={false}
-          options={{ adaptiveStream: true, dynacast: false }}
+          // adaptiveStream: the SFU sends the simulcast layer that fits the player (720p on a
+          // Retina screen, 360p in a small window or when the network is poor). The video keeps
+          // playing in a background tab, so coming back never waits for a keyframe.
+          options={{ adaptiveStream: { pauseVideoInBackground: false }, dynacast: false }}
           onError={(e) => {
             setError(`Cannot reach the video server (${e.message}).`);
             retrySoon();
           }}
-          onDisconnected={() => retrySoon(4000)}
+          onDisconnected={() => retrySoon(1000)}
           className="size-full"
         >
           <PhoneCamera onPlaying={setPlaying} />

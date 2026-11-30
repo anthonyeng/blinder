@@ -27,7 +27,7 @@ nonisolated struct PipelineCallbacks: Sendable {
 
 /// Everything that happens to a camera frame on the phone, in order:
 ///
-///  1. Metal quick filter → sharpness, brightness, novelty           (Filters/)
+///  1. Metal quick filter → sharpness, brightness, novelty (≤ 15 / s)  (Filters/)
 ///  2. Keep policy → is this frame worth analysing? (sharp and new, ≥ 5 fps)  (D2)
 ///  3. Vision face detection → drop the frame if it fails             (Privacy/, fail closed)
 ///  4. Core Image: brighten / sharpen, then blur every face           (rule 4)
@@ -59,6 +59,8 @@ actor FramePipeline {
     /// The live video's frame rate: every camera frame at 30 fps; 15 when the phone is hot.
     private var liveFPS: Double = 30
     private var lastLiveAt = -Double.infinity
+    private var lastAnalysedAt = -Double.infinity
+    private var lastScores: FrameScores?
     private var callbacks = PipelineCallbacks()
     private var uploadInterval: Double?
     private var lastUploadAt = -Double.infinity
@@ -110,6 +112,8 @@ actor FramePipeline {
         doorPolicy = DoorAlertPolicy()
         policy = KeepPolicy()
         lastLiveAt = -.infinity
+        lastAnalysedAt = -.infinity
+        lastScores = nil
         filter?.reset()
     }
 
@@ -145,9 +149,21 @@ actor FramePipeline {
         // really reaches 30 / 15 fps.
         guard time - lastLiveAt + 0.004 >= 1 / liveFPS else { return }
 
-        // 1–2. Quick filter on the GPU, then: is this frame worth analysing?
-        let scores = filter?.analyze(pixelBuffer) ?? FrameScores(sharpness: 1000, brightness: 0.5, novelty: 1)
-        let decision = policy.decide(scores, at: time)
+        // 1–2. Quick filter on the GPU, then: is this frame worth analysing? Only as often as
+        //      the keep policy can take a frame (15 / s, 8 when hot): the live frames in between
+        //      reuse the last scores for their enhancement, which halves the GPU filter work
+        //      (heat was the live video's main problem, docs/STREAMING.md).
+        let scores: FrameScores
+        let decision: KeepPolicy.Decision
+        if time - lastAnalysedAt + 0.004 >= 1 / policy.configuration.maxFPS || lastScores == nil {
+            scores = filter?.analyze(pixelBuffer) ?? FrameScores(sharpness: 1000, brightness: 0.5, novelty: 1)
+            decision = policy.decide(scores, at: time)
+            lastAnalysedAt = time
+            lastScores = scores
+        } else {
+            scores = lastScores ?? FrameScores(sharpness: 1000, brightness: 0.5, novelty: 1)
+            decision = .drop(.tooSoon)
+        }
 
         // 3. Faces. If detection fails we cannot promise the frame is anonymous: drop it.
         let faces: [CGRect]

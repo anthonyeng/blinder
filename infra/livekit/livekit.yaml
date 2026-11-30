@@ -1,11 +1,23 @@
 # Self-hosted LiveKit for Blinder. API keys come from the LIVEKIT_KEYS env var;
 # the advertised IP comes from --node-ip (the Mac's LAN address, set by `make env`).
+# docs/STREAMING.md explains the choices and the measurements behind them.
 port: 7880
 log_level: info
 rtc:
-  tcp_port: 7881
+  tcp_port: 7881          # fallback when UDP is blocked (allow_tcp_fallback is on by default)
   udp_port: 7882          # one muxed UDP port, easy to forward
-  use_external_ip: false
+  use_external_ip: false  # LAN only: advertise --node-ip, no STUN lookup
+  congestion_control:
+    enabled: true
+    # Never pause the video for a viewer on a congested link: with simulcast the SFU drops it
+    # to the 360p layer instead, so the picture keeps moving.
+    allow_pause: false
+  # Ask the phone for a fresh keyframe sooner after a lost packet (defaults 0.5 s / 1 s / 1 s):
+  # the picture recovers in a third of a second instead of a full second.
+  pli_throttle:
+    low_quality: 300ms
+    mid_quality: 300ms
+    high_quality: 300ms
 room:
   auto_create: true
   empty_timeout: 300

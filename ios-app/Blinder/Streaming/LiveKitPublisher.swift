@@ -1,33 +1,54 @@
 import Foundation
 import LiveKit
 
-/// Publishes the phone's processed camera frames to our self-hosted LiveKit server (WebRTC).
+/// Publishes the phone's processed camera frames to our self-hosted LiveKit server (WebRTC SFU),
+/// which forwards them to the family's live view and to the server's ≤ 1 fps frame ingest.
+/// docs/STREAMING.md explains every number below and the measurements behind them.
 ///
 /// - The video track is a *buffer track*: LiveKit does not open the camera itself; it only
 ///   receives the frames our pipeline hands it, which already have faces blurred.
-/// - Encoding is done by WebRTC, which uses the iPhone's VideoToolbox hardware H.264 encoder
-///   (decision D1). One track named "camera", no simulcast: 720x1280 at a steady 30 fps.
-///   Under a weak network WebRTC lowers the resolution, never the frame rate, so the live view
+/// - Encoding is WebRTC's VideoToolbox hardware H.264 encoder (decision D1).
+/// - Simulcast, two layers: 720x1280 (up to 2.5 Mbps) and 360x640 (up to 500 kbps). When the
+///   viewer's network or window can't take the full layer, the SFU switches it to the small one
+///   instead of letting the picture freeze. Dynacast pauses a layer nobody watches, so on a good
+///   network the phone encodes only the big one (no extra heat).
+/// - Under a weak network WebRTC lowers the resolution, never the frame rate, so the live view
 ///   stays fluid.
+/// - If the connection drops (Wi-Fi blip, server restart), it reconnects on its own with a fresh
+///   token and republishes the same track; the first connect also retries before giving up.
 /// - About once per second a small JSON packet on topic "stats" tells the server and the
-///   dashboard how the phone-side filter is doing.
+///   dashboard how the phone-side filter is doing, and one on topic "stream" what the encoder and
+///   the uplink are doing (resolution, fps, bitrate, why quality is limited, round-trip time).
 final class LiveKitPublisher {
     enum State: Equatable {
         case disconnected
         case connecting
         case connected(room: String)
+        case reconnecting
         case failed(String)
     }
 
     private(set) var state: State = .disconnected
     private var room: Room?
     private var track: LocalVideoTrack?
+    private var api: APIClient?
+    private var roomName: String?
+    private var reconnectTask: Task<Void, Never>?
+    private lazy var watcher = RoomWatcher { [weak self] lostRoom, reason in
+        self?.connectionLost(lostRoom, reason: reason)
+    }
+    private var uplink = UplinkStatsTracker()
 
     /// The frame size we publish: the pipeline delivers portrait 720x1280 frames.
     static let dimensions = Dimensions(width: 720, height: 1280)
     static let maxFPS = 30
     /// 720p at 30 fps: enough for a sharp picture on the Wi-Fi without queueing.
     static let maxBitrate = 2_500_000
+    /// The small simulcast layer: a quarter of the pixels, used when the big one can't get through.
+    static let lowLayer = VideoParameters(
+        dimensions: Dimensions(width: 360, height: 640),
+        encoding: VideoEncoding(maxBitrate: 500_000, maxFps: 30)
+    )
 
     /// Makes the "camera" track and returns the capturer the pipeline feeds. Call this before the
     /// camera starts: LiveKit's publish waits for the first frame (to learn its size), so frames
@@ -37,46 +58,119 @@ final class LiveKitPublisher {
         let track = await LocalVideoTrack.createBufferTrack(
             name: "camera",
             source: .camera,
-            options: BufferCaptureOptions(dimensions: Self.dimensions, fps: Self.maxFPS)
+            options: BufferCaptureOptions(dimensions: Self.dimensions, fps: Self.maxFPS),
+            // The encoder's own numbers (topic "stream"): what a viewer can't see from its side.
+            reportStatistics: true
         )
         self.track = track
+        uplink = UplinkStatsTracker()
         return track.capturer as? BufferCapturer
     }
 
     /// Connects and publishes the prepared "camera" track (the camera must already be running).
+    /// Tries three times (0.5 s, 1 s apart) before giving up: one failed attempt used to send the
+    /// whole session to HTTP uploads, with no live video at all.
     func connect(api: APIClient) async throws {
+        reconnectTask?.cancel()
+        reconnectTask = nil
         await disconnectRoom()
-        guard let track else { throw APIError.badResponse }
+        guard track != nil else { throw APIError.badResponse }
+        self.api = api
         state = .connecting
-        do {
-            // Blinder manages the audio session itself (speech in, answers out); we publish no
-            // audio, so LiveKit must not reconfigure it.
-            AudioManager.shared.audioSession.isAutomaticConfigurationEnabled = false
+        var delay = 0.5
+        for attempt in 1 ... 3 {
+            do {
+                try await connectOnce(api: api)
+                return
+            } catch {
+                Log.stream.error("LiveKit connect attempt \(attempt) failed: \(error.localizedDescription, privacy: .public)")
+                guard attempt < 3, !Task.isCancelled else {
+                    state = .failed(error.localizedDescription)
+                    throw error
+                }
+                try? await Task.sleep(for: .seconds(delay))
+                delay *= 2
+            }
+        }
+    }
 
-            let grant = try await api.liveKitToken()
-            let room = Room()
-            try await room.connect(url: grant.url, token: grant.token, connectOptions: ConnectOptions(autoSubscribe: false))
+    private func connectOnce(api: APIClient) async throws {
+        guard let track else { throw APIError.badResponse }
+        // Blinder manages the audio session itself (speech in, answers out); we publish no
+        // audio, so LiveKit must not reconfigure it.
+        AudioManager.shared.audioSession.isAutomaticConfigurationEnabled = false
+
+        let grant = try await api.liveKitToken()
+        let room = Room(delegate: watcher, roomOptions: RoomOptions(dynacast: true))
+        do {
+            try await room.connect(
+                url: grant.url,
+                token: grant.token,
+                connectOptions: ConnectOptions(
+                    autoSubscribe: false,
+                    // Fail fast on a dead LAN address instead of hanging; our own loop retries.
+                    reconnectAttempts: 5,
+                    reconnectAttemptDelay: 0.3,
+                    reconnectMaxDelay: 2,
+                    socketConnectTimeoutInterval: 5
+                )
+            )
             let options = VideoPublishOptions(
                 name: "camera",
                 encoding: VideoEncoding(maxBitrate: Self.maxBitrate, maxFps: Self.maxFPS),
-                simulcast: false,
+                simulcast: true,
+                simulcastLayers: [Self.lowLayer],
                 preferredCodec: .h264,
                 degradationPreference: .maintainFramerate
             )
             try await room.localParticipant.publish(videoTrack: track, options: options)
-            self.room = room
-            state = .connected(room: grant.room)
-            Log.stream.info("Publishing to LiveKit room \(grant.room, privacy: .public)")
         } catch {
-            state = .failed(error.localizedDescription)
+            await room.disconnect()
             throw error
+        }
+        self.room = room
+        roomName = grant.room
+        state = .connected(room: grant.room)
+        Log.stream.info("Publishing to LiveKit room \(grant.room, privacy: .public)")
+    }
+
+    /// The room went away without us asking (the SDK's own quick reconnects gave up, or the
+    /// server restarted): connect again with a fresh token, backing off up to 5 s between tries,
+    /// until it works or the stream is stopped.
+    private func connectionLost(_ lostRoom: ObjectIdentifier, reason: String) {
+        // Only the room we publish in: a room we closed ourselves reports its end too.
+        guard let current = room, ObjectIdentifier(current) == lostRoom, reconnectTask == nil, let api else { return }
+        Log.stream.error("LiveKit connection lost (\(reason, privacy: .public)), reconnecting")
+        room = nil
+        state = .reconnecting
+        reconnectTask = Task { [weak self] in
+            var delay = 0.25
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(delay))
+                guard let self, !Task.isCancelled else { return }
+                do {
+                    try await self.connectOnce(api: api)
+                    self.reconnectTask = nil
+                    return
+                } catch {
+                    Log.stream.error("LiveKit reconnect failed: \(error.localizedDescription, privacy: .public)")
+                    delay = min(delay * 2, 5)
+                }
+            }
         }
     }
 
-    /// Sends one `stats` packet (lossy: a missed packet is replaced a second later).
+    /// Sends one `stats` packet (lossy: a missed packet is replaced a second later), followed by
+    /// one `stream` packet with the encoder's and the uplink's numbers.
     func send(_ stats: StreamStatsPacket) async {
         guard let room, case .connected = state, let data = try? JSONEncoder.api.encode(stats) else { return }
         try? await room.localParticipant.publish(data: data, options: DataPublishOptions(topic: "stats", reliable: false))
+        if let statistics = track?.statistics,
+           let packet = uplink.packet(from: statistics, wallClock: Date()),
+           let data = try? JSONEncoder.api.encode(packet)
+        {
+            try? await room.localParticipant.publish(data: data, options: DataPublishOptions(topic: "stream", reliable: false))
+        }
     }
 
     /// Sends one item-detection packet on topic "detections" (lossy, at most 5 per second).
@@ -86,15 +180,35 @@ final class LiveKitPublisher {
     }
 
     func disconnect() async {
+        reconnectTask?.cancel()
+        reconnectTask = nil
+        api = nil
         await disconnectRoom()
         track = nil
     }
 
     private func disconnectRoom() async {
+        let room = self.room
+        self.room = nil // first, so the delegate's "disconnected" is not taken for a lost connection
         if let room {
             await room.disconnect()
         }
-        room = nil
         state = .disconnected
+    }
+}
+
+/// Hears the room's connection events (LiveKit calls them on its own queues) and reports an
+/// unexpected disconnect on the main actor.
+nonisolated private final class RoomWatcher: RoomDelegate, Sendable {
+    private let onLost: @MainActor @Sendable (ObjectIdentifier, String) -> Void
+
+    init(onLost: @escaping @MainActor @Sendable (ObjectIdentifier, String) -> Void) {
+        self.onLost = onLost
+    }
+
+    func room(_ room: Room, didDisconnectWithError error: LiveKitError?) {
+        let id = ObjectIdentifier(room)
+        let reason = error.map { String(describing: $0) } ?? "disconnected"
+        Task { @MainActor in onLost(id, reason) }
     }
 }
