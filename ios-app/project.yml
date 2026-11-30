@@ -57,10 +57,11 @@ targets:
       # the .mlpackage into DoorYOLO.mlmodelc, loaded by name in Warnings/DoorDetector.swift).
       - path: ../models/door-yolo/export/DoorYOLO.mlpackage
         group: Models
-      # Item detection (models/apple-detection): Apple's YOLOv3 (8-bit) and MobileCLIP-S0 image
-      # encoder, compiled by Xcode to YOLOv3.mlmodelc / MobileCLIPImage.mlmodelc and loaded by
+      # Item detection (models/apple-detection): YOLO11m (8-bit, replaced Apple's 2018 YOLOv3 on
+      # 2026-11-30: mAP@.5:.95 50.0 vs 32.8 on unseen COCO images) and the MobileCLIP-S0 image
+      # encoder, compiled by Xcode to YOLO11.mlmodelc / MobileCLIPImage.mlmodelc and loaded by
       # name in Detection/ItemDetector.swift, plus the precomputed vocabulary text embeddings.
-      - path: ../models/apple-detection/export/YOLOv3.mlmodel
+      - path: ../models/apple-detection/export/YOLO11.mlpackage
         group: Models
       - path: ../models/apple-detection/export/MobileCLIPImage.mlpackage
         group: Models

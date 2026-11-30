@@ -248,7 +248,7 @@ final class ItemDetectionTests: XCTestCase {
         let buffer = try XCTUnwrap(Self.pixelBuffer(from: XCTUnwrap(CIImage(contentsOf: url))))
         let detector = ItemDetector()
         let available = await detector.modelsAvailable
-        XCTAssertTrue(available, "YOLOv3 / MobileCLIP missing from the app bundle")
+        XCTAssertTrue(available, "YOLO11 / MobileCLIP missing from the app bundle")
         await detector.setFocus(Vocabulary.bundled.defaultFocus)
 
         let result = await detector.detect(DetectionFrame(buffer: buffer, capturedAt: Date(), runClip: true), language: .english)

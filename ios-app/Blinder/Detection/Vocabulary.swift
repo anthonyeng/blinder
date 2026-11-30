@@ -18,7 +18,8 @@ nonisolated struct Vocabulary: Sendable {
     private let byID: [String: Item]
     private let byCOCO: [String: String]
 
-    /// Apple's YOLOv3 keeps darknet's names for six COCO classes.
+    /// Apple's YOLOv3 kept darknet's names for six COCO classes (YOLO11 uses COCO's own); kept so
+    /// an older model still maps.
     static let yoloAliases = [
         "aeroplane": "airplane",
         "motorbike": "motorcycle",

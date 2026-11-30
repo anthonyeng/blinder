@@ -14,7 +14,8 @@ nonisolated struct DetectionFrame: @unchecked Sendable {
 
 /// Names what is around the user, on the phone (docs/API.md → Item detection):
 ///
-/// - Apple's **YOLOv3** (Core ML, 8-bit) → the vocabulary's COCO items, with boxes;
+/// - **YOLO11m** (Ultralytics, Core ML, 8-bit) → the vocabulary's COCO items, with boxes
+///   (models/apple-detection: mAP@.5:.95 50.0 on unseen COCO photos; Apple's YOLOv3 had 32.8);
 /// - Apple's **MobileCLIP-S0** image encoder on the whole frame and a 3x3 grid → the current
 ///   focus items, matched against the precomputed text embeddings (`ClipMatcher`), named for the
 ///   whole scene: a grid cell is not where the thing is, so it is not drawn as a box;
@@ -28,7 +29,7 @@ actor ItemDetector {
     nonisolated let queue = DispatchSerialQueue(label: "edu.blinder.items", qos: .utility)
     nonisolated var unownedExecutor: UnownedSerialExecutor { queue.asUnownedSerialExecutor() }
 
-    static let yoloModelName = "YOLOv3"
+    static let yoloModelName = "YOLO11"
     static let clipModelName = "MobileCLIPImage"
     static let minimumConfidence: Float = 0.4
 
@@ -177,7 +178,8 @@ actor ItemDetector {
         guard !loaded else { return }
         loaded = true
         if let model = Self.loadModel(named: Self.yoloModelName, bundle: bundle) {
-            // Apple's YOLOv3 takes its thresholds as optional inputs; Vision passes them along.
+            // The thresholds are REQUIRED inputs of this export (without them Core ML would use
+            // its own IoU 0.7 / confidence 0.25); Vision passes them along.
             model.featureProvider = try? MLDictionaryFeatureProvider(dictionary: [
                 "iouThreshold": 0.45, "confidenceThreshold": Double(Self.minimumConfidence),
             ])
