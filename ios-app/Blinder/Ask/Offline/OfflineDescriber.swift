@@ -27,9 +27,14 @@ final class OfflineDescriber {
     private(set) var status: Status
     /// Settings → Offline descriptions → "Always describe on the phone".
     var offlineOnly: Bool {
-        didSet { UserDefaults.standard.set(offlineOnly, forKey: Self.offlineOnlyKey) }
+        didSet {
+            UserDefaults.standard.set(offlineOnly, forKey: Self.offlineOnlyKey)
+            prepareIfLikely()
+        }
     }
-    private(set) var networkAvailable = true
+    private(set) var networkAvailable = true {
+        didSet { if networkAvailable != oldValue { prepareIfLikely() } }
+    }
     /// Time to the first word and in all of the last description, for Settings → Status.
     private(set) var lastTiming = ""
 
@@ -40,8 +45,29 @@ final class OfflineDescriber {
     @ObservationIgnored private let pathMonitor = NWPathMonitor()
     @ObservationIgnored private static let offlineOnlyKey = "offlineOnly"
 
-    static let prompt = "Describe for a blind person what is in front of them in one or two short sentences: "
-        + "main objects, where they are, any text. No guesses about people's identity."
+    /// Measured on the Mac with the same code: the longer "one or two short sentences" wording
+    /// made FastVLM-0.5B run past 60 tokens on every test photo; this one answers in 30-50.
+    static let prompt = "In one short sentence, tell a blind person what is in front of them: the main objects "
+        + "and where they are. Read any text. Do not guess who people are."
+    static let maxTokens = 60
+
+    /// At most two whole sentences, without a last one cut off by the token limit, and the
+    /// model's stock opening turned towards the listener.
+    nonisolated static func spoken(_ text: String, maxSentences: Int = 2) -> String {
+        var text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        for opening in ["The main objects in front of the person are ", "The main objects in front of the camera are "]
+        where text.hasPrefix(opening) {
+            text = "In front of you: " + text.dropFirst(opening.count)
+        }
+        var sentences: [String] = []
+        text.enumerateSubstrings(in: text.startIndex..., options: .bySentences) { sentence, _, _, _ in
+            if let sentence { sentences.append(sentence.trimmingCharacters(in: .whitespaces)) }
+        }
+        if sentences.count > 1, let last = sentences.last, !(last.last.map { ".!?\"".contains($0) } ?? false) {
+            sentences.removeLast()
+        }
+        return sentences.prefix(maxSentences).joined(separator: " ")
+    }
 
     init() {
         offlineOnly = UserDefaults.standard.bool(forKey: Self.offlineOnlyKey)
@@ -60,6 +86,7 @@ final class OfflineDescriber {
         ) { [weak self] _ in
             Task { @MainActor in await self?.freeMemory() }
         }
+        prepareIfLikely()
     }
 
     var isReady: Bool { status == .ready }
@@ -79,12 +106,11 @@ final class OfflineDescriber {
             return L10n.string("The camera is not on, so I can't describe anything.", language)
         }
         do {
-            let engine = engine ?? FastVLMEngine(directory: OfflineModel.directory)
-            self.engine = engine
-            let result = try await engine.describe(CIImage(cgImage: frame), prompt: Self.prompt)
+            let result = try await makeEngine().describe(CIImage(cgImage: frame), prompt: Self.prompt,
+                                                         maxTokens: Self.maxTokens)
             lastTiming = String(format: "%.1f s / %.1f s", result.firstToken / .seconds(1), result.total / .seconds(1))
             Log.network.notice("Offline description: \(self.lastTiming, privacy: .public), \(result.tokens) tokens")
-            return await localized(result.text, language: language)
+            return await localized(Self.spoken(result.text), language: language)
         } catch {
             Log.network.error("Offline description failed: \(String(describing: error), privacy: .public)")
             return L10n.string("I couldn't describe the scene on the phone.", language)
@@ -107,6 +133,23 @@ final class OfflineDescriber {
         return "\(L10n.string("Offline description, in English:", language)) \(english)"
     }
 
+    private func makeEngine() -> FastVLMEngine {
+        if let engine { return engine }
+        let engine = FastVLMEngine(directory: OfflineModel.directory)
+        self.engine = engine
+        return engine
+    }
+
+    /// Loads the model and compiles its GPU kernels ahead of time, when the next question will
+    /// probably be answered here (the network went away, or "always on the phone" is on), so
+    /// that question doesn't wait for it. The model then stays in memory (about 0.8 GB) until a
+    /// memory warning or until the model is deleted.
+    private func prepareIfLikely() {
+        guard skipsServer else { return }
+        let engine = makeEngine()
+        Task { await engine.warmUp() }
+    }
+
     private func freeMemory() async {
         await engine?.unload()
     }
@@ -125,6 +168,7 @@ final class OfflineDescriber {
                     }
                 }
                 status = .ready
+                prepareIfLikely()
             } catch is CancellationError {
                 status = .notDownloaded
             } catch let error as URLError where error.code == .cancelled {

@@ -2,6 +2,7 @@ import CoreImage
 import Foundation
 import MLX
 import MLXLMCommon
+import MLXNN
 import MLXVLM
 import Tokenizers
 
@@ -25,10 +26,15 @@ actor FastVLMEngine {
     }
 
     private let directory: URL
+    /// The language model (Qwen2-0.5B) is quantized to this many bits right after loading,
+    /// which saves RAM on the phone; the vision encoder (FastViTHD) stays in bf16.
+    /// nil: no quantization.
+    private let languageModelBits: Int?
     private var container: ModelContainer?
 
-    init(directory: URL) {
+    init(directory: URL, languageModelBits: Int? = 8) {
         self.directory = directory
+        self.languageModelBits = languageModelBits
     }
 
     var isLoaded: Bool { container != nil }
@@ -38,8 +44,25 @@ actor FastVLMEngine {
         guard container == nil else { return }
         // Small buffer cache: the phone also runs the camera pipeline and Core ML models.
         Memory.cacheLimit = 32 * 1024 * 1024
-        container = try await VLMModelFactory.shared.loadContainer(
+        let container = try await VLMModelFactory.shared.loadContainer(
             from: directory, using: TransformersTokenizerLoader())
+        if let bits = languageModelBits {
+            await container.perform { context in
+                quantize(model: context.model, groupSize: 64, bits: bits) { path, _ in
+                    path.hasPrefix("language_model")
+                }
+                eval(context.model)
+            }
+            Memory.clearCache()
+        }
+        self.container = container
+    }
+
+    /// Runs the model once on a small blank image: the first run compiles the GPU kernels
+    /// (about 6 s on an M5), so the first real question doesn't pay for it.
+    func warmUp() async {
+        let blank = CIImage(color: .gray).cropped(to: CGRect(x: 0, y: 0, width: 64, height: 64))
+        _ = try? await describe(blank, prompt: "Describe.", maxTokens: 2)
     }
 
     /// Frees the model (about 1.3 GB), e.g. on a memory warning.

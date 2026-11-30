@@ -100,6 +100,13 @@ Translation framework when the language is installed (button in the same section
 it says so and speaks the English. The answer passes the SafetyFilter like any other. MLX needs
 a real GPU: in the simulator the section says "Not available".
 
+At load the language model is quantized to 8 bits (the vision encoder stays bf16): same
+descriptions as bf16 on our test photos, 0.8 GB resident instead of 1.25 GB, 1.8 GB peak while
+encoding an image. Measured on a MacBook (M5) with the same Swift code, one 720x1280 frame:
+first word 0.26–0.30 s, whole answer (30–50 tokens) 0.47–0.57 s, loading 0.9 s; the very first
+run compiles the GPU kernels (about 6 s), so the phone warms the model up as soon as it goes
+offline. An iPhone 15 (A16) should be several times slower.
+
 ## Apple Watch (BlinderWatch/, BlinderWatchWidgets/, Shared/, Watch/)
 
 The watch is a remote for the phone, not a second client: it has no camera, no account and

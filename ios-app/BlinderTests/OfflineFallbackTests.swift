@@ -46,6 +46,20 @@ final class OfflineFallbackTests: XCTestCase {
         #endif
     }
 
+    /// Real FastVLM-0.5B outputs from the Mac benchmark.
+    func testAnswersAreTrimmedForSpeaking() {
+        XCTAssertEqual(
+            OfflineDescriber.spoken("The main objects in front of the person are a sign that says \"WAIT HERE\" and a cart."),
+            "In front of you: a sign that says \"WAIT HERE\" and a cart.")
+        // Cut off by the token limit: the unfinished sentence is dropped.
+        XCTAssertEqual(
+            OfflineDescriber.spoken("The image shows two carved doors. The doors are set within a frame. The figures on the doors appear to"),
+            "The image shows two carved doors. The doors are set within a frame.")
+        XCTAssertEqual(OfflineDescriber.spoken("One. Two. Three."), "One. Two.")
+        // A single unfinished sentence is still better than silence.
+        XCTAssertEqual(OfflineDescriber.spoken("A wooden chair next to a"), "A wooden chair next to a")
+    }
+
     func testTheModelFilesArePinned() {
         XCTAssertEqual(OfflineModel.revision.count, 40)
         XCTAssertTrue(OfflineModel.files.contains { $0.name == "model.safetensors" })
