@@ -161,6 +161,22 @@
         }
       }
     },
+    "Blinder can't describe what's around you until the plan is restarted. Ask the family member who set it up to restart it on the Blinder website.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يستطيع بليندر وصف ما حولك حتى يُعاد تفعيل الاشتراك. اطلب من فرد العائلة الذي أعدّه لك أن يعيد تفعيله على موقع بليندر."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blinder ne peut plus décrire ce qui vous entoure tant que l'abonnement n'est pas relancé. Demandez au proche qui l'a configuré de le relancer sur le site de Blinder."
+          }
+        }
+      }
+    },
     "Camera access is off. Turn it on in Settings.": {
       "localizations": {
         "ar": {
@@ -221,6 +237,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vérifiez votre e-mail et votre mot de passe, puis réessayez."
+          }
+        }
+      }
+    },
+    "Checking…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ التحقق…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérification…"
+          }
+        }
+      }
+    },
+    "Checks whether the plan was restarted.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يتحقق مما إذا أُعيد تفعيل الاشتراك."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifie si l'abonnement a été relancé."
           }
         }
       }
@@ -1377,6 +1425,22 @@
         }
       }
     },
+    "The plan has not been restarted yet.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يُعَد تفعيل الاشتراك بعد."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'abonnement n'a pas encore été relancé."
+          }
+        }
+      }
+    },
     "The server address is not valid.": {
       "localizations": {
         "ar": {
@@ -1485,6 +1549,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cet appareil n'a pas de caméra arrière."
+          }
+        }
+      }
+    },
+    "This is a family account, for the Blinder website. On this phone, sign in with the account you made for the person you help.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا حساب عائلي مخصّص لموقع بليندر. على هذا الهاتف، سجّل الدخول بالحساب الذي أنشأته للشخص الذي تساعده."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ceci est un compte famille, pour le site de Blinder. Sur ce téléphone, connectez-vous avec le compte que vous avez créé pour la personne que vous aidez."
           }
         }
       }
@@ -1649,6 +1729,38 @@
         }
       }
     },
+    "Your Blinder plan has ended": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتهى اشتراكك في بليندر"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre abonnement Blinder est terminé"
+          }
+        }
+      }
+    },
+    "Your Blinder plan has ended. Ask the family member who set it up to restart it on the Blinder website.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتهى اشتراكك في بليندر. اطلب من فرد العائلة الذي أعدّه لك أن يعيد تفعيله على موقع بليندر."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre abonnement Blinder est terminé. Demandez au proche qui l'a configuré de le relancer sur le site de Blinder."
+          }
+        }
+      }
+    },
     "Your account": {
       "localizations": {
         "ar": {
@@ -1677,6 +1789,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Votre compte a été supprimé."
+          }
+        }
+      }
+    },
+    "Your plan is active again.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اشتراكك فعّال من جديد."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre abonnement est de nouveau actif."
           }
         }
       }

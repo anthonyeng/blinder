@@ -21,6 +21,9 @@ final class AppModel {
     private(set) var account: Account?
     /// A short message for the status line or the sign-in screen ("Server unreachable", ...).
     private(set) var notice: String?
+    /// The server said the plan for this account has ended (402). The phone stays signed in,
+    /// the camera stays off, and every session start checks again (PlanEndedView).
+    private(set) var planEnded = false
 
     @ObservationIgnored let voice: LocalVoice
     @ObservationIgnored let feedback: WarningFeedback
@@ -97,15 +100,20 @@ final class AppModel {
         } catch {
             notice = L10n.string("Server unreachable. Check that the phone and the server are on the same Wi-Fi.", settings.language)
         }
-        guard isSignedIn else { return }
+        // No camera behind the plan screen when the check above could not reach the server.
+        guard isSignedIn, !planEnded else { return }
         await stream.start(api: api, config: serverConfig, doorWarnings: settings.doorWarnings,
                            recordWalks: settings.recordWalks, language: settings.language)
     }
+            planEnded = false // the family member restarted it
 
     func stopSession() async {
         ask.interrupt()
         await stream.stop()
     }
+        } catch let error as APIError where error.isPlanEnded {
+            planHasEnded()
+            return
 
     // MARK: - Signing in
 
@@ -119,6 +127,29 @@ final class AppModel {
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let request = SignUpRequest(email: AccountForm.normalizedEmail(email), password: password,
                                     name: trimmedName.isEmpty ? nil : trimmedName, deviceName: DeviceName.current)
+    // MARK: - The plan
+
+    /// "Try again" on the plan screen. Back to the camera when the plan was restarted;
+    /// otherwise says why not (still ended, or the server could not be reached).
+    func checkPlanAgain() async {
+        notice = nil
+        await startSession()
+        if planEnded {
+            say(notice ?? L10n.string("The plan has not been restarted yet.", settings.language))
+        } else if isSignedIn {
+            say(L10n.string("Your plan is active again.", settings.language))
+        }
+    }
+
+    /// Camera off and the plan screen up (RootView). Said once, not at every refused call.
+    private func planHasEnded() {
+        guard isSignedIn, !planEnded else { return }
+        planEnded = true
+        ask.interrupt()
+        Task { await stream.stop() }
+        say(L10n.string("Your Blinder plan has ended. Ask the family member who set it up to restart it on the Blinder website.", settings.language))
+    }
+
         try await completeSignIn { api in try await api.signUp(request) }
     }
 
@@ -158,12 +189,15 @@ final class AppModel {
     }
 
     /// The server refused this phone's token: signed out from the dashboard, password reset,
-    /// account deleted (401) or disabled (403). Back to the sign-in screen, saying why.
+    /// account deleted (401), disabled or a family account (403). Back to the sign-in screen,
+    /// saying why. A 402 (plan ended) keeps the sign-in and shows the plan screen instead.
     private func tokenRefused(_ error: APIError) {
         guard isSignedIn, case let .http(status, detail) = error else { return }
         let message: String
-        if status == 403 {
-            // A 403 on a phone route only means "account disabled" (docs/API.md).
+        if error.isFamilyAccount {
+            message = AccountMessages.familyAccount(settings.language)
+        } else if status == 403 {
+            // Otherwise a 403 on a phone route only means "account disabled" (docs/API.md).
             guard detail.lowercased().contains("disabled") else { return }
             message = L10n.string("This account is disabled. Ask the Blinder team for help.", settings.language)
         } else {
@@ -173,6 +207,10 @@ final class AppModel {
         notice = message
         say(message)
     }
+        if error.isPlanEnded {
+            planHasEnded()
+            return
+        }
 
     /// Forgets the sign-in (Keychain included) and stops the camera.
     private func forgetAccount() {
@@ -192,6 +230,7 @@ final class AppModel {
             AccessibilityNotification.Announcement(message).post()
         } else {
             let language = settings.language
+        planEnded = false
             Task { await voice.speak(message, language: language) }
         }
     }

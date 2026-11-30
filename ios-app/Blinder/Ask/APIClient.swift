@@ -18,10 +18,28 @@ nonisolated enum APIError: Error, Equatable, LocalizedError {
     }
 
     /// The server refused this phone's token: 401 (signed out, password reset, account
-    /// deleted) or 403 (account disabled).
+    /// deleted) or 403 (account disabled, or a family member's website account).
     var isAuthFailure: Bool {
         if case let .http(status, _) = self {
             return status == 401 || status == 403
+        }
+        return false
+    }
+
+    /// 402: the token is fine, but the plan for this account has ended (canceled, and the
+    /// time already paid for, or the trial, is over). The family member restarts it on the
+    /// website; the phone stays signed in.
+    var isPlanEnded: Bool {
+        if case .http(402, _) = self {
+            return true
+        }
+        return false
+    }
+
+    /// A 403 that means "this is a family account: sign in on the website".
+    var isFamilyAccount: Bool {
+        if case let .http(403, detail) = self {
+            return detail.lowercased().contains("family")
         }
         return false
     }
@@ -33,8 +51,8 @@ nonisolated enum APIError: Error, Equatable, LocalizedError {
 /// It carries no third-party API keys — only this phone's own token for its account.
 nonisolated struct APIClient: Sendable {
     /// Told when the server refuses this phone's token on any call (see `APIError.isAuthFailure`),
-    /// so the app can go back to its sign-in screen. Never called for the sign-in calls
-    /// themselves: a wrong password is a 401 too.
+    /// so the app can go back to its sign-in screen, or says the plan has ended (`isPlanEnded`).
+    /// Never called for the sign-in calls themselves: a wrong password is a 401 too.
     typealias AuthFailureHandler = @Sendable (APIError) -> Void
 
     let baseURL: URL
@@ -253,12 +271,13 @@ nonisolated struct APIClient: Sendable {
         try verify(response, data, for: request)
     }
 
-    /// `check`, plus: a refused token on an authenticated call is reported to `onAuthFailure`.
+    /// `check`, plus: a refused token or an ended plan on an authenticated call is reported
+    /// to `onAuthFailure`.
     private func verify(_ response: URLResponse, _ body: Data, for request: URLRequest) throws {
         do {
             try Self.check(response, body)
         } catch let error as APIError {
-            if error.isAuthFailure, request.value(forHTTPHeaderField: "Authorization") != nil {
+            if error.isAuthFailure || error.isPlanEnded, request.value(forHTTPHeaderField: "Authorization") != nil {
                 onAuthFailure?(error)
             }
             throw error

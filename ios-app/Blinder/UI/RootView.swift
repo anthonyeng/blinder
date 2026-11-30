@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Disclaimer first (every launch), then signing in (when this phone is signed out), then
-/// the main screen.
+/// the main screen, or the plan screen when the plan for this account has ended.
 struct RootView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.scenePhase) private var scenePhase
@@ -12,6 +12,8 @@ struct RootView: View {
                 DisclaimerView()
             } else if !model.isSignedIn {
                 AccountView()
+            } else if model.planEnded {
+                PlanEndedView()
             } else {
                 MainView()
             }

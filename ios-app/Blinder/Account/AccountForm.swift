@@ -90,6 +90,12 @@ nonisolated enum AccountMessages {
         return attempt == .apple ? appleFailed(language) : L10n.string("Something went wrong. Please try again.", language)
     }
 
+    /// A family member signed in with the account they made on the website. The phone is for
+    /// the person they help, who has an account of their own.
+    static func familyAccount(_ language: AppLanguage) -> String {
+        L10n.string("This is a family account, for the Blinder website. On this phone, sign in with the account you made for the person you help.", language)
+    }
+
     static func appleFailed(_ language: AppLanguage) -> String {
         L10n.string("Sign in with Apple did not work. Try again, or use your email.", language)
     }
@@ -108,6 +114,8 @@ nonisolated enum AccountMessages {
                 return L10n.string("Wrong email or password.", language)
             case 403 where detail.lowercased().contains("disabled"):
                 return L10n.string("This account is disabled. Ask the Blinder team for help.", language)
+            case 403 where error.isFamilyAccount:
+                return familyAccount(language)
             case 409:
                 return L10n.string("An account with this email already exists. Sign in instead.", language)
             case 422:

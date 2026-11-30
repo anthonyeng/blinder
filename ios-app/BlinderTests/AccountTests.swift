@@ -62,6 +62,10 @@ final class AccountTests: XCTestCase {
         XCTAssertEqual(told(401, "wrong email or password"), "Wrong email or password.")
         XCTAssertEqual(told(409, "taken", .createAccount), "An account with this email already exists. Sign in instead.")
         XCTAssertEqual(told(403, "account disabled"), "This account is disabled. Ask the Blinder team for help.")
+        XCTAssertEqual(told(403, "this is a family account: sign in on the website"), AccountMessages.familyAccount(english))
+        XCTAssertEqual(told(403, "this is a family account: sign in on the website", .apple), AccountMessages.familyAccount(english))
+        XCTAssertTrue(AccountMessages.familyAccount(english).hasPrefix("This is a family account"))
+        XCTAssertTrue(AccountMessages.familyAccount(.french).hasPrefix("Ceci est un compte famille"))
         XCTAssertEqual(told(429), "Too many tries. Wait a minute, then try again.")
         XCTAssertEqual(told(503, "", .apple), "Sign in with Apple is not set up on this server. Use your email instead.")
         XCTAssertEqual(told(401, "", .apple), AccountMessages.appleFailed(english))
@@ -179,6 +183,20 @@ final class AccountTests: XCTestCase {
         XCTAssertEqual(reported.all, [.http(status: 401, detail: "invalid token"), .http(status: 403, detail: "account disabled")])
     }
 
+    func testAnEndedPlanIsReportedButIsNotAnAuthFailure() async {
+        let ended = APIError.http(status: 402, detail: "the plan for this account has ended")
+        XCTAssertTrue(ended.isPlanEnded)
+        XCTAssertFalse(ended.isAuthFailure, "an ended plan must not sign the phone out")
+        XCTAssertFalse(APIError.http(status: 403, detail: "account disabled").isPlanEnded)
+        XCTAssertTrue(APIError.http(status: 403, detail: "this is a family account: sign in on the website").isFamilyAccount)
+        XCTAssertFalse(APIError.http(status: 403, detail: "account disabled").isFamilyAccount)
+
+        let reported = ReportedErrors()
+        StubProtocol.responses = [.success(status: 402, body: Data(#"{"detail":"the plan for this account has ended"}"#.utf8), chunkSize: 1_000)]
+        _ = try? await AccountFixtures.client(token: "blt_ok") { reported.add($0) }.vocabulary()
+        XCTAssertEqual(reported.all, [ended])
+    }
+
     func testARefusedTokenWhileAskingIsReported() async {
         let reported = ReportedErrors()
         StubProtocol.responses = [.success(status: 401, body: Data(#"{"detail":"invalid token"}"#.utf8), chunkSize: 100)]
@@ -287,6 +305,47 @@ final class AccountFlowTests: XCTestCase {
         _ = try? await model.api?.liveKitToken()
         try await waitUntil { !model.isSignedIn }
         XCTAssertEqual(model.notice, "This account is disabled. Ask the Blinder team for help.")
+    }
+
+    func testAFamilyAccountTokenSignsThePhoneOutAndSaysWhy() async throws {
+        let (model, keychain) = try await signedInModel()
+        StubProtocol.responses = [.success(status: 403, body: Data(#"{"detail":"this is a family account: sign in on the website"}"#.utf8), chunkSize: 1_000)]
+        _ = try? await model.api?.config()
+        try await waitUntil { !model.isSignedIn }
+        XCTAssertNil(keychain.read(tokenKey))
+        XCTAssertEqual(model.notice, AccountMessages.familyAccount(.english))
+    }
+
+    func testAnEndedPlanKeepsThePhoneSignedInWithTheCameraOff() async throws {
+        let (model, keychain) = try await signedInModel()
+        XCTAssertFalse(model.planEnded)
+        let ended = Data(#"{"detail":"the plan for this account has ended"}"#.utf8)
+        StubProtocol.responses = [.success(status: 402, body: ended, chunkSize: 1_000)]
+        _ = try? await model.api?.liveKitToken()
+        try await waitUntil { model.planEnded }
+        XCTAssertTrue(model.isSignedIn, "the family member restarts the plan; the person keeps their sign-in")
+        XCTAssertEqual(keychain.read(tokenKey), "blt_new")
+
+        // "Try again" while the plan is still ended: still on the plan screen, no camera.
+        model.disclaimerAccepted = true
+        StubProtocol.responses = [.success(status: 402, body: ended, chunkSize: 1_000)]
+        await model.checkPlanAgain()
+        XCTAssertTrue(model.planEnded)
+        XCTAssertEqual(StubProtocol.lastRequest?.url?.path, "/api/config")
+        XCTAssertEqual(model.stream.state, .stopped)
+
+        // The server can't be reached: still on the plan screen, saying so, and no camera.
+        StubProtocol.responses = [.failure(URLError(.cannotConnectToHost))]
+        await model.checkPlanAgain()
+        XCTAssertTrue(model.planEnded)
+        XCTAssertEqual(model.notice, "Server unreachable. Check that the phone and the server are on the same Wi-Fi.")
+        XCTAssertEqual(model.stream.state, .stopped)
+
+        // Signing out from the plan screen goes back to the sign-in screen.
+        StubProtocol.responses = [.success(status: 402, body: ended, chunkSize: 1_000)]
+        await model.signOut()
+        XCTAssertFalse(model.isSignedIn)
+        XCTAssertFalse(model.planEnded)
     }
 
     func testDeleteAccount() async throws {
