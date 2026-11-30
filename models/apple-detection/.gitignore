@@ -6,3 +6,4 @@ __pycache__/
 # repository's root rule would drop
 !export/MobileCLIPImage.mlpackage/Data/com.apple.CoreML/weights/
 !export/YOLO11.mlpackage/Data/com.apple.CoreML/weights/
+!export/YOLOE-Blinder.mlpackage/Data/com.apple.CoreML/weights/

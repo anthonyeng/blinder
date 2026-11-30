@@ -131,6 +131,78 @@ published mAPs (letterboxed, full val2017; 51.5 mAP@0.5:0.95 for YOLO11m) are a 
 YOLOv3 runs at its fixed 416 x 416 input. 643 images are a modest test: read differences under about
 1 point as ties. Raw numbers, settings and metadata: `export/yolo11_vs_yolov3.json`.
 
+## YOLOE-Blinder: 1,360 object names, one offline model
+
+YOLO11 knows only COCO's 80 classes, so a phone charger comes out as "toilet". `yoloe_blinder.py` bakes a
+fixed list of **1,360 names** into Ultralytics **YOLOE-11** (YOLO11 with a text-aligned class head). It runs
+the MobileCLIP text encoder once on the Mac and fuses the embeddings into the head, so the phone gets an
+ordinary fixed-class Core ML detector with no text encoder in it.
+
+**The list** (`big_vocabulary.json`, in model order): the 139 `en` names of `shared/vocabulary.json`, 42
+everyday / navigation extras (phone charger, power socket, light switch, door handle, pill bottle, banknote,
+white cane, elevator button, price tag…), COCO's 80, the **1,203 LVIS v1** categories (taken from the official
+`lvis_v1_val.json`, made readable: `cellular_telephone` → "cell phone", `mouse_(computer_equipment)` →
+"computer mouse", `bow_(weapon)` → "bow (weapon)"), and 69 more everyday names (handrail, bollard, turnstile,
+power bank, credit card…). Duplicates are removed ignoring case. The total is a multiple of 80 because
+Ultralytics pads the class axis to one, and real names are better than the dummy "1300", "1301"… labels it
+would add. `export/yoloe_labels.json` lists the labels and maps **161** of them to a `shared/vocabulary.json`
+id when they are the same thing ("phone charger" → `charger`, "television" → `tv`, "banknote" → `money`).
+
+**Detection only.** The YOLOE checkpoints (`yoloe-11{s,m}-seg.pt`, ultralytics/assets v8.3.0) are
+segmentation models. Ultralytics builds Apple's NMS pipeline, which Vision needs, only for detect models.
+`detect_only()` changes the head back to its parent class `YOLOEDetect` and deletes the mask branch
+(`proto`, `cv5`). Boxes and class scores are computed exactly as before; masks are not exported. (The
+prompt-free `-pf` checkpoints have their own built-in 4,585-tag vocabulary and cannot take a custom list, so
+they do not fit here.)
+
+**Results** (`export/yoloe_results.json`). Same harness and the same 643 holdout images as the YOLO11 table
+above: Core ML, stretched to 640, IoU 0.45. COCO mAP counts only YOLOE names that *are* a COCO class. LVIS AP
+uses the official LVIS v1 val annotations on the **612** of those images that are also LVIS val images.
+`lvis.LVISEval` applies the federated rules (`neg_category_ids`, `not_exhaustive_category_ids`).
+
+| Model | MB | ms / img | COCO mAP@0.5 | COCO mAP@0.5:0.95 | @0.4 P / R | LVIS AP | LVIS AP50 |
+|---|---|---|---|---|---|---|---|
+| YOLO11m int8 (80 classes, current) | 20.4 | 6.4 | 66.8 | 50.0 | 85.0 / 56.5 | – | – |
+| YOLOE-11s fp16 | 20.2 | 8.3 | 46.2 | 31.6 | 79.5 / 42.4 | 20.8 | 30.6 |
+| YOLOE-11s int8 | 10.3 | 6.9 | 45.7 | 31.4 | 79.4 / 41.9 | 20.8 | 30.8 |
+| YOLOE-11m fp16 | 42.5 | 12.7 | 51.9 | 36.2 | 77.0 / 50.6 | 25.1 | 35.7 |
+| **YOLOE-11m int8 (chosen)** | **21.5** | **10.8** | **51.9** | **36.1** | **76.9 / 50.9** | **24.7** | **35.4** |
+| YOLOE-11m int8, class-agnostic NMS | 21.5 | 10.0 | 47.2 | 33.3 | 78.9 / 48.5 | 17.9 | 25.1 |
+
+How to read it:
+- **On COCO's own 80 classes, YOLOE-Blinder is weaker than YOLO11m**: −14 points of mAP@0.5:0.95 and −6
+  points of recall at 0.4. Part of that is the scoring, not the model. Many correct answers are not COCO
+  names ("wall clock", "armchair", "mug", "minivan"), and they count as misses here. Also counting obvious
+  sub-kinds (`COCO_KIND_OF`) adds only about 0.5 point, so most of the gap is real. In exchange, almost half
+  of what it reports at 0.4 (2,571 of 5,726 detections, about 9 per photo) is something YOLO11 cannot name
+  at all.
+- **LVIS AP 24.7** is the open-vocabulary score: a 1,203-category detector, all 1,203 present in the label
+  list. Rare categories (APr) are near 0 on 612 images, because there are too few examples to measure them.
+- **int8 = fp16** within noise, at half the size → int8. Class-agnostic NMS (one label per box) costs 7
+  LVIS points, because near-synonyms then compete for the box. The chosen export keeps **per-class NMS**,
+  so the same object can come back under two close names (`door` 0.50 and `garage door` 0.50 on one box in
+  the qualitative file). The app should merge boxes with IoU ≥ 0.7 and keep the higher score.
+- At the phone's 0.4, LVIS AP drops to 14.5. YOLOE's scores for the long tail are lower, and the app may
+  want a lower threshold for non-COCO names. Not tuned here.
+
+Eyeball check: `export/yoloe_qualitative.md`, the top detections on 20 held-out door photos (annotated
+copies in `weights/yoloe/qualitative/`, gitignored).
+
+**`export/YOLOE-Blinder.mlpackage`, checked:**
+- Input `image`, 640 x 640 RGB. A Core ML pipeline `mlProgram` → `nonMaximumSuppression`, so Vision returns
+  `VNRecognizedObjectObservation`. Outputs `confidence` (boxes x **1,360**) and `coordinates` (boxes x 4,
+  centre x, y, width, height, normalised). Spec version 7 (iOS 16+).
+- Class labels: the 1,360 names in `yoloe_labels.json` order (`person`, … `phone charger`, … `ceiling fan`).
+- `iouThreshold` / `confidenceThreshold` inputs, marked **required** like YOLO11's. Without them, Core ML on
+  this Mac used the defaults IoU 0.7 / confidence 0.25, so the app passes 0.45 / 0.4 as for YOLO11.
+- 21.5 MB, 10.8 ms per image on this Mac (M5, Neural Engine allowed): within the 60 MB / 30 ms budget.
+- **Licence: AGPL-3.0** (Ultralytics), like YOLO11. The text embeddings come from MobileCLIP (Apple ML
+  Research licence, see above), used only on the Mac at export time.
+
+Reproduce: see the top of `yoloe_blinder.py` (`vocab`, `export`, `bench --pick yoloe-11m-int8`, `look`; needs
+the door-yolo env plus `clip`, scikit-learn, pycocotools and lvis, and `data/lvis_v1_val.json` from
+dl.fbaipublicfiles.com/LVIS/lvis_v1_val.json.zip).
+
 ## Reproduce
 
 ```bash

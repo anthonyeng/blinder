@@ -1,0 +1,12212 @@
+{
+ "about": "YOLOE-Blinder's fixed class list, in model order (index = class index of the Core ML model). Built by yoloe_blinder.py vocab from shared/vocabulary.json (en), the explicit everyday / navigation extras, COCO's 80 names, the 1,203 LVIS v1 categories (made readable) and everyday fillers up to a multiple of 80; deduplicated case-insensitively (first spelling wins). vocab_id = the shared/vocabulary.json id when it is the same thing; coco = the COCO class it is; lvis_id = the LVIS v1 category it came from.",
+ "count": 1360,
+ "counts_by_source": {
+  "blinder": 139,
+  "extra": 42,
+  "coco": 80,
+  "lvis": 1203,
+  "filler": 69
+ },
+ "with_vocab_id": 161,
+ "names": [
+  {
+   "name": "person",
+   "sources": [
+    "blinder",
+    "coco",
+    "lvis"
+   ],
+   "vocab_id": "person",
+   "coco": "person",
+   "lvis_id": 793,
+   "lvis_name": "person",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "bicycle",
+   "sources": [
+    "blinder",
+    "coco",
+    "lvis"
+   ],
+   "vocab_id": "bicycle",
+   "coco": "bicycle",
+   "lvis_id": 94,
+   "lvis_name": "bicycle",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "car",
+   "sources": [
+    "blinder",
+    "coco",
+    "lvis"
+   ],
+   "vocab_id": "car",
+   "coco": "car",
+   "lvis_id": 207,
+   "lvis_name": "car_(automobile)",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "motorcycle",
+   "sources": [
+    "blinder",
+    "coco",
+    "lvis"
+   ],
+   "vocab_id": "motorcycle",
+   "coco": "motorcycle",
+   "lvis_id": 703,
+   "lvis_name": "motorcycle",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "bus",
+   "sources": [
+    "blinder",
+    "coco",
+    "lvis"
+   ],
+   "vocab_id": "bus",
+   "coco": "bus",
+   "lvis_id": 173,
+   "lvis_name": "bus_(vehicle)",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "truck",
+   "sources": [
+    "blinder",
+    "coco",
+    "lvis"
+   ],
+   "vocab_id": "truck",
+   "coco": "truck",
+   "lvis_id": 1123,
+   "lvis_name": "truck",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "traffic light",
+   "sources": [
+    "blinder",
+    "extra",
+    "coco",
+    "lvis"
+   ],
+   "vocab_id": "traffic_light",
+   "coco": "traffic light",
+   "lvis_id": 1112,
+   "lvis_name": "traffic_light",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "stop sign",
+   "sources": [
+    "blinder",
+    "coco",
+    "lvis"
+   ],
+   "vocab_id": "stop_sign",
+   "coco": "stop sign",
+   "lvis_id": 1019,
+   "lvis_name": "stop_sign",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "fire hydrant",
+   "sources": [
+    "blinder",
+    "coco",
+    "lvis"
+   ],
+   "vocab_id": "fire_hydrant",
+   "coco": "fire hydrant",
+   "lvis_id": 445,
+   "lvis_name": "fireplug",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "parking meter",
+   "sources": [
+    "blinder",
+    "coco",
+    "lvis"
+   ],
+   "vocab_id": "parking_meter",
+   "coco": "parking meter",
+   "lvis_id": 766,
+   "lvis_name": "parking_meter",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "bench",
+   "sources": [
+    "blinder",
+    "extra",
+    "coco",
+    "lvis"
+   ],
+   "vocab_id": "bench",
+   "coco": "bench",
+   "lvis_id": 90,
+   "lvis_name": "bench",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "dog",
+   "sources": [
+    "blinder",
+    "coco",
+    "lvis"
+   ],
+   "vocab_id": "dog",
+   "coco": "dog",
+   "lvis_id": 378,
+   "lvis_name": "dog",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "cat",
+   "sources": [
+    "blinder",
+    "coco",
+    "lvis"
+   ],
+   "vocab_id": "cat",
+   "coco": "cat",
+   "lvis_id": 225,
+   "lvis_name": "cat",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "bird",
+   "sources": [
+    "blinder",
+    "coco",
+    "lvis"
+   ],
+   "vocab_id": "bird",
+   "coco": "bird",
+   "lvis_id": 99,
+   "lvis_name": "bird",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "backpack",
+   "sources": [
+    "blinder",
+    "coco",
+    "lvis"
+   ],
+   "vocab_id": "backpack",
+   "coco": "backpack",
+   "lvis_id": 34,
+   "lvis_name": "backpack",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "umbrella",
+   "sources": [
+    "blinder",
+    "coco",
+    "lvis"
+   ],
+   "vocab_id": "umbrella",
+   "coco": "umbrella",
+   "lvis_id": 1133,
+   "lvis_name": "umbrella",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "handbag",
+   "sources": [
+    "blinder",
+    "coco",
+    "lvis"
+   ],
+   "vocab_id": "handbag",
+   "coco": "handbag",
+   "lvis_id": 35,
+   "lvis_name": "handbag",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "suitcase",
+   "sources": [
+    "blinder",
+    "coco",
+    "lvis"
+   ],
+   "vocab_id": "suitcase",
+   "coco": "suitcase",
+   "lvis_id": 36,
+   "lvis_name": "suitcase",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "bottle",
+   "sources": [
+    "blinder",
+    "coco",
+    "lvis"
+   ],
+   "vocab_id": "bottle",
+   "coco": "bottle",
+   "lvis_id": 133,
+   "lvis_name": "bottle",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "cup",
+   "sources": [
+    "blinder",
+    "coco",
+    "lvis"
+   ],
+   "vocab_id": "cup",
+   "coco": "cup",
+   "lvis_id": 344,
+   "lvis_name": "cup",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "fork",
+   "sources": [
+    "blinder",
+    "coco",
+    "lvis"
+   ],
+   "vocab_id": "fork",
+   "coco": "fork",
+   "lvis_id": 469,
+   "lvis_name": "fork",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "knife",
+   "sources": [
+    "blinder",
+    "coco",
+    "lvis"
+   ],
+   "vocab_id": "knife",
+   "coco": "knife",
+   "lvis_id": 615,
+   "lvis_name": "knife",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "spoon",
+   "sources": [
+    "blinder",
+    "coco",
+    "lvis"
+   ],
+   "vocab_id": "spoon",
+   "coco": "spoon",
+   "lvis_id": 1000,
+   "lvis_name": "spoon",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "bowl",
+   "sources": [
+    "blinder",
+    "coco",
+    "lvis"
+   ],
+   "vocab_id": "bowl",
+   "coco": "bowl",
+   "lvis_id": 139,
+   "lvis_name": "bowl",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "banana",
+   "sources": [
+    "blinder",
+    "coco",
+    "lvis"
+   ],
+   "vocab_id": "banana",
+   "coco": "banana",
+   "lvis_id": 45,
+   "lvis_name": "banana",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "apple",
+   "sources": [
+    "blinder",
+    "coco",
+    "lvis"
+   ],
+   "vocab_id": "apple",
+   "coco": "apple",
+   "lvis_id": 12,
+   "lvis_name": "apple",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "orange",
+   "sources": [
+    "blinder",
+    "coco",
+    "lvis"
+   ],
+   "vocab_id": "orange",
+   "coco": "orange",
+   "lvis_id": 735,
+   "lvis_name": "orange_(fruit)",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "chair",
+   "sources": [
+    "blinder",
+    "coco",
+    "lvis"
+   ],
+   "vocab_id": "chair",
+   "coco": "chair",
+   "lvis_id": 232,
+   "lvis_name": "chair",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "sofa",
+   "sources": [
+    "blinder",
+    "lvis"
+   ],
+   "vocab_id": "couch",
+   "coco": "couch",
+   "lvis_id": 982,
+   "lvis_name": "sofa",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "plant",
+   "sources": [
+    "blinder"
+   ],
+   "vocab_id": "potted_plant",
+   "coco": "potted plant"
+  },
+  {
+   "name": "bed",
+   "sources": [
+    "blinder",
+    "coco",
+    "lvis"
+   ],
+   "vocab_id": "bed",
+   "coco": "bed",
+   "lvis_id": 77,
+   "lvis_name": "bed",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "table",
+   "sources": [
+    "blinder",
+    "lvis"
+   ],
+   "vocab_id": "dining_table",
+   "coco": "dining table",
+   "lvis_id": 1050,
+   "lvis_name": "table",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "toilet",
+   "sources": [
+    "blinder",
+    "coco",
+    "lvis"
+   ],
+   "vocab_id": "toilet",
+   "coco": "toilet",
+   "lvis_id": 1097,
+   "lvis_name": "toilet",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "television",
+   "sources": [
+    "blinder",
+    "lvis"
+   ],
+   "vocab_id": "tv",
+   "coco": "tv",
+   "lvis_id": 1077,
+   "lvis_name": "television_set",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "laptop",
+   "sources": [
+    "blinder",
+    "coco",
+    "lvis"
+   ],
+   "vocab_id": "laptop",
+   "coco": "laptop",
+   "lvis_id": 631,
+   "lvis_name": "laptop_computer",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "mouse",
+   "sources": [
+    "blinder",
+    "coco"
+   ],
+   "vocab_id": "mouse",
+   "coco": "mouse"
+  },
+  {
+   "name": "remote control",
+   "sources": [
+    "blinder",
+    "lvis"
+   ],
+   "vocab_id": "remote",
+   "coco": "remote",
+   "lvis_id": 881,
+   "lvis_name": "remote_control",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "keyboard",
+   "sources": [
+    "blinder",
+    "coco"
+   ],
+   "vocab_id": "keyboard",
+   "coco": "keyboard"
+  },
+  {
+   "name": "phone",
+   "sources": [
+    "blinder"
+   ],
+   "vocab_id": "cell_phone",
+   "coco": "cell phone"
+  },
+  {
+   "name": "microwave",
+   "sources": [
+    "blinder",
+    "coco",
+    "lvis"
+   ],
+   "vocab_id": "microwave",
+   "coco": "microwave",
+   "lvis_id": 687,
+   "lvis_name": "microwave_oven",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "oven",
+   "sources": [
+    "blinder",
+    "coco",
+    "lvis"
+   ],
+   "vocab_id": "oven",
+   "coco": "oven",
+   "lvis_id": 739,
+   "lvis_name": "oven",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "sink",
+   "sources": [
+    "blinder",
+    "coco",
+    "lvis"
+   ],
+   "vocab_id": "sink",
+   "coco": "sink",
+   "lvis_id": 961,
+   "lvis_name": "sink",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "fridge",
+   "sources": [
+    "blinder"
+   ],
+   "vocab_id": "refrigerator",
+   "coco": "refrigerator"
+  },
+  {
+   "name": "book",
+   "sources": [
+    "blinder",
+    "coco",
+    "lvis"
+   ],
+   "vocab_id": "book",
+   "coco": "book",
+   "lvis_id": 127,
+   "lvis_name": "book",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "clock",
+   "sources": [
+    "blinder",
+    "coco",
+    "lvis"
+   ],
+   "vocab_id": "clock",
+   "coco": "clock",
+   "lvis_id": 271,
+   "lvis_name": "clock",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "vase",
+   "sources": [
+    "blinder",
+    "coco",
+    "lvis"
+   ],
+   "vocab_id": "vase",
+   "coco": "vase",
+   "lvis_id": 1139,
+   "lvis_name": "vase",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "scissors",
+   "sources": [
+    "blinder",
+    "coco",
+    "lvis"
+   ],
+   "vocab_id": "scissors",
+   "coco": "scissors",
+   "lvis_id": 923,
+   "lvis_name": "scissors",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "toothbrush",
+   "sources": [
+    "blinder",
+    "coco",
+    "lvis"
+   ],
+   "vocab_id": "toothbrush",
+   "coco": "toothbrush",
+   "lvis_id": 1102,
+   "lvis_name": "toothbrush",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "door",
+   "sources": [
+    "blinder",
+    "extra"
+   ],
+   "vocab_id": "door"
+  },
+  {
+   "name": "open door",
+   "sources": [
+    "blinder",
+    "extra"
+   ],
+   "vocab_id": "open_door"
+  },
+  {
+   "name": "stairs",
+   "sources": [
+    "blinder",
+    "extra"
+   ],
+   "vocab_id": "stairs"
+  },
+  {
+   "name": "escalator",
+   "sources": [
+    "blinder",
+    "extra"
+   ],
+   "vocab_id": "escalator"
+  },
+  {
+   "name": "elevator",
+   "sources": [
+    "blinder"
+   ],
+   "vocab_id": "elevator"
+  },
+  {
+   "name": "ramp",
+   "sources": [
+    "blinder"
+   ],
+   "vocab_id": "ramp"
+  },
+  {
+   "name": "crosswalk",
+   "sources": [
+    "blinder",
+    "extra"
+   ],
+   "vocab_id": "crosswalk"
+  },
+  {
+   "name": "sidewalk",
+   "sources": [
+    "blinder"
+   ],
+   "vocab_id": "sidewalk"
+  },
+  {
+   "name": "curb",
+   "sources": [
+    "blinder",
+    "extra"
+   ],
+   "vocab_id": "curb"
+  },
+  {
+   "name": "pole",
+   "sources": [
+    "blinder",
+    "extra",
+    "lvis"
+   ],
+   "vocab_id": "pole",
+   "lvis_id": 827,
+   "lvis_name": "pole",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "wall",
+   "sources": [
+    "blinder"
+   ],
+   "vocab_id": "wall"
+  },
+  {
+   "name": "window",
+   "sources": [
+    "blinder"
+   ],
+   "vocab_id": "window"
+  },
+  {
+   "name": "pillar",
+   "sources": [
+    "blinder"
+   ],
+   "vocab_id": "pillar"
+  },
+  {
+   "name": "street sign",
+   "sources": [
+    "blinder",
+    "extra",
+    "lvis"
+   ],
+   "vocab_id": "street_sign",
+   "lvis_id": 1026,
+   "lvis_name": "street_sign",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "shop sign",
+   "sources": [
+    "blinder",
+    "extra"
+   ],
+   "vocab_id": "shop_sign"
+  },
+  {
+   "name": "pharmacy",
+   "sources": [
+    "blinder"
+   ],
+   "vocab_id": "pharmacy"
+  },
+  {
+   "name": "exit sign",
+   "sources": [
+    "blinder",
+    "extra"
+   ],
+   "vocab_id": "exit_sign"
+  },
+  {
+   "name": "bus stop",
+   "sources": [
+    "blinder",
+    "extra"
+   ],
+   "vocab_id": "bus_stop"
+  },
+  {
+   "name": "trash can",
+   "sources": [
+    "blinder",
+    "extra",
+    "lvis"
+   ],
+   "vocab_id": "trash_can",
+   "lvis_id": 23,
+   "lvis_name": "trash_can",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "tree",
+   "sources": [
+    "blinder"
+   ],
+   "vocab_id": "tree"
+  },
+  {
+   "name": "puddle",
+   "sources": [
+    "blinder",
+    "extra"
+   ],
+   "vocab_id": "puddle"
+  },
+  {
+   "name": "construction work",
+   "sources": [
+    "blinder"
+   ],
+   "vocab_id": "construction"
+  },
+  {
+   "name": "barrier",
+   "sources": [
+    "blinder"
+   ],
+   "vocab_id": "barrier"
+  },
+  {
+   "name": "traffic cone",
+   "sources": [
+    "blinder",
+    "extra"
+   ],
+   "vocab_id": "cone"
+  },
+  {
+   "name": "scooter",
+   "sources": [
+    "blinder",
+    "extra"
+   ],
+   "vocab_id": "scooter"
+  },
+  {
+   "name": "stroller",
+   "sources": [
+    "blinder",
+    "extra",
+    "lvis"
+   ],
+   "vocab_id": "stroller",
+   "lvis_id": 32,
+   "lvis_name": "baby_buggy",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "wheelchair",
+   "sources": [
+    "blinder",
+    "extra",
+    "lvis"
+   ],
+   "vocab_id": "wheelchair",
+   "lvis_id": 1179,
+   "lvis_name": "wheelchair",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "shopping cart",
+   "sources": [
+    "blinder",
+    "extra",
+    "lvis"
+   ],
+   "vocab_id": "shopping_cart",
+   "lvis_id": 950,
+   "lvis_name": "shopping_cart",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "counter",
+   "sources": [
+    "blinder"
+   ],
+   "vocab_id": "counter"
+  },
+  {
+   "name": "cash register",
+   "sources": [
+    "blinder",
+    "lvis"
+   ],
+   "vocab_id": "cash_register",
+   "lvis_id": 221,
+   "lvis_name": "cash_register",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "shelf",
+   "sources": [
+    "blinder"
+   ],
+   "vocab_id": "shelf"
+  },
+  {
+   "name": "ATM",
+   "sources": [
+    "blinder",
+    "extra"
+   ],
+   "vocab_id": "atm"
+  },
+  {
+   "name": "vending machine",
+   "sources": [
+    "blinder",
+    "lvis"
+   ],
+   "vocab_id": "vending_machine",
+   "lvis_id": 1140,
+   "lvis_name": "vending_machine",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "keys",
+   "sources": [
+    "blinder"
+   ],
+   "vocab_id": "keys"
+  },
+  {
+   "name": "wallet",
+   "sources": [
+    "blinder",
+    "extra",
+    "lvis"
+   ],
+   "vocab_id": "wallet",
+   "lvis_id": 1156,
+   "lvis_name": "wallet",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "glasses",
+   "sources": [
+    "blinder"
+   ],
+   "vocab_id": "glasses"
+  },
+  {
+   "name": "medicine",
+   "sources": [
+    "blinder",
+    "lvis"
+   ],
+   "vocab_id": "medicine",
+   "lvis_id": 683,
+   "lvis_name": "medicine",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "banknote",
+   "sources": [
+    "blinder",
+    "extra"
+   ],
+   "vocab_id": "money"
+  },
+  {
+   "name": "coin",
+   "sources": [
+    "blinder",
+    "extra",
+    "lvis"
+   ],
+   "vocab_id": "coin",
+   "lvis_id": 288,
+   "lvis_name": "coin",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "bag",
+   "sources": [
+    "blinder"
+   ],
+   "vocab_id": "bag"
+  },
+  {
+   "name": "box",
+   "sources": [
+    "blinder",
+    "lvis"
+   ],
+   "vocab_id": "box",
+   "lvis_id": 143,
+   "lvis_name": "box",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "lamp",
+   "sources": [
+    "blinder",
+    "lvis"
+   ],
+   "vocab_id": "lamp",
+   "lvis_id": 626,
+   "lvis_name": "lamp",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "light switch",
+   "sources": [
+    "blinder",
+    "extra"
+   ],
+   "vocab_id": "light_switch"
+  },
+  {
+   "name": "cabinet",
+   "sources": [
+    "blinder",
+    "lvis"
+   ],
+   "vocab_id": "cabinet",
+   "lvis_id": 181,
+   "lvis_name": "cabinet",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "desk",
+   "sources": [
+    "blinder",
+    "lvis"
+   ],
+   "vocab_id": "desk",
+   "lvis_id": 361,
+   "lvis_name": "desk",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "mirror",
+   "sources": [
+    "blinder",
+    "lvis"
+   ],
+   "vocab_id": "mirror",
+   "lvis_id": 694,
+   "lvis_name": "mirror",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "towel",
+   "sources": [
+    "blinder",
+    "lvis"
+   ],
+   "vocab_id": "towel",
+   "lvis_id": 1108,
+   "lvis_name": "towel",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "shoe",
+   "sources": [
+    "blinder",
+    "lvis"
+   ],
+   "vocab_id": "shoe",
+   "lvis_id": 948,
+   "lvis_name": "shoe",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "jacket",
+   "sources": [
+    "blinder",
+    "lvis"
+   ],
+   "vocab_id": "jacket",
+   "lvis_id": 589,
+   "lvis_name": "jacket",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "hat",
+   "sources": [
+    "blinder",
+    "lvis"
+   ],
+   "vocab_id": "hat",
+   "lvis_id": 544,
+   "lvis_name": "hat",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "plate",
+   "sources": [
+    "blinder",
+    "lvis"
+   ],
+   "vocab_id": "plate",
+   "lvis_id": 818,
+   "lvis_name": "plate",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "glass",
+   "sources": [
+    "blinder"
+   ],
+   "vocab_id": "glass"
+  },
+  {
+   "name": "kettle",
+   "sources": [
+    "blinder",
+    "lvis"
+   ],
+   "vocab_id": "kettle",
+   "lvis_id": 604,
+   "lvis_name": "kettle",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "food",
+   "sources": [
+    "blinder"
+   ],
+   "vocab_id": "food"
+  },
+  {
+   "name": "bread",
+   "sources": [
+    "blinder",
+    "lvis"
+   ],
+   "vocab_id": "bread",
+   "lvis_id": 150,
+   "lvis_name": "bread",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "water bottle",
+   "sources": [
+    "blinder",
+    "lvis"
+   ],
+   "vocab_id": "water_bottle",
+   "lvis_id": 1162,
+   "lvis_name": "water_bottle",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "car door",
+   "sources": [
+    "blinder"
+   ],
+   "vocab_id": "car_door"
+  },
+  {
+   "name": "taxi",
+   "sources": [
+    "blinder",
+    "lvis"
+   ],
+   "vocab_id": "taxi",
+   "lvis_id": 178,
+   "lvis_name": "cab_(taxi)",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "motorbike",
+   "sources": [
+    "blinder"
+   ],
+   "vocab_id": "motor_scooter",
+   "coco": "motorcycle"
+  },
+  {
+   "name": "fence",
+   "sources": [
+    "blinder"
+   ],
+   "vocab_id": "fence"
+  },
+  {
+   "name": "gate",
+   "sources": [
+    "blinder"
+   ],
+   "vocab_id": "gate"
+  },
+  {
+   "name": "bridge",
+   "sources": [
+    "blinder"
+   ],
+   "vocab_id": "bridge"
+  },
+  {
+   "name": "road",
+   "sources": [
+    "blinder"
+   ],
+   "vocab_id": "road"
+  },
+  {
+   "name": "parking lot",
+   "sources": [
+    "blinder"
+   ],
+   "vocab_id": "parking"
+  },
+  {
+   "name": "restroom sign",
+   "sources": [
+    "blinder"
+   ],
+   "vocab_id": "restroom_sign"
+  },
+  {
+   "name": "hospital",
+   "sources": [
+    "blinder"
+   ],
+   "vocab_id": "hospital"
+  },
+  {
+   "name": "café",
+   "sources": [
+    "blinder"
+   ],
+   "vocab_id": "cafe"
+  },
+  {
+   "name": "restaurant",
+   "sources": [
+    "blinder"
+   ],
+   "vocab_id": "restaurant"
+  },
+  {
+   "name": "supermarket",
+   "sources": [
+    "blinder"
+   ],
+   "vocab_id": "supermarket"
+  },
+  {
+   "name": "bank",
+   "sources": [
+    "blinder"
+   ],
+   "vocab_id": "bank"
+  },
+  {
+   "name": "mosque",
+   "sources": [
+    "blinder"
+   ],
+   "vocab_id": "mosque"
+  },
+  {
+   "name": "church",
+   "sources": [
+    "blinder"
+   ],
+   "vocab_id": "church"
+  },
+  {
+   "name": "school",
+   "sources": [
+    "blinder"
+   ],
+   "vocab_id": "school"
+  },
+  {
+   "name": "tablet",
+   "sources": [
+    "blinder"
+   ],
+   "vocab_id": "tablet"
+  },
+  {
+   "name": "charger",
+   "sources": [
+    "blinder"
+   ],
+   "vocab_id": "charger"
+  },
+  {
+   "name": "headphones",
+   "sources": [
+    "blinder"
+   ],
+   "vocab_id": "headphones"
+  },
+  {
+   "name": "pen",
+   "sources": [
+    "blinder",
+    "lvis"
+   ],
+   "vocab_id": "pen",
+   "lvis_id": 781,
+   "lvis_name": "pen",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "paper",
+   "sources": [
+    "blinder"
+   ],
+   "vocab_id": "paper"
+  },
+  {
+   "name": "calendar",
+   "sources": [
+    "blinder",
+    "lvis"
+   ],
+   "vocab_id": "calendar",
+   "lvis_id": 185,
+   "lvis_name": "calendar",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "fan",
+   "sources": [
+    "blinder",
+    "lvis"
+   ],
+   "vocab_id": "fan",
+   "lvis_id": 429,
+   "lvis_name": "fan",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "air conditioner",
+   "sources": [
+    "blinder",
+    "lvis"
+   ],
+   "vocab_id": "air_conditioner",
+   "lvis_id": 2,
+   "lvis_name": "air_conditioner",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "washing machine",
+   "sources": [
+    "blinder",
+    "lvis"
+   ],
+   "vocab_id": "washing_machine",
+   "lvis_id": 1160,
+   "lvis_name": "automatic_washer",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "bathtub",
+   "sources": [
+    "blinder",
+    "lvis"
+   ],
+   "vocab_id": "bathtub",
+   "lvis_id": 68,
+   "lvis_name": "bathtub",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "shower",
+   "sources": [
+    "blinder"
+   ],
+   "vocab_id": "shower"
+  },
+  {
+   "name": "pillow",
+   "sources": [
+    "blinder",
+    "lvis"
+   ],
+   "vocab_id": "pillow",
+   "lvis_id": 804,
+   "lvis_name": "pillow",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "blanket",
+   "sources": [
+    "blinder",
+    "lvis"
+   ],
+   "vocab_id": "blanket",
+   "lvis_id": 110,
+   "lvis_name": "blanket",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "carpet",
+   "sources": [
+    "blinder"
+   ],
+   "vocab_id": "carpet"
+  },
+  {
+   "name": "cable on the floor",
+   "sources": [
+    "blinder"
+   ],
+   "vocab_id": "cable"
+  },
+  {
+   "name": "step",
+   "sources": [
+    "blinder"
+   ],
+   "vocab_id": "step"
+  },
+  {
+   "name": "hole",
+   "sources": [
+    "blinder",
+    "extra"
+   ],
+   "vocab_id": "hole"
+  },
+  {
+   "name": "bike rack",
+   "sources": [
+    "blinder"
+   ],
+   "vocab_id": "bicycle_rack"
+  },
+  {
+   "name": "phone charger",
+   "sources": [
+    "extra"
+   ],
+   "vocab_id": "charger"
+  },
+  {
+   "name": "power adapter",
+   "sources": [
+    "extra"
+   ],
+   "vocab_id": "charger"
+  },
+  {
+   "name": "power socket",
+   "sources": [
+    "extra"
+   ]
+  },
+  {
+   "name": "power strip",
+   "sources": [
+    "extra"
+   ]
+  },
+  {
+   "name": "door handle",
+   "sources": [
+    "extra"
+   ]
+  },
+  {
+   "name": "key",
+   "sources": [
+    "extra",
+    "lvis"
+   ],
+   "lvis_id": 605,
+   "lvis_name": "key",
+   "lvis_frequency": "f",
+   "vocab_id": "keys"
+  },
+  {
+   "name": "keychain",
+   "sources": [
+    "extra"
+   ],
+   "vocab_id": "keys"
+  },
+  {
+   "name": "medicine box",
+   "sources": [
+    "extra"
+   ],
+   "vocab_id": "medicine"
+  },
+  {
+   "name": "pill bottle",
+   "sources": [
+    "extra"
+   ],
+   "vocab_id": "medicine"
+  },
+  {
+   "name": "blister pack",
+   "sources": [
+    "extra"
+   ],
+   "vocab_id": "medicine"
+  },
+  {
+   "name": "eyeglasses",
+   "sources": [
+    "extra",
+    "lvis"
+   ],
+   "lvis_id": 995,
+   "lvis_name": "spectacles",
+   "lvis_frequency": "f",
+   "vocab_id": "glasses"
+  },
+  {
+   "name": "white cane",
+   "sources": [
+    "extra"
+   ]
+  },
+  {
+   "name": "elevator button",
+   "sources": [
+    "extra"
+   ]
+  },
+  {
+   "name": "price tag",
+   "sources": [
+    "extra"
+   ]
+  },
+  {
+   "name": "shopping basket",
+   "sources": [
+    "extra"
+   ]
+  },
+  {
+   "name": "construction barrier",
+   "sources": [
+    "extra"
+   ],
+   "vocab_id": "barrier"
+  },
+  {
+   "name": "airplane",
+   "sources": [
+    "coco",
+    "lvis"
+   ],
+   "coco": "airplane",
+   "lvis_id": 3,
+   "lvis_name": "airplane",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "train",
+   "sources": [
+    "coco",
+    "lvis"
+   ],
+   "coco": "train",
+   "lvis_id": 1115,
+   "lvis_name": "train_(railroad_vehicle)",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "boat",
+   "sources": [
+    "coco",
+    "lvis"
+   ],
+   "coco": "boat",
+   "lvis_id": 118,
+   "lvis_name": "boat",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "horse",
+   "sources": [
+    "coco",
+    "lvis"
+   ],
+   "coco": "horse",
+   "lvis_id": 569,
+   "lvis_name": "horse",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "sheep",
+   "sources": [
+    "coco",
+    "lvis"
+   ],
+   "coco": "sheep",
+   "lvis_id": 943,
+   "lvis_name": "sheep",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "cow",
+   "sources": [
+    "coco",
+    "lvis"
+   ],
+   "coco": "cow",
+   "lvis_id": 80,
+   "lvis_name": "cow",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "elephant",
+   "sources": [
+    "coco",
+    "lvis"
+   ],
+   "coco": "elephant",
+   "lvis_id": 422,
+   "lvis_name": "elephant",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "bear",
+   "sources": [
+    "coco",
+    "lvis"
+   ],
+   "coco": "bear",
+   "lvis_id": 76,
+   "lvis_name": "bear",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "zebra",
+   "sources": [
+    "coco",
+    "lvis"
+   ],
+   "coco": "zebra",
+   "lvis_id": 1202,
+   "lvis_name": "zebra",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "giraffe",
+   "sources": [
+    "coco",
+    "lvis"
+   ],
+   "coco": "giraffe",
+   "lvis_id": 496,
+   "lvis_name": "giraffe",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "tie",
+   "sources": [
+    "coco"
+   ],
+   "coco": "tie"
+  },
+  {
+   "name": "frisbee",
+   "sources": [
+    "coco",
+    "lvis"
+   ],
+   "coco": "frisbee",
+   "lvis_id": 474,
+   "lvis_name": "frisbee",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "skis",
+   "sources": [
+    "coco"
+   ],
+   "coco": "skis"
+  },
+  {
+   "name": "snowboard",
+   "sources": [
+    "coco",
+    "lvis"
+   ],
+   "coco": "snowboard",
+   "lvis_id": 976,
+   "lvis_name": "snowboard",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "sports ball",
+   "sources": [
+    "coco"
+   ],
+   "coco": "sports ball"
+  },
+  {
+   "name": "kite",
+   "sources": [
+    "coco",
+    "lvis"
+   ],
+   "coco": "kite",
+   "lvis_id": 611,
+   "lvis_name": "kite",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "baseball bat",
+   "sources": [
+    "coco",
+    "lvis"
+   ],
+   "coco": "baseball bat",
+   "lvis_id": 58,
+   "lvis_name": "baseball_bat",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "baseball glove",
+   "sources": [
+    "coco",
+    "lvis"
+   ],
+   "coco": "baseball glove",
+   "lvis_id": 60,
+   "lvis_name": "baseball_glove",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "skateboard",
+   "sources": [
+    "coco",
+    "lvis"
+   ],
+   "coco": "skateboard",
+   "lvis_id": 962,
+   "lvis_name": "skateboard",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "surfboard",
+   "sources": [
+    "coco",
+    "lvis"
+   ],
+   "coco": "surfboard",
+   "lvis_id": 1037,
+   "lvis_name": "surfboard",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "tennis racket",
+   "sources": [
+    "coco",
+    "lvis"
+   ],
+   "coco": "tennis racket",
+   "lvis_id": 1079,
+   "lvis_name": "tennis_racket",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "wine glass",
+   "sources": [
+    "coco"
+   ],
+   "coco": "wine glass"
+  },
+  {
+   "name": "sandwich",
+   "sources": [
+    "coco",
+    "lvis"
+   ],
+   "coco": "sandwich",
+   "lvis_id": 912,
+   "lvis_name": "sandwich",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "broccoli",
+   "sources": [
+    "coco",
+    "lvis"
+   ],
+   "coco": "broccoli",
+   "lvis_id": 154,
+   "lvis_name": "broccoli",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "carrot",
+   "sources": [
+    "coco",
+    "lvis"
+   ],
+   "coco": "carrot",
+   "lvis_id": 217,
+   "lvis_name": "carrot",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "hot dog",
+   "sources": [
+    "coco"
+   ],
+   "coco": "hot dog"
+  },
+  {
+   "name": "pizza",
+   "sources": [
+    "coco",
+    "lvis"
+   ],
+   "coco": "pizza",
+   "lvis_id": 816,
+   "lvis_name": "pizza",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "donut",
+   "sources": [
+    "coco"
+   ],
+   "coco": "donut"
+  },
+  {
+   "name": "cake",
+   "sources": [
+    "coco",
+    "lvis"
+   ],
+   "coco": "cake",
+   "lvis_id": 183,
+   "lvis_name": "cake",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "couch",
+   "sources": [
+    "coco"
+   ],
+   "coco": "couch",
+   "vocab_id": "couch"
+  },
+  {
+   "name": "potted plant",
+   "sources": [
+    "coco"
+   ],
+   "coco": "potted plant",
+   "vocab_id": "potted_plant"
+  },
+  {
+   "name": "dining table",
+   "sources": [
+    "coco",
+    "lvis"
+   ],
+   "coco": "dining table",
+   "lvis_id": 367,
+   "lvis_name": "dining_table",
+   "lvis_frequency": "f",
+   "vocab_id": "dining_table"
+  },
+  {
+   "name": "tv",
+   "sources": [
+    "coco"
+   ],
+   "coco": "tv",
+   "vocab_id": "tv"
+  },
+  {
+   "name": "remote",
+   "sources": [
+    "coco"
+   ],
+   "coco": "remote",
+   "vocab_id": "remote"
+  },
+  {
+   "name": "cell phone",
+   "sources": [
+    "coco",
+    "lvis"
+   ],
+   "coco": "cell phone",
+   "lvis_id": 230,
+   "lvis_name": "cellular_telephone",
+   "lvis_frequency": "f",
+   "vocab_id": "cell_phone"
+  },
+  {
+   "name": "toaster",
+   "sources": [
+    "coco",
+    "lvis"
+   ],
+   "coco": "toaster",
+   "lvis_id": 1095,
+   "lvis_name": "toaster",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "refrigerator",
+   "sources": [
+    "coco",
+    "lvis"
+   ],
+   "coco": "refrigerator",
+   "lvis_id": 421,
+   "lvis_name": "refrigerator",
+   "lvis_frequency": "f",
+   "vocab_id": "refrigerator"
+  },
+  {
+   "name": "teddy bear",
+   "sources": [
+    "coco",
+    "lvis"
+   ],
+   "coco": "teddy bear",
+   "lvis_id": 1071,
+   "lvis_name": "teddy_bear",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "hair drier",
+   "sources": [
+    "coco"
+   ],
+   "coco": "hair drier"
+  },
+  {
+   "name": "aerosol can",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1,
+   "lvis_name": "aerosol_can",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "alarm clock",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 4,
+   "lvis_name": "alarm_clock",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "alcohol",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 5,
+   "lvis_name": "alcohol",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "alligator",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 6,
+   "lvis_name": "alligator",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "almond",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 7,
+   "lvis_name": "almond",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "ambulance",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 8,
+   "lvis_name": "ambulance",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "amplifier",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 9,
+   "lvis_name": "amplifier",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "anklet",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 10,
+   "lvis_name": "anklet",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "antenna",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 11,
+   "lvis_name": "antenna",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "applesauce",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 13,
+   "lvis_name": "applesauce",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "apricot",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 14,
+   "lvis_name": "apricot",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "apron",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 15,
+   "lvis_name": "apron",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "aquarium",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 16,
+   "lvis_name": "aquarium",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "galosh",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 17,
+   "lvis_name": "arctic_(type_of_shoe)",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "armband",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 18,
+   "lvis_name": "armband",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "armchair",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 19,
+   "lvis_name": "armchair",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "armoire",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 20,
+   "lvis_name": "armoire",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "armor",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 21,
+   "lvis_name": "armor",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "artichoke",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 22,
+   "lvis_name": "artichoke",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "ashtray",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 24,
+   "lvis_name": "ashtray",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "asparagus",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 25,
+   "lvis_name": "asparagus",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "spray bottle",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 26,
+   "lvis_name": "atomizer",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "avocado",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 27,
+   "lvis_name": "avocado",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "award",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 28,
+   "lvis_name": "award",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "awning",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 29,
+   "lvis_name": "awning",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "ax",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 30,
+   "lvis_name": "ax",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "baboon",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 31,
+   "lvis_name": "baboon",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "basketball backboard",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 33,
+   "lvis_name": "basketball_backboard",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "bagel",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 37,
+   "lvis_name": "bagel",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "bagpipe",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 38,
+   "lvis_name": "bagpipe",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "baguette",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 39,
+   "lvis_name": "baguet",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "bait",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 40,
+   "lvis_name": "bait",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "ball",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 41,
+   "lvis_name": "ball",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "ballet skirt",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 42,
+   "lvis_name": "ballet_skirt",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "balloon",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 43,
+   "lvis_name": "balloon",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "bamboo",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 44,
+   "lvis_name": "bamboo",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "band-aid",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 46,
+   "lvis_name": "Band_Aid",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "bandage",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 47,
+   "lvis_name": "bandage",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "bandanna",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 48,
+   "lvis_name": "bandanna",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "banjo",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 49,
+   "lvis_name": "banjo",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "banner",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 50,
+   "lvis_name": "banner",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "barbell",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 51,
+   "lvis_name": "barbell",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "barge",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 52,
+   "lvis_name": "barge",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "barrel",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 53,
+   "lvis_name": "barrel",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "barrette",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 54,
+   "lvis_name": "barrette",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "wheelbarrow",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 55,
+   "lvis_name": "barrow",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "baseball base",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 56,
+   "lvis_name": "baseball_base",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "baseball",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 57,
+   "lvis_name": "baseball",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "baseball cap",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 59,
+   "lvis_name": "baseball_cap",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "basket",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 61,
+   "lvis_name": "basket",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "basketball",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 62,
+   "lvis_name": "basketball",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "bass horn",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 63,
+   "lvis_name": "bass_horn",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "bat (animal)",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 64,
+   "lvis_name": "bat_(animal)",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "bath mat",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 65,
+   "lvis_name": "bath_mat",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "bath towel",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 66,
+   "lvis_name": "bath_towel",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "bathrobe",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 67,
+   "lvis_name": "bathrobe",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "batter",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 69,
+   "lvis_name": "batter_(food)",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "battery",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 70,
+   "lvis_name": "battery",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "beachball",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 71,
+   "lvis_name": "beachball",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "bead",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 72,
+   "lvis_name": "bead",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "bean curd",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 73,
+   "lvis_name": "bean_curd",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "beanbag",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 74,
+   "lvis_name": "beanbag",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "beanie",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 75,
+   "lvis_name": "beanie",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "bedpan",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 78,
+   "lvis_name": "bedpan",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "bedspread",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 79,
+   "lvis_name": "bedspread",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "beef",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 81,
+   "lvis_name": "beef_(food)",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "pager",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 82,
+   "lvis_name": "beeper",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "beer bottle",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 83,
+   "lvis_name": "beer_bottle",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "beer can",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 84,
+   "lvis_name": "beer_can",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "beetle",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 85,
+   "lvis_name": "beetle",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "bell",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 86,
+   "lvis_name": "bell",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "bell pepper",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 87,
+   "lvis_name": "bell_pepper",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "belt",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 88,
+   "lvis_name": "belt",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "belt buckle",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 89,
+   "lvis_name": "belt_buckle",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "beret",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 91,
+   "lvis_name": "beret",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "bib",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 92,
+   "lvis_name": "bib",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "Bible",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 93,
+   "lvis_name": "Bible",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "visor",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 95,
+   "lvis_name": "visor",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "billboard",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 96,
+   "lvis_name": "billboard",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "binder",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 97,
+   "lvis_name": "binder",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "binoculars",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 98,
+   "lvis_name": "binoculars",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "birdfeeder",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 100,
+   "lvis_name": "birdfeeder",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "birdbath",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 101,
+   "lvis_name": "birdbath",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "birdcage",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 102,
+   "lvis_name": "birdcage",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "birdhouse",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 103,
+   "lvis_name": "birdhouse",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "birthday cake",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 104,
+   "lvis_name": "birthday_cake",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "birthday card",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 105,
+   "lvis_name": "birthday_card",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "pirate flag",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 106,
+   "lvis_name": "pirate_flag",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "black sheep",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 107,
+   "lvis_name": "black_sheep",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "blackberry",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 108,
+   "lvis_name": "blackberry",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "blackboard",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 109,
+   "lvis_name": "blackboard",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "blazer",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 111,
+   "lvis_name": "blazer",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "blender",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 112,
+   "lvis_name": "blender",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "blimp",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 113,
+   "lvis_name": "blimp",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "blinker",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 114,
+   "lvis_name": "blinker",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "blouse",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 115,
+   "lvis_name": "blouse",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "blueberry",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 116,
+   "lvis_name": "blueberry",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "gameboard",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 117,
+   "lvis_name": "gameboard",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "fishing bobber",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 119,
+   "lvis_name": "bob",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "bobbin",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 120,
+   "lvis_name": "bobbin",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "bobby pin",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 121,
+   "lvis_name": "bobby_pin",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "boiled egg",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 122,
+   "lvis_name": "boiled_egg",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "bolo tie",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 123,
+   "lvis_name": "bolo_tie",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "deadbolt",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 124,
+   "lvis_name": "deadbolt",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "bolt",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 125,
+   "lvis_name": "bolt",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "bonnet",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 126,
+   "lvis_name": "bonnet",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "bookcase",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 128,
+   "lvis_name": "bookcase",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "booklet",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 129,
+   "lvis_name": "booklet",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "bookmark",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 130,
+   "lvis_name": "bookmark",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "boom microphone",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 131,
+   "lvis_name": "boom_microphone",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "boot",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 132,
+   "lvis_name": "boot",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "bottle opener",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 134,
+   "lvis_name": "bottle_opener",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "bouquet",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 135,
+   "lvis_name": "bouquet",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "bow (weapon)",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 136,
+   "lvis_name": "bow_(weapon)",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "ribbon bow",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 137,
+   "lvis_name": "bow_(decorative_ribbons)",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "bow tie",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 138,
+   "lvis_name": "bow-tie",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "pipe bowl",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 140,
+   "lvis_name": "pipe_bowl",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "bowler hat",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 141,
+   "lvis_name": "bowler_hat",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "bowling ball",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 142,
+   "lvis_name": "bowling_ball",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "boxing glove",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 144,
+   "lvis_name": "boxing_glove",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "suspenders",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 145,
+   "lvis_name": "suspenders",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "bracelet",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 146,
+   "lvis_name": "bracelet",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "brass plaque",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 147,
+   "lvis_name": "brass_plaque",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "brassiere",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 148,
+   "lvis_name": "brassiere",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "bread box",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 149,
+   "lvis_name": "bread-bin",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "loincloth",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 151,
+   "lvis_name": "breechcloth",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "bridal gown",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 152,
+   "lvis_name": "bridal_gown",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "briefcase",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 153,
+   "lvis_name": "briefcase",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "broach",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 155,
+   "lvis_name": "broach",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "broom",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 156,
+   "lvis_name": "broom",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "brownie",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 157,
+   "lvis_name": "brownie",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "brussels sprouts",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 158,
+   "lvis_name": "brussels_sprouts",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "bubble gum",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 159,
+   "lvis_name": "bubble_gum",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "bucket",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 160,
+   "lvis_name": "bucket",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "horse buggy",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 161,
+   "lvis_name": "horse_buggy",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "bull",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 162,
+   "lvis_name": "bull",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "bulldog",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 163,
+   "lvis_name": "bulldog",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "bulldozer",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 164,
+   "lvis_name": "bulldozer",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "bullet train",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 165,
+   "lvis_name": "bullet_train",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "bulletin board",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 166,
+   "lvis_name": "bulletin_board",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "bulletproof vest",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 167,
+   "lvis_name": "bulletproof_vest",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "bullhorn",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 168,
+   "lvis_name": "bullhorn",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "bun",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 169,
+   "lvis_name": "bun",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "bunk bed",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 170,
+   "lvis_name": "bunk_bed",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "buoy",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 171,
+   "lvis_name": "buoy",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "burrito",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 172,
+   "lvis_name": "burrito",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "business card",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 174,
+   "lvis_name": "business_card",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "butter",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 175,
+   "lvis_name": "butter",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "butterfly",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 176,
+   "lvis_name": "butterfly",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "button",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 177,
+   "lvis_name": "button",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "cabana",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 179,
+   "lvis_name": "cabana",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "caboose",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 180,
+   "lvis_name": "cabin_car",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "locker",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 182,
+   "lvis_name": "locker",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "calculator",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 184,
+   "lvis_name": "calculator",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "calf",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 186,
+   "lvis_name": "calf",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "camcorder",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 187,
+   "lvis_name": "camcorder",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "camel",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 188,
+   "lvis_name": "camel",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "camera",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 189,
+   "lvis_name": "camera",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "camera lens",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 190,
+   "lvis_name": "camera_lens",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "camper van",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 191,
+   "lvis_name": "camper_(vehicle)",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "can",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 192,
+   "lvis_name": "can",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "can opener",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 193,
+   "lvis_name": "can_opener",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "candle",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 194,
+   "lvis_name": "candle",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "candle holder",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 195,
+   "lvis_name": "candle_holder",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "candy bar",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 196,
+   "lvis_name": "candy_bar",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "candy cane",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 197,
+   "lvis_name": "candy_cane",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "walking cane",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 198,
+   "lvis_name": "walking_cane",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "canister",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 199,
+   "lvis_name": "canister",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "canoe",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 200,
+   "lvis_name": "canoe",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "cantaloupe",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 201,
+   "lvis_name": "cantaloup",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "canteen",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 202,
+   "lvis_name": "canteen",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "cap",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 203,
+   "lvis_name": "cap_(headwear)",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "bottle cap",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 204,
+   "lvis_name": "bottle_cap",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "cape",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 205,
+   "lvis_name": "cape",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "cappuccino",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 206,
+   "lvis_name": "cappuccino",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "railway car",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 208,
+   "lvis_name": "railcar_(part_of_a_train)",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "elevator car",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 209,
+   "lvis_name": "elevator_car",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "car battery",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 210,
+   "lvis_name": "car_battery",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "identity card",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 211,
+   "lvis_name": "identity_card",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "greeting card",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 212,
+   "lvis_name": "card",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "cardigan",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 213,
+   "lvis_name": "cardigan",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "cargo ship",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 214,
+   "lvis_name": "cargo_ship",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "carnation",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 215,
+   "lvis_name": "carnation",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "horse carriage",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 216,
+   "lvis_name": "horse_carriage",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "tote bag",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 218,
+   "lvis_name": "tote_bag",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "horse cart",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 219,
+   "lvis_name": "cart",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "carton",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 220,
+   "lvis_name": "carton",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "casserole",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 222,
+   "lvis_name": "casserole",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "cassette",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 223,
+   "lvis_name": "cassette",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "plaster cast",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 224,
+   "lvis_name": "cast",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "cauliflower",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 226,
+   "lvis_name": "cauliflower",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "cayenne pepper",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 227,
+   "lvis_name": "cayenne_(spice)",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "CD player",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 228,
+   "lvis_name": "CD_player",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "celery",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 229,
+   "lvis_name": "celery",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "chain mail",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 231,
+   "lvis_name": "chain_mail",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "chaise longue",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 233,
+   "lvis_name": "chaise_longue",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "chalice",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 234,
+   "lvis_name": "chalice",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "chandelier",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 235,
+   "lvis_name": "chandelier",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "chaps",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 236,
+   "lvis_name": "chap",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "checkbook",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 237,
+   "lvis_name": "checkbook",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "checkerboard",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 238,
+   "lvis_name": "checkerboard",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "cherry",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 239,
+   "lvis_name": "cherry",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "chessboard",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 240,
+   "lvis_name": "chessboard",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "chicken",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 241,
+   "lvis_name": "chicken_(animal)",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "chickpea",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 242,
+   "lvis_name": "chickpea",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "chili pepper",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 243,
+   "lvis_name": "chili_(vegetable)",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "chime",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 244,
+   "lvis_name": "chime",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "chinaware",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 245,
+   "lvis_name": "chinaware",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "potato chip",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 246,
+   "lvis_name": "crisp_(potato_chip)",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "poker chip",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 247,
+   "lvis_name": "poker_chip",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "chocolate bar",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 248,
+   "lvis_name": "chocolate_bar",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "chocolate cake",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 249,
+   "lvis_name": "chocolate_cake",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "chocolate milk",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 250,
+   "lvis_name": "chocolate_milk",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "chocolate mousse",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 251,
+   "lvis_name": "chocolate_mousse",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "choker",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 252,
+   "lvis_name": "choker",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "chopping board",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 253,
+   "lvis_name": "chopping_board",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "chopstick",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 254,
+   "lvis_name": "chopstick",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "Christmas tree",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 255,
+   "lvis_name": "Christmas_tree",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "slide",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 256,
+   "lvis_name": "slide",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "cider",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 257,
+   "lvis_name": "cider",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "cigar box",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 258,
+   "lvis_name": "cigar_box",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "cigarette",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 259,
+   "lvis_name": "cigarette",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "cigarette case",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 260,
+   "lvis_name": "cigarette_case",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "cistern",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 261,
+   "lvis_name": "cistern",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "clarinet",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 262,
+   "lvis_name": "clarinet",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "clasp",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 263,
+   "lvis_name": "clasp",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "cleansing agent",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 264,
+   "lvis_name": "cleansing_agent",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "rope cleat",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 265,
+   "lvis_name": "cleat_(for_securing_rope)",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "clementine",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 266,
+   "lvis_name": "clementine",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "clip",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 267,
+   "lvis_name": "clip",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "clipboard",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 268,
+   "lvis_name": "clipboard",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "pruning shears",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 269,
+   "lvis_name": "clippers_(for_plants)",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "cloak",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 270,
+   "lvis_name": "cloak",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "clock tower",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 272,
+   "lvis_name": "clock_tower",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "clothes hamper",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 273,
+   "lvis_name": "clothes_hamper",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "clothespin",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 274,
+   "lvis_name": "clothespin",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "clutch bag",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 275,
+   "lvis_name": "clutch_bag",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "coaster",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 276,
+   "lvis_name": "coaster",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "coat",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 277,
+   "lvis_name": "coat",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "coat hanger",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 278,
+   "lvis_name": "coat_hanger",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "coatrack",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 279,
+   "lvis_name": "coatrack",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "rooster",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 280,
+   "lvis_name": "cock",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "cockroach",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 281,
+   "lvis_name": "cockroach",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "hot chocolate",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 282,
+   "lvis_name": "cocoa_(beverage)",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "coconut",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 283,
+   "lvis_name": "coconut",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "coffee maker",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 284,
+   "lvis_name": "coffee_maker",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "coffee table",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 285,
+   "lvis_name": "coffee_table",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "coffeepot",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 286,
+   "lvis_name": "coffeepot",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "coil",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 287,
+   "lvis_name": "coil",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "colander",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 289,
+   "lvis_name": "colander",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "coleslaw",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 290,
+   "lvis_name": "coleslaw",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "coloring material",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 291,
+   "lvis_name": "coloring_material",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "combination lock",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 292,
+   "lvis_name": "combination_lock",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "pacifier",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 293,
+   "lvis_name": "pacifier",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "comic book",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 294,
+   "lvis_name": "comic_book",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "compass",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 295,
+   "lvis_name": "compass",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "computer keyboard",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 296,
+   "lvis_name": "computer_keyboard",
+   "lvis_frequency": "f",
+   "coco": "keyboard"
+  },
+  {
+   "name": "condiment",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 297,
+   "lvis_name": "condiment",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "cone",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 298,
+   "lvis_name": "cone",
+   "lvis_frequency": "f",
+   "vocab_id": "cone"
+  },
+  {
+   "name": "control panel",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 299,
+   "lvis_name": "control",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "convertible car",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 300,
+   "lvis_name": "convertible_(automobile)",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "sofa bed",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 301,
+   "lvis_name": "sofa_bed",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "cooker",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 302,
+   "lvis_name": "cooker",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "cookie",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 303,
+   "lvis_name": "cookie",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "cooking utensil",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 304,
+   "lvis_name": "cooking_utensil",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "cooler box",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 305,
+   "lvis_name": "cooler_(for_food)",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "cork",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 306,
+   "lvis_name": "cork_(bottle_plug)",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "corkboard",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 307,
+   "lvis_name": "corkboard",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "corkscrew",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 308,
+   "lvis_name": "corkscrew",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "corn",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 309,
+   "lvis_name": "edible_corn",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "cornbread",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 310,
+   "lvis_name": "cornbread",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "cornet",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 311,
+   "lvis_name": "cornet",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "cornice",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 312,
+   "lvis_name": "cornice",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "cornmeal",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 313,
+   "lvis_name": "cornmeal",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "corset",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 314,
+   "lvis_name": "corset",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "costume",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 315,
+   "lvis_name": "costume",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "cougar",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 316,
+   "lvis_name": "cougar",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "coverall",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 317,
+   "lvis_name": "coverall",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "cowbell",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 318,
+   "lvis_name": "cowbell",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "cowboy hat",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 319,
+   "lvis_name": "cowboy_hat",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "crab",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 320,
+   "lvis_name": "crab_(animal)",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "crabmeat",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 321,
+   "lvis_name": "crabmeat",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "cracker",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 322,
+   "lvis_name": "cracker",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "crepe",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 323,
+   "lvis_name": "crape",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "crate",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 324,
+   "lvis_name": "crate",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "crayon",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 325,
+   "lvis_name": "crayon",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "cream pitcher",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 326,
+   "lvis_name": "cream_pitcher",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "crescent roll",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 327,
+   "lvis_name": "crescent_roll",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "crib",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 328,
+   "lvis_name": "crib",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "crock pot",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 329,
+   "lvis_name": "crock_pot",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "crossbar",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 330,
+   "lvis_name": "crossbar",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "crouton",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 331,
+   "lvis_name": "crouton",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "crow",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 332,
+   "lvis_name": "crow",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "crowbar",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 333,
+   "lvis_name": "crowbar",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "crown",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 334,
+   "lvis_name": "crown",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "crucifix",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 335,
+   "lvis_name": "crucifix",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "cruise ship",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 336,
+   "lvis_name": "cruise_ship",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "police cruiser",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 337,
+   "lvis_name": "police_cruiser",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "crumb",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 338,
+   "lvis_name": "crumb",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "crutch",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 339,
+   "lvis_name": "crutch",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "animal cub",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 340,
+   "lvis_name": "cub_(animal)",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "cube",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 341,
+   "lvis_name": "cube",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "cucumber",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 342,
+   "lvis_name": "cucumber",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "cufflink",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 343,
+   "lvis_name": "cufflink",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "trophy cup",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 345,
+   "lvis_name": "trophy_cup",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "cupboard",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 346,
+   "lvis_name": "cupboard",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "cupcake",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 347,
+   "lvis_name": "cupcake",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "hair curler",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 348,
+   "lvis_name": "hair_curler",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "curling iron",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 349,
+   "lvis_name": "curling_iron",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "curtain",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 350,
+   "lvis_name": "curtain",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "cushion",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 351,
+   "lvis_name": "cushion",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "cylinder",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 352,
+   "lvis_name": "cylinder",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "cymbal",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 353,
+   "lvis_name": "cymbal",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "dagger",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 354,
+   "lvis_name": "dagger",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "dalmatian",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 355,
+   "lvis_name": "dalmatian",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "dartboard",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 356,
+   "lvis_name": "dartboard",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "date fruit",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 357,
+   "lvis_name": "date_(fruit)",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "deck chair",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 358,
+   "lvis_name": "deck_chair",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "deer",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 359,
+   "lvis_name": "deer",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "dental floss",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 360,
+   "lvis_name": "dental_floss",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "detergent",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 362,
+   "lvis_name": "detergent",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "diaper",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 363,
+   "lvis_name": "diaper",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "diary",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 364,
+   "lvis_name": "diary",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "dice",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 365,
+   "lvis_name": "die",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "dinghy",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 366,
+   "lvis_name": "dinghy",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "tuxedo",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 368,
+   "lvis_name": "tux",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "dish",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 369,
+   "lvis_name": "dish",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "dish antenna",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 370,
+   "lvis_name": "dish_antenna",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "dishrag",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 371,
+   "lvis_name": "dishrag",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "dishtowel",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 372,
+   "lvis_name": "dishtowel",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "dishwasher",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 373,
+   "lvis_name": "dishwasher",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "dishwasher detergent",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 374,
+   "lvis_name": "dishwasher_detergent",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "dispenser",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 375,
+   "lvis_name": "dispenser",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "diving board",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 376,
+   "lvis_name": "diving_board",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "paper cup",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 377,
+   "lvis_name": "Dixie_cup",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "dog collar",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 379,
+   "lvis_name": "dog_collar",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "doll",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 380,
+   "lvis_name": "doll",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "dollar",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 381,
+   "lvis_name": "dollar",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "dollhouse",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 382,
+   "lvis_name": "dollhouse",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "dolphin",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 383,
+   "lvis_name": "dolphin",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "donkey",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 384,
+   "lvis_name": "domestic_ass",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "doorknob",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 385,
+   "lvis_name": "doorknob",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "doormat",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 386,
+   "lvis_name": "doormat",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "doughnut",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 387,
+   "lvis_name": "doughnut",
+   "lvis_frequency": "f",
+   "coco": "donut"
+  },
+  {
+   "name": "dove",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 388,
+   "lvis_name": "dove",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "dragonfly",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 389,
+   "lvis_name": "dragonfly",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "drawer",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 390,
+   "lvis_name": "drawer",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "underpants",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 391,
+   "lvis_name": "underdrawers",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "dress",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 392,
+   "lvis_name": "dress",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "dress hat",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 393,
+   "lvis_name": "dress_hat",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "dress suit",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 394,
+   "lvis_name": "dress_suit",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "dresser",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 395,
+   "lvis_name": "dresser",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "drill",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 396,
+   "lvis_name": "drill",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "drone",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 397,
+   "lvis_name": "drone",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "dropper",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 398,
+   "lvis_name": "dropper",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "drum",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 399,
+   "lvis_name": "drum_(musical_instrument)",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "drumstick",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 400,
+   "lvis_name": "drumstick",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "duck",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 401,
+   "lvis_name": "duck",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "duckling",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 402,
+   "lvis_name": "duckling",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "duct tape",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 403,
+   "lvis_name": "duct_tape",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "duffel bag",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 404,
+   "lvis_name": "duffel_bag",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "dumbbell",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 405,
+   "lvis_name": "dumbbell",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "dumpster",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 406,
+   "lvis_name": "dumpster",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "dustpan",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 407,
+   "lvis_name": "dustpan",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "eagle",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 408,
+   "lvis_name": "eagle",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "earphone",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 409,
+   "lvis_name": "earphone",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "earplug",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 410,
+   "lvis_name": "earplug",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "earring",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 411,
+   "lvis_name": "earring",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "easel",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 412,
+   "lvis_name": "easel",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "eclair",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 413,
+   "lvis_name": "eclair",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "eel",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 414,
+   "lvis_name": "eel",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "egg",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 415,
+   "lvis_name": "egg",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "egg roll",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 416,
+   "lvis_name": "egg_roll",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "egg yolk",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 417,
+   "lvis_name": "egg_yolk",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "eggbeater",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 418,
+   "lvis_name": "eggbeater",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "eggplant",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 419,
+   "lvis_name": "eggplant",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "electric chair",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 420,
+   "lvis_name": "electric_chair",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "elk",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 423,
+   "lvis_name": "elk",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "envelope",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 424,
+   "lvis_name": "envelope",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "eraser",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 425,
+   "lvis_name": "eraser",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "escargot",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 426,
+   "lvis_name": "escargot",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "eyepatch",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 427,
+   "lvis_name": "eyepatch",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "falcon",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 428,
+   "lvis_name": "falcon",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "faucet",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 430,
+   "lvis_name": "faucet",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "fedora",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 431,
+   "lvis_name": "fedora",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "ferret",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 432,
+   "lvis_name": "ferret",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "Ferris wheel",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 433,
+   "lvis_name": "Ferris_wheel",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "ferry",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 434,
+   "lvis_name": "ferry",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "fig",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 435,
+   "lvis_name": "fig_(fruit)",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "fighter jet",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 436,
+   "lvis_name": "fighter_jet",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "figurine",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 437,
+   "lvis_name": "figurine",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "file cabinet",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 438,
+   "lvis_name": "file_cabinet",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "metal file",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 439,
+   "lvis_name": "file_(tool)",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "fire alarm",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 440,
+   "lvis_name": "fire_alarm",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "fire engine",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 441,
+   "lvis_name": "fire_engine",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "fire extinguisher",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 442,
+   "lvis_name": "fire_extinguisher",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "fire hose",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 443,
+   "lvis_name": "fire_hose",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "fireplace",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 444,
+   "lvis_name": "fireplace",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "first-aid kit",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 446,
+   "lvis_name": "first-aid_kit",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "fish",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 447,
+   "lvis_name": "fish",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "fish (food)",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 448,
+   "lvis_name": "fish_(food)",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "fishbowl",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 449,
+   "lvis_name": "fishbowl",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "fishing rod",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 450,
+   "lvis_name": "fishing_rod",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "flag",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 451,
+   "lvis_name": "flag",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "flagpole",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 452,
+   "lvis_name": "flagpole",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "flamingo",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 453,
+   "lvis_name": "flamingo",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "flannel",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 454,
+   "lvis_name": "flannel",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "flap",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 455,
+   "lvis_name": "flap",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "flash",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 456,
+   "lvis_name": "flash",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "flashlight",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 457,
+   "lvis_name": "flashlight",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "fleece",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 458,
+   "lvis_name": "fleece",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "flip-flop",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 459,
+   "lvis_name": "flip-flop_(sandal)",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "swim fin",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 460,
+   "lvis_name": "flipper_(footwear)",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "flower arrangement",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 461,
+   "lvis_name": "flower_arrangement",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "flute glass",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 462,
+   "lvis_name": "flute_glass",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "foal",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 463,
+   "lvis_name": "foal",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "folding chair",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 464,
+   "lvis_name": "folding_chair",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "food processor",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 465,
+   "lvis_name": "food_processor",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "American football",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 466,
+   "lvis_name": "football_(American)",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "football helmet",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 467,
+   "lvis_name": "football_helmet",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "footstool",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 468,
+   "lvis_name": "footstool",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "forklift",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 470,
+   "lvis_name": "forklift",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "freight car",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 471,
+   "lvis_name": "freight_car",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "French toast",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 472,
+   "lvis_name": "French_toast",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "air freshener",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 473,
+   "lvis_name": "freshener",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "frog",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 475,
+   "lvis_name": "frog",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "fruit juice",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 476,
+   "lvis_name": "fruit_juice",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "frying pan",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 477,
+   "lvis_name": "frying_pan",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "fudge",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 478,
+   "lvis_name": "fudge",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "funnel",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 479,
+   "lvis_name": "funnel",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "futon",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 480,
+   "lvis_name": "futon",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "mouth gag",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 481,
+   "lvis_name": "gag",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "garbage",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 482,
+   "lvis_name": "garbage",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "garbage truck",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 483,
+   "lvis_name": "garbage_truck",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "garden hose",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 484,
+   "lvis_name": "garden_hose",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "mouthwash",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 485,
+   "lvis_name": "gargle",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "gargoyle",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 486,
+   "lvis_name": "gargoyle",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "garlic",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 487,
+   "lvis_name": "garlic",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "gasmask",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 488,
+   "lvis_name": "gasmask",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "gazelle",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 489,
+   "lvis_name": "gazelle",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "gelatin",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 490,
+   "lvis_name": "gelatin",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "gemstone",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 491,
+   "lvis_name": "gemstone",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "generator",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 492,
+   "lvis_name": "generator",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "giant panda",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 493,
+   "lvis_name": "giant_panda",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "gift wrap",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 494,
+   "lvis_name": "gift_wrap",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "ginger",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 495,
+   "lvis_name": "ginger",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "waistband",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 497,
+   "lvis_name": "cincture",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "drinking glass",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 498,
+   "lvis_name": "glass_(drink_container)",
+   "lvis_frequency": "f",
+   "vocab_id": "glass"
+  },
+  {
+   "name": "globe",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 499,
+   "lvis_name": "globe",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "glove",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 500,
+   "lvis_name": "glove",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "goat",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 501,
+   "lvis_name": "goat",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "goggles",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 502,
+   "lvis_name": "goggles",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "goldfish",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 503,
+   "lvis_name": "goldfish",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "golf club",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 504,
+   "lvis_name": "golf_club",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "golfcart",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 505,
+   "lvis_name": "golfcart",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "gondola",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 506,
+   "lvis_name": "gondola_(boat)",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "goose",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 507,
+   "lvis_name": "goose",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "gorilla",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 508,
+   "lvis_name": "gorilla",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "gourd",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 509,
+   "lvis_name": "gourd",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "grape",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 510,
+   "lvis_name": "grape",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "grater",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 511,
+   "lvis_name": "grater",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "gravestone",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 512,
+   "lvis_name": "gravestone",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "gravy boat",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 513,
+   "lvis_name": "gravy_boat",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "green bean",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 514,
+   "lvis_name": "green_bean",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "green onion",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 515,
+   "lvis_name": "green_onion",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "griddle",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 516,
+   "lvis_name": "griddle",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "grill",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 517,
+   "lvis_name": "grill",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "grits",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 518,
+   "lvis_name": "grits",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "grizzly",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 519,
+   "lvis_name": "grizzly",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "grocery bag",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 520,
+   "lvis_name": "grocery_bag",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "guitar",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 521,
+   "lvis_name": "guitar",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "gull",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 522,
+   "lvis_name": "gull",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "gun",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 523,
+   "lvis_name": "gun",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "hairbrush",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 524,
+   "lvis_name": "hairbrush",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "hairnet",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 525,
+   "lvis_name": "hairnet",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "hairpin",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 526,
+   "lvis_name": "hairpin",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "halter top",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 527,
+   "lvis_name": "halter_top",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "ham",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 528,
+   "lvis_name": "ham",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "hamburger",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 529,
+   "lvis_name": "hamburger",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "hammer",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 530,
+   "lvis_name": "hammer",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "hammock",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 531,
+   "lvis_name": "hammock",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "hamper",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 532,
+   "lvis_name": "hamper",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "hamster",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 533,
+   "lvis_name": "hamster",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "hair dryer",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 534,
+   "lvis_name": "hair_dryer",
+   "lvis_frequency": "f",
+   "coco": "hair drier"
+  },
+  {
+   "name": "hand mirror",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 535,
+   "lvis_name": "hand_glass",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "hand towel",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 536,
+   "lvis_name": "hand_towel",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "handcart",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 537,
+   "lvis_name": "handcart",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "handcuff",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 538,
+   "lvis_name": "handcuff",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "handkerchief",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 539,
+   "lvis_name": "handkerchief",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "handle",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 540,
+   "lvis_name": "handle",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "handsaw",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 541,
+   "lvis_name": "handsaw",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "hardback book",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 542,
+   "lvis_name": "hardback_book",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "harmonium",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 543,
+   "lvis_name": "harmonium",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "hatbox",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 545,
+   "lvis_name": "hatbox",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "veil",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 546,
+   "lvis_name": "veil",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "headband",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 547,
+   "lvis_name": "headband",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "headboard",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 548,
+   "lvis_name": "headboard",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "headlight",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 549,
+   "lvis_name": "headlight",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "headscarf",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 550,
+   "lvis_name": "headscarf",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "headset",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 551,
+   "lvis_name": "headset",
+   "lvis_frequency": "r",
+   "vocab_id": "headphones"
+  },
+  {
+   "name": "headstall",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 552,
+   "lvis_name": "headstall_(for_horses)",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "heart",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 553,
+   "lvis_name": "heart",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "heater",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 554,
+   "lvis_name": "heater",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "helicopter",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 555,
+   "lvis_name": "helicopter",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "helmet",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 556,
+   "lvis_name": "helmet",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "heron",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 557,
+   "lvis_name": "heron",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "highchair",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 558,
+   "lvis_name": "highchair",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "hinge",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 559,
+   "lvis_name": "hinge",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "hippopotamus",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 560,
+   "lvis_name": "hippopotamus",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "hockey stick",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 561,
+   "lvis_name": "hockey_stick",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "pig",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 562,
+   "lvis_name": "hog",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "home plate",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 563,
+   "lvis_name": "home_plate_(baseball)",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "honey",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 564,
+   "lvis_name": "honey",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "range hood",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 565,
+   "lvis_name": "fume_hood",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "hook",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 566,
+   "lvis_name": "hook",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "hookah",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 567,
+   "lvis_name": "hookah",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "hornet",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 568,
+   "lvis_name": "hornet",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "hose",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 570,
+   "lvis_name": "hose",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "hot-air balloon",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 571,
+   "lvis_name": "hot-air_balloon",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "hotplate",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 572,
+   "lvis_name": "hotplate",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "hot sauce",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 573,
+   "lvis_name": "hot_sauce",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "hourglass",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 574,
+   "lvis_name": "hourglass",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "houseboat",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 575,
+   "lvis_name": "houseboat",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "hummingbird",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 576,
+   "lvis_name": "hummingbird",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "hummus",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 577,
+   "lvis_name": "hummus",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "polar bear",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 578,
+   "lvis_name": "polar_bear",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "ice cream",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 579,
+   "lvis_name": "icecream",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "popsicle",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 580,
+   "lvis_name": "popsicle",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "ice maker",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 581,
+   "lvis_name": "ice_maker",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "ice pack",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 582,
+   "lvis_name": "ice_pack",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "ice skate",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 583,
+   "lvis_name": "ice_skate",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "lighter",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 584,
+   "lvis_name": "igniter",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "inhaler",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 585,
+   "lvis_name": "inhaler",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "iPod",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 586,
+   "lvis_name": "iPod",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "clothes iron",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 587,
+   "lvis_name": "iron_(for_clothing)",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "ironing board",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 588,
+   "lvis_name": "ironing_board",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "jam",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 590,
+   "lvis_name": "jam",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "jar",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 591,
+   "lvis_name": "jar",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "jeans",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 592,
+   "lvis_name": "jean",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "jeep",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 593,
+   "lvis_name": "jeep",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "jelly bean",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 594,
+   "lvis_name": "jelly_bean",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "jersey",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 595,
+   "lvis_name": "jersey",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "jet plane",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 596,
+   "lvis_name": "jet_plane",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "jewel",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 597,
+   "lvis_name": "jewel",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "jewelry",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 598,
+   "lvis_name": "jewelry",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "joystick",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 599,
+   "lvis_name": "joystick",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "jumpsuit",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 600,
+   "lvis_name": "jumpsuit",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "kayak",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 601,
+   "lvis_name": "kayak",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "keg",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 602,
+   "lvis_name": "keg",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "kennel",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 603,
+   "lvis_name": "kennel",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "keycard",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 606,
+   "lvis_name": "keycard",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "kilt",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 607,
+   "lvis_name": "kilt",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "kimono",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 608,
+   "lvis_name": "kimono",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "kitchen sink",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 609,
+   "lvis_name": "kitchen_sink",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "kitchen table",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 610,
+   "lvis_name": "kitchen_table",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "kitten",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 612,
+   "lvis_name": "kitten",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "kiwi fruit",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 613,
+   "lvis_name": "kiwi_fruit",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "knee pad",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 614,
+   "lvis_name": "knee_pad",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "knitting needle",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 616,
+   "lvis_name": "knitting_needle",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "knob",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 617,
+   "lvis_name": "knob",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "door knocker",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 618,
+   "lvis_name": "knocker_(on_a_door)",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "koala",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 619,
+   "lvis_name": "koala",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "lab coat",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 620,
+   "lvis_name": "lab_coat",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "ladder",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 621,
+   "lvis_name": "ladder",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "ladle",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 622,
+   "lvis_name": "ladle",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "ladybug",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 623,
+   "lvis_name": "ladybug",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "lamb",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 624,
+   "lvis_name": "lamb_(animal)",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "lamb-chop",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 625,
+   "lvis_name": "lamb-chop",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "lamppost",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 627,
+   "lvis_name": "lamppost",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "lampshade",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 628,
+   "lvis_name": "lampshade",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "lantern",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 629,
+   "lvis_name": "lantern",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "lanyard",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 630,
+   "lvis_name": "lanyard",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "lasagna",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 632,
+   "lvis_name": "lasagna",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "latch",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 633,
+   "lvis_name": "latch",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "lawn mower",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 634,
+   "lvis_name": "lawn_mower",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "leather",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 635,
+   "lvis_name": "leather",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "leggings",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 636,
+   "lvis_name": "legging_(clothing)",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "Lego",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 637,
+   "lvis_name": "Lego",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "legume",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 638,
+   "lvis_name": "legume",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "lemon",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 639,
+   "lvis_name": "lemon",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "lemonade",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 640,
+   "lvis_name": "lemonade",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "lettuce",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 641,
+   "lvis_name": "lettuce",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "license plate",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 642,
+   "lvis_name": "license_plate",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "life buoy",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 643,
+   "lvis_name": "life_buoy",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "life jacket",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 644,
+   "lvis_name": "life_jacket",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "lightbulb",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 645,
+   "lvis_name": "lightbulb",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "lightning rod",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 646,
+   "lvis_name": "lightning_rod",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "lime",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 647,
+   "lvis_name": "lime",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "limousine",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 648,
+   "lvis_name": "limousine",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "lion",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 649,
+   "lvis_name": "lion",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "lip balm",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 650,
+   "lvis_name": "lip_balm",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "liquor",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 651,
+   "lvis_name": "liquor",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "lizard",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 652,
+   "lvis_name": "lizard",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "log",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 653,
+   "lvis_name": "log",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "lollipop",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 654,
+   "lvis_name": "lollipop",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "speaker",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 655,
+   "lvis_name": "speaker_(stero_equipment)",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "loveseat",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 656,
+   "lvis_name": "loveseat",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "machine gun",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 657,
+   "lvis_name": "machine_gun",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "magazine",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 658,
+   "lvis_name": "magazine",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "magnet",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 659,
+   "lvis_name": "magnet",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "mail slot",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 660,
+   "lvis_name": "mail_slot",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "mailbox",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 661,
+   "lvis_name": "mailbox_(at_home)",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "mallard",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 662,
+   "lvis_name": "mallard",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "mallet",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 663,
+   "lvis_name": "mallet",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "mammoth",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 664,
+   "lvis_name": "mammoth",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "manatee",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 665,
+   "lvis_name": "manatee",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "mandarin orange",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 666,
+   "lvis_name": "mandarin_orange",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "manger",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 667,
+   "lvis_name": "manger",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "manhole",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 668,
+   "lvis_name": "manhole",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "map",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 669,
+   "lvis_name": "map",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "marker",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 670,
+   "lvis_name": "marker",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "martini",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 671,
+   "lvis_name": "martini",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "mascot",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 672,
+   "lvis_name": "mascot",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "mashed potato",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 673,
+   "lvis_name": "mashed_potato",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "masher",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 674,
+   "lvis_name": "masher",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "mask",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 675,
+   "lvis_name": "mask",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "mast",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 676,
+   "lvis_name": "mast",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "gym mat",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 677,
+   "lvis_name": "mat_(gym_equipment)",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "matchbox",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 678,
+   "lvis_name": "matchbox",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "mattress",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 679,
+   "lvis_name": "mattress",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "measuring cup",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 680,
+   "lvis_name": "measuring_cup",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "measuring stick",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 681,
+   "lvis_name": "measuring_stick",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "meatball",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 682,
+   "lvis_name": "meatball",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "melon",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 684,
+   "lvis_name": "melon",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "microphone",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 685,
+   "lvis_name": "microphone",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "microscope",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 686,
+   "lvis_name": "microscope",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "milestone",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 688,
+   "lvis_name": "milestone",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "milk",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 689,
+   "lvis_name": "milk",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "milk can",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 690,
+   "lvis_name": "milk_can",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "milkshake",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 691,
+   "lvis_name": "milkshake",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "minivan",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 692,
+   "lvis_name": "minivan",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "mint candy",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 693,
+   "lvis_name": "mint_candy",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "mitten",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 695,
+   "lvis_name": "mitten",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "stand mixer",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 696,
+   "lvis_name": "mixer_(kitchen_tool)",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "money",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 697,
+   "lvis_name": "money",
+   "lvis_frequency": "c",
+   "vocab_id": "money"
+  },
+  {
+   "name": "computer monitor",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 698,
+   "lvis_name": "monitor_(computer_equipment) computer_monitor",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "monkey",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 699,
+   "lvis_name": "monkey",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "motor",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 700,
+   "lvis_name": "motor",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "motor scooter",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 701,
+   "lvis_name": "motor_scooter",
+   "lvis_frequency": "f",
+   "vocab_id": "motor_scooter"
+  },
+  {
+   "name": "motor vehicle",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 702,
+   "lvis_name": "motor_vehicle",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "pitcher's mound",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 704,
+   "lvis_name": "mound_(baseball)",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "computer mouse",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 705,
+   "lvis_name": "mouse_(computer_equipment)",
+   "lvis_frequency": "f",
+   "vocab_id": "mouse",
+   "coco": "mouse"
+  },
+  {
+   "name": "mousepad",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 706,
+   "lvis_name": "mousepad",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "muffin",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 707,
+   "lvis_name": "muffin",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "mug",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 708,
+   "lvis_name": "mug",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "mushroom",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 709,
+   "lvis_name": "mushroom",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "music stool",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 710,
+   "lvis_name": "music_stool",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "musical instrument",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 711,
+   "lvis_name": "musical_instrument",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "nailfile",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 712,
+   "lvis_name": "nailfile",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "napkin",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 713,
+   "lvis_name": "napkin",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "neckerchief",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 714,
+   "lvis_name": "neckerchief",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "necklace",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 715,
+   "lvis_name": "necklace",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "necktie",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 716,
+   "lvis_name": "necktie",
+   "lvis_frequency": "f",
+   "coco": "tie"
+  },
+  {
+   "name": "needle",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 717,
+   "lvis_name": "needle",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "nest",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 718,
+   "lvis_name": "nest",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "newspaper",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 719,
+   "lvis_name": "newspaper",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "newsstand",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 720,
+   "lvis_name": "newsstand",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "nightshirt",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 721,
+   "lvis_name": "nightshirt",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "feedbag",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 722,
+   "lvis_name": "nosebag_(for_animals)",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "noseband",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 723,
+   "lvis_name": "noseband_(for_animals)",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "notebook",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 724,
+   "lvis_name": "notebook",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "notepad",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 725,
+   "lvis_name": "notepad",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "metal nut",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 726,
+   "lvis_name": "nut",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "nutcracker",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 727,
+   "lvis_name": "nutcracker",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "oar",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 728,
+   "lvis_name": "oar",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "octopus (food)",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 729,
+   "lvis_name": "octopus_(food)",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "octopus",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 730,
+   "lvis_name": "octopus_(animal)",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "oil lamp",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 731,
+   "lvis_name": "oil_lamp",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "olive oil",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 732,
+   "lvis_name": "olive_oil",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "omelet",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 733,
+   "lvis_name": "omelet",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "onion",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 734,
+   "lvis_name": "onion",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "orange juice",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 736,
+   "lvis_name": "orange_juice",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "ostrich",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 737,
+   "lvis_name": "ostrich",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "ottoman",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 738,
+   "lvis_name": "ottoman",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "overalls",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 740,
+   "lvis_name": "overalls_(clothing)",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "owl",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 741,
+   "lvis_name": "owl",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "packet",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 742,
+   "lvis_name": "packet",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "inkpad",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 743,
+   "lvis_name": "inkpad",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "arm pad",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 744,
+   "lvis_name": "pad",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "paddle",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 745,
+   "lvis_name": "paddle",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "padlock",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 746,
+   "lvis_name": "padlock",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "paintbrush",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 747,
+   "lvis_name": "paintbrush",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "painting",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 748,
+   "lvis_name": "painting",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "pajamas",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 749,
+   "lvis_name": "pajamas",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "palette",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 750,
+   "lvis_name": "palette",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "cooking pan",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 751,
+   "lvis_name": "pan_(for_cooking)",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "metal pan",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 752,
+   "lvis_name": "pan_(metal_container)",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "pancake",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 753,
+   "lvis_name": "pancake",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "pantyhose",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 754,
+   "lvis_name": "pantyhose",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "papaya",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 755,
+   "lvis_name": "papaya",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "paper plate",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 756,
+   "lvis_name": "paper_plate",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "paper towel",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 757,
+   "lvis_name": "paper_towel",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "paperback book",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 758,
+   "lvis_name": "paperback_book",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "paperweight",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 759,
+   "lvis_name": "paperweight",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "parachute",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 760,
+   "lvis_name": "parachute",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "parakeet",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 761,
+   "lvis_name": "parakeet",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "parasail",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 762,
+   "lvis_name": "parasail_(sports)",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "parasol",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 763,
+   "lvis_name": "parasol",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "parchment",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 764,
+   "lvis_name": "parchment",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "parka",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 765,
+   "lvis_name": "parka",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "parrot",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 767,
+   "lvis_name": "parrot",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "passenger train car",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 768,
+   "lvis_name": "passenger_car_(part_of_a_train)",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "passenger ship",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 769,
+   "lvis_name": "passenger_ship",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "passport",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 770,
+   "lvis_name": "passport",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "pastry",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 771,
+   "lvis_name": "pastry",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "patty",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 772,
+   "lvis_name": "patty_(food)",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "peas",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 773,
+   "lvis_name": "pea_(food)",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "peach",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 774,
+   "lvis_name": "peach",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "peanut butter",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 775,
+   "lvis_name": "peanut_butter",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "pear",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 776,
+   "lvis_name": "pear",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "vegetable peeler",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 777,
+   "lvis_name": "peeler_(tool_for_fruit_and_vegetables)",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "peg leg",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 778,
+   "lvis_name": "wooden_leg",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "pegboard",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 779,
+   "lvis_name": "pegboard",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "pelican",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 780,
+   "lvis_name": "pelican",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "pencil",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 782,
+   "lvis_name": "pencil",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "pencil box",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 783,
+   "lvis_name": "pencil_box",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "pencil sharpener",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 784,
+   "lvis_name": "pencil_sharpener",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "pendulum",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 785,
+   "lvis_name": "pendulum",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "penguin",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 786,
+   "lvis_name": "penguin",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "pennant",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 787,
+   "lvis_name": "pennant",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "penny",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 788,
+   "lvis_name": "penny_(coin)",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "pepper",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 789,
+   "lvis_name": "pepper",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "pepper mill",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 790,
+   "lvis_name": "pepper_mill",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "perfume",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 791,
+   "lvis_name": "perfume",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "persimmon",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 792,
+   "lvis_name": "persimmon",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "pet",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 794,
+   "lvis_name": "pet",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "church pew",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 795,
+   "lvis_name": "pew_(church_bench)",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "phonebook",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 796,
+   "lvis_name": "phonebook",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "phonograph record",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 797,
+   "lvis_name": "phonograph_record",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "piano",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 798,
+   "lvis_name": "piano",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "pickle",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 799,
+   "lvis_name": "pickle",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "pickup truck",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 800,
+   "lvis_name": "pickup_truck",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "pie",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 801,
+   "lvis_name": "pie",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "pigeon",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 802,
+   "lvis_name": "pigeon",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "piggy bank",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 803,
+   "lvis_name": "piggy_bank",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "pin",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 805,
+   "lvis_name": "pin_(non_jewelry)",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "pineapple",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 806,
+   "lvis_name": "pineapple",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "pinecone",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 807,
+   "lvis_name": "pinecone",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "ping-pong ball",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 808,
+   "lvis_name": "ping-pong_ball",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "pinwheel",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 809,
+   "lvis_name": "pinwheel",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "tobacco pipe",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 810,
+   "lvis_name": "tobacco_pipe",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "pipe",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 811,
+   "lvis_name": "pipe",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "pistol",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 812,
+   "lvis_name": "pistol",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "pita bread",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 813,
+   "lvis_name": "pita_(bread)",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "pitcher",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 814,
+   "lvis_name": "pitcher_(vessel_for_liquid)",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "pitchfork",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 815,
+   "lvis_name": "pitchfork",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "place mat",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 817,
+   "lvis_name": "place_mat",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "platter",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 819,
+   "lvis_name": "platter",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "playpen",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 820,
+   "lvis_name": "playpen",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "pliers",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 821,
+   "lvis_name": "pliers",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "plow",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 822,
+   "lvis_name": "plow_(farm_equipment)",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "plume",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 823,
+   "lvis_name": "plume",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "pocket watch",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 824,
+   "lvis_name": "pocket_watch",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "pocketknife",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 825,
+   "lvis_name": "pocketknife",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "fire poker",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 826,
+   "lvis_name": "poker_(fire_stirring_tool)",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "polo shirt",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 828,
+   "lvis_name": "polo_shirt",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "poncho",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 829,
+   "lvis_name": "poncho",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "pony",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 830,
+   "lvis_name": "pony",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "pool table",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 831,
+   "lvis_name": "pool_table",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "soda",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 832,
+   "lvis_name": "pop_(soda)",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "postbox",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 833,
+   "lvis_name": "postbox_(public)",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "postcard",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 834,
+   "lvis_name": "postcard",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "poster",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 835,
+   "lvis_name": "poster",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "pot",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 836,
+   "lvis_name": "pot",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "flowerpot",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 837,
+   "lvis_name": "flowerpot",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "potato",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 838,
+   "lvis_name": "potato",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "potholder",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 839,
+   "lvis_name": "potholder",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "pottery",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 840,
+   "lvis_name": "pottery",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "pouch",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 841,
+   "lvis_name": "pouch",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "excavator",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 842,
+   "lvis_name": "power_shovel",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "prawn",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 843,
+   "lvis_name": "prawn",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "pretzel",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 844,
+   "lvis_name": "pretzel",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "printer",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 845,
+   "lvis_name": "printer",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "missile",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 846,
+   "lvis_name": "projectile_(weapon)",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "projector",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 847,
+   "lvis_name": "projector",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "propeller",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 848,
+   "lvis_name": "propeller",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "prune",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 849,
+   "lvis_name": "prune",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "pudding",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 850,
+   "lvis_name": "pudding",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "pufferfish",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 851,
+   "lvis_name": "puffer_(fish)",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "puffin",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 852,
+   "lvis_name": "puffin",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "pug",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 853,
+   "lvis_name": "pug-dog",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "pumpkin",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 854,
+   "lvis_name": "pumpkin",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "hole punch",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 855,
+   "lvis_name": "puncher",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "puppet",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 856,
+   "lvis_name": "puppet",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "puppy",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 857,
+   "lvis_name": "puppy",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "quesadilla",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 858,
+   "lvis_name": "quesadilla",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "quiche",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 859,
+   "lvis_name": "quiche",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "quilt",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 860,
+   "lvis_name": "quilt",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "rabbit",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 861,
+   "lvis_name": "rabbit",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "race car",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 862,
+   "lvis_name": "race_car",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "racket",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 863,
+   "lvis_name": "racket",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "radar",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 864,
+   "lvis_name": "radar",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "radiator",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 865,
+   "lvis_name": "radiator",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "radio",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 866,
+   "lvis_name": "radio_receiver",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "radish",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 867,
+   "lvis_name": "radish",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "raft",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 868,
+   "lvis_name": "raft",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "rag doll",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 869,
+   "lvis_name": "rag_doll",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "raincoat",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 870,
+   "lvis_name": "raincoat",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "ram (animal)",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 871,
+   "lvis_name": "ram_(animal)",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "raspberry",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 872,
+   "lvis_name": "raspberry",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "rat",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 873,
+   "lvis_name": "rat",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "razorblade",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 874,
+   "lvis_name": "razorblade",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "juicer",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 875,
+   "lvis_name": "reamer_(juicer)",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "rearview mirror",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 876,
+   "lvis_name": "rearview_mirror",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "receipt",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 877,
+   "lvis_name": "receipt",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "recliner",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 878,
+   "lvis_name": "recliner",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "record player",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 879,
+   "lvis_name": "record_player",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "reflector",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 880,
+   "lvis_name": "reflector",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "rhinoceros",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 882,
+   "lvis_name": "rhinoceros",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "ribs",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 883,
+   "lvis_name": "rib_(food)",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "rifle",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 884,
+   "lvis_name": "rifle",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "ring",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 885,
+   "lvis_name": "ring",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "river boat",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 886,
+   "lvis_name": "river_boat",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "road map",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 887,
+   "lvis_name": "road_map",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "robe",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 888,
+   "lvis_name": "robe",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "rocking chair",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 889,
+   "lvis_name": "rocking_chair",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "rodent",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 890,
+   "lvis_name": "rodent",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "roller skate",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 891,
+   "lvis_name": "roller_skate",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "inline skate",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 892,
+   "lvis_name": "Rollerblade",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "rolling pin",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 893,
+   "lvis_name": "rolling_pin",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "root beer",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 894,
+   "lvis_name": "root_beer",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "wifi router",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 895,
+   "lvis_name": "router_(computer_equipment)",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "rubber band",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 896,
+   "lvis_name": "rubber_band",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "carpet runner",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 897,
+   "lvis_name": "runner_(carpet)",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "plastic bag",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 898,
+   "lvis_name": "plastic_bag",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "saddle",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 899,
+   "lvis_name": "saddle_(on_an_animal)",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "saddle blanket",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 900,
+   "lvis_name": "saddle_blanket",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "saddlebag",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 901,
+   "lvis_name": "saddlebag",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "safety pin",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 902,
+   "lvis_name": "safety_pin",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "sail",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 903,
+   "lvis_name": "sail",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "salad",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 904,
+   "lvis_name": "salad",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "salad plate",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 905,
+   "lvis_name": "salad_plate",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "salami",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 906,
+   "lvis_name": "salami",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "salmon",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 907,
+   "lvis_name": "salmon_(fish)",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "salmon (food)",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 908,
+   "lvis_name": "salmon_(food)",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "salsa",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 909,
+   "lvis_name": "salsa",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "salt shaker",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 910,
+   "lvis_name": "saltshaker",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "sandal",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 911,
+   "lvis_name": "sandal_(type_of_shoe)",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "satchel",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 913,
+   "lvis_name": "satchel",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "saucepan",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 914,
+   "lvis_name": "saucepan",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "saucer",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 915,
+   "lvis_name": "saucer",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "sausage",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 916,
+   "lvis_name": "sausage",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "sawhorse",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 917,
+   "lvis_name": "sawhorse",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "saxophone",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 918,
+   "lvis_name": "saxophone",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "scale",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 919,
+   "lvis_name": "scale_(measuring_instrument)",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "scarecrow",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 920,
+   "lvis_name": "scarecrow",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "scarf",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 921,
+   "lvis_name": "scarf",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "school bus",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 922,
+   "lvis_name": "school_bus",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "scoreboard",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 924,
+   "lvis_name": "scoreboard",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "scraper",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 925,
+   "lvis_name": "scraper",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "screwdriver",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 926,
+   "lvis_name": "screwdriver",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "scrubbing brush",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 927,
+   "lvis_name": "scrubbing_brush",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "sculpture",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 928,
+   "lvis_name": "sculpture",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "seabird",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 929,
+   "lvis_name": "seabird",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "seahorse",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 930,
+   "lvis_name": "seahorse",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "seaplane",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 931,
+   "lvis_name": "seaplane",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "seashell",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 932,
+   "lvis_name": "seashell",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "sewing machine",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 933,
+   "lvis_name": "sewing_machine",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "shaker",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 934,
+   "lvis_name": "shaker",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "shampoo",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 935,
+   "lvis_name": "shampoo",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "shark",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 936,
+   "lvis_name": "shark",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "sharpener",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 937,
+   "lvis_name": "sharpener",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "Sharpie marker",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 938,
+   "lvis_name": "Sharpie",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "electric shaver",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 939,
+   "lvis_name": "shaver_(electric)",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "shaving cream",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 940,
+   "lvis_name": "shaving_cream",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "shawl",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 941,
+   "lvis_name": "shawl",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "shears",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 942,
+   "lvis_name": "shears",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "shepherd dog",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 944,
+   "lvis_name": "shepherd_dog",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "sherbet",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 945,
+   "lvis_name": "sherbert",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "shield",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 946,
+   "lvis_name": "shield",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "shirt",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 947,
+   "lvis_name": "shirt",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "shopping bag",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 949,
+   "lvis_name": "shopping_bag",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "shorts",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 951,
+   "lvis_name": "short_pants",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "shot glass",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 952,
+   "lvis_name": "shot_glass",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "shoulder bag",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 953,
+   "lvis_name": "shoulder_bag",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "shovel",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 954,
+   "lvis_name": "shovel",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "shower head",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 955,
+   "lvis_name": "shower_head",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "shower cap",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 956,
+   "lvis_name": "shower_cap",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "shower curtain",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 957,
+   "lvis_name": "shower_curtain",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "paper shredder",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 958,
+   "lvis_name": "shredder_(for_paper)",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "signboard",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 959,
+   "lvis_name": "signboard",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "silo",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 960,
+   "lvis_name": "silo",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "skewer",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 963,
+   "lvis_name": "skewer",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "ski",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 964,
+   "lvis_name": "ski",
+   "lvis_frequency": "f",
+   "coco": "skis"
+  },
+  {
+   "name": "ski boot",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 965,
+   "lvis_name": "ski_boot",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "ski parka",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 966,
+   "lvis_name": "ski_parka",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "ski pole",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 967,
+   "lvis_name": "ski_pole",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "skirt",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 968,
+   "lvis_name": "skirt",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "skullcap",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 969,
+   "lvis_name": "skullcap",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "sled",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 970,
+   "lvis_name": "sled",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "sleeping bag",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 971,
+   "lvis_name": "sleeping_bag",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "arm sling",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 972,
+   "lvis_name": "sling_(bandage)",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "slipper",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 973,
+   "lvis_name": "slipper_(footwear)",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "smoothie",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 974,
+   "lvis_name": "smoothie",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "snake",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 975,
+   "lvis_name": "snake",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "snowman",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 977,
+   "lvis_name": "snowman",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "snowmobile",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 978,
+   "lvis_name": "snowmobile",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "soap",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 979,
+   "lvis_name": "soap",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "soccer ball",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 980,
+   "lvis_name": "soccer_ball",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "sock",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 981,
+   "lvis_name": "sock",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "softball",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 983,
+   "lvis_name": "softball",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "solar panel",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 984,
+   "lvis_name": "solar_array",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "sombrero",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 985,
+   "lvis_name": "sombrero",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "soup",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 986,
+   "lvis_name": "soup",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "soup bowl",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 987,
+   "lvis_name": "soup_bowl",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "soupspoon",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 988,
+   "lvis_name": "soupspoon",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "sour cream",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 989,
+   "lvis_name": "sour_cream",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "soya milk",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 990,
+   "lvis_name": "soya_milk",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "space shuttle",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 991,
+   "lvis_name": "space_shuttle",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "sparkler",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 992,
+   "lvis_name": "sparkler_(fireworks)",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "spatula",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 993,
+   "lvis_name": "spatula",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "spear",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 994,
+   "lvis_name": "spear",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "spice rack",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 996,
+   "lvis_name": "spice_rack",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "spider",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 997,
+   "lvis_name": "spider",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "crawfish",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 998,
+   "lvis_name": "crawfish",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "sponge",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 999,
+   "lvis_name": "sponge",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "sportswear",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1001,
+   "lvis_name": "sportswear",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "spotlight",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1002,
+   "lvis_name": "spotlight",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "calamari",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1003,
+   "lvis_name": "squid_(food)",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "squirrel",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1004,
+   "lvis_name": "squirrel",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "stagecoach",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1005,
+   "lvis_name": "stagecoach",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "stapler",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1006,
+   "lvis_name": "stapler_(stapling_machine)",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "starfish",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1007,
+   "lvis_name": "starfish",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "statue",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1008,
+   "lvis_name": "statue_(sculpture)",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "steak",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1009,
+   "lvis_name": "steak_(food)",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "steak knife",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1010,
+   "lvis_name": "steak_knife",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "steering wheel",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1011,
+   "lvis_name": "steering_wheel",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "stepladder",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1012,
+   "lvis_name": "stepladder",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "step stool",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1013,
+   "lvis_name": "step_stool",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "stereo",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1014,
+   "lvis_name": "stereo_(sound_system)",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "stew",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1015,
+   "lvis_name": "stew",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "stirrer",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1016,
+   "lvis_name": "stirrer",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "stirrup",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1017,
+   "lvis_name": "stirrup",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "stool",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1018,
+   "lvis_name": "stool",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "brake light",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1020,
+   "lvis_name": "brake_light",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "stove",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1021,
+   "lvis_name": "stove",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "strainer",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1022,
+   "lvis_name": "strainer",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "strap",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1023,
+   "lvis_name": "strap",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "drinking straw",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1024,
+   "lvis_name": "straw_(for_drinking)",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "strawberry",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1025,
+   "lvis_name": "strawberry",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "streetlight",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1027,
+   "lvis_name": "streetlight",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "string cheese",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1028,
+   "lvis_name": "string_cheese",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "stylus",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1029,
+   "lvis_name": "stylus",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "subwoofer",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1030,
+   "lvis_name": "subwoofer",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "sugar bowl",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1031,
+   "lvis_name": "sugar_bowl",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "sugarcane",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1032,
+   "lvis_name": "sugarcane_(plant)",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "suit",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1033,
+   "lvis_name": "suit_(clothing)",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "sunflower",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1034,
+   "lvis_name": "sunflower",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "sunglasses",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1035,
+   "lvis_name": "sunglasses",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "sunhat",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1036,
+   "lvis_name": "sunhat",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "sushi",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1038,
+   "lvis_name": "sushi",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "mop",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1039,
+   "lvis_name": "mop",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "sweat pants",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1040,
+   "lvis_name": "sweat_pants",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "sweatband",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1041,
+   "lvis_name": "sweatband",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "sweater",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1042,
+   "lvis_name": "sweater",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "sweatshirt",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1043,
+   "lvis_name": "sweatshirt",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "sweet potato",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1044,
+   "lvis_name": "sweet_potato",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "swimsuit",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1045,
+   "lvis_name": "swimsuit",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "sword",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1046,
+   "lvis_name": "sword",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "syringe",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1047,
+   "lvis_name": "syringe",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "Tabasco sauce",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1048,
+   "lvis_name": "Tabasco_sauce",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "table-tennis table",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1049,
+   "lvis_name": "table-tennis_table",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "table lamp",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1051,
+   "lvis_name": "table_lamp",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "tablecloth",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1052,
+   "lvis_name": "tablecloth",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "tachometer",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1053,
+   "lvis_name": "tachometer",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "taco",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1054,
+   "lvis_name": "taco",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "tag",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1055,
+   "lvis_name": "tag",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "taillight",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1056,
+   "lvis_name": "taillight",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "tambourine",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1057,
+   "lvis_name": "tambourine",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "army tank",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1058,
+   "lvis_name": "army_tank",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "storage tank",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1059,
+   "lvis_name": "tank_(storage_vessel)",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "tank top",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1060,
+   "lvis_name": "tank_top_(clothing)",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "tape",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1061,
+   "lvis_name": "tape_(sticky_cloth_or_paper)",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "tape measure",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1062,
+   "lvis_name": "tape_measure",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "tapestry",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1063,
+   "lvis_name": "tapestry",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "tarp",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1064,
+   "lvis_name": "tarp",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "tartan",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1065,
+   "lvis_name": "tartan",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "tassel",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1066,
+   "lvis_name": "tassel",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "tea bag",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1067,
+   "lvis_name": "tea_bag",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "teacup",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1068,
+   "lvis_name": "teacup",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "teakettle",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1069,
+   "lvis_name": "teakettle",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "teapot",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1070,
+   "lvis_name": "teapot",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "telephone",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1072,
+   "lvis_name": "telephone",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "telephone booth",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1073,
+   "lvis_name": "telephone_booth",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "telephone pole",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1074,
+   "lvis_name": "telephone_pole",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "telephoto lens",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1075,
+   "lvis_name": "telephoto_lens",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "television camera",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1076,
+   "lvis_name": "television_camera",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "tennis ball",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1078,
+   "lvis_name": "tennis_ball",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "tequila",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1080,
+   "lvis_name": "tequila",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "thermometer",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1081,
+   "lvis_name": "thermometer",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "thermos",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1082,
+   "lvis_name": "thermos_bottle",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "thermostat",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1083,
+   "lvis_name": "thermostat",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "thimble",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1084,
+   "lvis_name": "thimble",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "thread",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1085,
+   "lvis_name": "thread",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "thumbtack",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1086,
+   "lvis_name": "thumbtack",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "tiara",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1087,
+   "lvis_name": "tiara",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "tiger",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1088,
+   "lvis_name": "tiger",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "tights",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1089,
+   "lvis_name": "tights_(clothing)",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "timer",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1090,
+   "lvis_name": "timer",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "tinfoil",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1091,
+   "lvis_name": "tinfoil",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "tinsel",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1092,
+   "lvis_name": "tinsel",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "tissue paper",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1093,
+   "lvis_name": "tissue_paper",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "toast",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1094,
+   "lvis_name": "toast_(food)",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "toaster oven",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1096,
+   "lvis_name": "toaster_oven",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "toilet tissue",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1098,
+   "lvis_name": "toilet_tissue",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "tomato",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1099,
+   "lvis_name": "tomato",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "tongs",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1100,
+   "lvis_name": "tongs",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "toolbox",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1101,
+   "lvis_name": "toolbox",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "toothpaste",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1103,
+   "lvis_name": "toothpaste",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "toothpick",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1104,
+   "lvis_name": "toothpick",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "lid cover",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1105,
+   "lvis_name": "cover",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "tortilla",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1106,
+   "lvis_name": "tortilla",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "tow truck",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1107,
+   "lvis_name": "tow_truck",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "towel rack",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1109,
+   "lvis_name": "towel_rack",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "toy",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1110,
+   "lvis_name": "toy",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "tractor",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1111,
+   "lvis_name": "tractor_(farm_equipment)",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "dirt bike",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1113,
+   "lvis_name": "dirt_bike",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "semi truck",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1114,
+   "lvis_name": "trailer_truck",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "trampoline",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1116,
+   "lvis_name": "trampoline",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "tray",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1117,
+   "lvis_name": "tray",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "trench coat",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1118,
+   "lvis_name": "trench_coat",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "triangle (instrument)",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1119,
+   "lvis_name": "triangle_(musical_instrument)",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "tricycle",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1120,
+   "lvis_name": "tricycle",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "tripod",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1121,
+   "lvis_name": "tripod",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "trousers",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1122,
+   "lvis_name": "trousers",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "chocolate truffle",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1124,
+   "lvis_name": "truffle_(chocolate)",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "trunk",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1125,
+   "lvis_name": "trunk",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "vat",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1126,
+   "lvis_name": "vat",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "turban",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1127,
+   "lvis_name": "turban",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "turkey (food)",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1128,
+   "lvis_name": "turkey_(food)",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "turnip",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1129,
+   "lvis_name": "turnip",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "turtle",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1130,
+   "lvis_name": "turtle",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "turtleneck",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1131,
+   "lvis_name": "turtleneck_(clothing)",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "typewriter",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1132,
+   "lvis_name": "typewriter",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "underwear",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1134,
+   "lvis_name": "underwear",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "unicycle",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1135,
+   "lvis_name": "unicycle",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "urinal",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1136,
+   "lvis_name": "urinal",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "urn",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1137,
+   "lvis_name": "urn",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "vacuum cleaner",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1138,
+   "lvis_name": "vacuum_cleaner",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "vent",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1141,
+   "lvis_name": "vent",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "vest",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1142,
+   "lvis_name": "vest",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "videotape",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1143,
+   "lvis_name": "videotape",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "vinegar",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1144,
+   "lvis_name": "vinegar",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "violin",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1145,
+   "lvis_name": "violin",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "vodka",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1146,
+   "lvis_name": "vodka",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "volleyball",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1147,
+   "lvis_name": "volleyball",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "vulture",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1148,
+   "lvis_name": "vulture",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "waffle",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1149,
+   "lvis_name": "waffle",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "waffle iron",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1150,
+   "lvis_name": "waffle_iron",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "wagon",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1151,
+   "lvis_name": "wagon",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "wagon wheel",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1152,
+   "lvis_name": "wagon_wheel",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "walking stick",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1153,
+   "lvis_name": "walking_stick",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "wall clock",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1154,
+   "lvis_name": "wall_clock",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "wall socket",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1155,
+   "lvis_name": "wall_socket",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "walrus",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1157,
+   "lvis_name": "walrus",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "wardrobe",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1158,
+   "lvis_name": "wardrobe",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "washbasin",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1159,
+   "lvis_name": "washbasin",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "watch",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1161,
+   "lvis_name": "watch",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "water cooler",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1163,
+   "lvis_name": "water_cooler",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "water faucet",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1164,
+   "lvis_name": "water_faucet",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "water heater",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1165,
+   "lvis_name": "water_heater",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "water jug",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1166,
+   "lvis_name": "water_jug",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "water gun",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1167,
+   "lvis_name": "water_gun",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "jet ski",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1168,
+   "lvis_name": "water_scooter",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "water ski",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1169,
+   "lvis_name": "water_ski",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "water tower",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1170,
+   "lvis_name": "water_tower",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "watering can",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1171,
+   "lvis_name": "watering_can",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "watermelon",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1172,
+   "lvis_name": "watermelon",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "weathervane",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1173,
+   "lvis_name": "weathervane",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "webcam",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1174,
+   "lvis_name": "webcam",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "wedding cake",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1175,
+   "lvis_name": "wedding_cake",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "wedding ring",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1176,
+   "lvis_name": "wedding_ring",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "wet suit",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1177,
+   "lvis_name": "wet_suit",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "wheel",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1178,
+   "lvis_name": "wheel",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "whipped cream",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1180,
+   "lvis_name": "whipped_cream",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "whistle",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1181,
+   "lvis_name": "whistle",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "wig",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1182,
+   "lvis_name": "wig",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "wind chime",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1183,
+   "lvis_name": "wind_chime",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "windmill",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1184,
+   "lvis_name": "windmill",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "window box",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1185,
+   "lvis_name": "window_box_(for_plants)",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "windshield wiper",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1186,
+   "lvis_name": "windshield_wiper",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "windsock",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1187,
+   "lvis_name": "windsock",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "wine bottle",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1188,
+   "lvis_name": "wine_bottle",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "wine bucket",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1189,
+   "lvis_name": "wine_bucket",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "wineglass",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1190,
+   "lvis_name": "wineglass",
+   "lvis_frequency": "f",
+   "coco": "wine glass"
+  },
+  {
+   "name": "horse blinder",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1191,
+   "lvis_name": "blinder_(for_horses)",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "wok",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1192,
+   "lvis_name": "wok",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "wolf",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1193,
+   "lvis_name": "wolf",
+   "lvis_frequency": "r"
+  },
+  {
+   "name": "wooden spoon",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1194,
+   "lvis_name": "wooden_spoon",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "wreath",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1195,
+   "lvis_name": "wreath",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "wrench",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1196,
+   "lvis_name": "wrench",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "wristband",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1197,
+   "lvis_name": "wristband",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "wristlet",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1198,
+   "lvis_name": "wristlet",
+   "lvis_frequency": "f"
+  },
+  {
+   "name": "yacht",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1199,
+   "lvis_name": "yacht",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "yogurt",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1200,
+   "lvis_name": "yogurt",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "yoke",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1201,
+   "lvis_name": "yoke_(animal_equipment)",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "zucchini",
+   "sources": [
+    "lvis"
+   ],
+   "lvis_id": 1203,
+   "lvis_name": "zucchini",
+   "lvis_frequency": "c"
+  },
+  {
+   "name": "handrail",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "railing",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "bollard",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "doorbell",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "sliding door",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "glass door",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "revolving door",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "turnstile",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "elevator door",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "speed bump",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "drain",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "smoke detector",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "power bank",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "USB cable",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "earbuds",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "smartwatch",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "credit card",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "ID card",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "face mask",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "tissue box",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "toilet paper",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "soap dispenser",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "hand dryer",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "comb",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "razor",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "deodorant",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "milk carton",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "egg carton",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "cereal box",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "cardboard box",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "parcel",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "letter",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "rug",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "window blinds",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "laundry basket",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "kitchen counter",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "cutting board",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "lid",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "food container",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "lunch box",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "cooking pot",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "water glass",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "coffee cup",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "plastic bottle",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "tin can",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "glass jar",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "fruit",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "vegetable",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "snack",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "candy",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "chocolate",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "sign",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "warning sign",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "road sign",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "information board",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "map board",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "ticket machine",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "parking sign",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "pedestrian signal",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "tactile paving",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "garage door",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "seat",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "sofa chair",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "office chair",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "nightstand",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "bedside lamp",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "ceiling light",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "floor lamp",
+   "sources": [
+    "filler"
+   ]
+  },
+  {
+   "name": "ceiling fan",
+   "sources": [
+    "filler"
+   ]
+  }
+ ]
+}
