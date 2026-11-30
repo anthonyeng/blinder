@@ -11,12 +11,12 @@ with the iPhone 15 (iOS 26) on the same Wi-Fi as the Mac running the stack.
 flowchart LR
   subgraph Phone["iPhone 15"]
     CAM["Camera 1920x1080 @ 30 fps"] --> PIPE["FramePipeline<br/>face blur on the GPU (every frame)"]
-    PIPE --> ENC["VideoToolbox H.264<br/>simulcast 1080p / 720p / 360p"]
+    PIPE --> ENC["VideoToolbox H.264<br/>1080x1920, 2–6 Mbps, 2 Mbps floor"]
     PIPE --> DET["Item detector (YOLO11m)<br/>≤ 5 / s"]
   end
   ENC -- "WebRTC (UDP 7882, TCP 7881 fallback)" --> SFU["LiveKit SFU<br/>(on the Mac)"]
   DET -- "data packets: detections, stats, stream" --> SFU
-  SFU -- "WebRTC, top layer" --> DASH["Dashboard /live<br/>video + detection boxes"]
+  SFU -- "WebRTC" --> DASH["Dashboard /live<br/>video + detection boxes"]
   SFU -- "WebRTC" --> ING["Ingest (≤ 1 fps)<br/>search / OCR"]
   SFU -- "WebRTC" --> BR["HLS bridge<br/>(≤ 15 fps, Mac H.264)"]
   BR -- "RTSP 127.0.0.1:8554" --> MTX["MediaMTX<br/>LL-HLS, 60 s window"]
@@ -40,12 +40,15 @@ split the big platforms use too: calls are WebRTC, broadcast and replay are HLS.
 it can rewind (a 60-second window), and any number of viewers can watch it without loading the
 phone. The phone still sends one stream; the Mac re-packages it.
 
-**Why we kept LiveKit.** The measurements below put the problems on the phone (heat, encoder
-rate) and in the client code (no reconnect), not in the SFU: the browser → SFU round trip is 0–1
-ms on the Mac and the SFU adds no measurable delay. MediaMTX WHIP/WHEP or direct WebRTC would
+**Why we kept LiveKit.** The measurements below put the problems on the phone (heat, the
+uplink bandwidth estimate, auto-lock) and in the client code (no reconnect), not in the SFU: the
+browser → SFU round trip is 0–1 ms on the Mac and the SFU adds no measurable delay (receive →
+display 30 ms p50 in the final build). MediaMTX WHIP/WHEP or direct WebRTC would
 use the same libwebrtc encoder and bandwidth estimator, and would have meant rebuilding the
 detection data channel, the ingest subscriber and the per-account token checks the night before
-the deadline. LiveKit already gives simulcast, dynacast and data packets.
+the deadline. LiveKit already gives data packets, reconnection and per-participant grants (simulcast was
+tried and measured, see round 2: on this Wi-Fi it hid the 1080p layer, so the final build sends
+one layer).
 
 **Per-account privacy is unchanged.** Phones get publish-only LiveKit tokens; only the dashboard
 (admin session) gets a subscribe token. The HLS bridge packages a phone only if it is signed in to
@@ -114,7 +117,8 @@ call, the screen now stays on while live.
 | A `stream` data packet each second: each layer's size, fps, kbps, target; `qualityLimitationReason`; encoder; uplink RTT; bandwidth estimate | `Streaming/UplinkStats.swift` | The phone's side was invisible; now "bandwidth or CPU?" is measurable. |
 | Metal quick filter only as often as the keep policy can use it (15/s, 8 hot) | `Pipeline/FramePipeline.swift` | Halves that GPU work; the live frames in between reuse the last scores. Face blur still runs on every frame (privacy, fail-closed). |
 | Hot phone still drops to 15 fps (`serious`) | unchanged | Smooth beats sharp when the phone must cool down. |
-| Dashboard asks for the **HIGH layer**; no `adaptiveStream` | `components/live/live-video.tsx` | adaptiveStream picked the layer from the player's CSS size (it gave this stage the 360p layer on a 1x screen) and paused background tabs (a keyframe wait on return). The SFU's congestion control still drops to a lower layer on a bad link. |
+| Dashboard asks for the **HIGH layer**; no `adaptiveStream` | `components/live/live-video.tsx` | adaptiveStream picked the layer from the player's CSS size (it gave this stage the 360p layer on a 1x screen) and paused background tabs (a keyframe wait on return). |
+| Measurements of the final build include **both item detectors** (YOLO11 + YOLOE-Blinder, commit 6cf742b) | — | Thermal numbers are for the real app load. |
 | Dashboard retries after 1 s (was 4–8 s); a health chip: resolution, fps, browser delay | same | Faster recovery; the user can see the stream's state. |
 | `playoutDelay 0` kept | same | It is a hint (no extra minimum), not "no smoothing": Chrome's adaptive buffer still absorbs Wi-Fi jitter. |
 | LiveKit: `congestion_control.allow_pause: false`, PLI throttle 300 ms (was 0.5–1 s) | `infra/livekit/livekit.yaml` | Never pause a viewer's video (drop a layer instead); recover from a lost packet faster. |
@@ -123,24 +127,31 @@ call, the screen now stays on while live.
 ## Before / after
 
 Same method each time (60 s, real `/live` page, phone streaming from the Blinder main screen).
-"Delay" = the browser's jitter buffer + decode; the glass-to-glass estimate adds one camera frame,
-the phone's encode time, half the uplink RTT and one display frame.
+Glass-to-glass is an estimate: one camera frame (33 ms) + the phone's encode time (from the
+`stream` packet) + half the uplink RTT + the browser's jitter buffer + decode + one display frame.
+Chrome did not expose `estimatedPlayoutTimestamp` for this stream and LiveKit does not forward
+the abs-capture-time header, so a true camera-to-screen number needs a clock filmed by the phone.
+The detection packets give an upper-bound check: they reach the browser ~154 ms after capture
+*including* YOLO inference, so the video (no inference) arrives sooner.
 
-| | Before (1 layer 720p) | After, 720p top layer | After, **1080p** top layer |
-|---|---|---|---|
-| Phone thermal state | serious | fair | nominal → fair |
-| Received resolution | 720x1280 | 720x1280 | **1080x1920** (from ~20 s; 360p → 720p while the bandwidth estimate ramps) |
-| Received fps | 14.9 | 29.8 | 28.0 (29.5 from 25 s on) |
-| Bitrate received | 114 kbps | 1.57 Mbps | 1.95 Mbps avg, 2.5 Mbps steady, climbing (estimate reached 9 Mbps) |
-| Freezes / minute (total) | 2 (0.5 s) | 2 (0.8 s), one while joining, one at a layer switch | 2 (0.4 s), both while stepping up to 1080p; 0 after 35 s |
-| Frame gap p50 / p99 | 67 / 150 ms | 33 / – ms | 33 / 100 ms |
-| Jitter buffer (avg) | 41 ms, growing 6 → 89 | 24 ms, flat ~30 | 60 ms (113 → 45, falling) |
-| Packet loss after repair | 0 % | 0 % | 0 % |
-| Detection packets | 0 / s (off: hot) | 4.5 / s | 4.3 / s |
-| Detection: capture → on the dashboard | – | ~150 ms (incl. YOLO) | ~150 ms (incl. YOLO) |
-| Glass-to-glass estimate | ~130 ms + phone pipeline | ~120 ms | ~160 ms |
-| Time to first frame | 1.25 s | 1.16 s | 1.64 s |
-| Reconnect after a LiveKit restart | never (manual restart) | automatic | automatic |
+| | Before (1 layer 720p) | 720p simulcast | 1080p simulcast | **Final: one 1080p layer + 2 Mbps floor** |
+|---|---|---|---|---|
+| Phone thermal state | serious | fair | nominal → fair | nominal |
+| Received resolution (share of seconds at 1080x1920) | 720x1280 | 720x1280 | 1080p from ~20 s; a fresh viewer on a still scene: **360p all minute** | **1080x1920, 100 %** from the first second |
+| Received fps | 14.9 | 29.8 | 28.0 | **30.0** |
+| Bitrate received | 114 kbps | 1.57 Mbps | 1.95 Mbps | **4.2 Mbps** |
+| Freezes in 60 s | 2 (0.5 s) | 2 (0.8 s) | 2 (0.4 s) at layer switches | **0** |
+| Frame gap p50 / p95 / p99 | 67 / 83 / 150 ms | 33 / – / – | 33 / 66 / 100 ms | 33 / 50 / 67 ms |
+| Jitter buffer | 41 ms avg, growing 6 → 89 | 24 ms | 60 ms, 113 → 45 | **13–24 ms, flat** |
+| Receive → display p50 / p95 | 53 / 126 ms | – | 76 / 128 ms | **30 / 51 ms** |
+| Packet loss after repair | 0 % | 0 % | 0 % | 0 % |
+| Phone: why quality is limited | – | – | `bandwidth` for ~12 s, estimate 1.5 → 9 Mbps | **`none`**, estimate 6.9–8.2 Mbps |
+| Phone: encode time per frame | – | – | 20.7 ms (3 encoders) | **14 ms** (1 encoder) |
+| Detection packets | 0 / s (off: hot) | 4.5 / s | 4.3 / s | 3.8 / s (YOLO11 + YOLOE) |
+| Detection: capture → on the dashboard | – | ~150 ms | ~150 ms | ~154 ms |
+| Glass-to-glass (estimate) | ~130 ms + pipeline | ~120 ms | ~160 ms | **~100 ms** |
+| Time to first frame | 1.25 s | 1.16 s | 1.64 s | 1.45 s |
+| Reconnect after a drop | never | automatic | automatic | automatic |
 
 Notes on the 1080p run:
 - Phone side (the new `stream` packet): the 1080p layer is encoded at 29.7 fps, ~2.5 Mbps, in
@@ -157,13 +168,36 @@ Notes on the 1080p run:
 LL-HLS (test pattern through the real API path, hls.js in Chrome): plays 720x1280, 0.76 s behind
 the playlist's live edge, rewind window filling to 60 s, 0 errors.
 
+## 10-minute soak: status
+
+Targets: ≥ 95 % of seconds at 1080x1920, 29–30 fps, frame-gap p99 ≤ 50 ms, 0 freezes after 2 s,
+glass-to-glass ≤ 150 ms with a flat jitter buffer, thermal nominal/fair for 10 minutes with both
+item detectors (YOLO11 + YOLOE-Blinder) running, recovery within ~3 s, boxes in sync.
+
+- Final build, 60 s (22:15, both detectors running): 1080p 100 %, 30.0 fps, 0 freezes, buffer
+  13–24 ms flat, loss 0, thermal nominal, ~100 ms glass-to-glass estimate. Frame-gap p99 is
+  67 ms (p95 50 ms): with 30 fps content on a 60 Hz display a frame that arrives one vsync late
+  shows as a 50 or 67 ms gap; a 40–50 ms jitter-buffer target would smooth that at the cost of
+  the same amount of delay.
+- Soak attempt 1 (22:15): 1080p 100 % and 30 fps for 2.5 minutes, then Blinder left the screen
+  on the phone (clean leave) and streaming stopped.
+- Soak attempt 2 (22:21): the Wi-Fi degraded from the start (packet loss, a 720p moment,
+  freezes), and at **22:36 the Mac moved to another Wi-Fi network** (192.168.20.175 →
+  192.168.10.36, router 192.168.10.1). LiveKit, the phone's server address and every token
+  still point at the old address, so the phone, the dashboard and the HLS bridge all lost the
+  server. `scripts/dev.sh status` now warns about this. The soak has to be re-run with both
+  devices on the same network.
+- Boxes vs video: boxes reach the browser ~154 ms after capture, the video ~100 ms, so boxes
+  trail by ~50 ms plus the 70 ms glide; the same at 720p and 1080p (YOLO runs on its own
+  downscaled input).
+
 ## How to test
 
 1. Open Blinder on the phone (main screen streams). On the laptop, open
    http://localhost:3000/live. The chip at the bottom right shows e.g.
-   `Full HD 1080p · 30 fps · 40 ms`.
-2. Walk around: the picture should stay fluid; on bad Wi-Fi it may drop to 720p/360p for a
-   moment instead of freezing.
+   `Full HD 1080p · 30 fps · 20 ms`.
+2. Walk around: the picture should stay fluid; on bad Wi-Fi WebRTC lowers the resolution for a
+   moment rather than the frame rate. Keep the Mac and the phone on the same Wi-Fi network.
 3. "Replay last minute" (top right of the stage) plays the last 60 s from LL-HLS; "Back to
    live" returns to WebRTC.
 4. Restart LiveKit (`scripts/dev.sh stop-one livekit` twice to force, then `start-one livekit`):
