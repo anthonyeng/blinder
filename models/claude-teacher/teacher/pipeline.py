@@ -12,7 +12,7 @@ from typing import Any
 
 from PIL import Image
 
-from .claude import NameResult, Refused, Teacher, Truncated, VerifyResult
+from .claude import BudgetExhausted, NameResult, Refused, Teacher, Truncated, VerifyResult
 from .dataset import DatasetWriter
 from .ground import Box
 from .images import load_image, to_b64
@@ -101,7 +101,9 @@ class Pipeline:
         crops_per_request: int = 12,
         estimate_after: int = 3,
         estimate_n: int | None = None,
+        max_side: int = 1568,
     ) -> None:
+        self.max_side = max_side
         self.teacher = teacher
         self.ground = ground
         self.writer = writer
@@ -130,7 +132,7 @@ class Pipeline:
     async def _one(self, job: Job) -> Outcome:
         t0 = time.perf_counter()
         try:
-            image = await asyncio.to_thread(load_image, job.path)
+            image = await asyncio.to_thread(load_image, job.path, self.max_side)
             b64 = await asyncio.to_thread(to_b64, image)
             # A. NAME
             name_res: NameResult = await self._claude(lambda: self.teacher.name(job.stem, b64))
@@ -156,6 +158,10 @@ class Pipeline:
                 f"({n_yes} confirmed, {n_fix} corrected) split={split or '-'} "
                 f"${record['cost_usd']:.4f} {time.perf_counter() - t0:.1f}s"
             )
+        except BudgetExhausted as exc:
+            print(f"[{job.stem}] budget cap reached, not sent ({exc})")
+            self.writer.log_skip(job.stem, "budget", str(exc))
+            out = Outcome(job.stem, "budget")
         except Refused as exc:
             print(f"[{job.stem}] REFUSED, skipped ({exc})")
             self.writer.log_skip(job.stem, "refusal", str(exc))

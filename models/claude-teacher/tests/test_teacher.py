@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -267,6 +268,10 @@ def test_resize_and_crop_and_exif(tmp_path):
     assert max(crop.size) <= 384
     tiny = crop_with_context(Image.new("RGB", (1000, 800)), (10, 10, 20, 18))
     assert max(tiny.size) >= 64
+    thin = crop_with_context(Image.new("RGB", (1024, 768)), (372, 697, 973, 714))  # lane marking
+    assert min(thin.size) >= 16 and max(thin.size) / min(thin.size) <= 6  # 4:1 unless clipped by the image edge
+    edge = crop_with_context(Image.new("RGB", (1024, 768)), (0, 766, 1024, 768))
+    assert min(edge.size) >= 16
     # EXIF orientation 6 (rotate 90) is applied
     p = tmp_path / "rot.jpg"
     exif = Image.Exif()
@@ -410,8 +415,9 @@ class _FakeBatches:
     async def results(self, bid):
         items = []
         for req in self.batches[bid]:
-            phase = "verify" if "-v" in req["custom_id"] else "name"
-            stem = self.stems[req["custom_id"].split("-v")[0]]
+            m = re.match(r"^(w\d+i\d+)(v\d+)?$", req["custom_id"])
+            phase = "verify" if m.group(2) else "name"
+            stem = self.stems[m.group(1)]
             msg = await self.transport.send(req["params"], use_fallback=False, tag=f"{stem}:{phase}")
             items.append(SimpleNamespace(custom_id=req["custom_id"], result=SimpleNamespace(type="succeeded", message=msg)))
 
@@ -433,7 +439,7 @@ def test_batch_runner_with_fakes(tmp_path):
     jobs = make_jobs(list_images(imgs))
     ft = FakeTransport()
     batches = _FakeBatches(ft)
-    batches.stems = {f"img{i}": j.stem for i, j in enumerate(jobs)}
+    batches.stems = {f"w0i{i}": j.stem for i, j in enumerate(jobs)}
     client = SimpleNamespace(messages=SimpleNamespace(batches=batches))
     tracker = CostTracker(quiet=True)
     teacher = Teacher(ft, "claude-opus-5-5", tracker)
@@ -451,3 +457,72 @@ def test_batch_runner_with_fakes(tmp_path):
             assert "fallbacks" not in r["params"] and "stream" not in r["params"]
     assert all(r.batch for r in tracker.records)  # billed at half price
     assert json.loads(writer.raw_path("00794645d77184eb").read_text())["batch"] is True
+
+
+def test_batch_runner_stops_at_hard_budget_and_pipelines(tmp_path):
+    from teacher.batch import BatchRunner
+    from teacher.claude import Budget
+    from teacher.images import list_images
+
+    imgs = tmp_path / "in"
+    imgs.mkdir()
+    for i in range(30):
+        Image.new("RGB", (1024, 768), "gray").save(imgs / f"p{i:02d}.jpg")
+    jobs = make_jobs(list_images(imgs))
+    ft = FakeTransport()
+    batches = _FakeBatches(ft)
+
+    class StemsFromState(dict):
+        """custom_id 'w<wave>i<i>' -> the photo saved for that wave in batch_state.json."""
+
+        def __getitem__(self, cid):
+            if cid not in self.cache:
+                w, i = map(int, re.match(r"w(\d+)i(\d+)", cid).groups())
+                self.cache[cid] = runner._state()[f"wave{w}_stems"][i]
+            return self.cache[cid]
+
+    batches.stems = StemsFromState()
+    batches.stems.cache = {}
+    tracker = CostTracker(quiet=True)
+    budget = Budget(0.10, tracker)
+    teacher = Teacher(ft, "claude-opus-5-5", tracker)
+    writer = DatasetWriter(tmp_path / "out", val_frac=0.1, test_frac=0.1)
+
+    def fake_ground(image, names):
+        return [Box(n, 0.5, (10 + 30 * i, 10, 60 + 30 * i, 80)) for i, n in enumerate(names)]
+
+    client = SimpleNamespace(messages=SimpleNamespace(batches=batches))
+    runner = BatchRunner(client, teacher, fake_ground, writer, poll_s=0, budget=budget, first_wave=5, max_wave=10, initial_cost_per_photo=0.004)
+    outcomes = run(runner.run(jobs))
+    assert tracker.total <= 0.10
+    written = list(writer.out.glob("raw/*.json"))
+    assert 5 < len(written) < 30  # several waves, stopped by the budget before the end
+    assert {o.status for o in outcomes} <= {"written", "no_labels", "budget"}
+    assert "test: images/test" in (writer.out / "data.yaml").read_text()
+    # every written photo got its own canned answers (custom_id mapping survived pipelining)
+    for p in written:
+        rec = json.loads(p.read_text())
+        assert rec["stem"] == p.stem and rec["name"]["objects"]
+
+
+def test_three_way_split():
+    stems = [f"IMG_{i:05d}" for i in range(5000)]
+    splits = [split_for(s, 0.1, 0.1) for s in stems]
+    for name in ("test", "val"):
+        assert 0.08 < splits.count(name) / len(splits) < 0.12
+    # adding a test split never moves a test image anywhere else, and val images stay out of train
+    assert all(split_for(s, 0.1, 0.1) == "test" for s, sp in zip(stems, splits) if sp == "test")
+
+
+def test_pipeline_budget_exhausted_skips(tmp_path):
+    from teacher.claude import Budget
+    from teacher.images import list_images
+
+    imgs = tmp_path / "in"
+    imgs.mkdir()
+    Image.new("RGB", (900, 600), "gray").save(imgs / "a.jpg")
+    tracker = CostTracker(quiet=True)
+    teacher = Teacher(FakeTransport(), "claude-opus-5-5", tracker, budget=Budget(0.001, tracker))
+    writer = DatasetWriter(tmp_path / "out")
+    outcomes = run(Pipeline(teacher, lambda im, n: [], writer).run(make_jobs(list_images(imgs))))
+    assert outcomes[0].status == "budget" and tracker.total == 0

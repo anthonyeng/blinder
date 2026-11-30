@@ -1,15 +1,16 @@
 """D. WRITE: YOLO-format dataset.
 
 out/
-  images/{train,val}/<stem>.jpg     the photo as sent to Claude (long side <= 1568)
-  labels/{train,val}/<stem>.txt     "<class> <cx> <cy> <w> <h>" normalised
+  images/{train,val,test}/<stem>.jpg   the photo as sent to Claude
+  labels/{train,val,test}/<stem>.txt   "<class> <cx> <cy> <w> <h>" normalised
   raw/<stem>.json                   Claude's raw answers, YOLOE boxes, verdicts, usage (for the report)
   classes.json                      {"names": [...]}; grows as new names appear, indices never change
   data.yaml                         for `yolo train data=...`
   cost_log.jsonl, refusals.jsonl    one line per call / per skipped image
 
 The split is decided per image from a hash of its stem, so it is deterministic, stable across
-reruns, and an image (with all its boxes) lives in exactly one split.
+reruns, and an image (with all its boxes) lives in exactly one split. `test` is the held-out split
+for evaluating the fine-tune afterwards (never used for training or model selection).
 """
 
 from __future__ import annotations
@@ -25,9 +26,14 @@ from PIL import Image
 from .verify import Label
 
 
-def split_for(stem: str, val_frac: float) -> str:
+SPLITS = ("train", "val", "test")
+
+
+def split_for(stem: str, val_frac: float, test_frac: float = 0.0) -> str:
     bucket = int(hashlib.sha1(stem.encode("utf-8")).hexdigest()[:8], 16) / 0xFFFFFFFF
-    return "val" if bucket < val_frac else "train"
+    if bucket < test_frac:
+        return "test"
+    return "val" if bucket < test_frac + val_frac else "train"
 
 
 def yolo_line(class_idx: int, xyxy: tuple[float, float, float, float], size: tuple[int, int]) -> str:
@@ -40,12 +46,14 @@ def yolo_line(class_idx: int, xyxy: tuple[float, float, float, float], size: tup
 
 
 class DatasetWriter:
-    def __init__(self, out: Path, val_frac: float = 0.2) -> None:
+    def __init__(self, out: Path, val_frac: float = 0.2, test_frac: float = 0.0) -> None:
         self.out = out.resolve()  # absolute: never depends on the process cwd
         self.val_frac = val_frac
+        self.test_frac = test_frac
         self._lock = threading.Lock()
-        for sub in ("images/train", "images/val", "labels/train", "labels/val", "raw"):
-            (out / sub).mkdir(parents=True, exist_ok=True)
+        splits = SPLITS if test_frac > 0 else SPLITS[:2]
+        for sub in [f"{k}/{s}" for k in ("images", "labels") for s in splits] + ["raw"]:
+            (self.out / sub).mkdir(parents=True, exist_ok=True)
         self.classes_path = out / "classes.json"
         self.names: list[str] = []
         if self.classes_path.is_file():
@@ -75,7 +83,7 @@ class DatasetWriter:
 
     def write(self, stem: str, image: Image.Image, labels: list[Label], record: dict[str, Any]) -> str | None:
         """Write image + labels (only if at least one label survived) and always the raw record."""
-        split = split_for(stem, self.val_frac)
+        split = split_for(stem, self.val_frac, self.test_frac)
         record = {**record, "split": split if labels else None}
         if labels:
             lines = [yolo_line(self.class_index(lb.name), lb.xyxy, image.size) for lb in labels]
@@ -96,6 +104,8 @@ class DatasetWriter:
             f"path: {self.out.resolve()}\n"
             "train: images/train\n"
             "val: images/val\n"
+            + ("test: images/test   # held out: evaluate the fine-tune here only\n" if self.test_frac > 0 else "")
+            + 
             f"nc: {len(self.names)}\n"
             f"names:\n{names}\n"
         )
@@ -104,4 +114,4 @@ class DatasetWriter:
         return path
 
     def counts(self) -> dict[str, int]:
-        return {s: len(list((self.out / "images" / s).glob("*.jpg"))) for s in ("train", "val")}
+        return {s: len(list((self.out / "images" / s).glob("*.jpg"))) for s in SPLITS if (self.out / "images" / s).is_dir()}

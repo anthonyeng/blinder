@@ -109,6 +109,21 @@ class CostTracker:
             )
         return rec
 
+    def load(self) -> int:
+        """Resume: count every call already logged in log_path (a restarted job keeps its total)."""
+        if self.log_path is None or not self.log_path.is_file():
+            return 0
+        n = 0
+        for line in self.log_path.read_text().splitlines():
+            if not line.strip():
+                continue
+            d = json.loads(line)
+            u = Usage(**d["usage"])
+            self.records.append(CallRecord(d["phase"], d["image"], d["model"], u, d["cost"], d["batch"], d["stop_reason"], d["total"]))
+            self.total += d["cost"]
+            n += 1
+        return n
+
     def images_costed(self) -> set[str]:
         return {r.image for r in self.records}
 

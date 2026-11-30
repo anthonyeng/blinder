@@ -12,12 +12,15 @@ Call pattern copied from server/blinder/ask/llm.py:
 
 from __future__ import annotations
 
+import base64
+import io
 import json
 import re
+import threading
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
-from .cost import CostTracker, Usage
+from .cost import BATCH_FACTOR, CostTracker, Usage, price_for
 
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
 FALLBACK_MODELS = ("claude-opus-5-5", "claude-opus-5", "claude-sonnet-5-5", "claude-fable")
@@ -96,6 +99,61 @@ class Refused(RuntimeError):
 
 class Truncated(RuntimeError):
     """Hit max_tokens before the JSON was complete."""
+
+
+class BudgetExhausted(RuntimeError):
+    """Sending this request could take the running total past the hard cap."""
+
+
+def _image_tokens(b64: str) -> int:
+    from PIL import Image
+
+    with Image.open(io.BytesIO(base64.b64decode(b64))) as im:
+        w, h = im.size
+    return max(1, round(w * h / 750))
+
+
+def estimate_input_tokens(params: dict[str, Any]) -> int:
+    """Rough prompt size: images ~ w*h/750 tokens, text ~ chars/4."""
+    tokens = sum(len(b["text"]) for b in params["system"]) // 4
+    for block in params["messages"][0]["content"]:
+        if block["type"] == "text":
+            tokens += len(block["text"]) // 4 + 2
+        elif block["type"] == "image":
+            tokens += _image_tokens(block["source"]["data"])
+    return tokens + 10
+
+
+def worst_case_cost(params: dict[str, Any], *, batch: bool = False, input_margin: float = 1.3) -> float:
+    """Upper bound for one request: the estimated prompt (+30%, and as a cache write) plus max_tokens of output."""
+    price_in, price_out = price_for(params["model"])
+    dollars = (estimate_input_tokens(params) * input_margin * 1.25 * price_in + params["max_tokens"] * price_out) / 1e6
+    return dollars * (BATCH_FACTOR if batch else 1.0)
+
+
+@dataclass
+class Budget:
+    """Hard cap on the running total: work is only sent if spent + reserved + its worst case fits."""
+
+    cap: float
+    tracker: CostTracker
+    reserved: float = 0.0
+    _lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
+
+    def try_reserve(self, amount: float) -> bool:
+        with self._lock:
+            if self.tracker.total + self.reserved + amount > self.cap:
+                return False
+            self.reserved += amount
+            return True
+
+    def release(self, amount: float) -> None:
+        with self._lock:
+            self.reserved = max(0.0, self.reserved - amount)
+
+    def headroom(self) -> float:
+        with self._lock:
+            return self.cap - self.tracker.total - self.reserved
 
 
 class Transport(Protocol):
@@ -233,10 +291,12 @@ class Teacher:
     model: str
     tracker: CostTracker
     effort: str = "low"
-    name_max_tokens: int = 16000
-    verify_max_tokens: int = 8000
+    # Pilot outputs (adaptive thinking included) were 300-500 tokens per call; these caps leave ~4x
+    # room and keep the worst case per request small enough for the hard budget to be useful.
+    name_max_tokens: int = 2000
+    verify_max_tokens: int = 1200
     refusal_fallback: bool = True
-    calls: list[dict[str, Any]] = field(default_factory=list)
+    budget: Budget | None = None
 
     # ---- request builders (also used by --batch) ----
     def _base(self, system: str, content: list[dict[str, Any]], schema: dict[str, Any], max_tokens: int) -> dict[str, Any]:
@@ -295,7 +355,16 @@ class Teacher:
     # ---- live calls ----
     async def _send(self, params: dict[str, Any], tag: str) -> Any:
         use_fallback = self.refusal_fallback and _supports_fallback(self.model)
-        return await self.transport.send(params, use_fallback=use_fallback, tag=tag)
+        if self.budget is None:
+            return await self.transport.send(params, use_fallback=use_fallback, tag=tag)
+        # A refusal fallback can bill the request on a pricier model: count Opus 5 rates then.
+        worst = worst_case_cost(params) * (1.25 if use_fallback else 1.0)
+        if not self.budget.try_reserve(worst):
+            raise BudgetExhausted(f"{tag}: ${self.budget.tracker.total:.2f} spent, cap ${self.budget.cap:.2f}")
+        try:
+            return await self.transport.send(params, use_fallback=use_fallback, tag=tag)
+        finally:
+            self.budget.release(worst)
 
     async def name(self, image: str, image_b64: str) -> NameResult:
         message = await self._send(self.name_params(image_b64), tag=f"{image}:name")

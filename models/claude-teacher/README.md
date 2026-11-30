@@ -51,7 +51,7 @@ adds `anthropic`, `pillow-heif`, `openai-clip` (the tokenizer YOLOE's text encod
 `setuptools<81`; no pyproject or lock file is changed.
 
 ```bash
-# tests: mocked Claude, no key, no network (26 tests)
+# tests: mocked Claude, no key, no network (29 tests)
 ./models/claude-teacher/run.sh -m pytest -c models/claude-teacher/pytest.ini --rootdir models/claude-teacher models/claude-teacher/tests
 
 # dry run: A-D on 3 photos from door-yolo val, canned Claude answers, estimated tokens, $0
@@ -65,17 +65,27 @@ adds `anthropic`, `pillow-heif`, `openai-clip` (the tokenizer YOLOE's text encod
 # cheaper model
 ./models/claude-teacher/run.sh label.py --images ~/Desktop/blinder-photos --model claude-haiku-5-5 --yes
 
-# big run at half price via the Message Batches API (two batches: names, then crops; usually < 1 h).
-# Resumable: batch ids are kept in <out>/batch_state.json, rerun the same command to keep polling.
-./models/claude-teacher/run.sh label.py --images ~/Desktop/blinder-photos --batch --yes
+# big run at half price via the Message Batches API, in waves (each wave: a names batch, then a
+# crops batch) with a HARD budget: a batch is only sent if its worst case fits under the cap.
+# Resumable: batch ids are in <out>/batch_state.json and the running total in cost_log.jsonl,
+# so rerunning the same command keeps polling and keeps counting.
+./models/claude-teacher/run.sh label.py --images ~/Desktop/blinder-photos --batch --yes --budget 20
+
+# the Open Images run (see "The big run" below)
+./models/claude-teacher/run.sh fetch_photos.py
+./models/claude-teacher/run.sh label.py --images models/claude-teacher/data/photos --batch --yes \
+    --budget 19.90 --max-side 1024 --val-frac 0.1 --test-frac 0.1 --max-wave 400
+./models/claude-teacher/run.sh stats.py         # -> data/dataset/stats.json
 
 # then fine-tune (from models/door-yolo, which has ultralytics)
 cd models/door-yolo && uv run yolo detect train data=../claude-teacher/data/dataset/data.yaml model=../weights/yolo/yolo11n.pt imgsz=640 epochs=50 device=mps
 ```
 
 Useful options: `--out DIR` (default `models/claude-teacher/data/dataset`), `--limit N`,
-`--conf 0.05`, `--effort low|medium|high`, `--concurrency 8`, `--crops-per-request 12`,
-`--val-frac 0.2`, `--estimate-n N`, `--no-fallback`, `--redo`.
+`--budget $`, `--conf 0.05`, `--effort low|medium|high`, `--concurrency 8`,
+`--crops-per-request 12`, `--val-frac 0.2`, `--test-frac 0.1` (held-out split, written as `test:`
+in data.yaml: evaluate the fine-tune there only), `--max-side 1568`, `--first-wave 150`,
+`--max-wave 600`, `--estimate-n N`, `--no-fallback`, `--redo`.
 
 ## Cost per photo (measured)
 
@@ -107,6 +117,64 @@ Opus lists more of the hazard-relevant small things (curb, low wall, iron fence)
 carefully (on the bomber photo it found the "DISCOVERY" label and the "Memphis Belle" text); Haiku
 is ~40x cheaper. The weak link is grounding: YOLOE finds a box for roughly a third of the names.
 
+## The big run (2026-11-30, Opus 5.5, batch) - stopped by the account's usage limit
+
+**Photos.** `fetch_photos.py` picked 1,541 everyday scenes from Open Images V7 test + validation
+(human-verified image labels, at least 3 everyday objects per photo, upright only, ≤ 1024 px), in
+eight scene groups: kitchen 220, bathroom 121 (all the pool had), home 260, office 200, street 260,
+shop/pharmacy shelves 180, public transport 160, stairs/doors 140. The order interleaves the groups.
+Excluded: all 1,208 images in `models/door-yolo/data` (its train set and its val evaluation set). The
+YOLOE / apple-detection benchmarks use COCO val2017 and LVIS val, different datasets. Attribution
+(Flickr author, licence, URL) for every photo is in `data/photos_selection.json`.
+`~/Desktop/blinder-photos` did not exist, so there are no iPhone photos in this run.
+
+**How it ran.** Waves of 150-200 photos through the Message Batches API at half price. A batch is
+only submitted if the running total plus that batch's worst case fits under the cap
+(`--budget 19.90`, i.e. the $20 approved minus the earlier pilot). From the third wave on, wave k+1's
+names run while wave k's crops are checked. Crops are 224 px JPEG (q75) and photos are sent as
+q75 JPEG, because uploads on this network ran at 25-110 KB/s. Every Claude call is in
+`data/dataset/cost_log.jsonl`.
+
+**Where it stopped.** After 300 photos were fully labelled, plus the names for 200 more, the API
+started returning `400 You have reached your specified API usage limits. You will regain access on
+2026-12-01 at 00:00 UTC`. That is a spend limit set on the Anthropic account, not this tool's cap.
+**Spent: $5.16** of the $19.90 cap (990 calls), plus $0.06 for the pilot. No batch was lost or paid
+twice (checked against the batches list). To finish, after 00:00 UTC or once the limit is raised,
+rerun the same command. It resumes wave 2 (names already paid, only the crop check is left), then
+continues: about $0.0125 per photo, ~$15 for the remaining ~1,240 photos, which still fits the cap.
+
+```bash
+./models/claude-teacher/run.sh label.py --images models/claude-teacher/data/photos --out models/claude-teacher/data/dataset \
+    --model claude-opus-5-5 --batch --yes --budget 19.90 --max-wave 200 --max-side 1024 --val-frac 0.1 --test-frac 0.1
+./models/claude-teacher/run.sh stats.py
+```
+
+**Dataset so far** (`data/dataset/`, `data.yaml` has train / val / test, test = 10% held out for
+evaluating the fine-tune):
+
+| | |
+|---|---|
+| photos labelled | 300 (train 243, val 34, test 23), 37-38 per scene group |
+| boxes | 3,168 (2,728 confirmed, 440 renamed by Claude), 10.6 per photo |
+| distinct class names | 922 in the boxes (1,506 distinct names from Claude) |
+| Claude names per photo | mean 14.0, median 14, max 33 |
+| names that got a YOLOE box | 55.3% |
+| names that got a **confirmed** box | 43.8% (47.0% counting renamed boxes) |
+| crop verdicts | yes 2,739 · it's actually X 473 · no 1,000 (4,212 crops checked) |
+| cost | $0.0072 per photo for names, ~$0.005 for verification (batch prices) |
+
+Top 50 names by boxes: person 257, car 113, window 71, book 64, cabinet 49, chair 48, ceiling light 47,
+bookshelf 42, faucet 35, computer monitor 28, sink 26, potted plant 26, curtain 25, desk 24, door 23,
+table 22, bottle 22, number plate 20, shelf 20, cabinet door 19, van 19, picture frame 19, towel 18,
+pillow 18, wall cabinet 17, keyboard 17, bicycle 17, drawer 16, suv 16, sign 16, wheel 16, office chair 16,
+throw pillow 16, bed 15, street light 14, computer mouse 13, television 13, trash can 12, lower cabinet 12,
+bus 12, upper cabinet 11, kitchen sink 11, shelving unit 11, poster 11, electrical outlet 10, printer 10,
+light switch 10, bathtub 10, bowl 10, box 10. Full numbers: `data/dataset/stats.json`.
+
+The long tail is the point of an open vocabulary, but it is long: most of the 922 names have 1-3
+boxes. For a phone detector, either train on names with ≥ N boxes, or merge near-synonyms first
+("cabinet" / "wall cabinet" / "upper cabinet", "car" / "suv").
+
 ## Files
 
 - `label.py`: the command line
@@ -115,7 +183,9 @@ is ~40x cheaper. The weak link is grounding: YOLOE finds a box for roughly a thi
 - `teacher/verify.py`: crops, batching crops into requests, applying verdicts
 - `teacher/dataset.py`: YOLO dataset writer and train/val split
 - `teacher/cost.py`: prices, per-call cost, running total, estimate
-- `teacher/batch.py`: `--batch` mode (Message Batches API)
+- `teacher/batch.py`: `--batch` mode (Message Batches API, waves, hard budget)
+- `fetch_photos.py`: picks and downloads the Open Images scenes
+- `stats.py`: dataset statistics -> stats.json
 - `teacher/fake.py`: the mocked Claude used by the tests and `--dry-run`
 - `tests/test_teacher.py`: unit tests
 

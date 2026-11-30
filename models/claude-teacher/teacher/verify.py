@@ -23,7 +23,7 @@ class Label:
 
 def make_questions(image: Any, boxes: list[Box]) -> list[CropQuestion]:
     """Crop numbers are 1-based positions in `boxes`."""
-    return [CropQuestion(i + 1, b.name, to_b64(crop_with_context(image, b.xyxy), quality=85)) for i, b in enumerate(boxes)]
+    return [CropQuestion(i + 1, b.name, to_b64(crop_with_context(image, b.xyxy), quality=75)) for i, b in enumerate(boxes)]
 
 
 def chunk(questions: list[CropQuestion], size: int = CROPS_PER_REQUEST) -> list[list[CropQuestion]]:

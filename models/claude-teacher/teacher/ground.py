@@ -7,7 +7,7 @@ pilot (Claude Opus 5.5 names): above 0.15 YOLOE found 12 boxes; between 0.05 and
 more, about half of them right (the second handrail, the metal roof, ...) and the rest the kind
 Claude rejects or renames. Below 0.05 it is mostly fragments and duplicates. Each extra crop costs
 ~$0.001 to verify on Opus (~$0.00003 on Haiku), far less than a missed label. A per-name cap (5),
-a per-image cap (40) and same-name duplicate removal bound the verify cost on cluttered scenes;
+a per-image cap (30) and same-name duplicate removal bound the verify cost on cluttered scenes;
 boxes under 12 px on their short side are dropped (Claude cannot judge them, and they would be
 useless labels at 640 px).
 """
@@ -24,7 +24,7 @@ from typing import Any
 
 DEFAULT_CONF = 0.05
 MAX_PER_NAME = 5
-MAX_PER_IMAGE = 40
+MAX_PER_IMAGE = 30
 MIN_SIDE_PX = 12
 
 

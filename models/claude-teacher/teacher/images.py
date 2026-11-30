@@ -14,7 +14,7 @@ from PIL import Image, ImageOps
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".heic", ".heif"}
 HEIC_EXTS = {".heic", ".heif"}
 MAX_SIDE = 1568  # Claude downsizes anything larger anyway; sending less saves tokens
-CROP_SIDE = 384  # verification crops: ~200 tokens each
+CROP_SIDE = 224  # verification crops: ~70 tokens, ~6 KB each (uploads are the slow part of a batch run)
 
 try:  # pillow-heif lets Pillow open iPhone HEIC photos directly
     from pillow_heif import register_heif_opener
@@ -72,7 +72,7 @@ def jpeg_bytes(im: Image.Image, quality: int = 88) -> bytes:
     return buf.getvalue()
 
 
-def to_b64(im: Image.Image, quality: int = 88) -> str:
+def to_b64(im: Image.Image, quality: int = 75) -> str:
     return base64.standard_b64encode(jpeg_bytes(im, quality)).decode("ascii")
 
 
@@ -83,6 +83,12 @@ def crop_with_context(
     x1, y1, x2, y2 = xyxy
     bw, bh = x2 - x1, y2 - y1
     px, py = bw * pad, bh * pad
+    # Very thin boxes (a lane marking, a cable) get more context on their short side, so the crop
+    # is at most 4:1; the API rejects images only a few pixels high.
+    if bh < bw / 4:
+        py = max(py, (bw / 4 - bh) / 2)
+    if bw < bh / 4:
+        px = max(px, (bh / 4 - bw) / 2)
     w, h = im.size
     box = (
         max(0, int(x1 - px)),
@@ -94,4 +100,9 @@ def crop_with_context(
     if max(crop.size) < 64:  # upscale tiny crops a little so they are legible
         scale = 64 / max(crop.size)
         crop = crop.resize((max(1, round(crop.width * scale)), max(1, round(crop.height * scale))))
-    return resize_long_side(crop, side)
+    crop = resize_long_side(crop, side)
+    if min(crop.size) < 16:  # still thin (box at the image edge): pad onto a grey canvas
+        canvas = Image.new("RGB", (max(16, crop.width), max(16, crop.height)), (128, 128, 128))
+        canvas.paste(crop, ((canvas.width - crop.width) // 2, (canvas.height - crop.height) // 2))
+        crop = canvas
+    return crop

@@ -23,7 +23,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from teacher.claude import AnthropicTransport, Teacher  # noqa: E402
+from teacher.claude import AnthropicTransport, Budget, Teacher  # noqa: E402
 from teacher.config import DEFAULT_MODEL, DEFAULT_OUT, DRY_RUN_IMAGES, MODELS, YOLOE_URL, YOLOE_WEIGHTS, read_api_key  # noqa: E402
 from teacher.cost import CostTracker  # noqa: E402
 from teacher.dataset import DatasetWriter  # noqa: E402
@@ -56,6 +56,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--conf", type=float, default=DEFAULT_CONF, help=f"YOLOE confidence floor (default {DEFAULT_CONF})")
     ap.add_argument("--crops-per-request", type=int, default=12)
     ap.add_argument("--val-frac", type=float, default=0.2, help="share of photos in val (by image)")
+    ap.add_argument("--test-frac", type=float, default=0.0, help="share of photos held out in test (by image), e.g. 0.1")
+    ap.add_argument("--max-side", type=int, default=1568, help="resize photos so the long side is at most this (px)")
+    ap.add_argument("--budget", type=float, default=None, help="hard cap in $ for everything logged in <out>/cost_log.jsonl")
+    ap.add_argument("--first-wave", type=int, default=150, help="--batch: photos in the first (measuring) wave")
+    ap.add_argument("--max-wave", type=int, default=600, help="--batch: max photos per later wave")
     ap.add_argument("--limit", type=int, default=None, help="only the first N photos")
     ap.add_argument("--estimate-n", type=int, default=None, help="print the cost estimate for this many photos")
     ap.add_argument("--batch", action="store_true", help="Message Batches API (half price, slower)")
@@ -88,8 +93,10 @@ def main(argv: list[str] | None = None) -> int:
     all_jobs = make_jobs(paths)
     jobs = all_jobs[:limit] if limit else all_jobs
 
-    writer = DatasetWriter(out, val_frac=args.val_frac)
+    writer = DatasetWriter(out, val_frac=args.val_frac, test_frac=args.test_frac)
     tracker = CostTracker(log_path=out / "cost_log.jsonl")
+    if tracker.load():
+        print(f"Resuming: ${tracker.total:.4f} already spent in {out} ({len(tracker.records)} calls)")
 
     if args.dry_run:
         from teacher.fake import FakeTransport
@@ -115,7 +122,10 @@ def main(argv: list[str] | None = None) -> int:
             print(f"--batch on {len(pending)} photos needs --yes (run a small pilot without --batch first to see the cost).")
             return 3
 
-    teacher = Teacher(transport, args.model, tracker, effort=args.effort, refusal_fallback=not args.no_fallback)
+    budget = Budget(args.budget, tracker) if args.budget is not None else None
+    teacher = Teacher(transport, args.model, tracker, effort=args.effort, refusal_fallback=not args.no_fallback, budget=budget)
+    if budget is not None:
+        print(f"Hard budget ${budget.cap:.2f} (spent so far ${tracker.total:.4f})")
 
     from teacher.ground import Grounder
 
@@ -125,7 +135,18 @@ def main(argv: list[str] | None = None) -> int:
     if args.batch and not args.dry_run:
         from teacher.batch import BatchRunner
 
-        runner = BatchRunner(transport.client, teacher, grounder.ground, writer, crops_per_request=args.crops_per_request)  # type: ignore[attr-defined]
+        teacher.budget = None  # the batch runner checks the budget per batch (worst case of the whole batch)
+        runner = BatchRunner(
+            transport.client,  # type: ignore[attr-defined]
+            teacher,
+            grounder.ground,
+            writer,
+            crops_per_request=args.crops_per_request,
+            budget=budget,
+            first_wave=args.first_wave,
+            max_wave=args.max_wave,
+            max_side=args.max_side,
+        )
         outcomes = asyncio.run(runner.run(jobs, redo=args.redo))
     else:
         pipe = Pipeline(
@@ -136,6 +157,7 @@ def main(argv: list[str] | None = None) -> int:
             crops_per_request=args.crops_per_request,
             estimate_after=min(PILOT, len(jobs)),
             estimate_n=args.estimate_n,
+            max_side=args.max_side,
         )
         outcomes = asyncio.run(pipe.run(jobs, redo=args.redo))
 
@@ -144,7 +166,7 @@ def main(argv: list[str] | None = None) -> int:
     print("\n=== Summary ===")
     print("photos:", dict(status), "| dataset:", writer.counts(), f"| classes: {len(writer.names)}")
     print(f"calls: {len(tracker.records)} | tokens in={tok.input} out={tok.output} cache_read={tok.cache_read} cache_write={tok.cache_write}")
-    print(f"cost: ${tracker.total:.4f}{' (ESTIMATED, dry run)' if args.dry_run else ''}")
+    print(f"cost: ${tracker.total:.4f}{' (ESTIMATED, dry run)' if args.dry_run else ''}" + (f" of ${budget.cap:.2f} cap" if budget else ""))
     n = args.estimate_n or len(all_jobs)
     print_estimate(tracker, n, label=" (dry-run token estimate)" if args.dry_run else "")
     print(f"data.yaml: {out / 'data.yaml'}")

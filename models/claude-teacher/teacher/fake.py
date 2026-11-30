@@ -8,15 +8,13 @@ an estimate, clearly labelled as such.
 
 from __future__ import annotations
 
-import base64
-import io
 import json
 import re
 from dataclasses import dataclass, field
 from types import SimpleNamespace
 from typing import Any
 
-from PIL import Image
+from .claude import estimate_input_tokens
 
 # Canned NAME answers for the three --dry-run photos (models/door-yolo/data/images/val),
 # written by looking at the photos. Any other image gets GENERIC_OBJECTS.
@@ -64,22 +62,6 @@ CANNED_VERDICTS: dict[str, dict[str, tuple[str, str]]] = {
 }
 
 _CROP_RE = re.compile(r'^Crop (\d+): is this a "(.*)"\?$')
-
-
-def _image_tokens(b64: str) -> int:
-    with Image.open(io.BytesIO(base64.b64decode(b64))) as im:
-        w, h = im.size
-    return max(1, round(w * h / 750))
-
-
-def estimate_input_tokens(params: dict[str, Any]) -> int:
-    tokens = sum(len(b["text"]) for b in params["system"]) // 4
-    for block in params["messages"][0]["content"]:
-        if block["type"] == "text":
-            tokens += len(block["text"]) // 4 + 2
-        elif block["type"] == "image":
-            tokens += _image_tokens(block["source"]["data"])
-    return tokens + 10
 
 
 @dataclass
