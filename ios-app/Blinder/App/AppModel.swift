@@ -96,11 +96,15 @@ final class AppModel {
         do {
             serverConfig = try await api.config()
             notice = nil
+            planEnded = false // the family member restarted it
             if let fresh = try? await api.account() {
                 account = fresh
             }
         } catch let error as APIError where error.isAuthFailure {
             return // `tokenRefused` already signed this phone out and said why
+        } catch let error as APIError where error.isPlanEnded {
+            planHasEnded()
+            return
         } catch {
             notice = L10n.string("Server unreachable. Check that the phone and the server are on the same Wi-Fi.", settings.language)
         }
@@ -109,28 +113,12 @@ final class AppModel {
         await stream.start(api: api, config: serverConfig, doorWarnings: settings.doorWarnings,
                            recordWalks: settings.recordWalks, language: settings.language)
     }
-            planEnded = false // the family member restarted it
 
     func stopSession() async {
         ask.interrupt()
         await stream.stop()
     }
-        } catch let error as APIError where error.isPlanEnded {
-            planHasEnded()
-            return
 
-    // MARK: - Signing in
-
-    func signIn(email: String, password: String) async throws {
-        let request = SignInRequest(email: AccountForm.normalizedEmail(email), password: password,
-                                    deviceName: DeviceName.current)
-        try await completeSignIn { api in try await api.signIn(request) }
-    }
-
-    func createAccount(email: String, password: String, name: String) async throws {
-        let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        let request = SignUpRequest(email: AccountForm.normalizedEmail(email), password: password,
-                                    name: trimmedName.isEmpty ? nil : trimmedName, deviceName: DeviceName.current)
     // MARK: - The plan
 
     /// "Try again" on the plan screen. Back to the camera when the plan was restarted;
@@ -154,6 +142,18 @@ final class AppModel {
         say(L10n.string("Your Blinder plan has ended. Ask the family member who set it up to restart it on the Blinder website.", settings.language))
     }
 
+    // MARK: - Signing in
+
+    func signIn(email: String, password: String) async throws {
+        let request = SignInRequest(email: AccountForm.normalizedEmail(email), password: password,
+                                    deviceName: DeviceName.current)
+        try await completeSignIn { api in try await api.signIn(request) }
+    }
+
+    func createAccount(email: String, password: String, name: String) async throws {
+        let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let request = SignUpRequest(email: AccountForm.normalizedEmail(email), password: password,
+                                    name: trimmedName.isEmpty ? nil : trimmedName, deviceName: DeviceName.current)
         try await completeSignIn { api in try await api.signUp(request) }
     }
 
@@ -197,6 +197,10 @@ final class AppModel {
     /// saying why. A 402 (plan ended) keeps the sign-in and shows the plan screen instead.
     private func tokenRefused(_ error: APIError) {
         guard isSignedIn, case let .http(status, detail) = error else { return }
+        if error.isPlanEnded {
+            planHasEnded()
+            return
+        }
         let message: String
         if error.isFamilyAccount {
             message = AccountMessages.familyAccount(settings.language)
@@ -211,10 +215,6 @@ final class AppModel {
         notice = message
         say(message)
     }
-        if error.isPlanEnded {
-            planHasEnded()
-            return
-        }
 
     /// Forgets the sign-in (Keychain included) and stops the camera.
     private func forgetAccount() {
@@ -222,6 +222,7 @@ final class AppModel {
         token = nil
         account = nil
         serverConfig = nil
+        planEnded = false
         ask.interrupt()
         Task { await stream.stop() }
     }
@@ -234,7 +235,6 @@ final class AppModel {
             AccessibilityNotification.Announcement(message).post()
         } else {
             let language = settings.language
-        planEnded = false
             Task { await voice.speak(message, language: language) }
         }
     }
