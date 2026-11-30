@@ -155,6 +155,92 @@ final class ItemDetectionTests: XCTestCase {
         XCTAssertFalse(chosen.contains { $0.box == nil }, "a whole-frame match is dropped when a region named it")
     }
 
+    // MARK: Apple Vision
+
+    func testAppleSceneLabelsMapToVocabularyIDs() {
+        let vocabulary = Vocabulary.bundled
+        XCTAssertEqual(AppleVision.vocabularyID(forScene: "door", in: vocabulary), "door")
+        XCTAssertEqual(AppleVision.vocabularyID(forScene: "escalator", in: vocabulary), "escalator")
+        XCTAssertEqual(AppleVision.vocabularyID(forScene: "interior_shop", in: vocabulary), "supermarket")
+        XCTAssertEqual(AppleVision.vocabularyID(forScene: "sofa", in: vocabulary), "couch")
+        XCTAssertNil(AppleVision.vocabularyID(forScene: "structure", in: vocabulary), "broad parents are not items")
+        XCTAssertNil(AppleVision.vocabularyID(forScene: "money", in: vocabulary), "too easy to get wrong")
+        for (apple, id) in AppleVision.renamed {
+            XCTAssertTrue(vocabulary.contains(id), "\(apple) maps to unknown id \(id)")
+        }
+    }
+
+    func testSignsAreNamedByWhatTheySay() {
+        XCTAssertEqual(AppleVision.signID(for: "EXIT", shopping: false), "exit_sign")
+        XCTAssertEqual(AppleVision.signID(for: "Sortie de secours", shopping: false), "exit_sign")
+        XCTAssertEqual(AppleVision.signID(for: "Toilettes →", shopping: true), "restroom_sign")
+        XCTAssertEqual(AppleVision.signID(for: "Bus stop 12", shopping: false), "bus_stop")
+        XCTAssertEqual(AppleVision.signID(for: "STOP", shopping: false), "stop_sign")
+        XCTAssertEqual(AppleVision.signID(for: "صيدلية", shopping: false), "pharmacy")
+        XCTAssertEqual(AppleVision.signID(for: "WAIT HERE", shopping: true), "shop_sign")
+        XCTAssertEqual(AppleVision.signID(for: "WAIT HERE", shopping: false), "street_sign")
+        XCTAssertEqual(AppleVision.signID(for: "Exiting soon", shopping: false), "street_sign", "whole words only")
+    }
+
+    func testOnlyReadableSignsAreKept() {
+        let big = CGRect(x: 0.1, y: 0.4, width: 0.8, height: 0.1)
+        let lines: [AppleVision.TextLine] = [
+            .init(text: "WAIT HERE", confidence: 0.9, box: big),
+            .init(text: "fine print", confidence: 0.9, box: CGRect(x: 0, y: 0, width: 0.2, height: 0.01)),
+            .init(text: "blurry", confidence: 0.3, box: big),
+            .init(text: "._", confidence: 0.9, box: big),
+            .init(text: "tjf ._", confidence: 0.9, box: big),
+            .init(text: "25", confidence: 0.9, box: big),
+        ]
+        XCTAssertTrue(AppleVision.looksLikeWords("Sortie de secours"))
+        XCTAssertTrue(AppleVision.looksLikeWords("خروج"))
+        let items = AppleVision.signItems(lines, shopping: true)
+        XCTAssertEqual(items.map(\.text), ["WAIT HERE"])
+        XCTAssertEqual(items.first?.id, "shop_sign")
+        XCTAssertEqual(items.first?.box, big)
+        XCTAssertEqual(items.first?.src, .vision)
+    }
+
+    func testANameWithoutABoxGivesWayToTheSameItemWithOne() {
+        let box = CGRect(x: 0, y: 0, width: 0.5, height: 0.5)
+        let merged = ItemDetector.merged(
+            boxed: [.init(id: "person", conf: 0.9, box: box, src: .yolo)],
+            slow: [.init(id: "person", conf: 0.7, box: nil, src: .vision), .init(id: "supermarket", conf: 0.5, box: nil, src: .vision)]
+        )
+        XCTAssertEqual(merged.map(\.id), ["person", "supermarket"])
+        XCTAssertEqual(merged.first?.src, .yolo)
+    }
+
+    func testASignCarriesItsTextInThePacket() throws {
+        let packet = DetectionPacket(capturedAt: Date(timeIntervalSince1970: 1), language: .english, items: [
+            .init(id: "exit_sign", conf: 0.9, box: CGRect(x: 0, y: 0, width: 0.5, height: 0.1), src: .vision, text: "EXIT"),
+            .init(id: "door", conf: 0.4, box: nil, src: .vision),
+        ])
+        let object = try XCTUnwrap(JSONSerialization.jsonObject(with: packet.json()) as? [String: Any])
+        let items = try XCTUnwrap(object["items"] as? [[String: Any]])
+        XCTAssertEqual(items[0]["text"] as? String, "EXIT")
+        XCTAssertEqual(items[0]["src"] as? String, "vision")
+        XCTAssertNil(items[1]["text"], "no text key when there is none")
+        XCTAssertTrue(items[1].keys.contains("box"), "box stays, as null")
+    }
+
+    func testAppleVisionReadsTheDemoSign() async throws {
+        let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "sign-sample", withExtension: "jpg"))
+        let buffer = try XCTUnwrap(Self.pixelBuffer(from: XCTUnwrap(CIImage(contentsOf: url))))
+        let detector = ItemDetector()
+        let result = await detector.detect(DetectionFrame(buffer: buffer, capturedAt: Date(), runClip: true), language: .english)
+        let items = result.packet.items
+        let sign = try XCTUnwrap(items.first { $0.text == "WAIT HERE" }, "\(items)")
+        XCTAssertEqual(items.filter { $0.text != nil }.count, 1, "prices and noise are not signs: \(items)")
+        #if targetEnvironment(simulator)
+        // Apple's scene classifier needs the Neural Engine: it does not run in the simulator.
+        XCTAssertEqual(sign.id, "street_sign")
+        #else
+        XCTAssertEqual(sign.id, "shop_sign", "the supermarket makes it a shop sign")
+        XCTAssertTrue(items.contains { $0.id == "supermarket" && $0.src == .vision }, "\(items)")
+        #endif
+    }
+
     // MARK: The real models
 
     func testTheModelsFindChairsAndADoorInARealRoom() async throws {
@@ -168,8 +254,12 @@ final class ItemDetectionTests: XCTestCase {
         let result = await detector.detect(DetectionFrame(buffer: buffer, capturedAt: Date(), runClip: true), language: .english)
         let items = result.packet.items
         XCTAssertTrue(items.contains { $0.id == "chair" && $0.src == .yolo }, "YOLO should see the chairs: \(items)")
-        XCTAssertTrue(items.contains { $0.id == "door" && $0.src == .clip }, "MobileCLIP should name a door: \(items)")
+        XCTAssertTrue(items.contains { $0.id == "door" && $0.box == nil && [.clip, .vision].contains($0.src) },
+                      "MobileCLIP or Apple's scene labels should name a door: \(items)")
         XCTAssertLessThanOrEqual(items.filter { $0.src == .clip }.count, 5)
+        XCTAssertFalse(items.contains { $0.src == .clip && $0.box != nil }, "grid cells are not drawn as boxes")
+        XCTAssertEqual(Set(items.filter { $0.box == nil }.map(\.id)).count, items.filter { $0.box == nil }.count,
+                       "each whole-scene name once")
         XCTAssertTrue(result.ranClip)
         XCTAssertEqual(result.frameSize, CGSize(width: 640, height: 480))
         for item in items {

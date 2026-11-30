@@ -2,12 +2,15 @@ import CoreGraphics
 import Foundation
 
 /// The LiveKit data packet on topic "detections" (docs/API.md → Item detection), exactly:
-/// `{"t": <capture ms>, "lang": "fr", "items": [{"id", "conf", "box": [x1,y1,x2,y2] | null, "src": "yolo"|"clip"}]}`
+/// `{"t": <capture ms>, "lang": "fr", "items": [{"id", "conf", "box": [x1,y1,x2,y2] | null,
+/// "src": "yolo"|"clip"|"vision", "text"?: "EXIT"}]}` (`text` only on signs Apple Vision read).
 nonisolated struct DetectionPacket: Encodable, Sendable, Equatable {
     struct Item: Encodable, Sendable, Equatable {
         enum Source: String, Encodable, Sendable {
             case yolo
             case clip
+            /// Apple's built-in Vision models: scene labels (no box) and signs read as text.
+            case vision
         }
 
         let id: String
@@ -16,9 +19,19 @@ nonisolated struct DetectionPacket: Encodable, Sendable, Equatable {
         /// whole-frame MobileCLIP match (encoded as `null`, not left out).
         let box: CGRect?
         let src: Source
+        /// What a sign says (Apple Vision text recognition); nil for everything else.
+        let text: String?
+
+        init(id: String, conf: Double, box: CGRect?, src: Source, text: String? = nil) {
+            self.id = id
+            self.conf = conf
+            self.box = box
+            self.src = src
+            self.text = text
+        }
 
         private enum CodingKeys: String, CodingKey {
-            case id, conf, box, src
+            case id, conf, box, src, text
         }
 
         func encode(to encoder: any Encoder) throws {
@@ -28,6 +41,7 @@ nonisolated struct DetectionPacket: Encodable, Sendable, Equatable {
             let corners = box.map { [$0.minX, $0.minY, $0.maxX, $0.maxY].map { Self.rounded(Double($0), 4) } }
             try container.encode(corners, forKey: .box)
             try container.encode(src, forKey: .src)
+            try container.encodeIfPresent(text, forKey: .text)
         }
 
         private static func rounded(_ value: Double, _ places: Double) -> Double {

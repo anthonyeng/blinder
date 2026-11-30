@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// The phone's own item detections over the camera picture: a thin outline per box with the
-/// item's name in the app's language, and the whole-scene names (MobileCLIP matches without a
-/// box) along the bottom. Purely visual: the camera card is hidden from VoiceOver.
+/// item's name in the app's language (a sign: the words it says), and the whole-scene names
+/// (items without a box) along the bottom. Purely visual: the camera card is hidden from VoiceOver.
 struct DetectionOverlay: View {
     let result: DetectionResult
     let language: AppLanguage
@@ -49,7 +49,8 @@ struct DetectionOverlay: View {
     }
 
     private func label(_ item: DetectionPacket.Item) -> some View {
-        Text(verbatim: vocabulary.name(item.id, language))
+        // A sign shows what it says ("EXIT"); everything else its name.
+        Text(verbatim: item.text.map { "“\($0)”" } ?? vocabulary.name(item.id, language))
             .font(.caption2.bold())
             .foregroundStyle(.black)
             .padding(.horizontal, 4)
@@ -58,8 +59,13 @@ struct DetectionOverlay: View {
             .environment(\.layoutDirection, language.layoutDirection)
     }
 
-    /// YOLO boxes in yellow, MobileCLIP regions in cyan: both readable on dark and light scenes.
+    /// YOLO boxes in yellow, MobileCLIP names in cyan, Apple Vision (scene, signs) in mint: all
+    /// readable on dark and light scenes.
     private func color(_ item: DetectionPacket.Item) -> Color {
-        item.src == .yolo ? .yellow : .cyan
+        switch item.src {
+        case .yolo: .yellow
+        case .clip: .cyan
+        case .vision: .mint
+        }
     }
 }

@@ -1,4 +1,5 @@
 import CoreML
+import os
 import Vision
 
 /// A processed frame handed to the item detector. The frame pipeline renders every frame into a
@@ -15,7 +16,10 @@ nonisolated struct DetectionFrame: @unchecked Sendable {
 ///
 /// - Apple's **YOLOv3** (Core ML, 8-bit) → the vocabulary's COCO items, with boxes;
 /// - Apple's **MobileCLIP-S0** image encoder on the whole frame and a 3x3 grid → the current
-///   focus items, matched against the precomputed text embeddings (`ClipMatcher`).
+///   focus items, matched against the precomputed text embeddings (`ClipMatcher`), named for the
+///   whole scene: a grid cell is not where the thing is, so it is not drawn as a box;
+/// - Apple's built-in **Vision** models (`AppleVision`) → scene labels, and signs read as text
+///   with real boxes.
 ///
 /// Runs on its own utility queue, so the camera pipeline never waits for it: the pipeline hands
 /// it a frame only when the previous one is done. The models load on the first frame. Both
@@ -31,13 +35,25 @@ actor ItemDetector {
     private let vocabulary: Vocabulary
     private let embeddings: TextEmbeddings?
     private let bundle: Bundle
-    private let matcher = ClipMatcher()
+    /// 0.7 rather than the calibrated 0.4: now that Apple's scene labels name the place,
+    /// MobileCLIP only adds the focus items it is sure of (door calibration: 73 % of its names
+    /// right instead of 66 %, wrong on 0.2 % of door-free regions instead of 1.1 %). At 0.5 it
+    /// still called the demo supermarket an "exit sign".
+    private let matcher = ClipMatcher(threshold: 0.7)
     private var loaded = false
     private var yoloRequest: VNCoreMLRequest?
     private var clipRequests: [(box: CGRect?, request: VNCoreMLRequest)] = []
+    private let sceneRequest = VNClassifyImageRequest()
+    private let textRequest: VNRecognizeTextRequest = {
+        let request = VNRecognizeTextRequest()
+        request.recognitionLevel = .fast
+        request.usesLanguageCorrection = true
+        request.automaticallyDetectsLanguage = true
+        return request
+    }()
     private var focus: [String]
-    /// The last MobileCLIP matches: packets in between reuse them for a moment, so the boxes on
-    /// the dashboard do not blink between MobileCLIP runs.
+    /// The last MobileCLIP and Apple Vision results: packets in between reuse them for a moment,
+    /// so names and sign boxes do not blink between their runs.
     private var lastClip: (at: Date, items: [DetectionPacket.Item])?
     private static let clipReuse: TimeInterval = 0.7
 
@@ -67,12 +83,12 @@ actor ItemDetector {
         var items = yoloItems(handler)
 
         var ranClip = false
-        if frame.runClip, !clipRequests.isEmpty {
-            ranClip = true
-            lastClip = (frame.capturedAt, clipItems(handler))
+        if frame.runClip {
+            ranClip = !clipRequests.isEmpty
+            lastClip = (frame.capturedAt, slowItems(handler))
         }
         if let lastClip, frame.capturedAt.timeIntervalSince(lastClip.at) <= Self.clipReuse {
-            items += lastClip.items
+            items = Self.merged(boxed: items, slow: lastClip.items)
         }
 
         let size = CGSize(width: CVPixelBufferGetWidth(frame.buffer), height: CVPixelBufferGetHeight(frame.buffer))
@@ -99,16 +115,61 @@ actor ItemDetector {
         .sorted { $0.conf > $1.conf }
     }
 
+    /// Apple Vision's scene labels and signs, then MobileCLIP's focus items (about twice a second).
+    private func slowItems(_ handler: VNImageRequestHandler) -> [DetectionPacket.Item] {
+        // Separately, so one that cannot run (no Neural Engine in the simulator) leaves the other.
+        var scene: [DetectionPacket.Item] = []
+        do {
+            try handler.perform([sceneRequest])
+            scene = AppleVision.sceneItems(sceneRequest.results ?? [], vocabulary: vocabulary)
+        } catch {
+            Self.reportOnce("scene", error)
+        }
+        var signs: [DetectionPacket.Item] = []
+        do {
+            try handler.perform([textRequest])
+            let shopping = !AppleVision.shoppingScenes.isDisjoint(with: scene.map(\.id))
+            signs = AppleVision.signItems(AppleVision.textLines(textRequest.results ?? []), shopping: shopping)
+        } catch {
+            Self.reportOnce("text", error)
+        }
+        // MobileCLIP only adds focus items Apple did not already name.
+        let named = Set(scene.map(\.id))
+        let clip = clipItems(handler).filter { !named.contains($0.id) }
+        return signs + scene + clip
+    }
+
+    private static let reported = OSAllocatedUnfairLock(initialState: Set<String>())
+
+    private static func reportOnce(_ what: String, _ error: any Error) {
+        guard reported.withLock({ $0.insert(what).inserted }) else { return }
+        Log.pipeline.error("Apple Vision \(what, privacy: .public) failed: \(error.localizedDescription, privacy: .public)")
+    }
+
+    /// YOLO's boxes, then the slower names; a name without a box is dropped when the same item
+    /// already has a box.
+    static func merged(boxed: [DetectionPacket.Item], slow: [DetectionPacket.Item]) -> [DetectionPacket.Item] {
+        let all = boxed + slow
+        let withBox = Set(all.filter { $0.box != nil }.map(\.id))
+        return all.filter { $0.box != nil || !withBox.contains($0.id) }
+    }
+
     private func clipItems(_ handler: VNImageRequestHandler) -> [DetectionPacket.Item] {
-        guard let embeddings, (try? handler.perform(clipRequests.map(\.request))) != nil else { return [] }
+        guard !clipRequests.isEmpty, let embeddings,
+              (try? handler.perform(clipRequests.map(\.request))) != nil else { return [] }
         let regions: [(box: CGRect?, embedding: [Float])] = clipRequests.compactMap { region in
             guard let observation = region.request.results?.first as? VNCoreMLFeatureValueObservation,
                   let array = observation.featureValue.multiArrayValue
             else { return nil }
             return (region.box, Self.normalized(array))
         }
-        return matcher.matches(regions: regions, focus: focus, embeddings: embeddings).map { match in
-            DetectionPacket.Item(id: match.id, conf: Double(match.probability), box: match.box, src: .clip)
+        // One whole-scene name per item, at its best region's probability.
+        var best: [String: Float] = [:]
+        for match in matcher.matches(regions: regions, focus: focus, embeddings: embeddings) {
+            best[match.id] = max(best[match.id] ?? 0, match.probability)
+        }
+        return best.sorted { $0.value > $1.value }.map { id, probability in
+            DetectionPacket.Item(id: id, conf: Double(probability), box: nil, src: .clip)
         }
     }
 

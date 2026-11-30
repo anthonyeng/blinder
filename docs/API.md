@@ -331,11 +331,16 @@ with a `coco` label come from YOLO). Detections are labels and boxes only: no id
  "lang": "fr",                        // the phone's language
  "items": [
    {"id": "chair", "conf": 0.82, "box": [0.10, 0.50, 0.40, 0.90], "src": "yolo"},
-   {"id": "stairs", "conf": 0.31, "box": [0.33, 0.66, 0.66, 1.00], "src": "clip"}
+   {"id": "exit_sign", "conf": 0.5, "box": [0.11, 0.40, 0.71, 0.48], "src": "vision", "text": "EXIT"},
+   {"id": "supermarket", "conf": 0.51, "box": null, "src": "vision"},
+   {"id": "stairs", "conf": 0.74, "box": null, "src": "clip"}
  ]}
 ```
-`box` is normalized `[x1, y1, x2, y2]` on the portrait frame the phone publishes (MobileCLIP boxes are
-grid regions; `box` may be null for a whole-scene match). The ingest forwards one packet per phone
+`box` is normalized `[x1, y1, x2, y2]` on the portrait frame the phone publishes, or null for a
+whole-scene name. `src`: `yolo` = object detector box; `vision` = Apple's built-in Vision models (a
+scene label with no box, or a sign it read, with its box and the words in `text`); `clip` =
+MobileCLIP focus item named for the whole scene (since 2026-11-30 its 3x3 grid cell is no longer sent
+as a box: a cell is not where the thing is). `text` appears only on signs. The ingest forwards one packet per phone
 per second to Kafka topic `detections` (`{"user_id","device_id", ...packet}`) for Claude's context.
 
 **`GET /api/vocabulary`** (**device**) → `{"focus": ["door", "stairs", ...], "updated_at": "..."|null}`:

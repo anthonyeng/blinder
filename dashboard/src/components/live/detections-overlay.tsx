@@ -81,7 +81,9 @@ export function DetectionsOverlay({ identity }: { identity: string | null }) {
         ctx.strokeRect(x, y, w, h);
         ctx.setLineDash([]);
 
-        const label = `${itemName(item.id, lang)} ${Math.round(item.conf * 100)}%`;
+        const label = item.text
+          ? `“${item.text}”`
+          : `${itemName(item.id, lang)} ${Math.round(item.conf * 100)}%`;
         labels.push(label);
         const textWidth = ctx.measureText(label).width;
         const labelY = y >= 20 ? y - 20 : y + 2;

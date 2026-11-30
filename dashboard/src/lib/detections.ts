@@ -34,8 +34,11 @@ export interface DetectionItem {
   conf: number;
   /** Normalized [x1, y1, x2, y2] on the portrait frame; null for a whole-scene match. */
   box: Box | null;
-  /** "yolo": Apple YOLOv3 box; "clip": MobileCLIP grid region. */
-  src: "yolo" | "clip";
+  /** "yolo": object box; "clip": MobileCLIP whole-scene name; "vision": Apple Vision scene
+   * label (no box) or a sign it read (box + `text`). */
+  src: "yolo" | "clip" | "vision";
+  /** What a sign says ("EXIT"), when Apple Vision read it. */
+  text?: string;
 }
 
 export interface DetectionPacket {
