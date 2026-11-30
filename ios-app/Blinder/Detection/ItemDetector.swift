@@ -16,6 +16,9 @@ nonisolated struct DetectionFrame: @unchecked Sendable {
 ///
 /// - **YOLO11m** (Ultralytics, Core ML, 8-bit) → the vocabulary's COCO items, with boxes
 ///   (models/apple-detection: mAP@.5:.95 50.0 on unseen COCO photos; Apple's YOLOv3 had 32.8);
+/// - **YOLOE-Blinder** (YOLOE-11m, 8-bit, 1,360 names) → boxes for what YOLO11 cannot name
+///   (phone charger, door handle, handrail…), on the slower frames only, to keep the phone cool;
+///   see `mergedOpen` for how its boxes and YOLO11's are combined;
 /// - Apple's **MobileCLIP-S0** image encoder on the whole frame and a 3x3 grid → the current
 ///   focus items, matched against the precomputed text embeddings (`ClipMatcher`), named for the
 ///   whole scene: a grid cell is not where the thing is, so it is not drawn as a box;
@@ -30,6 +33,7 @@ actor ItemDetector {
     nonisolated var unownedExecutor: UnownedSerialExecutor { queue.asUnownedSerialExecutor() }
 
     static let yoloModelName = "YOLO11"
+    static let openModelName = "YOLOE-Blinder"
     static let clipModelName = "MobileCLIPImage"
     static let minimumConfidence: Float = 0.4
 
@@ -43,6 +47,9 @@ actor ItemDetector {
     private let matcher = ClipMatcher(threshold: 0.7)
     private var loaded = false
     private var yoloRequest: VNCoreMLRequest?
+    private var openRequest: VNCoreMLRequest?
+    /// The ids YOLO11 reports: YOLOE's boxes for these are dropped.
+    private let yoloIDs: Set<String>
     private var clipRequests: [(box: CGRect?, request: VNCoreMLRequest)] = []
     private let sceneRequest = VNClassifyImageRequest()
     private let textRequest: VNRecognizeTextRequest = {
@@ -53,15 +60,16 @@ actor ItemDetector {
         return request
     }()
     private var focus: [String]
-    /// The last MobileCLIP and Apple Vision results: packets in between reuse them for a moment,
-    /// so names and sign boxes do not blink between their runs.
-    private var lastClip: (at: Date, items: [DetectionPacket.Item])?
+    /// The last MobileCLIP, Apple Vision and YOLOE results: packets in between reuse them for a
+    /// moment, so names and boxes do not blink between their runs.
+    private var lastClip: (at: Date, items: [DetectionPacket.Item], open: [DetectionPacket.Item])?
     private static let clipReuse: TimeInterval = 0.7
 
     init(vocabulary: Vocabulary = .bundled, embeddings: TextEmbeddings? = .bundled, bundle: Bundle = .main) {
         self.vocabulary = vocabulary
         self.embeddings = embeddings
         self.bundle = bundle
+        yoloIDs = vocabulary.yoloIDs
         focus = vocabulary.defaultFocus
     }
 
@@ -77,6 +85,12 @@ actor ItemDetector {
         return yoloRequest != nil || !clipRequests.isEmpty
     }
 
+    /// Whether YOLOE-Blinder is bundled and loaded.
+    var openModelAvailable: Bool {
+        loadIfNeeded()
+        return openRequest != nil
+    }
+
     func detect(_ frame: DetectionFrame, language: AppLanguage) async -> DetectionResult {
         let started = ContinuousClock.now
         loadIfNeeded()
@@ -86,10 +100,14 @@ actor ItemDetector {
         var ranClip = false
         if frame.runClip {
             ranClip = !clipRequests.isEmpty
-            lastClip = (frame.capturedAt, slowItems(handler))
+            let open = openItems(handler)
+            lastClip = (frame.capturedAt, slowItems(handler), open)
         }
         if let lastClip, frame.capturedAt.timeIntervalSince(lastClip.at) <= Self.clipReuse {
-            items = Self.merged(boxed: items, slow: lastClip.items)
+            items = Self.merged(boxed: Self.mergedOpen(yolo: items, open: lastClip.open, yoloIDs: yoloIDs),
+                                slow: lastClip.items)
+        } else {
+            items = Self.mergedOpen(yolo: items, open: [], yoloIDs: yoloIDs)
         }
 
         let size = CGSize(width: CVPixelBufferGetWidth(frame.buffer), height: CVPixelBufferGetHeight(frame.buffer))
@@ -135,6 +153,24 @@ actor ItemDetector {
         .sorted { $0.conf > $1.conf }
     }
 
+    /// YOLOE-Blinder's boxes (about twice a second), named by `OpenVocabulary`: a vocabulary id
+    /// when the label has one, else the label's snake_case id.
+    private func openItems(_ handler: VNImageRequestHandler) -> [DetectionPacket.Item] {
+        guard let openRequest else { return [] }
+        do {
+            try handler.perform([openRequest])
+        } catch {
+            Self.reportOnce("YOLOE", error)
+            return []
+        }
+        let observations = openRequest.results as? [VNRecognizedObjectObservation] ?? []
+        return observations.compactMap { observation in
+            guard let label = observation.labels.first, label.confidence >= Self.minimumConfidence else { return nil }
+            return DetectionPacket.Item(id: vocabulary.open.id(forLabel: label.identifier), conf: Double(label.confidence),
+                                        box: DoorDetector.topLeft(observation.boundingBox), src: .open)
+        }
+    }
+
     /// Apple Vision's scene labels and signs, then MobileCLIP's focus items (about twice a second).
     private func slowItems(_ handler: VNImageRequestHandler) -> [DetectionPacket.Item] {
         // Separately, so one that cannot run (no Neural Engine in the simulator) leaves the other.
@@ -163,7 +199,44 @@ actor ItemDetector {
 
     private static func reportOnce(_ what: String, _ error: any Error) {
         guard reported.withLock({ $0.insert(what).inserted }) else { return }
-        Log.pipeline.error("Apple Vision \(what, privacy: .public) failed: \(error.localizedDescription, privacy: .public)")
+        Log.pipeline.error("Item detection: \(what, privacy: .public) failed: \(error.localizedDescription, privacy: .public)")
+    }
+
+    /// At most this many boxes from the two detectors together.
+    static let maxBoxes = 12
+    /// Two boxes this alike are one object (YOLOE's per-class NMS can name one thing twice:
+    /// "door" and "garage door").
+    static let sameObjectIoU: CGFloat = 0.7
+
+    /// YOLO11's boxes and YOLOE-Blinder's, best first:
+    /// 1. YOLOE boxes for an id YOLO11 reports are dropped (YOLO11m is better on COCO's classes:
+    ///    mAP@.5:.95 50.0 vs 36.1);
+    /// 2. when a YOLOE box overlaps another YOLOE box or a YOLO11 box with IoU ≥ 0.7, only the
+    ///    higher score stays (two YOLO11 boxes are left as YOLO11 gave them);
+    /// 3. at most `maxBoxes` boxes, the highest scores.
+    static func mergedOpen(yolo: [DetectionPacket.Item], open: [DetectionPacket.Item], yoloIDs: Set<String>,
+                           maxBoxes: Int = maxBoxes) -> [DetectionPacket.Item] {
+        let candidates = (yolo + open.filter { !yoloIDs.contains($0.id) }).enumerated().sorted { lhs, rhs in
+            lhs.element.conf != rhs.element.conf ? lhs.element.conf > rhs.element.conf : lhs.offset < rhs.offset
+        }.map(\.element)
+        var kept: [DetectionPacket.Item] = []
+        for item in candidates where kept.count < maxBoxes {
+            let duplicate = kept.contains { other in
+                (item.src == .open || other.src == .open)
+                    && iou(item.box, other.box) >= sameObjectIoU
+            }
+            if !duplicate { kept.append(item) }
+        }
+        return kept
+    }
+
+    static func iou(_ lhs: CGRect?, _ rhs: CGRect?) -> CGFloat {
+        guard let lhs, let rhs else { return 0 }
+        let overlap = lhs.intersection(rhs)
+        guard !overlap.isNull, overlap.width > 0, overlap.height > 0 else { return 0 }
+        let shared = overlap.width * overlap.height
+        let union = lhs.width * lhs.height + rhs.width * rhs.height - shared
+        return union > 0 ? shared / union : 0
     }
 
     /// YOLO's boxes, then the slower names; a name without a box is dropped when the same item
@@ -206,6 +279,15 @@ actor ItemDetector {
             request.imageCropAndScaleOption = .scaleFill
             yoloRequest = request
         }
+        if let model = Self.loadModel(named: Self.openModelName, bundle: bundle) {
+            // Required inputs here too, the same 0.45 / 0.4 as YOLO11.
+            model.featureProvider = try? MLDictionaryFeatureProvider(dictionary: [
+                "iouThreshold": 0.45, "confidenceThreshold": Double(Self.minimumConfidence),
+            ])
+            let request = VNCoreMLRequest(model: model)
+            request.imageCropAndScaleOption = .scaleFill
+            openRequest = request
+        }
         if embeddings != nil, let model = Self.loadModel(named: Self.clipModelName, bundle: bundle) {
             clipRequests = ClipRegions.all.map { box in
                 let request = VNCoreMLRequest(model: model)
@@ -214,7 +296,7 @@ actor ItemDetector {
                 return (box, request)
             }
         }
-        Log.pipeline.info("Item detection: YOLO \(self.yoloRequest != nil), MobileCLIP \(!self.clipRequests.isEmpty)")
+        Log.pipeline.info("Item detection: YOLO \(self.yoloRequest != nil), YOLOE \(self.openRequest != nil), MobileCLIP \(!self.clipRequests.isEmpty)")
     }
 
     private static func loadModel(named name: String, bundle: Bundle) -> VNCoreMLModel? {

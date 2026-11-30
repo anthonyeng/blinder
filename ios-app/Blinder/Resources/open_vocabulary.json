@@ -1,0 +1,5997 @@
+{
+ "power_socket": {
+  "en": "power socket",
+  "fr": "prise électrique",
+  "ar": "مقبس كهربائي"
+ },
+ "power_strip": {
+  "en": "power strip",
+  "fr": "multiprise",
+  "ar": "مشترك كهربائي"
+ },
+ "door_handle": {
+  "en": "door handle",
+  "fr": "poignée de porte",
+  "ar": "مقبض الباب"
+ },
+ "white_cane": {
+  "en": "white cane",
+  "fr": "canne blanche",
+  "ar": "عصا بيضاء"
+ },
+ "elevator_button": {
+  "en": "elevator button",
+  "fr": "bouton d'ascenseur",
+  "ar": "زر المصعد"
+ },
+ "price_tag": {
+  "en": "price tag",
+  "fr": "étiquette de prix",
+  "ar": "بطاقة السعر"
+ },
+ "shopping_basket": {
+  "en": "shopping basket",
+  "fr": "panier",
+  "ar": "سلة تسوق"
+ },
+ "airplane": {
+  "en": "airplane",
+  "fr": "avion",
+  "ar": "طائرة"
+ },
+ "train": {
+  "en": "train",
+  "fr": "train",
+  "ar": "قطار"
+ },
+ "boat": {
+  "en": "boat",
+  "fr": "bateau",
+  "ar": "قارب"
+ },
+ "horse": {
+  "en": "horse",
+  "fr": "cheval",
+  "ar": "حصان"
+ },
+ "sheep": {
+  "en": "sheep",
+  "fr": "mouton",
+  "ar": "خروف"
+ },
+ "cow": {
+  "en": "cow",
+  "fr": "vache",
+  "ar": "بقرة"
+ },
+ "elephant": {
+  "en": "elephant",
+  "fr": "éléphant",
+  "ar": "فيل"
+ },
+ "bear": {
+  "en": "bear",
+  "fr": "ours",
+  "ar": "دب"
+ },
+ "zebra": {
+  "en": "zebra",
+  "fr": "zèbre",
+  "ar": "حمار وحشي"
+ },
+ "giraffe": {
+  "en": "giraffe",
+  "fr": "girafe",
+  "ar": "زرافة"
+ },
+ "tie": {
+  "en": "tie",
+  "fr": "cravate",
+  "ar": "ربطة عنق"
+ },
+ "frisbee": {
+  "en": "frisbee",
+  "fr": "frisbee",
+  "ar": "قرص طائر"
+ },
+ "skis": {
+  "en": "skis",
+  "fr": "skis",
+  "ar": "زلاجات"
+ },
+ "snowboard": {
+  "en": "snowboard",
+  "fr": "snowboard",
+  "ar": "لوح التزلج على الثلج"
+ },
+ "sports_ball": {
+  "en": "sports ball",
+  "fr": "ballon de sport",
+  "ar": "كرة رياضية"
+ },
+ "kite": {
+  "en": "kite",
+  "fr": "cerf-volant",
+  "ar": "طائرة ورقية"
+ },
+ "baseball_bat": {
+  "en": "baseball bat",
+  "fr": "batte de baseball",
+  "ar": "مضرب البيسبول"
+ },
+ "baseball_glove": {
+  "en": "baseball glove",
+  "fr": "gant de baseball",
+  "ar": "قفاز البيسبول"
+ },
+ "skateboard": {
+  "en": "skateboard",
+  "fr": "skateboard",
+  "ar": "لوح تزلج"
+ },
+ "surfboard": {
+  "en": "surfboard",
+  "fr": "planche de surf",
+  "ar": "لوح ركوب الأمواج"
+ },
+ "tennis_racket": {
+  "en": "tennis racket",
+  "fr": "raquette de tennis",
+  "ar": "مضرب تنس"
+ },
+ "wine_glass": {
+  "en": "wine glass",
+  "fr": "verre à vin",
+  "ar": "كأس نبيذ"
+ },
+ "sandwich": {
+  "en": "sandwich",
+  "fr": "sandwich",
+  "ar": "ساندويتش"
+ },
+ "broccoli": {
+  "en": "broccoli",
+  "fr": "brocoli",
+  "ar": "بروكلي"
+ },
+ "carrot": {
+  "en": "carrot",
+  "fr": "carotte",
+  "ar": "جزر"
+ },
+ "hot_dog": {
+  "en": "hot dog",
+  "fr": "hot-dog",
+  "ar": "هوت دوغ"
+ },
+ "pizza": {
+  "en": "pizza",
+  "fr": "pizza",
+  "ar": "بيتزا"
+ },
+ "donut": {
+  "en": "donut",
+  "fr": "beignet",
+  "ar": "دونات"
+ },
+ "cake": {
+  "en": "cake",
+  "fr": "gâteau",
+  "ar": "كعكة"
+ },
+ "toaster": {
+  "en": "toaster",
+  "fr": "grille-pain",
+  "ar": "محمصة خبز"
+ },
+ "teddy_bear": {
+  "en": "teddy bear",
+  "fr": "ours en peluche",
+  "ar": "دب دمية"
+ },
+ "hair_drier": {
+  "en": "hair drier",
+  "fr": "sèche-cheveux",
+  "ar": "مجفف شعر"
+ },
+ "aerosol_can": {
+  "en": "aerosol can",
+  "fr": "bombe aérosol",
+  "ar": "علبة رذاذ"
+ },
+ "alarm_clock": {
+  "en": "alarm clock",
+  "fr": "réveil",
+  "ar": "منبه"
+ },
+ "alcohol": {
+  "en": "alcohol",
+  "fr": "alcool",
+  "ar": "كحول"
+ },
+ "alligator": {
+  "en": "alligator",
+  "fr": "alligator",
+  "ar": "تمساح"
+ },
+ "almond": {
+  "en": "almond",
+  "fr": "amande",
+  "ar": "لوز"
+ },
+ "ambulance": {
+  "en": "ambulance",
+  "fr": "ambulance",
+  "ar": "سيارة إسعاف"
+ },
+ "amplifier": {
+  "en": "amplifier",
+  "fr": "amplificateur",
+  "ar": "مضخم صوت"
+ },
+ "anklet": {
+  "en": "anklet",
+  "fr": "bracelet de cheville",
+  "ar": "خلخال"
+ },
+ "antenna": {
+  "en": "antenna",
+  "fr": "antenne",
+  "ar": "هوائي"
+ },
+ "applesauce": {
+  "en": "applesauce",
+  "fr": "compote de pommes",
+  "ar": "صلصة التفاح"
+ },
+ "apricot": {
+  "en": "apricot",
+  "fr": "abricot",
+  "ar": "مشمش"
+ },
+ "apron": {
+  "en": "apron",
+  "fr": "tablier",
+  "ar": "مئزر"
+ },
+ "aquarium": {
+  "en": "aquarium",
+  "fr": "aquarium",
+  "ar": "حوض أسماك"
+ },
+ "galosh": {
+  "en": "galosh",
+  "fr": "galoche",
+  "ar": "حذاء مطاط"
+ },
+ "armband": {
+  "en": "armband",
+  "fr": "brassard",
+  "ar": "عصابة الذراع"
+ },
+ "armchair": {
+  "en": "armchair",
+  "fr": "fauteuil",
+  "ar": "كرسي بذراعين"
+ },
+ "armoire": {
+  "en": "armoire",
+  "fr": "armoire",
+  "ar": "خزانة"
+ },
+ "armor": {
+  "en": "armor",
+  "fr": "armure",
+  "ar": "درع"
+ },
+ "artichoke": {
+  "en": "artichoke",
+  "fr": "artichaut",
+  "ar": "خرشوف"
+ },
+ "ashtray": {
+  "en": "ashtray",
+  "fr": "cendrier",
+  "ar": "منفضة سجائر"
+ },
+ "asparagus": {
+  "en": "asparagus",
+  "fr": "asperge",
+  "ar": "هليون"
+ },
+ "spray_bottle": {
+  "en": "spray bottle",
+  "fr": "vaporisateur",
+  "ar": "زجاجة رش"
+ },
+ "avocado": {
+  "en": "avocado",
+  "fr": "avocat (fruit)",
+  "ar": "أفوكادو"
+ },
+ "award": {
+  "en": "award",
+  "fr": "trophée",
+  "ar": "جائزة"
+ },
+ "awning": {
+  "en": "awning",
+  "fr": "auvent",
+  "ar": "مظلة"
+ },
+ "ax": {
+  "en": "ax",
+  "fr": "hache",
+  "ar": "فأس"
+ },
+ "baboon": {
+  "en": "baboon",
+  "fr": "babouin",
+  "ar": "بابون"
+ },
+ "basketball_backboard": {
+  "en": "basketball backboard",
+  "fr": "panneau de basket",
+  "ar": "لوحة كرة السلة"
+ },
+ "bagel": {
+  "en": "bagel",
+  "fr": "bagel",
+  "ar": "بيغل"
+ },
+ "bagpipe": {
+  "en": "bagpipe",
+  "fr": "cornemuse",
+  "ar": "مزمار القربة"
+ },
+ "baguette": {
+  "en": "baguette",
+  "fr": "baguette",
+  "ar": "باغيت"
+ },
+ "bait": {
+  "en": "bait",
+  "fr": "appât",
+  "ar": "طعم"
+ },
+ "ball": {
+  "en": "ball",
+  "fr": "ballon",
+  "ar": "كرة"
+ },
+ "ballet_skirt": {
+  "en": "ballet skirt",
+  "fr": "tutu",
+  "ar": "تنورة باليه"
+ },
+ "balloon": {
+  "en": "balloon",
+  "fr": "ballon",
+  "ar": "بالون"
+ },
+ "bamboo": {
+  "en": "bamboo",
+  "fr": "bambou",
+  "ar": "خيزران"
+ },
+ "band_aid": {
+  "en": "band-aid",
+  "fr": "pansement adhésif",
+  "ar": "لاصقة جروح"
+ },
+ "bandage": {
+  "en": "bandage",
+  "fr": "pansement",
+  "ar": "ضماد"
+ },
+ "bandanna": {
+  "en": "bandanna",
+  "fr": "bandana",
+  "ar": "منديل"
+ },
+ "banjo": {
+  "en": "banjo",
+  "fr": "banjo",
+  "ar": "بانجو"
+ },
+ "banner": {
+  "en": "banner",
+  "fr": "bannière",
+  "ar": "لافتة"
+ },
+ "barbell": {
+  "en": "barbell",
+  "fr": "haltère",
+  "ar": "حديد رفع الأثقال"
+ },
+ "barge": {
+  "en": "barge",
+  "fr": "péniche",
+  "ar": "صندل"
+ },
+ "barrel": {
+  "en": "barrel",
+  "fr": "tonneau",
+  "ar": "برميل"
+ },
+ "barrette": {
+  "en": "barrette",
+  "fr": "barrette",
+  "ar": "مشبك شعر"
+ },
+ "wheelbarrow": {
+  "en": "wheelbarrow",
+  "fr": "brouette",
+  "ar": "عربة يد"
+ },
+ "baseball_base": {
+  "en": "baseball base",
+  "fr": "base",
+  "ar": "قاعدة"
+ },
+ "baseball": {
+  "en": "baseball",
+  "fr": "baseball",
+  "ar": "بيسبول"
+ },
+ "baseball_cap": {
+  "en": "baseball cap",
+  "fr": "casquette",
+  "ar": "قبعة بيسبول"
+ },
+ "basket": {
+  "en": "basket",
+  "fr": "panier",
+  "ar": "سلة"
+ },
+ "basketball": {
+  "en": "basketball",
+  "fr": "ballon de basket",
+  "ar": "كرة السلة"
+ },
+ "bass_horn": {
+  "en": "bass horn",
+  "fr": "tuba",
+  "ar": "بوق"
+ },
+ "bat_animal": {
+  "en": "bat (animal)",
+  "fr": "chauve-souris",
+  "ar": "خفاش"
+ },
+ "bath_mat": {
+  "en": "bath mat",
+  "fr": "tapis de bain",
+  "ar": "بساط حمام"
+ },
+ "bath_towel": {
+  "en": "bath towel",
+  "fr": "serviette de bain",
+  "ar": "منشفة حمام"
+ },
+ "bathrobe": {
+  "en": "bathrobe",
+  "fr": "peignoir",
+  "ar": "رداء حمام"
+ },
+ "batter": {
+  "en": "batter",
+  "fr": "frappeur",
+  "ar": "ضارب"
+ },
+ "battery": {
+  "en": "battery",
+  "fr": "pile",
+  "ar": "بطارية"
+ },
+ "beachball": {
+  "en": "beachball",
+  "fr": "ballon de plage",
+  "ar": "كرة شاطئية"
+ },
+ "bead": {
+  "en": "bead",
+  "fr": "perle",
+  "ar": "خرزة"
+ },
+ "bean_curd": {
+  "en": "bean curd",
+  "fr": "tofu",
+  "ar": "توفو"
+ },
+ "beanbag": {
+  "en": "beanbag",
+  "fr": "pouf",
+  "ar": "كرسي كيس"
+ },
+ "beanie": {
+  "en": "beanie",
+  "fr": "bonnet",
+  "ar": "قبعة صوفية"
+ },
+ "bedpan": {
+  "en": "bedpan",
+  "fr": "bassin de lit",
+  "ar": "وعاء سرير"
+ },
+ "bedspread": {
+  "en": "bedspread",
+  "fr": "couvre-lit",
+  "ar": "غطاء السرير"
+ },
+ "beef": {
+  "en": "beef",
+  "fr": "boeuf",
+  "ar": "لحم بقر"
+ },
+ "pager": {
+  "en": "pager",
+  "fr": "bip",
+  "ar": "جهاز نداء"
+ },
+ "beer_bottle": {
+  "en": "beer bottle",
+  "fr": "bouteille de bière",
+  "ar": "زجاجة بيرة"
+ },
+ "beer_can": {
+  "en": "beer can",
+  "fr": "canette de bière",
+  "ar": "علبة بيرة"
+ },
+ "beetle": {
+  "en": "beetle",
+  "fr": "scarabée",
+  "ar": "خنفساء"
+ },
+ "bell": {
+  "en": "bell",
+  "fr": "cloche",
+  "ar": "جرس"
+ },
+ "bell_pepper": {
+  "en": "bell pepper",
+  "fr": "poivron",
+  "ar": "فلفل حلو"
+ },
+ "belt": {
+  "en": "belt",
+  "fr": "ceinture",
+  "ar": "حزام"
+ },
+ "belt_buckle": {
+  "en": "belt buckle",
+  "fr": "boucle de ceinture",
+  "ar": "مشبك الحزام"
+ },
+ "beret": {
+  "en": "beret",
+  "fr": "béret",
+  "ar": "بيريه"
+ },
+ "bib": {
+  "en": "bib",
+  "fr": "bavoir",
+  "ar": "مريلة الطفل"
+ },
+ "bible": {
+  "en": "Bible",
+  "fr": "bible",
+  "ar": "الكتاب المقدس"
+ },
+ "visor": {
+  "en": "visor",
+  "fr": "visière",
+  "ar": "حاجب الشمس"
+ },
+ "billboard": {
+  "en": "billboard",
+  "fr": "panneau publicitaire",
+  "ar": "لوحة إعلانية"
+ },
+ "binder": {
+  "en": "binder",
+  "fr": "classeur",
+  "ar": "ملف"
+ },
+ "binoculars": {
+  "en": "binoculars",
+  "fr": "jumelles",
+  "ar": "منظار ثنائي"
+ },
+ "birdfeeder": {
+  "en": "birdfeeder",
+  "fr": "mangeoire à oiseaux",
+  "ar": "معلف الطيور"
+ },
+ "birdbath": {
+  "en": "birdbath",
+  "fr": "bain d'oiseaux",
+  "ar": "حوض الطيور"
+ },
+ "birdcage": {
+  "en": "birdcage",
+  "fr": "cage à oiseaux",
+  "ar": "قفص الطيور"
+ },
+ "birdhouse": {
+  "en": "birdhouse",
+  "fr": "nichoir",
+  "ar": "بيت الطيور"
+ },
+ "birthday_cake": {
+  "en": "birthday cake",
+  "fr": "gâteau d'anniversaire",
+  "ar": "كعكة عيد الميلاد"
+ },
+ "birthday_card": {
+  "en": "birthday card",
+  "fr": "carte d'anniversaire",
+  "ar": "بطاقة عيد ميلاد"
+ },
+ "pirate_flag": {
+  "en": "pirate flag",
+  "fr": "drapeau pirate",
+  "ar": "علم القراصنة"
+ },
+ "black_sheep": {
+  "en": "black sheep",
+  "fr": "mouton noir",
+  "ar": "خروف أسود"
+ },
+ "blackberry": {
+  "en": "blackberry",
+  "fr": "mûre",
+  "ar": "توت العليق"
+ },
+ "blackboard": {
+  "en": "blackboard",
+  "fr": "tableau noir",
+  "ar": "سبورة"
+ },
+ "blazer": {
+  "en": "blazer",
+  "fr": "blazer",
+  "ar": "سترة بليزر"
+ },
+ "blender": {
+  "en": "blender",
+  "fr": "mixeur",
+  "ar": "خلاط"
+ },
+ "blimp": {
+  "en": "blimp",
+  "fr": "dirigeable",
+  "ar": "منطاد"
+ },
+ "blinker": {
+  "en": "blinker",
+  "fr": "clignotant",
+  "ar": "مؤشر الانعطاف"
+ },
+ "blouse": {
+  "en": "blouse",
+  "fr": "chemisier",
+  "ar": "بلوزة"
+ },
+ "blueberry": {
+  "en": "blueberry",
+  "fr": "myrtille",
+  "ar": "توت أزرق"
+ },
+ "gameboard": {
+  "en": "gameboard",
+  "fr": "plateau de jeu",
+  "ar": "لوحة الألعاب"
+ },
+ "fishing_bobber": {
+  "en": "fishing bobber",
+  "fr": "flotteur de pêche",
+  "ar": "عوامة الصيد"
+ },
+ "bobbin": {
+  "en": "bobbin",
+  "fr": "bobine",
+  "ar": "بكرة خيط"
+ },
+ "bobby_pin": {
+  "en": "bobby pin",
+  "fr": "épingle à cheveux",
+  "ar": "دبوس شعر"
+ },
+ "boiled_egg": {
+  "en": "boiled egg",
+  "fr": "oeuf dur",
+  "ar": "بيضة مسلوقة"
+ },
+ "bolo_tie": {
+  "en": "bolo tie",
+  "fr": "cravate bolo",
+  "ar": "ربطة عنق بولو"
+ },
+ "deadbolt": {
+  "en": "deadbolt",
+  "fr": "verrou",
+  "ar": "قفل مزلاج"
+ },
+ "bolt": {
+  "en": "bolt",
+  "fr": "boulon",
+  "ar": "مسمار ملولب"
+ },
+ "bonnet": {
+  "en": "bonnet",
+  "fr": "bonnet",
+  "ar": "قبعة"
+ },
+ "bookcase": {
+  "en": "bookcase",
+  "fr": "bibliothèque",
+  "ar": "خزانة كتب"
+ },
+ "booklet": {
+  "en": "booklet",
+  "fr": "brochure",
+  "ar": "كتيب"
+ },
+ "bookmark": {
+  "en": "bookmark",
+  "fr": "marque-page",
+  "ar": "إشارة كتاب"
+ },
+ "boom_microphone": {
+  "en": "boom microphone",
+  "fr": "perche micro",
+  "ar": "ميكروفون بوم"
+ },
+ "boot": {
+  "en": "boot",
+  "fr": "botte",
+  "ar": "حذاء طويل"
+ },
+ "bottle_opener": {
+  "en": "bottle opener",
+  "fr": "ouvre-bouteille",
+  "ar": "فتاحة زجاجات"
+ },
+ "bouquet": {
+  "en": "bouquet",
+  "fr": "bouquet",
+  "ar": "باقة زهور"
+ },
+ "bow_weapon": {
+  "en": "bow (weapon)",
+  "fr": "arc",
+  "ar": "قوس"
+ },
+ "ribbon_bow": {
+  "en": "ribbon bow",
+  "fr": "noeud de ruban",
+  "ar": "عقدة شريط"
+ },
+ "bow_tie": {
+  "en": "bow tie",
+  "fr": "noeud papillon",
+  "ar": "ربطة عنق فراشة"
+ },
+ "pipe_bowl": {
+  "en": "pipe bowl",
+  "fr": "fourneau",
+  "ar": "رأس الغليون"
+ },
+ "bowler_hat": {
+  "en": "bowler hat",
+  "fr": "chapeau melon",
+  "ar": "قبعة بولر"
+ },
+ "bowling_ball": {
+  "en": "bowling ball",
+  "fr": "boule de bowling",
+  "ar": "كرة البولينغ"
+ },
+ "boxing_glove": {
+  "en": "boxing glove",
+  "fr": "gant de boxe",
+  "ar": "قفاز الملاكمة"
+ },
+ "suspenders": {
+  "en": "suspenders",
+  "fr": "bretelles",
+  "ar": "حمالات البنطال"
+ },
+ "bracelet": {
+  "en": "bracelet",
+  "fr": "bracelet",
+  "ar": "سوار"
+ },
+ "brass_plaque": {
+  "en": "brass plaque",
+  "fr": "plaque en laiton",
+  "ar": "لوحة نحاسية"
+ },
+ "brassiere": {
+  "en": "brassiere",
+  "fr": "soutien-gorge",
+  "ar": "حمالة الصدر"
+ },
+ "bread_box": {
+  "en": "bread box",
+  "fr": "boîte à pain",
+  "ar": "علبة الخبز"
+ },
+ "loincloth": {
+  "en": "loincloth",
+  "fr": "pagne",
+  "ar": "مئزر"
+ },
+ "bridal_gown": {
+  "en": "bridal gown",
+  "fr": "robe de mariée",
+  "ar": "فستان الزفاف"
+ },
+ "briefcase": {
+  "en": "briefcase",
+  "fr": "mallette",
+  "ar": "حقيبة وثائق"
+ },
+ "broach": {
+  "en": "broach",
+  "fr": "broche",
+  "ar": "دبوس زينة"
+ },
+ "broom": {
+  "en": "broom",
+  "fr": "balai",
+  "ar": "مكنسة"
+ },
+ "brownie": {
+  "en": "brownie",
+  "fr": "brownie",
+  "ar": "براوني"
+ },
+ "brussels_sprouts": {
+  "en": "brussels sprouts",
+  "fr": "choux de Bruxelles",
+  "ar": "كرنب بروكسل"
+ },
+ "bubble_gum": {
+  "en": "bubble gum",
+  "fr": "chewing-gum",
+  "ar": "علكة"
+ },
+ "bucket": {
+  "en": "bucket",
+  "fr": "seau",
+  "ar": "دلو"
+ },
+ "horse_buggy": {
+  "en": "horse buggy",
+  "fr": "calèche",
+  "ar": "عربة خيل"
+ },
+ "bull": {
+  "en": "bull",
+  "fr": "taureau",
+  "ar": "ثور"
+ },
+ "bulldog": {
+  "en": "bulldog",
+  "fr": "bouledogue",
+  "ar": "بولدوغ"
+ },
+ "bulldozer": {
+  "en": "bulldozer",
+  "fr": "bulldozer",
+  "ar": "جرافة"
+ },
+ "bullet_train": {
+  "en": "bullet train",
+  "fr": "train à grande vitesse",
+  "ar": "قطار فائق السرعة"
+ },
+ "bulletin_board": {
+  "en": "bulletin board",
+  "fr": "panneau d'affichage",
+  "ar": "لوحة إعلانات"
+ },
+ "bulletproof_vest": {
+  "en": "bulletproof vest",
+  "fr": "gilet pare-balles",
+  "ar": "سترة واقية من الرصاص"
+ },
+ "bullhorn": {
+  "en": "bullhorn",
+  "fr": "mégaphone",
+  "ar": "مكبر صوت"
+ },
+ "bun": {
+  "en": "bun",
+  "fr": "petit pain",
+  "ar": "خبز مدور"
+ },
+ "bunk_bed": {
+  "en": "bunk bed",
+  "fr": "lit superposé",
+  "ar": "سرير بطابقين"
+ },
+ "buoy": {
+  "en": "buoy",
+  "fr": "bouée",
+  "ar": "عوامة"
+ },
+ "burrito": {
+  "en": "burrito",
+  "fr": "burrito",
+  "ar": "بوريتو"
+ },
+ "business_card": {
+  "en": "business card",
+  "fr": "carte de visite",
+  "ar": "بطاقة عمل"
+ },
+ "butter": {
+  "en": "butter",
+  "fr": "beurre",
+  "ar": "زبدة"
+ },
+ "butterfly": {
+  "en": "butterfly",
+  "fr": "papillon",
+  "ar": "فراشة"
+ },
+ "button": {
+  "en": "button",
+  "fr": "bouton",
+  "ar": "زر"
+ },
+ "cabana": {
+  "en": "cabana",
+  "fr": "cabane de plage",
+  "ar": "كوخ شاطئي"
+ },
+ "caboose": {
+  "en": "caboose",
+  "fr": "fourgon de queue",
+  "ar": "عربة الخدمة"
+ },
+ "locker": {
+  "en": "locker",
+  "fr": "casier",
+  "ar": "خزانة"
+ },
+ "calculator": {
+  "en": "calculator",
+  "fr": "calculatrice",
+  "ar": "آلة حاسبة"
+ },
+ "calf": {
+  "en": "calf",
+  "fr": "veau",
+  "ar": "عجل"
+ },
+ "camcorder": {
+  "en": "camcorder",
+  "fr": "caméscope",
+  "ar": "كاميرا فيديو"
+ },
+ "camel": {
+  "en": "camel",
+  "fr": "chameau",
+  "ar": "جمل"
+ },
+ "camera": {
+  "en": "camera",
+  "fr": "appareil photo",
+  "ar": "كاميرا"
+ },
+ "camera_lens": {
+  "en": "camera lens",
+  "fr": "objectif",
+  "ar": "عدسة الكاميرا"
+ },
+ "camper_van": {
+  "en": "camper van",
+  "fr": "camping-car",
+  "ar": "شاحنة تخييم"
+ },
+ "can": {
+  "en": "can",
+  "fr": "boîte de conserve",
+  "ar": "علبة"
+ },
+ "can_opener": {
+  "en": "can opener",
+  "fr": "ouvre-boîte",
+  "ar": "فتاحة العلب"
+ },
+ "candle": {
+  "en": "candle",
+  "fr": "bougie",
+  "ar": "شمعة"
+ },
+ "candle_holder": {
+  "en": "candle holder",
+  "fr": "bougeoir",
+  "ar": "شمعدان"
+ },
+ "candy_bar": {
+  "en": "candy bar",
+  "fr": "barre chocolatée",
+  "ar": "لوح حلوى"
+ },
+ "candy_cane": {
+  "en": "candy cane",
+  "fr": "sucre d'orge",
+  "ar": "عصا حلوى"
+ },
+ "walking_cane": {
+  "en": "walking cane",
+  "fr": "canne",
+  "ar": "عصا المشي"
+ },
+ "canister": {
+  "en": "canister",
+  "fr": "boîte",
+  "ar": "علبة"
+ },
+ "canoe": {
+  "en": "canoe",
+  "fr": "canoë",
+  "ar": "قارب كانو"
+ },
+ "cantaloupe": {
+  "en": "cantaloupe",
+  "fr": "melon cantaloup",
+  "ar": "شمام"
+ },
+ "canteen": {
+  "en": "canteen",
+  "fr": "gourde",
+  "ar": "قمقم"
+ },
+ "cap": {
+  "en": "cap",
+  "fr": "casquette",
+  "ar": "قبعة"
+ },
+ "bottle_cap": {
+  "en": "bottle cap",
+  "fr": "capsule",
+  "ar": "غطاء القنينة"
+ },
+ "cape": {
+  "en": "cape",
+  "fr": "cape",
+  "ar": "عباءة قصيرة"
+ },
+ "cappuccino": {
+  "en": "cappuccino",
+  "fr": "cappuccino",
+  "ar": "كابتشينو"
+ },
+ "railway_car": {
+  "en": "railway car",
+  "fr": "wagon",
+  "ar": "عربة سكة حديد"
+ },
+ "elevator_car": {
+  "en": "elevator car",
+  "fr": "cabine d'ascenseur",
+  "ar": "كابينة المصعد"
+ },
+ "car_battery": {
+  "en": "car battery",
+  "fr": "batterie de voiture",
+  "ar": "بطارية السيارة"
+ },
+ "identity_card": {
+  "en": "identity card",
+  "fr": "carte d'identité",
+  "ar": "بطاقة هوية"
+ },
+ "greeting_card": {
+  "en": "greeting card",
+  "fr": "carte de vœux",
+  "ar": "بطاقة تهنئة"
+ },
+ "cardigan": {
+  "en": "cardigan",
+  "fr": "cardigan",
+  "ar": "سترة صوفية"
+ },
+ "cargo_ship": {
+  "en": "cargo ship",
+  "fr": "navire de charge",
+  "ar": "سفينة شحن"
+ },
+ "carnation": {
+  "en": "carnation",
+  "fr": "œillet",
+  "ar": "قرنفل"
+ },
+ "horse_carriage": {
+  "en": "horse carriage",
+  "fr": "calèche",
+  "ar": "عربة الخيل"
+ },
+ "tote_bag": {
+  "en": "tote bag",
+  "fr": "sac fourre-tout",
+  "ar": "حقيبة يد كبيرة"
+ },
+ "horse_cart": {
+  "en": "horse cart",
+  "fr": "charrette",
+  "ar": "عربة يجرها حصان"
+ },
+ "carton": {
+  "en": "carton",
+  "fr": "carton",
+  "ar": "كرتون"
+ },
+ "casserole": {
+  "en": "casserole",
+  "fr": "cocotte",
+  "ar": "طبق مشوي بالفرن"
+ },
+ "cassette": {
+  "en": "cassette",
+  "fr": "cassette",
+  "ar": "كاسيت"
+ },
+ "plaster_cast": {
+  "en": "plaster cast",
+  "fr": "plâtre",
+  "ar": "جبيرة"
+ },
+ "cauliflower": {
+  "en": "cauliflower",
+  "fr": "chou-fleur",
+  "ar": "قرنبيط"
+ },
+ "cayenne_pepper": {
+  "en": "cayenne pepper",
+  "fr": "piment de cayenne",
+  "ar": "فلفل حار مطحون"
+ },
+ "cd_player": {
+  "en": "CD player",
+  "fr": "lecteur CD",
+  "ar": "مشغل أقراص مدمجة"
+ },
+ "celery": {
+  "en": "celery",
+  "fr": "céleri",
+  "ar": "كرفس"
+ },
+ "chain_mail": {
+  "en": "chain mail",
+  "fr": "cotte de mailles",
+  "ar": "درع متشابك"
+ },
+ "chaise_longue": {
+  "en": "chaise longue",
+  "fr": "chaise longue",
+  "ar": "أريكة استلقاء"
+ },
+ "chalice": {
+  "en": "chalice",
+  "fr": "calice",
+  "ar": "كأس القربان"
+ },
+ "chandelier": {
+  "en": "chandelier",
+  "fr": "lustre",
+  "ar": "ثريا"
+ },
+ "chaps": {
+  "en": "chaps",
+  "fr": "chaps",
+  "ar": "سروال جلدي لركوب الخيل"
+ },
+ "checkbook": {
+  "en": "checkbook",
+  "fr": "carnet de chèques",
+  "ar": "دفتر شيكات"
+ },
+ "checkerboard": {
+  "en": "checkerboard",
+  "fr": "damier",
+  "ar": "رقعة الداما"
+ },
+ "cherry": {
+  "en": "cherry",
+  "fr": "cerise",
+  "ar": "كرز"
+ },
+ "chessboard": {
+  "en": "chessboard",
+  "fr": "échiquier",
+  "ar": "رقعة الشطرنج"
+ },
+ "chicken": {
+  "en": "chicken",
+  "fr": "poulet",
+  "ar": "دجاج"
+ },
+ "chickpea": {
+  "en": "chickpea",
+  "fr": "pois chiche",
+  "ar": "حمص"
+ },
+ "chili_pepper": {
+  "en": "chili pepper",
+  "fr": "piment",
+  "ar": "فلفل حار"
+ },
+ "chime": {
+  "en": "chime",
+  "fr": "carillon",
+  "ar": "جرس معلق"
+ },
+ "chinaware": {
+  "en": "chinaware",
+  "fr": "vaisselle en porcelaine",
+  "ar": "أواني صينية"
+ },
+ "potato_chip": {
+  "en": "potato chip",
+  "fr": "chips",
+  "ar": "شيبس"
+ },
+ "poker_chip": {
+  "en": "poker chip",
+  "fr": "jeton",
+  "ar": "رقاقة البوكر"
+ },
+ "chocolate_bar": {
+  "en": "chocolate bar",
+  "fr": "tablette de chocolat",
+  "ar": "لوح شوكولاتة"
+ },
+ "chocolate_cake": {
+  "en": "chocolate cake",
+  "fr": "gâteau au chocolat",
+  "ar": "كعكة شوكولاتة"
+ },
+ "chocolate_milk": {
+  "en": "chocolate milk",
+  "fr": "lait au chocolat",
+  "ar": "حليب بالشوكولاتة"
+ },
+ "chocolate_mousse": {
+  "en": "chocolate mousse",
+  "fr": "mousse au chocolat",
+  "ar": "موس شوكولاتة"
+ },
+ "choker": {
+  "en": "choker",
+  "fr": "collier ras de cou",
+  "ar": "قلادة ضيقة"
+ },
+ "chopping_board": {
+  "en": "chopping board",
+  "fr": "planche à découper",
+  "ar": "لوح تقطيع"
+ },
+ "chopstick": {
+  "en": "chopstick",
+  "fr": "baguette",
+  "ar": "عود أكل صيني"
+ },
+ "christmas_tree": {
+  "en": "Christmas tree",
+  "fr": "sapin de Noël",
+  "ar": "شجرة عيد الميلاد"
+ },
+ "slide": {
+  "en": "slide",
+  "fr": "toboggan",
+  "ar": "زحليقة"
+ },
+ "cider": {
+  "en": "cider",
+  "fr": "cidre",
+  "ar": "عصير تفاح مخمر"
+ },
+ "cigar_box": {
+  "en": "cigar box",
+  "fr": "boîte à cigares",
+  "ar": "علبة سيجار"
+ },
+ "cigarette": {
+  "en": "cigarette",
+  "fr": "cigarette",
+  "ar": "سيجارة"
+ },
+ "cigarette_case": {
+  "en": "cigarette case",
+  "fr": "étui à cigarettes",
+  "ar": "علبة سجائر"
+ },
+ "cistern": {
+  "en": "cistern",
+  "fr": "citerne",
+  "ar": "خزان ماء"
+ },
+ "clarinet": {
+  "en": "clarinet",
+  "fr": "clarinette",
+  "ar": "كلارينت"
+ },
+ "clasp": {
+  "en": "clasp",
+  "fr": "fermoir",
+  "ar": "مشبك"
+ },
+ "cleansing_agent": {
+  "en": "cleansing agent",
+  "fr": "produit nettoyant",
+  "ar": "مادة منظفة"
+ },
+ "rope_cleat": {
+  "en": "rope cleat",
+  "fr": "taquet",
+  "ar": "مثبت حبل"
+ },
+ "clementine": {
+  "en": "clementine",
+  "fr": "clémentine",
+  "ar": "كليمنتين"
+ },
+ "clip": {
+  "en": "clip",
+  "fr": "pince",
+  "ar": "مشبك"
+ },
+ "clipboard": {
+  "en": "clipboard",
+  "fr": "porte-bloc",
+  "ar": "لوح مشبك للكتابة"
+ },
+ "pruning_shears": {
+  "en": "pruning shears",
+  "fr": "sécateur",
+  "ar": "مقص تقليم"
+ },
+ "cloak": {
+  "en": "cloak",
+  "fr": "cape",
+  "ar": "معطف فضفاض"
+ },
+ "clock_tower": {
+  "en": "clock tower",
+  "fr": "tour d'horloge",
+  "ar": "برج الساعة"
+ },
+ "clothes_hamper": {
+  "en": "clothes hamper",
+  "fr": "panier à linge",
+  "ar": "سلة ملابس"
+ },
+ "clothespin": {
+  "en": "clothespin",
+  "fr": "pince à linge",
+  "ar": "مشبك الغسيل"
+ },
+ "clutch_bag": {
+  "en": "clutch bag",
+  "fr": "pochette",
+  "ar": "حقيبة يد صغيرة"
+ },
+ "coaster": {
+  "en": "coaster",
+  "fr": "dessous de verre",
+  "ar": "مسند كأس"
+ },
+ "coat": {
+  "en": "coat",
+  "fr": "manteau",
+  "ar": "معطف"
+ },
+ "coat_hanger": {
+  "en": "coat hanger",
+  "fr": "cintre",
+  "ar": "شماعة ملابس"
+ },
+ "coatrack": {
+  "en": "coatrack",
+  "fr": "portemanteau",
+  "ar": "شماعة معاطف"
+ },
+ "rooster": {
+  "en": "rooster",
+  "fr": "coq",
+  "ar": "ديك"
+ },
+ "cockroach": {
+  "en": "cockroach",
+  "fr": "cafard",
+  "ar": "صرصار"
+ },
+ "hot_chocolate": {
+  "en": "hot chocolate",
+  "fr": "chocolat chaud",
+  "ar": "شوكولاتة ساخنة"
+ },
+ "coconut": {
+  "en": "coconut",
+  "fr": "noix de coco",
+  "ar": "جوز الهند"
+ },
+ "coffee_maker": {
+  "en": "coffee maker",
+  "fr": "cafetière",
+  "ar": "آلة صنع القهوة"
+ },
+ "coffee_table": {
+  "en": "coffee table",
+  "fr": "table basse",
+  "ar": "طاولة قهوة"
+ },
+ "coffeepot": {
+  "en": "coffeepot",
+  "fr": "cafetière",
+  "ar": "إبريق القهوة"
+ },
+ "coil": {
+  "en": "coil",
+  "fr": "bobine",
+  "ar": "ملف"
+ },
+ "colander": {
+  "en": "colander",
+  "fr": "passoire",
+  "ar": "مصفاة"
+ },
+ "coleslaw": {
+  "en": "coleslaw",
+  "fr": "salade de chou",
+  "ar": "سلطة الملفوف"
+ },
+ "coloring_material": {
+  "en": "coloring material",
+  "fr": "matériel de coloriage",
+  "ar": "مواد التلوين"
+ },
+ "combination_lock": {
+  "en": "combination lock",
+  "fr": "cadenas à combinaison",
+  "ar": "قفل برقم سري"
+ },
+ "pacifier": {
+  "en": "pacifier",
+  "fr": "tétine",
+  "ar": "لهاية"
+ },
+ "comic_book": {
+  "en": "comic book",
+  "fr": "bande dessinée",
+  "ar": "قصة مصورة"
+ },
+ "compass": {
+  "en": "compass",
+  "fr": "boussole",
+  "ar": "بوصلة"
+ },
+ "computer_keyboard": {
+  "en": "computer keyboard",
+  "fr": "clavier d'ordinateur",
+  "ar": "لوحة مفاتيح الحاسوب"
+ },
+ "condiment": {
+  "en": "condiment",
+  "fr": "condiment",
+  "ar": "صلصة توابل"
+ },
+ "control_panel": {
+  "en": "control panel",
+  "fr": "tableau de commande",
+  "ar": "لوحة تحكم"
+ },
+ "convertible_car": {
+  "en": "convertible car",
+  "fr": "cabriolet",
+  "ar": "سيارة مكشوفة"
+ },
+ "sofa_bed": {
+  "en": "sofa bed",
+  "fr": "canapé-lit",
+  "ar": "أريكة سرير"
+ },
+ "cooker": {
+  "en": "cooker",
+  "fr": "cuiseur",
+  "ar": "طباخ"
+ },
+ "cookie": {
+  "en": "cookie",
+  "fr": "biscuit",
+  "ar": "بسكويت"
+ },
+ "cooking_utensil": {
+  "en": "cooking utensil",
+  "fr": "ustensile de cuisine",
+  "ar": "أداة طبخ"
+ },
+ "cooler_box": {
+  "en": "cooler box",
+  "fr": "glacière",
+  "ar": "صندوق تبريد"
+ },
+ "cork": {
+  "en": "cork",
+  "fr": "bouchon",
+  "ar": "سدادة"
+ },
+ "corkboard": {
+  "en": "corkboard",
+  "fr": "tableau en liège",
+  "ar": "لوحة فلين"
+ },
+ "corkscrew": {
+  "en": "corkscrew",
+  "fr": "tire-bouchon",
+  "ar": "فتاحة الزجاجات"
+ },
+ "corn": {
+  "en": "corn",
+  "fr": "maïs",
+  "ar": "ذرة"
+ },
+ "cornbread": {
+  "en": "cornbread",
+  "fr": "pain de maïs",
+  "ar": "خبز الذرة"
+ },
+ "cornet": {
+  "en": "cornet",
+  "fr": "cornet",
+  "ar": "بوق"
+ },
+ "cornice": {
+  "en": "cornice",
+  "fr": "corniche",
+  "ar": "إفريز"
+ },
+ "cornmeal": {
+  "en": "cornmeal",
+  "fr": "semoule de maïs",
+  "ar": "دقيق الذرة"
+ },
+ "corset": {
+  "en": "corset",
+  "fr": "corset",
+  "ar": "مشد"
+ },
+ "costume": {
+  "en": "costume",
+  "fr": "costume",
+  "ar": "زي تنكري"
+ },
+ "cougar": {
+  "en": "cougar",
+  "fr": "puma",
+  "ar": "أسد الجبال"
+ },
+ "coverall": {
+  "en": "coverall",
+  "fr": "combinaison",
+  "ar": "بدلة عمل"
+ },
+ "cowbell": {
+  "en": "cowbell",
+  "fr": "clochette",
+  "ar": "جرس البقرة"
+ },
+ "cowboy_hat": {
+  "en": "cowboy hat",
+  "fr": "chapeau de cowboy",
+  "ar": "قبعة رعاة البقر"
+ },
+ "crab": {
+  "en": "crab",
+  "fr": "crabe",
+  "ar": "سرطان"
+ },
+ "crabmeat": {
+  "en": "crabmeat",
+  "fr": "chair de crabe",
+  "ar": "لحم السرطان"
+ },
+ "cracker": {
+  "en": "cracker",
+  "fr": "biscuit salé",
+  "ar": "كراكر"
+ },
+ "crepe": {
+  "en": "crepe",
+  "fr": "crêpe",
+  "ar": "كريب"
+ },
+ "crate": {
+  "en": "crate",
+  "fr": "caisse",
+  "ar": "صندوق خشبي"
+ },
+ "crayon": {
+  "en": "crayon",
+  "fr": "crayon de couleur",
+  "ar": "قلم تلوين"
+ },
+ "cream_pitcher": {
+  "en": "cream pitcher",
+  "fr": "pot à crème",
+  "ar": "إبريق كريمة"
+ },
+ "crescent_roll": {
+  "en": "crescent roll",
+  "fr": "croissant",
+  "ar": "كرواسون"
+ },
+ "crib": {
+  "en": "crib",
+  "fr": "lit de bébé",
+  "ar": "سرير أطفال"
+ },
+ "crock_pot": {
+  "en": "crock pot",
+  "fr": "mijoteuse",
+  "ar": "قدر بطيء الطهي"
+ },
+ "crossbar": {
+  "en": "crossbar",
+  "fr": "barre transversale",
+  "ar": "عارضة"
+ },
+ "crouton": {
+  "en": "crouton",
+  "fr": "croûton",
+  "ar": "خبز محمص"
+ },
+ "crow": {
+  "en": "crow",
+  "fr": "corbeau",
+  "ar": "غراب"
+ },
+ "crowbar": {
+  "en": "crowbar",
+  "fr": "pied-de-biche",
+  "ar": "عتلة"
+ },
+ "crown": {
+  "en": "crown",
+  "fr": "couronne",
+  "ar": "تاج"
+ },
+ "crucifix": {
+  "en": "crucifix",
+  "fr": "crucifix",
+  "ar": "صليب"
+ },
+ "cruise_ship": {
+  "en": "cruise ship",
+  "fr": "paquebot",
+  "ar": "سفينة سياحية"
+ },
+ "police_cruiser": {
+  "en": "police cruiser",
+  "fr": "voiture de police",
+  "ar": "سيارة شرطة"
+ },
+ "crumb": {
+  "en": "crumb",
+  "fr": "miette",
+  "ar": "فتات"
+ },
+ "crutch": {
+  "en": "crutch",
+  "fr": "béquille",
+  "ar": "عكاز"
+ },
+ "animal_cub": {
+  "en": "animal cub",
+  "fr": "bébé animal",
+  "ar": "صغير الحيوان"
+ },
+ "cube": {
+  "en": "cube",
+  "fr": "cube",
+  "ar": "مكعب"
+ },
+ "cucumber": {
+  "en": "cucumber",
+  "fr": "concombre",
+  "ar": "خيار"
+ },
+ "cufflink": {
+  "en": "cufflink",
+  "fr": "bouton de manchette",
+  "ar": "زر كم"
+ },
+ "trophy_cup": {
+  "en": "trophy cup",
+  "fr": "coupe",
+  "ar": "كأس"
+ },
+ "cupboard": {
+  "en": "cupboard",
+  "fr": "placard",
+  "ar": "خزانة"
+ },
+ "cupcake": {
+  "en": "cupcake",
+  "fr": "cupcake",
+  "ar": "كب كيك"
+ },
+ "hair_curler": {
+  "en": "hair curler",
+  "fr": "bigoudi",
+  "ar": "بكرة شعر"
+ },
+ "curling_iron": {
+  "en": "curling iron",
+  "fr": "fer à friser",
+  "ar": "مكواة الشعر"
+ },
+ "curtain": {
+  "en": "curtain",
+  "fr": "rideau",
+  "ar": "ستارة"
+ },
+ "cushion": {
+  "en": "cushion",
+  "fr": "coussin",
+  "ar": "وسادة"
+ },
+ "cylinder": {
+  "en": "cylinder",
+  "fr": "cylindre",
+  "ar": "أسطوانة"
+ },
+ "cymbal": {
+  "en": "cymbal",
+  "fr": "cymbale",
+  "ar": "صنج"
+ },
+ "dagger": {
+  "en": "dagger",
+  "fr": "poignard",
+  "ar": "خنجر"
+ },
+ "dalmatian": {
+  "en": "dalmatian",
+  "fr": "dalmatien",
+  "ar": "كلب دالماسي"
+ },
+ "dartboard": {
+  "en": "dartboard",
+  "fr": "cible de fléchettes",
+  "ar": "لوحة السهام"
+ },
+ "date_fruit": {
+  "en": "date fruit",
+  "fr": "datte",
+  "ar": "تمر"
+ },
+ "deck_chair": {
+  "en": "deck chair",
+  "fr": "chaise longue",
+  "ar": "كرسي شاطئ"
+ },
+ "deer": {
+  "en": "deer",
+  "fr": "cerf",
+  "ar": "غزال"
+ },
+ "dental_floss": {
+  "en": "dental floss",
+  "fr": "fil dentaire",
+  "ar": "خيط تنظيف الأسنان"
+ },
+ "detergent": {
+  "en": "detergent",
+  "fr": "détergent",
+  "ar": "منظف"
+ },
+ "diaper": {
+  "en": "diaper",
+  "fr": "couche",
+  "ar": "حفاضة"
+ },
+ "diary": {
+  "en": "diary",
+  "fr": "journal intime",
+  "ar": "مذكرات"
+ },
+ "dice": {
+  "en": "dice",
+  "fr": "dé",
+  "ar": "نرد"
+ },
+ "dinghy": {
+  "en": "dinghy",
+  "fr": "canot pneumatique",
+  "ar": "قارب صغير"
+ },
+ "tuxedo": {
+  "en": "tuxedo",
+  "fr": "smoking",
+  "ar": "بدلة سهرة"
+ },
+ "dish": {
+  "en": "dish",
+  "fr": "assiette",
+  "ar": "طبق"
+ },
+ "dish_antenna": {
+  "en": "dish antenna",
+  "fr": "antenne parabolique",
+  "ar": "هوائي طبق"
+ },
+ "dishrag": {
+  "en": "dishrag",
+  "fr": "lavette",
+  "ar": "قطعة قماش للجلي"
+ },
+ "dishtowel": {
+  "en": "dishtowel",
+  "fr": "torchon",
+  "ar": "منشفة الصحون"
+ },
+ "dishwasher": {
+  "en": "dishwasher",
+  "fr": "lave-vaisselle",
+  "ar": "غسالة صحون"
+ },
+ "dishwasher_detergent": {
+  "en": "dishwasher detergent",
+  "fr": "produit pour lave-vaisselle",
+  "ar": "منظف غسالة الصحون"
+ },
+ "dispenser": {
+  "en": "dispenser",
+  "fr": "distributeur",
+  "ar": "موزع"
+ },
+ "diving_board": {
+  "en": "diving board",
+  "fr": "plongeoir",
+  "ar": "منصة القفز"
+ },
+ "paper_cup": {
+  "en": "paper cup",
+  "fr": "gobelet en papier",
+  "ar": "كوب ورقي"
+ },
+ "dog_collar": {
+  "en": "dog collar",
+  "fr": "collier pour chien",
+  "ar": "طوق الكلب"
+ },
+ "doll": {
+  "en": "doll",
+  "fr": "poupée",
+  "ar": "دمية"
+ },
+ "dollar": {
+  "en": "dollar",
+  "fr": "dollar",
+  "ar": "دولار"
+ },
+ "dollhouse": {
+  "en": "dollhouse",
+  "fr": "maison de poupée",
+  "ar": "بيت الدمية"
+ },
+ "dolphin": {
+  "en": "dolphin",
+  "fr": "dauphin",
+  "ar": "دلفين"
+ },
+ "donkey": {
+  "en": "donkey",
+  "fr": "âne",
+  "ar": "حمار"
+ },
+ "doorknob": {
+  "en": "doorknob",
+  "fr": "poignée de porte",
+  "ar": "مقبض الباب"
+ },
+ "doormat": {
+  "en": "doormat",
+  "fr": "paillasson",
+  "ar": "حصيرة الباب"
+ },
+ "doughnut": {
+  "en": "doughnut",
+  "fr": "beignet",
+  "ar": "دونات"
+ },
+ "dove": {
+  "en": "dove",
+  "fr": "colombe",
+  "ar": "حمامة"
+ },
+ "dragonfly": {
+  "en": "dragonfly",
+  "fr": "libellule",
+  "ar": "يعسوب"
+ },
+ "drawer": {
+  "en": "drawer",
+  "fr": "tiroir",
+  "ar": "درج"
+ },
+ "underpants": {
+  "en": "underpants",
+  "fr": "caleçon",
+  "ar": "سروال داخلي"
+ },
+ "dress": {
+  "en": "dress",
+  "fr": "robe",
+  "ar": "فستان"
+ },
+ "dress_hat": {
+  "en": "dress hat",
+  "fr": "chapeau habillé",
+  "ar": "قبعة رسمية"
+ },
+ "dress_suit": {
+  "en": "dress suit",
+  "fr": "costume",
+  "ar": "بدلة رسمية"
+ },
+ "dresser": {
+  "en": "dresser",
+  "fr": "commode",
+  "ar": "خزانة ملابس"
+ },
+ "drill": {
+  "en": "drill",
+  "fr": "perceuse",
+  "ar": "مثقاب"
+ },
+ "drone": {
+  "en": "drone",
+  "fr": "drone",
+  "ar": "طائرة بدون طيار"
+ },
+ "dropper": {
+  "en": "dropper",
+  "fr": "pipette",
+  "ar": "قطارة"
+ },
+ "drum": {
+  "en": "drum",
+  "fr": "tambour",
+  "ar": "طبلة"
+ },
+ "drumstick": {
+  "en": "drumstick",
+  "fr": "pilon",
+  "ar": "ساق الدجاج"
+ },
+ "duck": {
+  "en": "duck",
+  "fr": "canard",
+  "ar": "بطة"
+ },
+ "duckling": {
+  "en": "duckling",
+  "fr": "canardeau",
+  "ar": "بطيط"
+ },
+ "duct_tape": {
+  "en": "duct tape",
+  "fr": "ruban adhésif",
+  "ar": "شريط لاصق قوي"
+ },
+ "duffel_bag": {
+  "en": "duffel bag",
+  "fr": "sac de sport",
+  "ar": "حقيبة سفر"
+ },
+ "dumbbell": {
+  "en": "dumbbell",
+  "fr": "haltère",
+  "ar": "دمبل"
+ },
+ "dumpster": {
+  "en": "dumpster",
+  "fr": "benne",
+  "ar": "حاوية نفايات"
+ },
+ "dustpan": {
+  "en": "dustpan",
+  "fr": "pelle à poussière",
+  "ar": "مجرفة الغبار"
+ },
+ "eagle": {
+  "en": "eagle",
+  "fr": "aigle",
+  "ar": "نسر"
+ },
+ "earphone": {
+  "en": "earphone",
+  "fr": "écouteur",
+  "ar": "سماعة أذن"
+ },
+ "earplug": {
+  "en": "earplug",
+  "fr": "bouchon d'oreille",
+  "ar": "سدادة أذن"
+ },
+ "earring": {
+  "en": "earring",
+  "fr": "boucle d'oreille",
+  "ar": "قرط"
+ },
+ "easel": {
+  "en": "easel",
+  "fr": "chevalet",
+  "ar": "حامل لوحة"
+ },
+ "eclair": {
+  "en": "eclair",
+  "fr": "éclair",
+  "ar": "إكلير"
+ },
+ "eel": {
+  "en": "eel",
+  "fr": "anguille",
+  "ar": "ثعبان البحر"
+ },
+ "egg": {
+  "en": "egg",
+  "fr": "oeuf",
+  "ar": "بيضة"
+ },
+ "egg_roll": {
+  "en": "egg roll",
+  "fr": "nem",
+  "ar": "لفافة بيض"
+ },
+ "egg_yolk": {
+  "en": "egg yolk",
+  "fr": "jaune d'oeuf",
+  "ar": "صفار البيض"
+ },
+ "eggbeater": {
+  "en": "eggbeater",
+  "fr": "fouet",
+  "ar": "خفاقة البيض"
+ },
+ "eggplant": {
+  "en": "eggplant",
+  "fr": "aubergine",
+  "ar": "باذنجان"
+ },
+ "electric_chair": {
+  "en": "electric chair",
+  "fr": "chaise électrique",
+  "ar": "كرسي كهربائي"
+ },
+ "elk": {
+  "en": "elk",
+  "fr": "wapiti",
+  "ar": "وعل"
+ },
+ "envelope": {
+  "en": "envelope",
+  "fr": "enveloppe",
+  "ar": "مغلف"
+ },
+ "eraser": {
+  "en": "eraser",
+  "fr": "gomme",
+  "ar": "ممحاة"
+ },
+ "escargot": {
+  "en": "escargot",
+  "fr": "escargot",
+  "ar": "حلزون"
+ },
+ "eyepatch": {
+  "en": "eyepatch",
+  "fr": "cache-oeil",
+  "ar": "رقعة العين"
+ },
+ "falcon": {
+  "en": "falcon",
+  "fr": "faucon",
+  "ar": "صقر"
+ },
+ "faucet": {
+  "en": "faucet",
+  "fr": "robinet",
+  "ar": "صنبور"
+ },
+ "fedora": {
+  "en": "fedora",
+  "fr": "chapeau fedora",
+  "ar": "قبعة فيدورا"
+ },
+ "ferret": {
+  "en": "ferret",
+  "fr": "furet",
+  "ar": "خلد"
+ },
+ "ferris_wheel": {
+  "en": "Ferris wheel",
+  "fr": "grande roue",
+  "ar": "دولاب الفرح"
+ },
+ "ferry": {
+  "en": "ferry",
+  "fr": "ferry",
+  "ar": "عبارة"
+ },
+ "fig": {
+  "en": "fig",
+  "fr": "figue",
+  "ar": "تين"
+ },
+ "fighter_jet": {
+  "en": "fighter jet",
+  "fr": "avion de chasse",
+  "ar": "طائرة مقاتلة"
+ },
+ "figurine": {
+  "en": "figurine",
+  "fr": "figurine",
+  "ar": "تمثال صغير"
+ },
+ "file_cabinet": {
+  "en": "file cabinet",
+  "fr": "classeur",
+  "ar": "خزانة ملفات"
+ },
+ "metal_file": {
+  "en": "metal file",
+  "fr": "lime",
+  "ar": "مبرد"
+ },
+ "fire_alarm": {
+  "en": "fire alarm",
+  "fr": "alarme incendie",
+  "ar": "جهاز إنذار الحريق"
+ },
+ "fire_engine": {
+  "en": "fire engine",
+  "fr": "camion de pompiers",
+  "ar": "سيارة إطفاء"
+ },
+ "fire_extinguisher": {
+  "en": "fire extinguisher",
+  "fr": "extincteur",
+  "ar": "طفاية حريق"
+ },
+ "fire_hose": {
+  "en": "fire hose",
+  "fr": "tuyau d'incendie",
+  "ar": "خرطوم إطفاء"
+ },
+ "fireplace": {
+  "en": "fireplace",
+  "fr": "cheminée",
+  "ar": "مدفأة"
+ },
+ "first_aid_kit": {
+  "en": "first-aid kit",
+  "fr": "trousse de secours",
+  "ar": "حقيبة إسعافات أولية"
+ },
+ "fish": {
+  "en": "fish",
+  "fr": "poisson",
+  "ar": "سمكة"
+ },
+ "fish_food": {
+  "en": "fish (food)",
+  "fr": "nourriture pour poissons",
+  "ar": "طعام السمك"
+ },
+ "fishbowl": {
+  "en": "fishbowl",
+  "fr": "bocal à poissons",
+  "ar": "حوض سمك"
+ },
+ "fishing_rod": {
+  "en": "fishing rod",
+  "fr": "canne à pêche",
+  "ar": "صنارة صيد"
+ },
+ "flag": {
+  "en": "flag",
+  "fr": "drapeau",
+  "ar": "علم"
+ },
+ "flagpole": {
+  "en": "flagpole",
+  "fr": "mât de drapeau",
+  "ar": "سارية علم"
+ },
+ "flamingo": {
+  "en": "flamingo",
+  "fr": "flamant rose",
+  "ar": "فلامنغو"
+ },
+ "flannel": {
+  "en": "flannel",
+  "fr": "flanelle",
+  "ar": "قماش الفلانيل"
+ },
+ "flap": {
+  "en": "flap",
+  "fr": "rabat",
+  "ar": "غطاء"
+ },
+ "flash": {
+  "en": "flash",
+  "fr": "flash",
+  "ar": "فلاش"
+ },
+ "flashlight": {
+  "en": "flashlight",
+  "fr": "lampe torche",
+  "ar": "مصباح يدوي"
+ },
+ "fleece": {
+  "en": "fleece",
+  "fr": "polaire",
+  "ar": "صوف"
+ },
+ "flip_flop": {
+  "en": "flip-flop",
+  "fr": "tong",
+  "ar": "شبشب"
+ },
+ "swim_fin": {
+  "en": "swim fin",
+  "fr": "palme",
+  "ar": "زعنفة السباحة"
+ },
+ "flower_arrangement": {
+  "en": "flower arrangement",
+  "fr": "bouquet",
+  "ar": "تنسيق زهور"
+ },
+ "flute_glass": {
+  "en": "flute glass",
+  "fr": "flûte",
+  "ar": "كأس شمبانيا"
+ },
+ "foal": {
+  "en": "foal",
+  "fr": "poulain",
+  "ar": "مهر"
+ },
+ "folding_chair": {
+  "en": "folding chair",
+  "fr": "chaise pliante",
+  "ar": "كرسي قابل للطي"
+ },
+ "food_processor": {
+  "en": "food processor",
+  "fr": "robot de cuisine",
+  "ar": "محضرة الطعام"
+ },
+ "american_football": {
+  "en": "American football",
+  "fr": "football américain",
+  "ar": "كرة القدم الأمريكية"
+ },
+ "football_helmet": {
+  "en": "football helmet",
+  "fr": "casque de football américain",
+  "ar": "خوذة كرة القدم الأمريكية"
+ },
+ "footstool": {
+  "en": "footstool",
+  "fr": "tabouret",
+  "ar": "مسند قدم"
+ },
+ "forklift": {
+  "en": "forklift",
+  "fr": "chariot élévateur",
+  "ar": "رافعة شوكية"
+ },
+ "freight_car": {
+  "en": "freight car",
+  "fr": "wagon de marchandises",
+  "ar": "عربة شحن"
+ },
+ "french_toast": {
+  "en": "French toast",
+  "fr": "pain perdu",
+  "ar": "خبز محمص فرنسي"
+ },
+ "air_freshener": {
+  "en": "air freshener",
+  "fr": "désodorisant",
+  "ar": "معطر الجو"
+ },
+ "frog": {
+  "en": "frog",
+  "fr": "grenouille",
+  "ar": "ضفدع"
+ },
+ "fruit_juice": {
+  "en": "fruit juice",
+  "fr": "jus de fruits",
+  "ar": "عصير فواكه"
+ },
+ "frying_pan": {
+  "en": "frying pan",
+  "fr": "poêle",
+  "ar": "مقلاة"
+ },
+ "fudge": {
+  "en": "fudge",
+  "fr": "fudge",
+  "ar": "حلوى الفدج"
+ },
+ "funnel": {
+  "en": "funnel",
+  "fr": "entonnoir",
+  "ar": "قمع"
+ },
+ "futon": {
+  "en": "futon",
+  "fr": "futon",
+  "ar": "فوتون"
+ },
+ "mouth_gag": {
+  "en": "mouth gag",
+  "fr": "bâillon",
+  "ar": "كمامة الفم"
+ },
+ "garbage": {
+  "en": "garbage",
+  "fr": "ordures",
+  "ar": "قمامة"
+ },
+ "garbage_truck": {
+  "en": "garbage truck",
+  "fr": "camion poubelle",
+  "ar": "شاحنة القمامة"
+ },
+ "garden_hose": {
+  "en": "garden hose",
+  "fr": "tuyau d'arrosage",
+  "ar": "خرطوم الحديقة"
+ },
+ "mouthwash": {
+  "en": "mouthwash",
+  "fr": "bain de bouche",
+  "ar": "غسول الفم"
+ },
+ "gargoyle": {
+  "en": "gargoyle",
+  "fr": "gargouille",
+  "ar": "تمثال جارجويل"
+ },
+ "garlic": {
+  "en": "garlic",
+  "fr": "ail",
+  "ar": "ثوم"
+ },
+ "gasmask": {
+  "en": "gasmask",
+  "fr": "masque à gaz",
+  "ar": "قناع الغاز"
+ },
+ "gazelle": {
+  "en": "gazelle",
+  "fr": "gazelle",
+  "ar": "غزال"
+ },
+ "gelatin": {
+  "en": "gelatin",
+  "fr": "gélatine",
+  "ar": "جيلاتين"
+ },
+ "gemstone": {
+  "en": "gemstone",
+  "fr": "pierre précieuse",
+  "ar": "حجر كريم"
+ },
+ "generator": {
+  "en": "generator",
+  "fr": "générateur",
+  "ar": "مولد كهرباء"
+ },
+ "giant_panda": {
+  "en": "giant panda",
+  "fr": "panda géant",
+  "ar": "الباندا العملاقة"
+ },
+ "gift_wrap": {
+  "en": "gift wrap",
+  "fr": "papier cadeau",
+  "ar": "ورق تغليف الهدايا"
+ },
+ "ginger": {
+  "en": "ginger",
+  "fr": "gingembre",
+  "ar": "زنجبيل"
+ },
+ "waistband": {
+  "en": "waistband",
+  "fr": "ceinture",
+  "ar": "حزام الخصر"
+ },
+ "globe": {
+  "en": "globe",
+  "fr": "globe",
+  "ar": "كرة أرضية"
+ },
+ "glove": {
+  "en": "glove",
+  "fr": "gant",
+  "ar": "قفاز"
+ },
+ "goat": {
+  "en": "goat",
+  "fr": "chèvre",
+  "ar": "ماعز"
+ },
+ "goggles": {
+  "en": "goggles",
+  "fr": "lunettes de protection",
+  "ar": "نظارات واقية"
+ },
+ "goldfish": {
+  "en": "goldfish",
+  "fr": "poisson rouge",
+  "ar": "سمكة الذهب"
+ },
+ "golf_club": {
+  "en": "golf club",
+  "fr": "club de golf",
+  "ar": "مضرب الغولف"
+ },
+ "golfcart": {
+  "en": "golfcart",
+  "fr": "voiturette de golf",
+  "ar": "عربة الغولف"
+ },
+ "gondola": {
+  "en": "gondola",
+  "fr": "gondole",
+  "ar": "جندول"
+ },
+ "goose": {
+  "en": "goose",
+  "fr": "oie",
+  "ar": "إوزة"
+ },
+ "gorilla": {
+  "en": "gorilla",
+  "fr": "gorille",
+  "ar": "غوريلا"
+ },
+ "gourd": {
+  "en": "gourd",
+  "fr": "gourde",
+  "ar": "قرع"
+ },
+ "grape": {
+  "en": "grape",
+  "fr": "raisin",
+  "ar": "عنب"
+ },
+ "grater": {
+  "en": "grater",
+  "fr": "râpe",
+  "ar": "مبشرة"
+ },
+ "gravestone": {
+  "en": "gravestone",
+  "fr": "pierre tombale",
+  "ar": "شاهد قبر"
+ },
+ "gravy_boat": {
+  "en": "gravy boat",
+  "fr": "saucière",
+  "ar": "وعاء الصلصة"
+ },
+ "green_bean": {
+  "en": "green bean",
+  "fr": "haricot vert",
+  "ar": "فاصوليا خضراء"
+ },
+ "green_onion": {
+  "en": "green onion",
+  "fr": "oignon vert",
+  "ar": "بصل أخضر"
+ },
+ "griddle": {
+  "en": "griddle",
+  "fr": "plaque de cuisson",
+  "ar": "صاج"
+ },
+ "grill": {
+  "en": "grill",
+  "fr": "gril",
+  "ar": "شواية"
+ },
+ "grits": {
+  "en": "grits",
+  "fr": "gruau de maïs",
+  "ar": "عصيدة الذرة"
+ },
+ "grizzly": {
+  "en": "grizzly",
+  "fr": "grizzly",
+  "ar": "جريزلي"
+ },
+ "grocery_bag": {
+  "en": "grocery bag",
+  "fr": "sac de courses",
+  "ar": "كيس التسوق"
+ },
+ "guitar": {
+  "en": "guitar",
+  "fr": "guitare",
+  "ar": "غيتار"
+ },
+ "gull": {
+  "en": "gull",
+  "fr": "goéland",
+  "ar": "نورس"
+ },
+ "gun": {
+  "en": "gun",
+  "fr": "pistolet",
+  "ar": "مسدس"
+ },
+ "hairbrush": {
+  "en": "hairbrush",
+  "fr": "brosse à cheveux",
+  "ar": "فرشاة الشعر"
+ },
+ "hairnet": {
+  "en": "hairnet",
+  "fr": "résille",
+  "ar": "شبكة الشعر"
+ },
+ "hairpin": {
+  "en": "hairpin",
+  "fr": "épingle à cheveux",
+  "ar": "دبوس الشعر"
+ },
+ "halter_top": {
+  "en": "halter top",
+  "fr": "haut dos nu",
+  "ar": "بلوزة هالتر"
+ },
+ "ham": {
+  "en": "ham",
+  "fr": "jambon",
+  "ar": "لحم خنزير مدخن"
+ },
+ "hamburger": {
+  "en": "hamburger",
+  "fr": "hamburger",
+  "ar": "همبرغر"
+ },
+ "hammer": {
+  "en": "hammer",
+  "fr": "marteau",
+  "ar": "مطرقة"
+ },
+ "hammock": {
+  "en": "hammock",
+  "fr": "hamac",
+  "ar": "أرجوحة"
+ },
+ "hamper": {
+  "en": "hamper",
+  "fr": "panier à linge",
+  "ar": "سلة الغسيل"
+ },
+ "hamster": {
+  "en": "hamster",
+  "fr": "hamster",
+  "ar": "هامستر"
+ },
+ "hair_dryer": {
+  "en": "hair dryer",
+  "fr": "sèche-cheveux",
+  "ar": "مجفف الشعر"
+ },
+ "hand_mirror": {
+  "en": "hand mirror",
+  "fr": "miroir à main",
+  "ar": "مرآة يد"
+ },
+ "hand_towel": {
+  "en": "hand towel",
+  "fr": "essuie-mains",
+  "ar": "منشفة اليد"
+ },
+ "handcart": {
+  "en": "handcart",
+  "fr": "diable",
+  "ar": "عربة يدوية"
+ },
+ "handcuff": {
+  "en": "handcuff",
+  "fr": "menottes",
+  "ar": "أصفاد"
+ },
+ "handkerchief": {
+  "en": "handkerchief",
+  "fr": "mouchoir",
+  "ar": "منديل"
+ },
+ "handle": {
+  "en": "handle",
+  "fr": "poignée",
+  "ar": "مقبض"
+ },
+ "handsaw": {
+  "en": "handsaw",
+  "fr": "scie égoïne",
+  "ar": "منشار يدوي"
+ },
+ "hardback_book": {
+  "en": "hardback book",
+  "fr": "livre relié",
+  "ar": "كتاب مجلد"
+ },
+ "harmonium": {
+  "en": "harmonium",
+  "fr": "harmonium",
+  "ar": "أرغن هوائي"
+ },
+ "hatbox": {
+  "en": "hatbox",
+  "fr": "boîte à chapeau",
+  "ar": "علبة القبعات"
+ },
+ "veil": {
+  "en": "veil",
+  "fr": "voile",
+  "ar": "حجاب"
+ },
+ "headband": {
+  "en": "headband",
+  "fr": "bandeau",
+  "ar": "عصابة الرأس"
+ },
+ "headboard": {
+  "en": "headboard",
+  "fr": "tête de lit",
+  "ar": "لوح رأس السرير"
+ },
+ "headlight": {
+  "en": "headlight",
+  "fr": "phare",
+  "ar": "مصباح أمامي"
+ },
+ "headscarf": {
+  "en": "headscarf",
+  "fr": "foulard",
+  "ar": "وشاح الرأس"
+ },
+ "headstall": {
+  "en": "headstall",
+  "fr": "bridon",
+  "ar": "لجام"
+ },
+ "heart": {
+  "en": "heart",
+  "fr": "cœur",
+  "ar": "قلب"
+ },
+ "heater": {
+  "en": "heater",
+  "fr": "radiateur",
+  "ar": "سخان"
+ },
+ "helicopter": {
+  "en": "helicopter",
+  "fr": "hélicoptère",
+  "ar": "مروحية"
+ },
+ "helmet": {
+  "en": "helmet",
+  "fr": "casque",
+  "ar": "خوذة"
+ },
+ "heron": {
+  "en": "heron",
+  "fr": "héron",
+  "ar": "مالك الحزين"
+ },
+ "highchair": {
+  "en": "highchair",
+  "fr": "chaise haute",
+  "ar": "كرسي أطفال مرتفع"
+ },
+ "hinge": {
+  "en": "hinge",
+  "fr": "charnière",
+  "ar": "مفصلة"
+ },
+ "hippopotamus": {
+  "en": "hippopotamus",
+  "fr": "hippopotame",
+  "ar": "فرس النهر"
+ },
+ "hockey_stick": {
+  "en": "hockey stick",
+  "fr": "crosse de hockey",
+  "ar": "عصا الهوكي"
+ },
+ "pig": {
+  "en": "pig",
+  "fr": "cochon",
+  "ar": "خنزير"
+ },
+ "home_plate": {
+  "en": "home plate",
+  "fr": "bbmaison",
+  "ar": "قاعدة الرمي"
+ },
+ "honey": {
+  "en": "honey",
+  "fr": "miel",
+  "ar": "عسل"
+ },
+ "range_hood": {
+  "en": "range hood",
+  "fr": "hotte",
+  "ar": "شفاط المطبخ"
+ },
+ "hook": {
+  "en": "hook",
+  "fr": "crochet",
+  "ar": "خطاف"
+ },
+ "hookah": {
+  "en": "hookah",
+  "fr": "narguilé",
+  "ar": "شيشة"
+ },
+ "hornet": {
+  "en": "hornet",
+  "fr": "frelon",
+  "ar": "زنبور كبير"
+ },
+ "hose": {
+  "en": "hose",
+  "fr": "tuyau",
+  "ar": "خرطوم"
+ },
+ "hot_air_balloon": {
+  "en": "hot-air balloon",
+  "fr": "montgolfière",
+  "ar": "منطاد هوائي"
+ },
+ "hotplate": {
+  "en": "hotplate",
+  "fr": "plaque chauffante",
+  "ar": "صفيحة تسخين"
+ },
+ "hot_sauce": {
+  "en": "hot sauce",
+  "fr": "sauce piquante",
+  "ar": "صلصة حارة"
+ },
+ "hourglass": {
+  "en": "hourglass",
+  "fr": "sablier",
+  "ar": "ساعة رملية"
+ },
+ "houseboat": {
+  "en": "houseboat",
+  "fr": "péniche",
+  "ar": "بيت عائم"
+ },
+ "hummingbird": {
+  "en": "hummingbird",
+  "fr": "colibri",
+  "ar": "طائر الطنان"
+ },
+ "hummus": {
+  "en": "hummus",
+  "fr": "houmous",
+  "ar": "حمص"
+ },
+ "polar_bear": {
+  "en": "polar bear",
+  "fr": "ours polaire",
+  "ar": "دب قطبي"
+ },
+ "ice_cream": {
+  "en": "ice cream",
+  "fr": "glace",
+  "ar": "آيس كريم"
+ },
+ "popsicle": {
+  "en": "popsicle",
+  "fr": "sucette glacée",
+  "ar": "مثلجات على عصا"
+ },
+ "ice_maker": {
+  "en": "ice maker",
+  "fr": "machine à glaçons",
+  "ar": "صانعة الثلج"
+ },
+ "ice_pack": {
+  "en": "ice pack",
+  "fr": "poche de glace",
+  "ar": "كيس ثلج"
+ },
+ "ice_skate": {
+  "en": "ice skate",
+  "fr": "patin à glace",
+  "ar": "زلاجة جليد"
+ },
+ "lighter": {
+  "en": "lighter",
+  "fr": "briquet",
+  "ar": "ولاعة"
+ },
+ "inhaler": {
+  "en": "inhaler",
+  "fr": "inhalateur",
+  "ar": "جهاز الاستنشاق"
+ },
+ "ipod": {
+  "en": "iPod",
+  "fr": "iPod",
+  "ar": "آيبود"
+ },
+ "clothes_iron": {
+  "en": "clothes iron",
+  "fr": "fer à repasser",
+  "ar": "مكواة"
+ },
+ "ironing_board": {
+  "en": "ironing board",
+  "fr": "planche à repasser",
+  "ar": "طاولة الكي"
+ },
+ "jam": {
+  "en": "jam",
+  "fr": "confiture",
+  "ar": "مربى"
+ },
+ "jar": {
+  "en": "jar",
+  "fr": "bocal",
+  "ar": "برطمان"
+ },
+ "jeans": {
+  "en": "jeans",
+  "fr": "jean",
+  "ar": "بنطال جينز"
+ },
+ "jeep": {
+  "en": "jeep",
+  "fr": "jeep",
+  "ar": "جيب"
+ },
+ "jelly_bean": {
+  "en": "jelly bean",
+  "fr": "bonbon gélifié",
+  "ar": "حلوى جيلي"
+ },
+ "jersey": {
+  "en": "jersey",
+  "fr": "maillot",
+  "ar": "قميص رياضي"
+ },
+ "jet_plane": {
+  "en": "jet plane",
+  "fr": "avion à réaction",
+  "ar": "طائرة نفاثة"
+ },
+ "jewel": {
+  "en": "jewel",
+  "fr": "bijou",
+  "ar": "جوهرة"
+ },
+ "jewelry": {
+  "en": "jewelry",
+  "fr": "bijoux",
+  "ar": "مجوهرات"
+ },
+ "joystick": {
+  "en": "joystick",
+  "fr": "manette",
+  "ar": "عصا التحكم"
+ },
+ "jumpsuit": {
+  "en": "jumpsuit",
+  "fr": "combinaison",
+  "ar": "بدلة قطعة واحدة"
+ },
+ "kayak": {
+  "en": "kayak",
+  "fr": "kayak",
+  "ar": "كاياك"
+ },
+ "keg": {
+  "en": "keg",
+  "fr": "fût",
+  "ar": "برميل"
+ },
+ "kennel": {
+  "en": "kennel",
+  "fr": "chenil",
+  "ar": "قفص الكلب"
+ },
+ "keycard": {
+  "en": "keycard",
+  "fr": "carte magnétique",
+  "ar": "بطاقة مفتاح"
+ },
+ "kilt": {
+  "en": "kilt",
+  "fr": "kilt",
+  "ar": "تنورة اسكتلندية"
+ },
+ "kimono": {
+  "en": "kimono",
+  "fr": "kimono",
+  "ar": "كيمونو"
+ },
+ "kitchen_sink": {
+  "en": "kitchen sink",
+  "fr": "évier",
+  "ar": "حوض المطبخ"
+ },
+ "kitchen_table": {
+  "en": "kitchen table",
+  "fr": "table de cuisine",
+  "ar": "طاولة المطبخ"
+ },
+ "kitten": {
+  "en": "kitten",
+  "fr": "chaton",
+  "ar": "قطة صغيرة"
+ },
+ "kiwi_fruit": {
+  "en": "kiwi fruit",
+  "fr": "kiwi",
+  "ar": "كيوي"
+ },
+ "knee_pad": {
+  "en": "knee pad",
+  "fr": "genouillère",
+  "ar": "واقي الركبة"
+ },
+ "knitting_needle": {
+  "en": "knitting needle",
+  "fr": "aiguille à tricoter",
+  "ar": "إبرة حياكة"
+ },
+ "knob": {
+  "en": "knob",
+  "fr": "bouton",
+  "ar": "مقبض دائري"
+ },
+ "door_knocker": {
+  "en": "door knocker",
+  "fr": "heurtoir",
+  "ar": "مطرقة الباب"
+ },
+ "koala": {
+  "en": "koala",
+  "fr": "koala",
+  "ar": "كوالا"
+ },
+ "lab_coat": {
+  "en": "lab coat",
+  "fr": "blouse de laboratoire",
+  "ar": "معطف المختبر"
+ },
+ "ladder": {
+  "en": "ladder",
+  "fr": "échelle",
+  "ar": "سلم"
+ },
+ "ladle": {
+  "en": "ladle",
+  "fr": "louche",
+  "ar": "مغرفة"
+ },
+ "ladybug": {
+  "en": "ladybug",
+  "fr": "coccinelle",
+  "ar": "خنفساء العشب"
+ },
+ "lamb": {
+  "en": "lamb",
+  "fr": "agneau",
+  "ar": "خروف"
+ },
+ "lamb_chop": {
+  "en": "lamb-chop",
+  "fr": "côtelette d'agneau",
+  "ar": "شريحة لحم الخروف"
+ },
+ "lamppost": {
+  "en": "lamppost",
+  "fr": "lampadaire",
+  "ar": "عمود إنارة"
+ },
+ "lampshade": {
+  "en": "lampshade",
+  "fr": "abat-jour",
+  "ar": "غطاء المصباح"
+ },
+ "lantern": {
+  "en": "lantern",
+  "fr": "lanterne",
+  "ar": "فانوس"
+ },
+ "lanyard": {
+  "en": "lanyard",
+  "fr": "cordon",
+  "ar": "حبل تعليق"
+ },
+ "lasagna": {
+  "en": "lasagna",
+  "fr": "lasagnes",
+  "ar": "لازانيا"
+ },
+ "latch": {
+  "en": "latch",
+  "fr": "loquet",
+  "ar": "مزلاج"
+ },
+ "lawn_mower": {
+  "en": "lawn mower",
+  "fr": "tondeuse à gazon",
+  "ar": "آلة جز العشب"
+ },
+ "leather": {
+  "en": "leather",
+  "fr": "cuir",
+  "ar": "جلد"
+ },
+ "leggings": {
+  "en": "leggings",
+  "fr": "leggings",
+  "ar": "طماق"
+ },
+ "lego": {
+  "en": "Lego",
+  "fr": "Lego",
+  "ar": "ليغو"
+ },
+ "legume": {
+  "en": "legume",
+  "fr": "légumineuse",
+  "ar": "بقوليات"
+ },
+ "lemon": {
+  "en": "lemon",
+  "fr": "citron",
+  "ar": "ليمون"
+ },
+ "lemonade": {
+  "en": "lemonade",
+  "fr": "citronnade",
+  "ar": "ليموناضة"
+ },
+ "lettuce": {
+  "en": "lettuce",
+  "fr": "laitue",
+  "ar": "خس"
+ },
+ "license_plate": {
+  "en": "license plate",
+  "fr": "plaque d'immatriculation",
+  "ar": "لوحة الترخيص"
+ },
+ "life_buoy": {
+  "en": "life buoy",
+  "fr": "bouée de sauvetage",
+  "ar": "طوق النجاة"
+ },
+ "life_jacket": {
+  "en": "life jacket",
+  "fr": "gilet de sauvetage",
+  "ar": "سترة النجاة"
+ },
+ "lightbulb": {
+  "en": "lightbulb",
+  "fr": "ampoule",
+  "ar": "مصباح كهربائي"
+ },
+ "lightning_rod": {
+  "en": "lightning rod",
+  "fr": "paratonnerre",
+  "ar": "مانعة الصواعق"
+ },
+ "lime": {
+  "en": "lime",
+  "fr": "citron vert",
+  "ar": "ليمون أخضر"
+ },
+ "limousine": {
+  "en": "limousine",
+  "fr": "limousine",
+  "ar": "ليموزين"
+ },
+ "lion": {
+  "en": "lion",
+  "fr": "lion",
+  "ar": "أسد"
+ },
+ "lip_balm": {
+  "en": "lip balm",
+  "fr": "baume à lèvres",
+  "ar": "مرطب الشفاه"
+ },
+ "liquor": {
+  "en": "liquor",
+  "fr": "liqueur",
+  "ar": "مشروب كحولي"
+ },
+ "lizard": {
+  "en": "lizard",
+  "fr": "lézard",
+  "ar": "سحلية"
+ },
+ "log": {
+  "en": "log",
+  "fr": "bûche",
+  "ar": "جذع شجرة"
+ },
+ "lollipop": {
+  "en": "lollipop",
+  "fr": "sucette",
+  "ar": "مصاصة"
+ },
+ "speaker": {
+  "en": "speaker",
+  "fr": "haut-parleur",
+  "ar": "مكبر الصوت"
+ },
+ "loveseat": {
+  "en": "loveseat",
+  "fr": "causeuse",
+  "ar": "أريكة صغيرة"
+ },
+ "machine_gun": {
+  "en": "machine gun",
+  "fr": "mitrailleuse",
+  "ar": "رشاش"
+ },
+ "magazine": {
+  "en": "magazine",
+  "fr": "magazine",
+  "ar": "مجلة"
+ },
+ "magnet": {
+  "en": "magnet",
+  "fr": "aimant",
+  "ar": "مغناطيس"
+ },
+ "mail_slot": {
+  "en": "mail slot",
+  "fr": "fente à courrier",
+  "ar": "فتحة البريد"
+ },
+ "mailbox": {
+  "en": "mailbox",
+  "fr": "boîte aux lettres",
+  "ar": "صندوق البريد"
+ },
+ "mallard": {
+  "en": "mallard",
+  "fr": "canard colvert",
+  "ar": "بط البركة"
+ },
+ "mallet": {
+  "en": "mallet",
+  "fr": "maillet",
+  "ar": "مطرقة خشبية"
+ },
+ "mammoth": {
+  "en": "mammoth",
+  "fr": "mammouth",
+  "ar": "ماموث"
+ },
+ "manatee": {
+  "en": "manatee",
+  "fr": "lamantin",
+  "ar": "لامنتين"
+ },
+ "mandarin_orange": {
+  "en": "mandarin orange",
+  "fr": "mandarine",
+  "ar": "يوسفي"
+ },
+ "manger": {
+  "en": "manger",
+  "fr": "mangeoire",
+  "ar": "معلف"
+ },
+ "manhole": {
+  "en": "manhole",
+  "fr": "regard",
+  "ar": "فتحة صرف"
+ },
+ "map": {
+  "en": "map",
+  "fr": "carte",
+  "ar": "خريطة"
+ },
+ "marker": {
+  "en": "marker",
+  "fr": "marqueur",
+  "ar": "قلم تحديد"
+ },
+ "martini": {
+  "en": "martini",
+  "fr": "martini",
+  "ar": "مارتيني"
+ },
+ "mascot": {
+  "en": "mascot",
+  "fr": "mascotte",
+  "ar": "تميمة"
+ },
+ "mashed_potato": {
+  "en": "mashed potato",
+  "fr": "purée de pommes de terre",
+  "ar": "بطاطس مهروسة"
+ },
+ "masher": {
+  "en": "masher",
+  "fr": "pilon",
+  "ar": "مهراس"
+ },
+ "mask": {
+  "en": "mask",
+  "fr": "masque",
+  "ar": "قناع"
+ },
+ "mast": {
+  "en": "mast",
+  "fr": "mât",
+  "ar": "صاري"
+ },
+ "gym_mat": {
+  "en": "gym mat",
+  "fr": "tapis de gym",
+  "ar": "حصيرة رياضية"
+ },
+ "matchbox": {
+  "en": "matchbox",
+  "fr": "boîte d'allumettes",
+  "ar": "علبة ثقاب"
+ },
+ "mattress": {
+  "en": "mattress",
+  "fr": "matelas",
+  "ar": "فراش"
+ },
+ "measuring_cup": {
+  "en": "measuring cup",
+  "fr": "verre doseur",
+  "ar": "كوب قياس"
+ },
+ "measuring_stick": {
+  "en": "measuring stick",
+  "fr": "mètre",
+  "ar": "مسطرة قياس"
+ },
+ "meatball": {
+  "en": "meatball",
+  "fr": "boulette de viande",
+  "ar": "كرة لحم"
+ },
+ "melon": {
+  "en": "melon",
+  "fr": "melon",
+  "ar": "شمام"
+ },
+ "microphone": {
+  "en": "microphone",
+  "fr": "microphone",
+  "ar": "ميكروفون"
+ },
+ "microscope": {
+  "en": "microscope",
+  "fr": "microscope",
+  "ar": "مجهر"
+ },
+ "milestone": {
+  "en": "milestone",
+  "fr": "borne",
+  "ar": "علامة على الطريق"
+ },
+ "milk": {
+  "en": "milk",
+  "fr": "lait",
+  "ar": "حليب"
+ },
+ "milk_can": {
+  "en": "milk can",
+  "fr": "bidon à lait",
+  "ar": "وعاء الحليب"
+ },
+ "milkshake": {
+  "en": "milkshake",
+  "fr": "milkshake",
+  "ar": "ميلك شيك"
+ },
+ "minivan": {
+  "en": "minivan",
+  "fr": "monospace",
+  "ar": "فان"
+ },
+ "mint_candy": {
+  "en": "mint candy",
+  "fr": "bonbon à la menthe",
+  "ar": "حلوى النعناع"
+ },
+ "mitten": {
+  "en": "mitten",
+  "fr": "moufle",
+  "ar": "قفاز بإصبع واحدة"
+ },
+ "stand_mixer": {
+  "en": "stand mixer",
+  "fr": "batteur sur socle",
+  "ar": "خلاط كهربائي"
+ },
+ "computer_monitor": {
+  "en": "computer monitor",
+  "fr": "écran d'ordinateur",
+  "ar": "شاشة الحاسوب"
+ },
+ "monkey": {
+  "en": "monkey",
+  "fr": "singe",
+  "ar": "قرد"
+ },
+ "motor": {
+  "en": "motor",
+  "fr": "moteur",
+  "ar": "محرك"
+ },
+ "motor_vehicle": {
+  "en": "motor vehicle",
+  "fr": "véhicule à moteur",
+  "ar": "مركبة آلية"
+ },
+ "pitcher_s_mound": {
+  "en": "pitcher's mound",
+  "fr": "monticule du lanceur",
+  "ar": "تلة الرامي"
+ },
+ "mousepad": {
+  "en": "mousepad",
+  "fr": "tapis de souris",
+  "ar": "لوحة الفأرة"
+ },
+ "muffin": {
+  "en": "muffin",
+  "fr": "muffin",
+  "ar": "كعكة صغيرة"
+ },
+ "mug": {
+  "en": "mug",
+  "fr": "tasse",
+  "ar": "كوب"
+ },
+ "mushroom": {
+  "en": "mushroom",
+  "fr": "champignon",
+  "ar": "فطر"
+ },
+ "music_stool": {
+  "en": "music stool",
+  "fr": "tabouret de piano",
+  "ar": "كرسي موسيقي"
+ },
+ "musical_instrument": {
+  "en": "musical instrument",
+  "fr": "instrument de musique",
+  "ar": "آلة موسيقية"
+ },
+ "nailfile": {
+  "en": "nailfile",
+  "fr": "lime à ongles",
+  "ar": "مبرد أظافر"
+ },
+ "napkin": {
+  "en": "napkin",
+  "fr": "serviette",
+  "ar": "منديل"
+ },
+ "neckerchief": {
+  "en": "neckerchief",
+  "fr": "foulard",
+  "ar": "منديل رقبة"
+ },
+ "necklace": {
+  "en": "necklace",
+  "fr": "collier",
+  "ar": "عقد"
+ },
+ "necktie": {
+  "en": "necktie",
+  "fr": "cravate",
+  "ar": "ربطة عنق"
+ },
+ "needle": {
+  "en": "needle",
+  "fr": "aiguille",
+  "ar": "إبرة"
+ },
+ "nest": {
+  "en": "nest",
+  "fr": "nid",
+  "ar": "عش"
+ },
+ "newspaper": {
+  "en": "newspaper",
+  "fr": "journal",
+  "ar": "جريدة"
+ },
+ "newsstand": {
+  "en": "newsstand",
+  "fr": "kiosque à journaux",
+  "ar": "كشك الصحف"
+ },
+ "nightshirt": {
+  "en": "nightshirt",
+  "fr": "chemise de nuit",
+  "ar": "قميص النوم"
+ },
+ "feedbag": {
+  "en": "feedbag",
+  "fr": "musette",
+  "ar": "كيس العلف"
+ },
+ "noseband": {
+  "en": "noseband",
+  "fr": "muserolle",
+  "ar": "سيور الأنف"
+ },
+ "notebook": {
+  "en": "notebook",
+  "fr": "cahier",
+  "ar": "دفتر"
+ },
+ "notepad": {
+  "en": "notepad",
+  "fr": "bloc-notes",
+  "ar": "دفتر ملاحظات"
+ },
+ "metal_nut": {
+  "en": "metal nut",
+  "fr": "écrou",
+  "ar": "صامولة"
+ },
+ "nutcracker": {
+  "en": "nutcracker",
+  "fr": "casse-noix",
+  "ar": "كسارة البندق"
+ },
+ "oar": {
+  "en": "oar",
+  "fr": "rame",
+  "ar": "مجداف"
+ },
+ "octopus_food": {
+  "en": "octopus (food)",
+  "fr": "poulpe",
+  "ar": "أخطبوط"
+ },
+ "octopus": {
+  "en": "octopus",
+  "fr": "pieuvre",
+  "ar": "أخطبوط"
+ },
+ "oil_lamp": {
+  "en": "oil lamp",
+  "fr": "lampe à huile",
+  "ar": "مصباح زيت"
+ },
+ "olive_oil": {
+  "en": "olive oil",
+  "fr": "huile d'olive",
+  "ar": "زيت زيتون"
+ },
+ "omelet": {
+  "en": "omelet",
+  "fr": "omelette",
+  "ar": "عجة"
+ },
+ "onion": {
+  "en": "onion",
+  "fr": "oignon",
+  "ar": "بصل"
+ },
+ "orange_juice": {
+  "en": "orange juice",
+  "fr": "jus d'orange",
+  "ar": "عصير برتقال"
+ },
+ "ostrich": {
+  "en": "ostrich",
+  "fr": "autruche",
+  "ar": "نعامة"
+ },
+ "ottoman": {
+  "en": "ottoman",
+  "fr": "pouf",
+  "ar": "أريكة عثمانية"
+ },
+ "overalls": {
+  "en": "overalls",
+  "fr": "salopette",
+  "ar": "سروال عمل"
+ },
+ "owl": {
+  "en": "owl",
+  "fr": "hibou",
+  "ar": "بومة"
+ },
+ "packet": {
+  "en": "packet",
+  "fr": "paquet",
+  "ar": "علبة صغيرة"
+ },
+ "inkpad": {
+  "en": "inkpad",
+  "fr": "tampon encreur",
+  "ar": "وسادة حبر"
+ },
+ "arm_pad": {
+  "en": "arm pad",
+  "fr": "protège-coude",
+  "ar": "واقي الذراع"
+ },
+ "paddle": {
+  "en": "paddle",
+  "fr": "pagaie",
+  "ar": "مجداف"
+ },
+ "padlock": {
+  "en": "padlock",
+  "fr": "cadenas",
+  "ar": "قفل معلق"
+ },
+ "paintbrush": {
+  "en": "paintbrush",
+  "fr": "pinceau",
+  "ar": "فرشاة رسم"
+ },
+ "painting": {
+  "en": "painting",
+  "fr": "tableau",
+  "ar": "لوحة"
+ },
+ "pajamas": {
+  "en": "pajamas",
+  "fr": "pyjama",
+  "ar": "بيجامة"
+ },
+ "palette": {
+  "en": "palette",
+  "fr": "palette",
+  "ar": "لوحة ألوان"
+ },
+ "cooking_pan": {
+  "en": "cooking pan",
+  "fr": "poêle",
+  "ar": "مقلاة"
+ },
+ "metal_pan": {
+  "en": "metal pan",
+  "fr": "casserole métallique",
+  "ar": "وعاء معدني"
+ },
+ "pancake": {
+  "en": "pancake",
+  "fr": "crêpe",
+  "ar": "فطيرة"
+ },
+ "pantyhose": {
+  "en": "pantyhose",
+  "fr": "collant",
+  "ar": "جوارب طويلة"
+ },
+ "papaya": {
+  "en": "papaya",
+  "fr": "papaye",
+  "ar": "بابايا"
+ },
+ "paper_plate": {
+  "en": "paper plate",
+  "fr": "assiette en papier",
+  "ar": "طبق ورقي"
+ },
+ "paper_towel": {
+  "en": "paper towel",
+  "fr": "essuie-tout",
+  "ar": "منشفة ورقية"
+ },
+ "paperback_book": {
+  "en": "paperback book",
+  "fr": "livre de poche",
+  "ar": "كتاب ورقي"
+ },
+ "paperweight": {
+  "en": "paperweight",
+  "fr": "presse-papier",
+  "ar": "ثقالة ورق"
+ },
+ "parachute": {
+  "en": "parachute",
+  "fr": "parachute",
+  "ar": "مظلة هبوط"
+ },
+ "parakeet": {
+  "en": "parakeet",
+  "fr": "perruche",
+  "ar": "ببغاء صغير"
+ },
+ "parasail": {
+  "en": "parasail",
+  "fr": "parachute ascensionnel",
+  "ar": "مظلة شراعية"
+ },
+ "parasol": {
+  "en": "parasol",
+  "fr": "ombrelle",
+  "ar": "مظلة شمسية"
+ },
+ "parchment": {
+  "en": "parchment",
+  "fr": "parchemin",
+  "ar": "رق"
+ },
+ "parka": {
+  "en": "parka",
+  "fr": "parka",
+  "ar": "معطف شتوي"
+ },
+ "parrot": {
+  "en": "parrot",
+  "fr": "perroquet",
+  "ar": "ببغاء"
+ },
+ "passenger_train_car": {
+  "en": "passenger train car",
+  "fr": "voiture de train",
+  "ar": "عربة قطار ركاب"
+ },
+ "passenger_ship": {
+  "en": "passenger ship",
+  "fr": "paquebot",
+  "ar": "سفينة ركاب"
+ },
+ "passport": {
+  "en": "passport",
+  "fr": "passeport",
+  "ar": "جواز سفر"
+ },
+ "pastry": {
+  "en": "pastry",
+  "fr": "pâtisserie",
+  "ar": "معجنات"
+ },
+ "patty": {
+  "en": "patty",
+  "fr": "galette",
+  "ar": "قرص لحم"
+ },
+ "peas": {
+  "en": "peas",
+  "fr": "petits pois",
+  "ar": "بازلاء"
+ },
+ "peach": {
+  "en": "peach",
+  "fr": "pêche",
+  "ar": "خوخ"
+ },
+ "peanut_butter": {
+  "en": "peanut butter",
+  "fr": "beurre de cacahuète",
+  "ar": "زبدة الفول السوداني"
+ },
+ "pear": {
+  "en": "pear",
+  "fr": "poire",
+  "ar": "كمثرى"
+ },
+ "vegetable_peeler": {
+  "en": "vegetable peeler",
+  "fr": "éplucheur",
+  "ar": "مقشرة خضار"
+ },
+ "peg_leg": {
+  "en": "peg leg",
+  "fr": "jambe de bois",
+  "ar": "ساق خشبية"
+ },
+ "pegboard": {
+  "en": "pegboard",
+  "fr": "panneau perforé",
+  "ar": "لوحة تعليق مثقبة"
+ },
+ "pelican": {
+  "en": "pelican",
+  "fr": "pélican",
+  "ar": "بجعة البيليكان"
+ },
+ "pencil": {
+  "en": "pencil",
+  "fr": "crayon",
+  "ar": "قلم رصاص"
+ },
+ "pencil_box": {
+  "en": "pencil box",
+  "fr": "trousse",
+  "ar": "علبة أقلام"
+ },
+ "pencil_sharpener": {
+  "en": "pencil sharpener",
+  "fr": "taille-crayon",
+  "ar": "مبراة"
+ },
+ "pendulum": {
+  "en": "pendulum",
+  "fr": "pendule",
+  "ar": "بندول"
+ },
+ "penguin": {
+  "en": "penguin",
+  "fr": "pingouin",
+  "ar": "بطريق"
+ },
+ "pennant": {
+  "en": "pennant",
+  "fr": "fanion",
+  "ar": "راية مثلثة"
+ },
+ "penny": {
+  "en": "penny",
+  "fr": "penny",
+  "ar": "قرش"
+ },
+ "pepper": {
+  "en": "pepper",
+  "fr": "poivron",
+  "ar": "فلفل"
+ },
+ "pepper_mill": {
+  "en": "pepper mill",
+  "fr": "moulin à poivre",
+  "ar": "مطحنة فلفل"
+ },
+ "perfume": {
+  "en": "perfume",
+  "fr": "parfum",
+  "ar": "عطر"
+ },
+ "persimmon": {
+  "en": "persimmon",
+  "fr": "kaki",
+  "ar": "خرمالة"
+ },
+ "pet": {
+  "en": "pet",
+  "fr": "animal de compagnie",
+  "ar": "حيوان أليف"
+ },
+ "church_pew": {
+  "en": "church pew",
+  "fr": "banc d'église",
+  "ar": "مقعد كنيسة"
+ },
+ "phonebook": {
+  "en": "phonebook",
+  "fr": "annuaire",
+  "ar": "دليل الهاتف"
+ },
+ "phonograph_record": {
+  "en": "phonograph record",
+  "fr": "disque vinyle",
+  "ar": "أسطوانة فونوغراف"
+ },
+ "piano": {
+  "en": "piano",
+  "fr": "piano",
+  "ar": "بيانو"
+ },
+ "pickle": {
+  "en": "pickle",
+  "fr": "cornichon",
+  "ar": "مخلل"
+ },
+ "pickup_truck": {
+  "en": "pickup truck",
+  "fr": "pick-up",
+  "ar": "شاحنة صغيرة"
+ },
+ "pie": {
+  "en": "pie",
+  "fr": "tarte",
+  "ar": "فطيرة"
+ },
+ "pigeon": {
+  "en": "pigeon",
+  "fr": "pigeon",
+  "ar": "حمامة"
+ },
+ "piggy_bank": {
+  "en": "piggy bank",
+  "fr": "tirelire",
+  "ar": "حصالة"
+ },
+ "pin": {
+  "en": "pin",
+  "fr": "épingle",
+  "ar": "دبوس"
+ },
+ "pineapple": {
+  "en": "pineapple",
+  "fr": "ananas",
+  "ar": "أناناس"
+ },
+ "pinecone": {
+  "en": "pinecone",
+  "fr": "pomme de pin",
+  "ar": "مخروط صنوبر"
+ },
+ "ping_pong_ball": {
+  "en": "ping-pong ball",
+  "fr": "balle de ping-pong",
+  "ar": "كرة تنس الطاولة"
+ },
+ "pinwheel": {
+  "en": "pinwheel",
+  "fr": "moulinet",
+  "ar": "لعبة الدوامة الهوائية"
+ },
+ "tobacco_pipe": {
+  "en": "tobacco pipe",
+  "fr": "pipe",
+  "ar": "غليون"
+ },
+ "pipe": {
+  "en": "pipe",
+  "fr": "tuyau",
+  "ar": "أنبوب"
+ },
+ "pistol": {
+  "en": "pistol",
+  "fr": "pistolet",
+  "ar": "مسدس"
+ },
+ "pita_bread": {
+  "en": "pita bread",
+  "fr": "pain pita",
+  "ar": "خبز بيتا"
+ },
+ "pitcher": {
+  "en": "pitcher",
+  "fr": "pichet",
+  "ar": "إبريق"
+ },
+ "pitchfork": {
+  "en": "pitchfork",
+  "fr": "fourche",
+  "ar": "شوكة زراعية"
+ },
+ "place_mat": {
+  "en": "place mat",
+  "fr": "set de table",
+  "ar": "مفرش طاولة"
+ },
+ "platter": {
+  "en": "platter",
+  "fr": "plat de service",
+  "ar": "صحن تقديم"
+ },
+ "playpen": {
+  "en": "playpen",
+  "fr": "parc pour bébé",
+  "ar": "حظيرة أطفال"
+ },
+ "pliers": {
+  "en": "pliers",
+  "fr": "pince",
+  "ar": "كماشة"
+ },
+ "plow": {
+  "en": "plow",
+  "fr": "charrue",
+  "ar": "محراث"
+ },
+ "plume": {
+  "en": "plume",
+  "fr": "plumet",
+  "ar": "ريشة زينة"
+ },
+ "pocket_watch": {
+  "en": "pocket watch",
+  "fr": "montre de poche",
+  "ar": "ساعة جيب"
+ },
+ "pocketknife": {
+  "en": "pocketknife",
+  "fr": "canif",
+  "ar": "سكين جيب"
+ },
+ "fire_poker": {
+  "en": "fire poker",
+  "fr": "tisonnier",
+  "ar": "منكاش المدفأة"
+ },
+ "polo_shirt": {
+  "en": "polo shirt",
+  "fr": "polo",
+  "ar": "قميص بولو"
+ },
+ "poncho": {
+  "en": "poncho",
+  "fr": "poncho",
+  "ar": "بونشو"
+ },
+ "pony": {
+  "en": "pony",
+  "fr": "poney",
+  "ar": "حصان صغير"
+ },
+ "pool_table": {
+  "en": "pool table",
+  "fr": "table de billard",
+  "ar": "طاولة بلياردو"
+ },
+ "soda": {
+  "en": "soda",
+  "fr": "soda",
+  "ar": "مشروب غازي"
+ },
+ "postbox": {
+  "en": "postbox",
+  "fr": "boîte aux lettres",
+  "ar": "صندوق البريد"
+ },
+ "postcard": {
+  "en": "postcard",
+  "fr": "carte postale",
+  "ar": "بطاقة بريدية"
+ },
+ "poster": {
+  "en": "poster",
+  "fr": "affiche",
+  "ar": "ملصق"
+ },
+ "pot": {
+  "en": "pot",
+  "fr": "marmite",
+  "ar": "قدر"
+ },
+ "flowerpot": {
+  "en": "flowerpot",
+  "fr": "pot de fleurs",
+  "ar": "أصيص زهور"
+ },
+ "potato": {
+  "en": "potato",
+  "fr": "pomme de terre",
+  "ar": "بطاطس"
+ },
+ "potholder": {
+  "en": "potholder",
+  "fr": "manique",
+  "ar": "قفاز المطبخ"
+ },
+ "pottery": {
+  "en": "pottery",
+  "fr": "poterie",
+  "ar": "فخار"
+ },
+ "pouch": {
+  "en": "pouch",
+  "fr": "pochette",
+  "ar": "جراب صغير"
+ },
+ "excavator": {
+  "en": "excavator",
+  "fr": "pelleteuse",
+  "ar": "حفارة"
+ },
+ "prawn": {
+  "en": "prawn",
+  "fr": "crevette",
+  "ar": "روبيان"
+ },
+ "pretzel": {
+  "en": "pretzel",
+  "fr": "bretzel",
+  "ar": "بريتزل"
+ },
+ "printer": {
+  "en": "printer",
+  "fr": "imprimante",
+  "ar": "طابعة"
+ },
+ "missile": {
+  "en": "missile",
+  "fr": "missile",
+  "ar": "صاروخ"
+ },
+ "projector": {
+  "en": "projector",
+  "fr": "projecteur",
+  "ar": "جهاز عرض"
+ },
+ "propeller": {
+  "en": "propeller",
+  "fr": "hélice",
+  "ar": "مروحة"
+ },
+ "prune": {
+  "en": "prune",
+  "fr": "pruneau",
+  "ar": "برقوق مجفف"
+ },
+ "pudding": {
+  "en": "pudding",
+  "fr": "pudding",
+  "ar": "بودينغ"
+ },
+ "pufferfish": {
+  "en": "pufferfish",
+  "fr": "poisson-globe",
+  "ar": "سمكة منفاخ"
+ },
+ "puffin": {
+  "en": "puffin",
+  "fr": "macareux",
+  "ar": "ببغاء البحر"
+ },
+ "pug": {
+  "en": "pug",
+  "fr": "carlin",
+  "ar": "كلب بغ"
+ },
+ "pumpkin": {
+  "en": "pumpkin",
+  "fr": "citrouille",
+  "ar": "قرع"
+ },
+ "hole_punch": {
+  "en": "hole punch",
+  "fr": "perforatrice",
+  "ar": "ثاقبة ورق"
+ },
+ "puppet": {
+  "en": "puppet",
+  "fr": "marionnette",
+  "ar": "دمية"
+ },
+ "puppy": {
+  "en": "puppy",
+  "fr": "chiot",
+  "ar": "جرو"
+ },
+ "quesadilla": {
+  "en": "quesadilla",
+  "fr": "quesadilla",
+  "ar": "كесадилья"
+ },
+ "quiche": {
+  "en": "quiche",
+  "fr": "quiche",
+  "ar": "كيش"
+ },
+ "quilt": {
+  "en": "quilt",
+  "fr": "courtepointe",
+  "ar": "لحاف"
+ },
+ "rabbit": {
+  "en": "rabbit",
+  "fr": "lapin",
+  "ar": "أرنب"
+ },
+ "race_car": {
+  "en": "race car",
+  "fr": "voiture de course",
+  "ar": "سيارة سباق"
+ },
+ "racket": {
+  "en": "racket",
+  "fr": "raquette",
+  "ar": "مضرب"
+ },
+ "radar": {
+  "en": "radar",
+  "fr": "radar",
+  "ar": "رادار"
+ },
+ "radiator": {
+  "en": "radiator",
+  "fr": "radiateur",
+  "ar": "مشع حراري"
+ },
+ "radio": {
+  "en": "radio",
+  "fr": "radio",
+  "ar": "راديو"
+ },
+ "radish": {
+  "en": "radish",
+  "fr": "radis",
+  "ar": "فجل"
+ },
+ "raft": {
+  "en": "raft",
+  "fr": "radeau",
+  "ar": "طوف"
+ },
+ "rag_doll": {
+  "en": "rag doll",
+  "fr": "poupée de chiffon",
+  "ar": "دمية قماش"
+ },
+ "raincoat": {
+  "en": "raincoat",
+  "fr": "imperméable",
+  "ar": "معطف واق من المطر"
+ },
+ "ram_animal": {
+  "en": "ram (animal)",
+  "fr": "bélier",
+  "ar": "كبش"
+ },
+ "raspberry": {
+  "en": "raspberry",
+  "fr": "framboise",
+  "ar": "توت أحمر"
+ },
+ "rat": {
+  "en": "rat",
+  "fr": "rat",
+  "ar": "جرذ"
+ },
+ "razorblade": {
+  "en": "razorblade",
+  "fr": "lame de rasoir",
+  "ar": "شفرة حلاقة"
+ },
+ "juicer": {
+  "en": "juicer",
+  "fr": "centrifugeuse",
+  "ar": "عصارة"
+ },
+ "rearview_mirror": {
+  "en": "rearview mirror",
+  "fr": "rétroviseur",
+  "ar": "مرآة الرؤية الخلفية"
+ },
+ "receipt": {
+  "en": "receipt",
+  "fr": "reçu",
+  "ar": "إيصال"
+ },
+ "recliner": {
+  "en": "recliner",
+  "fr": "fauteuil inclinable",
+  "ar": "كرسي استرخاء"
+ },
+ "record_player": {
+  "en": "record player",
+  "fr": "tourne-disque",
+  "ar": "جهاز تشغيل الأسطوانات"
+ },
+ "reflector": {
+  "en": "reflector",
+  "fr": "réflecteur",
+  "ar": "عاكس"
+ },
+ "rhinoceros": {
+  "en": "rhinoceros",
+  "fr": "rhinocéros",
+  "ar": "وحيد القرن"
+ },
+ "ribs": {
+  "en": "ribs",
+  "fr": "travers de porc",
+  "ar": "ضلوع"
+ },
+ "rifle": {
+  "en": "rifle",
+  "fr": "fusil",
+  "ar": "بندقية"
+ },
+ "ring": {
+  "en": "ring",
+  "fr": "bague",
+  "ar": "خاتم"
+ },
+ "river_boat": {
+  "en": "river boat",
+  "fr": "bateau fluvial",
+  "ar": "قارب نهري"
+ },
+ "road_map": {
+  "en": "road map",
+  "fr": "carte routière",
+  "ar": "خريطة طرق"
+ },
+ "robe": {
+  "en": "robe",
+  "fr": "robe",
+  "ar": "رداء"
+ },
+ "rocking_chair": {
+  "en": "rocking chair",
+  "fr": "fauteuil à bascule",
+  "ar": "كرسي هز"
+ },
+ "rodent": {
+  "en": "rodent",
+  "fr": "rongeur",
+  "ar": "قارض"
+ },
+ "roller_skate": {
+  "en": "roller skate",
+  "fr": "patin à roulettes",
+  "ar": "حذاء تزلج بعجلات"
+ },
+ "inline_skate": {
+  "en": "inline skate",
+  "fr": "patin en ligne",
+  "ar": "حذاء تزلج خطي"
+ },
+ "rolling_pin": {
+  "en": "rolling pin",
+  "fr": "rouleau à pâtisserie",
+  "ar": "نشابة عجين"
+ },
+ "root_beer": {
+  "en": "root beer",
+  "fr": "root beer",
+  "ar": "مشروب جذور الصرصار"
+ },
+ "wifi_router": {
+  "en": "wifi router",
+  "fr": "routeur wifi",
+  "ar": "جهاز توجيه واي فاي"
+ },
+ "rubber_band": {
+  "en": "rubber band",
+  "fr": "élastique",
+  "ar": "رباط مطاطي"
+ },
+ "carpet_runner": {
+  "en": "carpet runner",
+  "fr": "chemin de table",
+  "ar": "سجادة ممر"
+ },
+ "plastic_bag": {
+  "en": "plastic bag",
+  "fr": "sac plastique",
+  "ar": "كيس بلاستيكي"
+ },
+ "saddle": {
+  "en": "saddle",
+  "fr": "selle",
+  "ar": "سرج"
+ },
+ "saddle_blanket": {
+  "en": "saddle blanket",
+  "fr": "tapis de selle",
+  "ar": "غطاء السرج"
+ },
+ "saddlebag": {
+  "en": "saddlebag",
+  "fr": "sacoche de selle",
+  "ar": "خرج السرج"
+ },
+ "safety_pin": {
+  "en": "safety pin",
+  "fr": "épingle de sûreté",
+  "ar": "دبوس أمان"
+ },
+ "sail": {
+  "en": "sail",
+  "fr": "voile",
+  "ar": "شراع"
+ },
+ "salad": {
+  "en": "salad",
+  "fr": "salade",
+  "ar": "سلطة"
+ },
+ "salad_plate": {
+  "en": "salad plate",
+  "fr": "assiette à salade",
+  "ar": "طبق سلطة"
+ },
+ "salami": {
+  "en": "salami",
+  "fr": "salami",
+  "ar": "سلامي"
+ },
+ "salmon": {
+  "en": "salmon",
+  "fr": "saumon",
+  "ar": "سلمون"
+ },
+ "salmon_food": {
+  "en": "salmon (food)",
+  "fr": "saumon (aliment)",
+  "ar": "سلمون (طعام)"
+ },
+ "salsa": {
+  "en": "salsa",
+  "fr": "salsa",
+  "ar": "صلصة سالسا"
+ },
+ "salt_shaker": {
+  "en": "salt shaker",
+  "fr": "salière",
+  "ar": "ملحة"
+ },
+ "sandal": {
+  "en": "sandal",
+  "fr": "sandale",
+  "ar": "صندل"
+ },
+ "satchel": {
+  "en": "satchel",
+  "fr": "cartable",
+  "ar": "حقيبة مدرسية"
+ },
+ "saucepan": {
+  "en": "saucepan",
+  "fr": "casserole",
+  "ar": "قدر صغير"
+ },
+ "saucer": {
+  "en": "saucer",
+  "fr": "soucoupe",
+  "ar": "صحن فنجان"
+ },
+ "sausage": {
+  "en": "sausage",
+  "fr": "saucisse",
+  "ar": "سجق"
+ },
+ "sawhorse": {
+  "en": "sawhorse",
+  "fr": "chevalet de sciage",
+  "ar": "حامل الخشب"
+ },
+ "saxophone": {
+  "en": "saxophone",
+  "fr": "saxophone",
+  "ar": "саксофون"
+ },
+ "scale": {
+  "en": "scale",
+  "fr": "balance",
+  "ar": "ميزان"
+ },
+ "scarecrow": {
+  "en": "scarecrow",
+  "fr": "épouvantail",
+  "ar": "فزاعة"
+ },
+ "scarf": {
+  "en": "scarf",
+  "fr": "écharpe",
+  "ar": "وشاح"
+ },
+ "school_bus": {
+  "en": "school bus",
+  "fr": "bus scolaire",
+  "ar": "حافلة مدرسية"
+ },
+ "scoreboard": {
+  "en": "scoreboard",
+  "fr": "tableau d'affichage",
+  "ar": "لوحة النتائج"
+ },
+ "scraper": {
+  "en": "scraper",
+  "fr": "grattoir",
+  "ar": "كاشطة"
+ },
+ "screwdriver": {
+  "en": "screwdriver",
+  "fr": "tournevis",
+  "ar": "مفك براغي"
+ },
+ "scrubbing_brush": {
+  "en": "scrubbing brush",
+  "fr": "brosse à récurer",
+  "ar": "فرشاة تنظيف"
+ },
+ "sculpture": {
+  "en": "sculpture",
+  "fr": "sculpture",
+  "ar": "منحوتة"
+ },
+ "seabird": {
+  "en": "seabird",
+  "fr": "oiseau de mer",
+  "ar": "طائر بحري"
+ },
+ "seahorse": {
+  "en": "seahorse",
+  "fr": "hippocampe",
+  "ar": "حصان البحر"
+ },
+ "seaplane": {
+  "en": "seaplane",
+  "fr": "hydravion",
+  "ar": "طائرة مائية"
+ },
+ "seashell": {
+  "en": "seashell",
+  "fr": "coquillage",
+  "ar": "صدفة بحرية"
+ },
+ "sewing_machine": {
+  "en": "sewing machine",
+  "fr": "machine à coudre",
+  "ar": "ماكينة خياطة"
+ },
+ "shaker": {
+  "en": "shaker",
+  "fr": "shaker",
+  "ar": "خلاط يدوي"
+ },
+ "shampoo": {
+  "en": "shampoo",
+  "fr": "shampoing",
+  "ar": "شامبو"
+ },
+ "shark": {
+  "en": "shark",
+  "fr": "requin",
+  "ar": "قرش"
+ },
+ "sharpener": {
+  "en": "sharpener",
+  "fr": "taille-crayon",
+  "ar": "مبراة"
+ },
+ "sharpie_marker": {
+  "en": "Sharpie marker",
+  "fr": "marqueur Sharpie",
+  "ar": "قلم شاربي"
+ },
+ "electric_shaver": {
+  "en": "electric shaver",
+  "fr": "rasoir électrique",
+  "ar": "ماكينة حلاقة كهربائية"
+ },
+ "shaving_cream": {
+  "en": "shaving cream",
+  "fr": "crème à raser",
+  "ar": "كريم حلاقة"
+ },
+ "shawl": {
+  "en": "shawl",
+  "fr": "châle",
+  "ar": "شال"
+ },
+ "shears": {
+  "en": "shears",
+  "fr": "cisaille",
+  "ar": "مقص كبير"
+ },
+ "shepherd_dog": {
+  "en": "shepherd dog",
+  "fr": "berger",
+  "ar": "كلب الراعي"
+ },
+ "sherbet": {
+  "en": "sherbet",
+  "fr": "sorbet",
+  "ar": "شربت"
+ },
+ "shield": {
+  "en": "shield",
+  "fr": "bouclier",
+  "ar": "درع"
+ },
+ "shirt": {
+  "en": "shirt",
+  "fr": "chemise",
+  "ar": "قميص"
+ },
+ "shopping_bag": {
+  "en": "shopping bag",
+  "fr": "sac de courses",
+  "ar": "حقيبة تسوق"
+ },
+ "shorts": {
+  "en": "shorts",
+  "fr": "short",
+  "ar": "شورت"
+ },
+ "shot_glass": {
+  "en": "shot glass",
+  "fr": "verre à shot",
+  "ar": "كأس شوت"
+ },
+ "shoulder_bag": {
+  "en": "shoulder bag",
+  "fr": "sac à bandoulière",
+  "ar": "حقيبة كتف"
+ },
+ "shovel": {
+  "en": "shovel",
+  "fr": "pelle",
+  "ar": "مجرفة"
+ },
+ "shower_head": {
+  "en": "shower head",
+  "fr": "pomme de douche",
+  "ar": "رأس الدش"
+ },
+ "shower_cap": {
+  "en": "shower cap",
+  "fr": "bonnet de douche",
+  "ar": "قبعة الاستحمام"
+ },
+ "shower_curtain": {
+  "en": "shower curtain",
+  "fr": "rideau de douche",
+  "ar": "ستارة الحمام"
+ },
+ "paper_shredder": {
+  "en": "paper shredder",
+  "fr": "déchiqueteuse",
+  "ar": "آلة تمزيق الورق"
+ },
+ "signboard": {
+  "en": "signboard",
+  "fr": "panneau",
+  "ar": "لافتة"
+ },
+ "silo": {
+  "en": "silo",
+  "fr": "silo",
+  "ar": "صومعة"
+ },
+ "skewer": {
+  "en": "skewer",
+  "fr": "brochette",
+  "ar": "سفود"
+ },
+ "ski": {
+  "en": "ski",
+  "fr": "ski",
+  "ar": "زلاجة ثلج"
+ },
+ "ski_boot": {
+  "en": "ski boot",
+  "fr": "chaussure de ski",
+  "ar": "حذاء التزلج"
+ },
+ "ski_parka": {
+  "en": "ski parka",
+  "fr": "parka de ski",
+  "ar": "سترة تزلج"
+ },
+ "ski_pole": {
+  "en": "ski pole",
+  "fr": "bâton de ski",
+  "ar": "عصا التزلج"
+ },
+ "skirt": {
+  "en": "skirt",
+  "fr": "jupe",
+  "ar": "تنورة"
+ },
+ "skullcap": {
+  "en": "skullcap",
+  "fr": "calotte",
+  "ar": "طاقية"
+ },
+ "sled": {
+  "en": "sled",
+  "fr": "luge",
+  "ar": "زلاجة"
+ },
+ "sleeping_bag": {
+  "en": "sleeping bag",
+  "fr": "sac de couchage",
+  "ar": "كيس النوم"
+ },
+ "arm_sling": {
+  "en": "arm sling",
+  "fr": "écharpe",
+  "ar": "حمالة الذراع"
+ },
+ "slipper": {
+  "en": "slipper",
+  "fr": "pantoufle",
+  "ar": "شبشب"
+ },
+ "smoothie": {
+  "en": "smoothie",
+  "fr": "smoothie",
+  "ar": "سموذي"
+ },
+ "snake": {
+  "en": "snake",
+  "fr": "serpent",
+  "ar": "ثعبان"
+ },
+ "snowman": {
+  "en": "snowman",
+  "fr": "bonhomme de neige",
+  "ar": "رجل الثلج"
+ },
+ "snowmobile": {
+  "en": "snowmobile",
+  "fr": "motoneige",
+  "ar": "دراجة الثلج"
+ },
+ "soap": {
+  "en": "soap",
+  "fr": "savon",
+  "ar": "صابون"
+ },
+ "soccer_ball": {
+  "en": "soccer ball",
+  "fr": "ballon de football",
+  "ar": "كرة القدم"
+ },
+ "sock": {
+  "en": "sock",
+  "fr": "chaussette",
+  "ar": "جورب"
+ },
+ "softball": {
+  "en": "softball",
+  "fr": "balle de softball",
+  "ar": "كرة السوفتبول"
+ },
+ "solar_panel": {
+  "en": "solar panel",
+  "fr": "panneau solaire",
+  "ar": "لوح شمسي"
+ },
+ "sombrero": {
+  "en": "sombrero",
+  "fr": "sombrero",
+  "ar": "سومبريرو"
+ },
+ "soup": {
+  "en": "soup",
+  "fr": "soupe",
+  "ar": "شوربة"
+ },
+ "soup_bowl": {
+  "en": "soup bowl",
+  "fr": "bol à soupe",
+  "ar": "وعاء الشوربة"
+ },
+ "soupspoon": {
+  "en": "soupspoon",
+  "fr": "cuillère à soupe",
+  "ar": "ملعقة حساء"
+ },
+ "sour_cream": {
+  "en": "sour cream",
+  "fr": "crème fraîche",
+  "ar": "كريمة حامضة"
+ },
+ "soya_milk": {
+  "en": "soya milk",
+  "fr": "lait de soja",
+  "ar": "حليب الصويا"
+ },
+ "space_shuttle": {
+  "en": "space shuttle",
+  "fr": "navette spatiale",
+  "ar": "مكوك فضائي"
+ },
+ "sparkler": {
+  "en": "sparkler",
+  "fr": "cierge magique",
+  "ar": "شمعة نارية"
+ },
+ "spatula": {
+  "en": "spatula",
+  "fr": "spatule",
+  "ar": "سباتولا"
+ },
+ "spear": {
+  "en": "spear",
+  "fr": "lance",
+  "ar": "رمح"
+ },
+ "spice_rack": {
+  "en": "spice rack",
+  "fr": "porte-épices",
+  "ar": "رف التوابل"
+ },
+ "spider": {
+  "en": "spider",
+  "fr": "araignée",
+  "ar": "عنكبوت"
+ },
+ "crawfish": {
+  "en": "crawfish",
+  "fr": "écrevisse",
+  "ar": "جراد نهري"
+ },
+ "sponge": {
+  "en": "sponge",
+  "fr": "éponge",
+  "ar": "إسفنجة"
+ },
+ "sportswear": {
+  "en": "sportswear",
+  "fr": "vêtements de sport",
+  "ar": "ملابس رياضية"
+ },
+ "spotlight": {
+  "en": "spotlight",
+  "fr": "spot",
+  "ar": "كشاف"
+ },
+ "calamari": {
+  "en": "calamari",
+  "fr": "calamars",
+  "ar": "كالاماري"
+ },
+ "squirrel": {
+  "en": "squirrel",
+  "fr": "écureuil",
+  "ar": "سنجاب"
+ },
+ "stagecoach": {
+  "en": "stagecoach",
+  "fr": "diligence",
+  "ar": "عربة بريدية"
+ },
+ "stapler": {
+  "en": "stapler",
+  "fr": "agrafeuse",
+  "ar": "دباسة"
+ },
+ "starfish": {
+  "en": "starfish",
+  "fr": "étoile de mer",
+  "ar": "نجمة البحر"
+ },
+ "statue": {
+  "en": "statue",
+  "fr": "statue",
+  "ar": "تمثال"
+ },
+ "steak": {
+  "en": "steak",
+  "fr": "steak",
+  "ar": "شريحة لحم"
+ },
+ "steak_knife": {
+  "en": "steak knife",
+  "fr": "couteau à steak",
+  "ar": "سكين لحم"
+ },
+ "steering_wheel": {
+  "en": "steering wheel",
+  "fr": "volant",
+  "ar": "عجلة القيادة"
+ },
+ "stepladder": {
+  "en": "stepladder",
+  "fr": "escabeau",
+  "ar": "سلم ذو درجات"
+ },
+ "step_stool": {
+  "en": "step stool",
+  "fr": "marchepied",
+  "ar": "كرسي صعود"
+ },
+ "stereo": {
+  "en": "stereo",
+  "fr": "chaîne stéréo",
+  "ar": "جهاز ستريو"
+ },
+ "stew": {
+  "en": "stew",
+  "fr": "ragoût",
+  "ar": "يخنة"
+ },
+ "stirrer": {
+  "en": "stirrer",
+  "fr": "agitateur",
+  "ar": "أداة التحريك"
+ },
+ "stirrup": {
+  "en": "stirrup",
+  "fr": "étrier",
+  "ar": "ركاب"
+ },
+ "stool": {
+  "en": "stool",
+  "fr": "tabouret",
+  "ar": "كرسي بلا مسند"
+ },
+ "brake_light": {
+  "en": "brake light",
+  "fr": "feu stop",
+  "ar": "ضوء الفرامل"
+ },
+ "stove": {
+  "en": "stove",
+  "fr": "cuisinière",
+  "ar": "موقد"
+ },
+ "strainer": {
+  "en": "strainer",
+  "fr": "passoire",
+  "ar": "مصفاة"
+ },
+ "strap": {
+  "en": "strap",
+  "fr": "sangle",
+  "ar": "حزام"
+ },
+ "drinking_straw": {
+  "en": "drinking straw",
+  "fr": "paille",
+  "ar": "قشة الشرب"
+ },
+ "strawberry": {
+  "en": "strawberry",
+  "fr": "fraise",
+  "ar": "فراولة"
+ },
+ "streetlight": {
+  "en": "streetlight",
+  "fr": "lampadaire",
+  "ar": "مصباح الشارع"
+ },
+ "string_cheese": {
+  "en": "string cheese",
+  "fr": "fromage en bâtonnets",
+  "ar": "جبن أعواد"
+ },
+ "stylus": {
+  "en": "stylus",
+  "fr": "stylet",
+  "ar": "قلم رقمي"
+ },
+ "subwoofer": {
+  "en": "subwoofer",
+  "fr": "caisson de basses",
+  "ar": "سماعة جهير"
+ },
+ "sugar_bowl": {
+  "en": "sugar bowl",
+  "fr": "sucrier",
+  "ar": "سكرية"
+ },
+ "sugarcane": {
+  "en": "sugarcane",
+  "fr": "canne à sucre",
+  "ar": "قصب السكر"
+ },
+ "suit": {
+  "en": "suit",
+  "fr": "costume",
+  "ar": "بدلة"
+ },
+ "sunflower": {
+  "en": "sunflower",
+  "fr": "tournesol",
+  "ar": "عباد الشمس"
+ },
+ "sunglasses": {
+  "en": "sunglasses",
+  "fr": "lunettes de soleil",
+  "ar": "نظارات شمسية"
+ },
+ "sunhat": {
+  "en": "sunhat",
+  "fr": "chapeau de soleil",
+  "ar": "قبعة شمسية"
+ },
+ "sushi": {
+  "en": "sushi",
+  "fr": "sushi",
+  "ar": "سوشي"
+ },
+ "mop": {
+  "en": "mop",
+  "fr": "balai à franges",
+  "ar": "ممسحة"
+ },
+ "sweat_pants": {
+  "en": "sweat pants",
+  "fr": "pantalon de survêtement",
+  "ar": "بنطال رياضي"
+ },
+ "sweatband": {
+  "en": "sweatband",
+  "fr": "bandeau",
+  "ar": "عصابة الرأس"
+ },
+ "sweater": {
+  "en": "sweater",
+  "fr": "pull",
+  "ar": "كنزة"
+ },
+ "sweatshirt": {
+  "en": "sweatshirt",
+  "fr": "sweat",
+  "ar": "قميص رياضي"
+ },
+ "sweet_potato": {
+  "en": "sweet potato",
+  "fr": "patate douce",
+  "ar": "بطاطا حلوة"
+ },
+ "swimsuit": {
+  "en": "swimsuit",
+  "fr": "maillot de bain",
+  "ar": "مايوه"
+ },
+ "sword": {
+  "en": "sword",
+  "fr": "épée",
+  "ar": "سيف"
+ },
+ "syringe": {
+  "en": "syringe",
+  "fr": "seringue",
+  "ar": "حقنة"
+ },
+ "tabasco_sauce": {
+  "en": "Tabasco sauce",
+  "fr": "sauce Tabasco",
+  "ar": "صلصة تاباسكو"
+ },
+ "table_tennis_table": {
+  "en": "table-tennis table",
+  "fr": "table de ping-pong",
+  "ar": "طاولة تنس الطاولة"
+ },
+ "table_lamp": {
+  "en": "table lamp",
+  "fr": "lampe de table",
+  "ar": "مصباح طاولة"
+ },
+ "tablecloth": {
+  "en": "tablecloth",
+  "fr": "nappe",
+  "ar": "مفرش طاولة"
+ },
+ "tachometer": {
+  "en": "tachometer",
+  "fr": "compte-tours",
+  "ar": "مقياس الدورات"
+ },
+ "taco": {
+  "en": "taco",
+  "fr": "taco",
+  "ar": "تاكو"
+ },
+ "tag": {
+  "en": "tag",
+  "fr": "étiquette",
+  "ar": "بطاقة"
+ },
+ "taillight": {
+  "en": "taillight",
+  "fr": "feu arrière",
+  "ar": "مصباح خلفي"
+ },
+ "tambourine": {
+  "en": "tambourine",
+  "fr": "tambourin",
+  "ar": "دف"
+ },
+ "army_tank": {
+  "en": "army tank",
+  "fr": "char d'assaut",
+  "ar": "دبابة"
+ },
+ "storage_tank": {
+  "en": "storage tank",
+  "fr": "citerne",
+  "ar": "خزان"
+ },
+ "tank_top": {
+  "en": "tank top",
+  "fr": "débardeur",
+  "ar": "فانيلة"
+ },
+ "tape": {
+  "en": "tape",
+  "fr": "ruban adhésif",
+  "ar": "شريط لاصق"
+ },
+ "tape_measure": {
+  "en": "tape measure",
+  "fr": "mètre ruban",
+  "ar": "شريط قياس"
+ },
+ "tapestry": {
+  "en": "tapestry",
+  "fr": "tapisserie",
+  "ar": "نسيج مزخرف"
+ },
+ "tarp": {
+  "en": "tarp",
+  "fr": "bâche",
+  "ar": "غطاء بلاستيكي"
+ },
+ "tartan": {
+  "en": "tartan",
+  "fr": "tartan",
+  "ar": "قماش اسكتلندي"
+ },
+ "tassel": {
+  "en": "tassel",
+  "fr": "gland",
+  "ar": "شرابة"
+ },
+ "tea_bag": {
+  "en": "tea bag",
+  "fr": "sachet de thé",
+  "ar": "كيس شاي"
+ },
+ "teacup": {
+  "en": "teacup",
+  "fr": "tasse à thé",
+  "ar": "فنجان شاي"
+ },
+ "teakettle": {
+  "en": "teakettle",
+  "fr": "bouilloire",
+  "ar": "غلاية"
+ },
+ "teapot": {
+  "en": "teapot",
+  "fr": "théière",
+  "ar": "براد شاي"
+ },
+ "telephone": {
+  "en": "telephone",
+  "fr": "téléphone",
+  "ar": "هاتف"
+ },
+ "telephone_booth": {
+  "en": "telephone booth",
+  "fr": "cabine téléphonique",
+  "ar": "كشك هاتف"
+ },
+ "telephone_pole": {
+  "en": "telephone pole",
+  "fr": "poteau téléphonique",
+  "ar": "عمود هاتف"
+ },
+ "telephoto_lens": {
+  "en": "telephoto lens",
+  "fr": "téléobjectif",
+  "ar": "عدسة تقريب"
+ },
+ "television_camera": {
+  "en": "television camera",
+  "fr": "caméra de télévision",
+  "ar": "كاميرا تلفزيونية"
+ },
+ "tennis_ball": {
+  "en": "tennis ball",
+  "fr": "balle de tennis",
+  "ar": "كرة تنس"
+ },
+ "tequila": {
+  "en": "tequila",
+  "fr": "tequila",
+  "ar": "تكيلا"
+ },
+ "thermometer": {
+  "en": "thermometer",
+  "fr": "thermomètre",
+  "ar": "ميزان حرارة"
+ },
+ "thermos": {
+  "en": "thermos",
+  "fr": "thermos",
+  "ar": "حافظة حرارية"
+ },
+ "thermostat": {
+  "en": "thermostat",
+  "fr": "thermostat",
+  "ar": "منظم حرارة"
+ },
+ "thimble": {
+  "en": "thimble",
+  "fr": "dé à coudre",
+  "ar": "دبوس خياطة"
+ },
+ "thread": {
+  "en": "thread",
+  "fr": "fil",
+  "ar": "خيط"
+ },
+ "thumbtack": {
+  "en": "thumbtack",
+  "fr": "punaise",
+  "ar": "دبوس تثبيت"
+ },
+ "tiara": {
+  "en": "tiara",
+  "fr": "diadème",
+  "ar": "تاج صغير"
+ },
+ "tiger": {
+  "en": "tiger",
+  "fr": "tigre",
+  "ar": "نمر"
+ },
+ "tights": {
+  "en": "tights",
+  "fr": "collant",
+  "ar": "جوارب طويلة"
+ },
+ "timer": {
+  "en": "timer",
+  "fr": "minuteur",
+  "ar": "مؤقت"
+ },
+ "tinfoil": {
+  "en": "tinfoil",
+  "fr": "papier aluminium",
+  "ar": "رقائق الألومنيوم"
+ },
+ "tinsel": {
+  "en": "tinsel",
+  "fr": "guirlande argentée",
+  "ar": "شريط زينة فضي"
+ },
+ "tissue_paper": {
+  "en": "tissue paper",
+  "fr": "papier de soie",
+  "ar": "ورق حرير"
+ },
+ "toast": {
+  "en": "toast",
+  "fr": "pain grillé",
+  "ar": "خبز محمص"
+ },
+ "toaster_oven": {
+  "en": "toaster oven",
+  "fr": "grille-pain four",
+  "ar": "فرن تحميص"
+ },
+ "toilet_tissue": {
+  "en": "toilet tissue",
+  "fr": "papier toilette",
+  "ar": "ورق تواليت"
+ },
+ "tomato": {
+  "en": "tomato",
+  "fr": "tomate",
+  "ar": "طماطم"
+ },
+ "tongs": {
+  "en": "tongs",
+  "fr": "pince",
+  "ar": "ملقط"
+ },
+ "toolbox": {
+  "en": "toolbox",
+  "fr": "boîte à outils",
+  "ar": "صندوق أدوات"
+ },
+ "toothpaste": {
+  "en": "toothpaste",
+  "fr": "dentifrice",
+  "ar": "معجون أسنان"
+ },
+ "toothpick": {
+  "en": "toothpick",
+  "fr": "cure-dent",
+  "ar": "عود أسنان"
+ },
+ "lid_cover": {
+  "en": "lid cover",
+  "fr": "couvercle",
+  "ar": "غطاء"
+ },
+ "tortilla": {
+  "en": "tortilla",
+  "fr": "tortilla",
+  "ar": "خبز التورتيلا"
+ },
+ "tow_truck": {
+  "en": "tow truck",
+  "fr": "dépanneuse",
+  "ar": "شاحنة سحب"
+ },
+ "towel_rack": {
+  "en": "towel rack",
+  "fr": "porte-serviettes",
+  "ar": "حامل مناشف"
+ },
+ "toy": {
+  "en": "toy",
+  "fr": "jouet",
+  "ar": "لعبة"
+ },
+ "tractor": {
+  "en": "tractor",
+  "fr": "tracteur",
+  "ar": "جرار"
+ },
+ "dirt_bike": {
+  "en": "dirt bike",
+  "fr": "moto tout-terrain",
+  "ar": "دراجة ترابية"
+ },
+ "semi_truck": {
+  "en": "semi truck",
+  "fr": "camion semi-remorque",
+  "ar": "شاحنة نصف مقطورة"
+ },
+ "trampoline": {
+  "en": "trampoline",
+  "fr": "trampoline",
+  "ar": "ترامبولين"
+ },
+ "tray": {
+  "en": "tray",
+  "fr": "plateau",
+  "ar": "صينية"
+ },
+ "trench_coat": {
+  "en": "trench coat",
+  "fr": "trench-coat",
+  "ar": "معطف واق"
+ },
+ "triangle_instrument": {
+  "en": "triangle (instrument)",
+  "fr": "triangle (instrument)",
+  "ar": "مثلث موسيقي"
+ },
+ "tricycle": {
+  "en": "tricycle",
+  "fr": "tricycle",
+  "ar": "دراجة ثلاثية العجلات"
+ },
+ "tripod": {
+  "en": "tripod",
+  "fr": "trépied",
+  "ar": "حامل ثلاثي"
+ },
+ "trousers": {
+  "en": "trousers",
+  "fr": "pantalon",
+  "ar": "بنطال"
+ },
+ "chocolate_truffle": {
+  "en": "chocolate truffle",
+  "fr": "truffe en chocolat",
+  "ar": "ترافل شوكولاتة"
+ },
+ "trunk": {
+  "en": "trunk",
+  "fr": "coffre",
+  "ar": "صندوق السيارة"
+ },
+ "vat": {
+  "en": "vat",
+  "fr": "cuve",
+  "ar": "وعاء كبير"
+ },
+ "turban": {
+  "en": "turban",
+  "fr": "turban",
+  "ar": "عمامة"
+ },
+ "turkey_food": {
+  "en": "turkey (food)",
+  "fr": "dinde",
+  "ar": "ديك رومي"
+ },
+ "turnip": {
+  "en": "turnip",
+  "fr": "navet",
+  "ar": "لفت"
+ },
+ "turtle": {
+  "en": "turtle",
+  "fr": "tortue",
+  "ar": "سلحفاة"
+ },
+ "turtleneck": {
+  "en": "turtleneck",
+  "fr": "col roulé",
+  "ar": "ياقة عالية"
+ },
+ "typewriter": {
+  "en": "typewriter",
+  "fr": "machine à écrire",
+  "ar": "آلة كاتبة"
+ },
+ "underwear": {
+  "en": "underwear",
+  "fr": "sous-vêtements",
+  "ar": "ملابس داخلية"
+ },
+ "unicycle": {
+  "en": "unicycle",
+  "fr": "monocycle",
+  "ar": "دراجة أحادية العجلة"
+ },
+ "urinal": {
+  "en": "urinal",
+  "fr": "urinoir",
+  "ar": "مبولة"
+ },
+ "urn": {
+  "en": "urn",
+  "fr": "urne",
+  "ar": "جرة"
+ },
+ "vacuum_cleaner": {
+  "en": "vacuum cleaner",
+  "fr": "aspirateur",
+  "ar": "مكنسة كهربائية"
+ },
+ "vent": {
+  "en": "vent",
+  "fr": "bouche d'aération",
+  "ar": "فتحة تهوية"
+ },
+ "vest": {
+  "en": "vest",
+  "fr": "gilet",
+  "ar": "صدرية"
+ },
+ "videotape": {
+  "en": "videotape",
+  "fr": "cassette vidéo",
+  "ar": "شريط فيديو"
+ },
+ "vinegar": {
+  "en": "vinegar",
+  "fr": "vinaigre",
+  "ar": "خل"
+ },
+ "violin": {
+  "en": "violin",
+  "fr": "violon",
+  "ar": "كمان"
+ },
+ "vodka": {
+  "en": "vodka",
+  "fr": "vodka",
+  "ar": "فودكا"
+ },
+ "volleyball": {
+  "en": "volleyball",
+  "fr": "ballon de volley",
+  "ar": "كرة طائرة"
+ },
+ "vulture": {
+  "en": "vulture",
+  "fr": "vautour",
+  "ar": "نسر"
+ },
+ "waffle": {
+  "en": "waffle",
+  "fr": "gaufre",
+  "ar": "وافل"
+ },
+ "waffle_iron": {
+  "en": "waffle iron",
+  "fr": "gaufrier",
+  "ar": "مكواة وافل"
+ },
+ "wagon": {
+  "en": "wagon",
+  "fr": "chariot",
+  "ar": "عربة"
+ },
+ "wagon_wheel": {
+  "en": "wagon wheel",
+  "fr": "roue de chariot",
+  "ar": "عجلة عربة"
+ },
+ "walking_stick": {
+  "en": "walking stick",
+  "fr": "canne",
+  "ar": "عصا المشي"
+ },
+ "wall_clock": {
+  "en": "wall clock",
+  "fr": "horloge murale",
+  "ar": "ساعة حائط"
+ },
+ "wall_socket": {
+  "en": "wall socket",
+  "fr": "prise murale",
+  "ar": "مقبس كهربائي"
+ },
+ "walrus": {
+  "en": "walrus",
+  "fr": "morse",
+  "ar": "فظ"
+ },
+ "wardrobe": {
+  "en": "wardrobe",
+  "fr": "armoire",
+  "ar": "خزانة ملابس"
+ },
+ "washbasin": {
+  "en": "washbasin",
+  "fr": "lavabo",
+  "ar": "حوض غسيل"
+ },
+ "watch": {
+  "en": "watch",
+  "fr": "montre",
+  "ar": "ساعة يد"
+ },
+ "water_cooler": {
+  "en": "water cooler",
+  "fr": "fontaine à eau",
+  "ar": "مبرد مياه"
+ },
+ "water_faucet": {
+  "en": "water faucet",
+  "fr": "robinet",
+  "ar": "صنبور"
+ },
+ "water_heater": {
+  "en": "water heater",
+  "fr": "chauffe-eau",
+  "ar": "سخان مياه"
+ },
+ "water_jug": {
+  "en": "water jug",
+  "fr": "cruche à eau",
+  "ar": "إبريق ماء"
+ },
+ "water_gun": {
+  "en": "water gun",
+  "fr": "pistolet à eau",
+  "ar": "مسدس ماء"
+ },
+ "jet_ski": {
+  "en": "jet ski",
+  "fr": "jet-ski",
+  "ar": "دراجة مائية"
+ },
+ "water_ski": {
+  "en": "water ski",
+  "fr": "ski nautique",
+  "ar": "زلاجة مائية"
+ },
+ "water_tower": {
+  "en": "water tower",
+  "fr": "château d'eau",
+  "ar": "برج مياه"
+ },
+ "watering_can": {
+  "en": "watering can",
+  "fr": "arrosoir",
+  "ar": "مرشة ماء"
+ },
+ "watermelon": {
+  "en": "watermelon",
+  "fr": "pastèque",
+  "ar": "بطيخ"
+ },
+ "weathervane": {
+  "en": "weathervane",
+  "fr": "girouette",
+  "ar": "دوارة الرياح"
+ },
+ "webcam": {
+  "en": "webcam",
+  "fr": "webcam",
+  "ar": "كاميرا ويب"
+ },
+ "wedding_cake": {
+  "en": "wedding cake",
+  "fr": "gâteau de mariage",
+  "ar": "كعكة الزفاف"
+ },
+ "wedding_ring": {
+  "en": "wedding ring",
+  "fr": "alliance",
+  "ar": "خاتم الزواج"
+ },
+ "wet_suit": {
+  "en": "wet suit",
+  "fr": "combinaison de plongée",
+  "ar": "بدلة الغوص"
+ },
+ "wheel": {
+  "en": "wheel",
+  "fr": "roue",
+  "ar": "عجلة"
+ },
+ "whipped_cream": {
+  "en": "whipped cream",
+  "fr": "crème fouettée",
+  "ar": "كريمة مخفوقة"
+ },
+ "whistle": {
+  "en": "whistle",
+  "fr": "sifflet",
+  "ar": "صافرة"
+ },
+ "wig": {
+  "en": "wig",
+  "fr": "perruque",
+  "ar": "شعر مستعار"
+ },
+ "wind_chime": {
+  "en": "wind chime",
+  "fr": "carillon éolien",
+  "ar": "جرس الرياح"
+ },
+ "windmill": {
+  "en": "windmill",
+  "fr": "moulin à vent",
+  "ar": "طاحونة هوائية"
+ },
+ "window_box": {
+  "en": "window box",
+  "fr": "jardinière",
+  "ar": "صندوق زهور النافذة"
+ },
+ "windshield_wiper": {
+  "en": "windshield wiper",
+  "fr": "essuie-glace",
+  "ar": "ماسحة الزجاج"
+ },
+ "windsock": {
+  "en": "windsock",
+  "fr": "manche à air",
+  "ar": "مؤشر اتجاه الرياح"
+ },
+ "wine_bottle": {
+  "en": "wine bottle",
+  "fr": "bouteille de vin",
+  "ar": "زجاجة نبيذ"
+ },
+ "wine_bucket": {
+  "en": "wine bucket",
+  "fr": "seau à champagne",
+  "ar": "وعاء تبريد النبيذ"
+ },
+ "wineglass": {
+  "en": "wineglass",
+  "fr": "verre à vin",
+  "ar": "كأس نبيذ"
+ },
+ "horse_blinder": {
+  "en": "horse blinder",
+  "fr": "œillère",
+  "ar": "حجاب الحصان"
+ },
+ "wok": {
+  "en": "wok",
+  "fr": "wok",
+  "ar": "مقلاة صينية"
+ },
+ "wolf": {
+  "en": "wolf",
+  "fr": "loup",
+  "ar": "ذئب"
+ },
+ "wooden_spoon": {
+  "en": "wooden spoon",
+  "fr": "cuillère en bois",
+  "ar": "ملعقة خشبية"
+ },
+ "wreath": {
+  "en": "wreath",
+  "fr": "couronne",
+  "ar": "إكليل"
+ },
+ "wrench": {
+  "en": "wrench",
+  "fr": "clé à molette",
+  "ar": "مفتاح ربط"
+ },
+ "wristband": {
+  "en": "wristband",
+  "fr": "bracelet",
+  "ar": "سوار معصم"
+ },
+ "wristlet": {
+  "en": "wristlet",
+  "fr": "bracelet",
+  "ar": "سوار يد"
+ },
+ "yacht": {
+  "en": "yacht",
+  "fr": "yacht",
+  "ar": "يخت"
+ },
+ "yogurt": {
+  "en": "yogurt",
+  "fr": "yaourt",
+  "ar": "زبادي"
+ },
+ "yoke": {
+  "en": "yoke",
+  "fr": "joug",
+  "ar": "نير"
+ },
+ "zucchini": {
+  "en": "zucchini",
+  "fr": "courgette",
+  "ar": "كوسة"
+ },
+ "handrail": {
+  "en": "handrail",
+  "fr": "main courante",
+  "ar": "درابزين"
+ },
+ "railing": {
+  "en": "railing",
+  "fr": "rampe",
+  "ar": "سور"
+ },
+ "bollard": {
+  "en": "bollard",
+  "fr": "borne",
+  "ar": "عمود حاجز"
+ },
+ "doorbell": {
+  "en": "doorbell",
+  "fr": "sonnette",
+  "ar": "جرس الباب"
+ },
+ "sliding_door": {
+  "en": "sliding door",
+  "fr": "porte coulissante",
+  "ar": "باب منزلق"
+ },
+ "glass_door": {
+  "en": "glass door",
+  "fr": "porte vitrée",
+  "ar": "باب زجاجي"
+ },
+ "revolving_door": {
+  "en": "revolving door",
+  "fr": "porte tournante",
+  "ar": "باب دوار"
+ },
+ "turnstile": {
+  "en": "turnstile",
+  "fr": "tourniquet",
+  "ar": "بوابة دوارة"
+ },
+ "elevator_door": {
+  "en": "elevator door",
+  "fr": "porte d'ascenseur",
+  "ar": "باب المصعد"
+ },
+ "speed_bump": {
+  "en": "speed bump",
+  "fr": "dos d'âne",
+  "ar": "مطب"
+ },
+ "drain": {
+  "en": "drain",
+  "fr": "bonde",
+  "ar": "مصرف"
+ },
+ "smoke_detector": {
+  "en": "smoke detector",
+  "fr": "détecteur de fumée",
+  "ar": "كاشف الدخان"
+ },
+ "power_bank": {
+  "en": "power bank",
+  "fr": "batterie externe",
+  "ar": "شاحن متنقل"
+ },
+ "usb_cable": {
+  "en": "USB cable",
+  "fr": "câble USB",
+  "ar": "كابل USB"
+ },
+ "earbuds": {
+  "en": "earbuds",
+  "fr": "écouteurs",
+  "ar": "سماعات أذن"
+ },
+ "smartwatch": {
+  "en": "smartwatch",
+  "fr": "montre connectée",
+  "ar": "ساعة ذكية"
+ },
+ "credit_card": {
+  "en": "credit card",
+  "fr": "carte bancaire",
+  "ar": "بطاقة ائتمان"
+ },
+ "id_card": {
+  "en": "ID card",
+  "fr": "carte d'identité",
+  "ar": "بطاقة هوية"
+ },
+ "face_mask": {
+  "en": "face mask",
+  "fr": "masque",
+  "ar": "كمامة"
+ },
+ "tissue_box": {
+  "en": "tissue box",
+  "fr": "boîte de mouchoirs",
+  "ar": "علبة مناديل"
+ },
+ "toilet_paper": {
+  "en": "toilet paper",
+  "fr": "papier toilette",
+  "ar": "ورق تواليت"
+ },
+ "soap_dispenser": {
+  "en": "soap dispenser",
+  "fr": "distributeur de savon",
+  "ar": "موزع الصابون"
+ },
+ "hand_dryer": {
+  "en": "hand dryer",
+  "fr": "sèche-mains",
+  "ar": "مجفف أيدي"
+ },
+ "comb": {
+  "en": "comb",
+  "fr": "peigne",
+  "ar": "مشط"
+ },
+ "razor": {
+  "en": "razor",
+  "fr": "rasoir",
+  "ar": "شفرة حلاقة"
+ },
+ "deodorant": {
+  "en": "deodorant",
+  "fr": "déodorant",
+  "ar": "مزيل العرق"
+ },
+ "milk_carton": {
+  "en": "milk carton",
+  "fr": "brique de lait",
+  "ar": "علبة حليب"
+ },
+ "egg_carton": {
+  "en": "egg carton",
+  "fr": "boîte à œufs",
+  "ar": "علبة بيض"
+ },
+ "cereal_box": {
+  "en": "cereal box",
+  "fr": "boîte de céréales",
+  "ar": "علبة حبوب الإفطار"
+ },
+ "cardboard_box": {
+  "en": "cardboard box",
+  "fr": "carton",
+  "ar": "صندوق كرتون"
+ },
+ "parcel": {
+  "en": "parcel",
+  "fr": "colis",
+  "ar": "طرد"
+ },
+ "letter": {
+  "en": "letter",
+  "fr": "lettre",
+  "ar": "رسالة"
+ },
+ "rug": {
+  "en": "rug",
+  "fr": "tapis",
+  "ar": "سجادة صغيرة"
+ },
+ "window_blinds": {
+  "en": "window blinds",
+  "fr": "stores",
+  "ar": "ستائر النافذة"
+ },
+ "laundry_basket": {
+  "en": "laundry basket",
+  "fr": "panier à linge",
+  "ar": "سلة الغسيل"
+ },
+ "kitchen_counter": {
+  "en": "kitchen counter",
+  "fr": "plan de travail",
+  "ar": "رخام المطبخ"
+ },
+ "cutting_board": {
+  "en": "cutting board",
+  "fr": "planche à découper",
+  "ar": "لوح تقطيع"
+ },
+ "lid": {
+  "en": "lid",
+  "fr": "couvercle",
+  "ar": "غطاء"
+ },
+ "food_container": {
+  "en": "food container",
+  "fr": "boîte alimentaire",
+  "ar": "علبة طعام"
+ },
+ "lunch_box": {
+  "en": "lunch box",
+  "fr": "boîte à repas",
+  "ar": "علبة غداء"
+ },
+ "cooking_pot": {
+  "en": "cooking pot",
+  "fr": "casserole",
+  "ar": "قدر طبخ"
+ },
+ "water_glass": {
+  "en": "water glass",
+  "fr": "verre d'eau",
+  "ar": "كأس ماء"
+ },
+ "coffee_cup": {
+  "en": "coffee cup",
+  "fr": "tasse à café",
+  "ar": "فنجان قهوة"
+ },
+ "plastic_bottle": {
+  "en": "plastic bottle",
+  "fr": "bouteille en plastique",
+  "ar": "زجاجة بلاستيكية"
+ },
+ "tin_can": {
+  "en": "tin can",
+  "fr": "boîte de conserve",
+  "ar": "علبة معدنية"
+ },
+ "glass_jar": {
+  "en": "glass jar",
+  "fr": "bocal en verre",
+  "ar": "برطمان زجاجي"
+ },
+ "fruit": {
+  "en": "fruit",
+  "fr": "fruit",
+  "ar": "فاكهة"
+ },
+ "vegetable": {
+  "en": "vegetable",
+  "fr": "légume",
+  "ar": "خضار"
+ },
+ "snack": {
+  "en": "snack",
+  "fr": "collation",
+  "ar": "وجبة خفيفة"
+ },
+ "candy": {
+  "en": "candy",
+  "fr": "bonbon",
+  "ar": "حلوى"
+ },
+ "chocolate": {
+  "en": "chocolate",
+  "fr": "chocolat",
+  "ar": "شوكولاتة"
+ },
+ "sign": {
+  "en": "sign",
+  "fr": "panneau",
+  "ar": "لافتة"
+ },
+ "warning_sign": {
+  "en": "warning sign",
+  "fr": "panneau de danger",
+  "ar": "لافتة تحذير"
+ },
+ "road_sign": {
+  "en": "road sign",
+  "fr": "panneau routier",
+  "ar": "لافتة طريق"
+ },
+ "information_board": {
+  "en": "information board",
+  "fr": "panneau d'information",
+  "ar": "لوحة معلومات"
+ },
+ "map_board": {
+  "en": "map board",
+  "fr": "panneau plan",
+  "ar": "لوحة خريطة"
+ },
+ "ticket_machine": {
+  "en": "ticket machine",
+  "fr": "distributeur de tickets",
+  "ar": "آلة التذاكر"
+ },
+ "parking_sign": {
+  "en": "parking sign",
+  "fr": "panneau de stationnement",
+  "ar": "لافتة موقف السيارات"
+ },
+ "pedestrian_signal": {
+  "en": "pedestrian signal",
+  "fr": "feu piéton",
+  "ar": "إشارة المشاة"
+ },
+ "tactile_paving": {
+  "en": "tactile paving",
+  "fr": "bande podotactile",
+  "ar": "أرضية للمكفوفين"
+ },
+ "garage_door": {
+  "en": "garage door",
+  "fr": "porte de garage",
+  "ar": "باب الجراج"
+ },
+ "seat": {
+  "en": "seat",
+  "fr": "siège",
+  "ar": "مقعد"
+ },
+ "sofa_chair": {
+  "en": "sofa chair",
+  "fr": "fauteuil",
+  "ar": "كرسي أريكة"
+ },
+ "office_chair": {
+  "en": "office chair",
+  "fr": "chaise de bureau",
+  "ar": "كرسي مكتب"
+ },
+ "nightstand": {
+  "en": "nightstand",
+  "fr": "table de chevet",
+  "ar": "طاولة جانبية"
+ },
+ "bedside_lamp": {
+  "en": "bedside lamp",
+  "fr": "lampe de chevet",
+  "ar": "مصباح السرير"
+ },
+ "ceiling_light": {
+  "en": "ceiling light",
+  "fr": "plafonnier",
+  "ar": "إضاءة السقف"
+ },
+ "floor_lamp": {
+  "en": "floor lamp",
+  "fr": "lampadaire",
+  "ar": "مصباح أرضي"
+ },
+ "ceiling_fan": {
+  "en": "ceiling fan",
+  "fr": "ventilateur de plafond",
+  "ar": "مروحة سقف"
+ }
+}

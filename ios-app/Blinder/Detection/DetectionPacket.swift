@@ -3,11 +3,14 @@ import Foundation
 
 /// The LiveKit data packet on topic "detections" (docs/API.md → Item detection), exactly:
 /// `{"t": <capture ms>, "lang": "fr", "items": [{"id", "conf", "box": [x1,y1,x2,y2] | null,
-/// "src": "yolo"|"clip"|"vision", "text"?: "EXIT"}]}` (`text` only on signs Apple Vision read).
+/// "src": "yolo"|"open"|"clip"|"vision", "text"?: "EXIT"}]}` (`text` only on signs Apple Vision read).
 nonisolated struct DetectionPacket: Encodable, Sendable, Equatable {
     struct Item: Encodable, Sendable, Equatable {
         enum Source: String, Encodable, Sendable {
             case yolo
+            /// YOLOE-Blinder, the open-vocabulary detector (1,360 names): boxes for what YOLO11
+            /// cannot name.
+            case open
             case clip
             /// Apple's built-in Vision models: scene labels (no box) and signs read as text.
             case vision

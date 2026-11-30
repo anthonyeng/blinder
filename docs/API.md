@@ -314,6 +314,9 @@ Three parts work together:
    frame and a 3x3 grid of regions about twice a second against the text embeddings of the
    items in `shared/vocabulary.json` (precomputed into the app, so the phone needs no tokenizer),
    giving names YOLO does not know (door, stairs, pharmacy…) with a region box.
+   Since 2026-11-30 YOLO11m replaces YOLOv3, and **YOLOE-Blinder** (YOLOE-11m, 1,360 object names,
+   models/apple-detection) runs next to it about twice a second, boxing what YOLO11 cannot name
+   (door handle, handrail, phone charger…), sent with `src: "open"`.
 2. **Claude** (server, Claude Haiku, every 5 s per account, **only while a dashboard watches that
    account**, needs ANTHROPIC_API_KEY): looks at the newest kept frame plus the phone's latest
    detections and writes a short "what's around" list in the phone's language, and picks which
@@ -331,13 +334,19 @@ with a `coco` label come from YOLO). Detections are labels and boxes only: no id
  "lang": "fr",                        // the phone's language
  "items": [
    {"id": "chair", "conf": 0.82, "box": [0.10, 0.50, 0.40, 0.90], "src": "yolo"},
+   {"id": "door_handle", "conf": 0.61, "box": [0.62, 0.41, 0.68, 0.47], "src": "open"},
    {"id": "exit_sign", "conf": 0.5, "box": [0.11, 0.40, 0.71, 0.48], "src": "vision", "text": "EXIT"},
    {"id": "supermarket", "conf": 0.51, "box": null, "src": "vision"},
    {"id": "stairs", "conf": 0.74, "box": null, "src": "clip"}
  ]}
 ```
 `box` is normalized `[x1, y1, x2, y2]` on the portrait frame the phone publishes, or null for a
-whole-scene name. `src`: `yolo` = object detector box; `vision` = Apple's built-in Vision models (a
+whole-scene name. `src`: `yolo` = object detector box (YOLO11, COCO items); `open` = YOLOE-Blinder box
+for something YOLO11 cannot name: its `id` is a `shared/vocabulary.json` id when the label is the same
+thing, else a stable snake_case id of the English label (`door_handle`, `bow_weapon`), named in EN/FR/AR
+by `ios-app/Blinder/Resources/open_vocabulary.json`. The phone drops YOLOE boxes for ids YOLO11 reports,
+keeps the higher score when two boxes overlap with IoU ≥ 0.7 (YOLOE vs YOLOE or vs YOLO11) and sends
+at most 12 boxes from the two together; `vision` = Apple's built-in Vision models (a
 scene label with no box, or a sign it read, with its box and the words in `text`); `clip` =
 MobileCLIP focus item named for the whole scene (since 2026-11-30 its 3x3 grid cell is no longer sent
 as a box: a cell is not where the thing is). `text` appears only on signs. The ingest forwards one packet per phone

@@ -59,11 +59,12 @@ struct DetectionOverlay: View {
             .environment(\.layoutDirection, language.layoutDirection)
     }
 
-    /// YOLO boxes in yellow, MobileCLIP names in cyan, Apple Vision (scene, signs) in mint: all
-    /// readable on dark and light scenes.
+    /// YOLO boxes in yellow, YOLOE-Blinder's open-vocabulary boxes in orange, MobileCLIP names in
+    /// cyan, Apple Vision (scene, signs) in mint: all readable on dark and light scenes.
     private func color(_ item: DetectionPacket.Item) -> Color {
         switch item.src {
         case .yolo: .yellow
+        case .open: .orange
         case .clip: .cyan
         case .vision: .mint
         }

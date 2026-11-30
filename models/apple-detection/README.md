@@ -199,6 +199,19 @@ copies in `weights/yoloe/qualitative/`, gitignored).
 - **Licence: AGPL-3.0** (Ultralytics), like YOLO11. The text embeddings come from MobileCLIP (Apple ML
   Research licence, see above), used only on the Mac at export time.
 
+**In the app (2026-11-30):** bundled next to YOLO11 (`ios-app/project.yml`), run by `ItemDetector` on the
+slower frames only (about 2 per second, with Apple Vision and MobileCLIP; boxes reused for 0.7 s), sent with
+`src: "open"`. Its boxes for ids YOLO11 reports are dropped, two boxes with IoU ≥ 0.7 (YOLOE vs YOLOE or vs
+YOLO11) keep the higher score, at most 12 boxes in all. Ids: the `vocab_id` when there is one, else the
+snake_case of the label (`door_handle`). **Names:** `translate_labels.py` had Claude Haiku 5.5 write French
+and Arabic names for the 1,199 labels without a vocabulary id (the 161 others use vocabulary.json's
+hand-checked names) → `ios-app/Blinder/Resources/open_vocabulary.json`, `{id: {en, fr, ar}}`; 12 requests of
+100 names, structured JSON output, Arabic re-asked at higher effort when it came back half in Latin
+letters; **$0.03** in all. 20 random names spot-checked by eye, no wrong sense found. On this Mac (M5, Core
+ML, Neural Engine allowed, one 640 x 640 photo, mean of 100 after 10 warm-up): YOLO11 6.8 ms, YOLOE
+10.6 ms, both in a row 17.3 ms; at 5 YOLO11 + 2 YOLOE runs a second that is about 55 ms of model time per
+second instead of 34.
+
 Reproduce: see the top of `yoloe_blinder.py` (`vocab`, `export`, `bench --pick yoloe-11m-int8`, `look`; needs
 the door-yolo env plus `clip`, scikit-learn, pycocotools and lvis, and `data/lvis_v1_val.json` from
 dl.fbaipublicfiles.com/LVIS/lvis_v1_val.json.zip).

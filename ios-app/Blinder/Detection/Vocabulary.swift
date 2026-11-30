@@ -13,6 +13,8 @@ nonisolated struct Vocabulary: Sendable {
     }
 
     let items: [Item]
+    /// YOLOE-Blinder's names beyond these items (open_vocabulary.json): `name` falls back to them.
+    let open: OpenVocabulary
     /// What the phone scores when the server has no focus list for it.
     let defaultFocus: [String]
     private let byID: [String: Item]
@@ -29,28 +31,29 @@ nonisolated struct Vocabulary: Sendable {
         "pottedplant": "potted plant",
     ]
 
-    init(items: [Item], defaultFocus: [String]) {
+    init(items: [Item], defaultFocus: [String], open: OpenVocabulary = .empty) {
         self.items = items
         self.defaultFocus = defaultFocus
+        self.open = open
         byID = Dictionary(items.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         byCOCO = Dictionary(items.compactMap { item in item.coco.map { ($0, item.id) } },
                             uniquingKeysWith: { first, _ in first })
     }
 
-    init(jsonData: Data) throws {
+    init(jsonData: Data, open: OpenVocabulary = .empty) throws {
         struct File: Decodable {
             let items: [Item]
             let defaultFocus: [String]
         }
         let file = try JSONDecoder.api.decode(File.self, from: jsonData)
-        self.init(items: file.items, defaultFocus: file.defaultFocus)
+        self.init(items: file.items, defaultFocus: file.defaultFocus, open: open)
     }
 
-    /// The bundled copy of shared/vocabulary.json.
+    /// The bundled copy of shared/vocabulary.json, with YOLOE-Blinder's open vocabulary.
     static let bundled: Vocabulary = {
         guard let url = Bundle.main.url(forResource: "vocabulary", withExtension: "json"),
               let data = try? Data(contentsOf: url),
-              let vocabulary = try? Vocabulary(jsonData: data)
+              let vocabulary = try? Vocabulary(jsonData: data, open: .bundled)
         else {
             assertionFailure("vocabulary.json missing from the app bundle")
             return Vocabulary(items: [], defaultFocus: [])
@@ -60,15 +63,27 @@ nonisolated struct Vocabulary: Sendable {
 
     func contains(_ id: String) -> Bool { byID[id] != nil }
 
-    /// The item's name in the app's language (the id itself if it is unknown).
+    /// The item's name in the app's language: vocabulary.json first, then YOLOE-Blinder's
+    /// open_vocabulary.json, else the id itself.
     func name(_ id: String, _ language: AppLanguage) -> String {
-        guard let item = byID[id] else { return id }
+        if let item = byID[id] {
+            return switch language {
+            case .english: item.en
+            case .french: item.fr
+            case .arabic: item.ar
+            }
+        }
+        guard let names = open.names[id] else { return id }
         return switch language {
-        case .english: item.en
-        case .french: item.fr
-        case .arabic: item.ar
+        case .english: names.en
+        case .french: names.fr
+        case .arabic: names.ar
         }
     }
+
+    /// The ids YOLO11 reports (items with a COCO label): YOLOE-Blinder's boxes for these are
+    /// dropped, YOLO11 is better at them.
+    var yoloIDs: Set<String> { Set(items.filter { $0.coco != nil }.map(\.id)) }
 
     /// A YOLO class label → vocabulary id, or nil when the vocabulary does not have it.
     func id(forYOLOLabel label: String) -> String? {

@@ -34,9 +34,10 @@ export interface DetectionItem {
   conf: number;
   /** Normalized [x1, y1, x2, y2] on the portrait frame; null for a whole-scene match. */
   box: Box | null;
-  /** "yolo": object box; "clip": MobileCLIP whole-scene name; "vision": Apple Vision scene
-   * label (no box) or a sign it read (box + `text`). */
-  src: "yolo" | "clip" | "vision";
+  /** "yolo": object box; "open": YOLOE-Blinder open-vocabulary box (1,360 names; id may be
+   * outside the vocabulary, e.g. "door_handle"); "clip": MobileCLIP whole-scene name; "vision":
+   * Apple Vision scene label (no box) or a sign it read (box + `text`). */
+  src: "yolo" | "open" | "clip" | "vision";
   /** What a sign says ("EXIT"), when Apple Vision read it. */
   text?: string;
 }
