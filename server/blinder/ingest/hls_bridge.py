@@ -89,15 +89,17 @@ async def account_for(db: Database, identity: str) -> uuid.UUID | None:
 
 
 def ffmpeg_command(user_id: uuid.UUID) -> list[str]:
-    """Raw I420 frames on stdin -> hardware H.264, a keyframe every second (= one HLS segment)."""
+    """Raw I420 frames on stdin -> hardware H.264 at 15 fps, a keyframe every second (= one HLS segment)."""
     return [
         "ffmpeg", "-hide_banner", "-loglevel", "error", "-nostdin",
         "-use_wallclock_as_timestamps", "1",
         "-f", "rawvideo", "-pix_fmt", "yuv420p", "-s", f"{WIDTH}x{HEIGHT}", "-i", "pipe:0",
-        "-fps_mode", "passthrough",
+        # Constant 15 fps (frames duplicated or dropped against the wall clock) and a keyframe
+        # every 15 frames: regular 1 s segments and 200 ms parts, which LL-HLS players need.
+        "-fps_mode", "cfr", "-r", "15",
         "-c:v", "h264_videotoolbox", "-realtime", "1", "-profile:v", "high", "-bf", "0",
         "-b:v", "1800k", "-maxrate", "2500k", "-bufsize", "1800k",
-        "-force_key_frames", "expr:gte(t,n_forced*1)",
+        "-g", "15", "-force_key_frames", "expr:gte(t,n_forced*1)",
         "-f", "rtsp", "-rtsp_transport", "tcp", f"{RTSP_BASE}/{user_id}",
     ]  # fmt: skip
 
@@ -156,6 +158,9 @@ class HlsBridge:
         @room.on("track_subscribed")
         def _on_track(track: Any, publication: Any, participant: Any) -> None:
             if track.kind == rtc.TrackKind.KIND_VIDEO:
+                # Ask for the top simulcast layer, like the dashboard: then the phone encodes only
+                # that one (dynacast).
+                publication.set_video_quality(rtc.VideoQuality.VIDEO_QUALITY_HIGH)
                 task = asyncio.create_task(self._package(rtc, track, participant.identity))
                 tasks.add(task)
                 task.add_done_callback(tasks.discard)

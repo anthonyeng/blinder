@@ -1,5 +1,6 @@
 import Foundation
 import LiveKit
+import UIKit
 
 /// Publishes the phone's processed camera frames to our self-hosted LiveKit server (WebRTC SFU),
 /// which forwards them to the family's live view and to the server's ≤ 1 fps frame ingest.
@@ -8,10 +9,13 @@ import LiveKit
 /// - The video track is a *buffer track*: LiveKit does not open the camera itself; it only
 ///   receives the frames our pipeline hands it, which already have faces blurred.
 /// - Encoding is WebRTC's VideoToolbox hardware H.264 encoder (decision D1).
-/// - Simulcast, three layers: 1080x1920 (Full HD, up to 5.5 Mbps), 720x1280 (2 Mbps) and 360x640
-///   (500 kbps). When a viewer's network can't take the full layer, the SFU switches it to a
-///   smaller one instead of letting the picture freeze. Dynacast pauses a layer nobody watches,
-///   so on a good network the phone encodes only the 1080p one (no extra heat).
+/// - One 1080x1920 layer (Full HD), 2-6 Mbps, with a bandwidth floor. Simulcast was measured and
+///   dropped: WebRTC only turns a layer on once its bandwidth estimate covers it, and on a still
+///   scene the phone sends ~40 kbps, so the estimate sank to 0.1-1 Mbps (Wi-Fi power save made the
+///   uplink RTT jump to 0.5 s) and the 1080p and 720p layers stayed off: the laptop got 360p.
+///   With one layer and `minBitrateBps` on the sender (WebRTC's estimator never goes below the
+///   streams' minimum), 1080p always goes out, and one encoder instead of three keeps the phone
+///   cooler. docs/STREAMING.md has the numbers.
 /// - Under a weak network WebRTC lowers the resolution, never the frame rate, so the live view
 ///   stays fluid.
 /// - If the connection drops (Wi-Fi blip, server restart), it reconnects on its own with a fresh
@@ -42,13 +46,11 @@ final class LiveKitPublisher {
     /// The frame size we publish: the pipeline delivers portrait 1080x1920 frames (Full HD).
     static let dimensions = Dimensions(width: 1080, height: 1920)
     static let maxFPS = 30
-    /// 1080p at 30 fps with hardware H.264: ~5-6 Mbps holds it sharp on the home Wi-Fi.
-    static let maxBitrate = 5_500_000
-    /// The lower simulcast layers, used when the top one can't get through.
-    static let lowerLayers = [
-        VideoParameters(dimensions: Dimensions(width: 360, height: 640), encoding: VideoEncoding(maxBitrate: 500_000, maxFps: 30)),
-        VideoParameters(dimensions: Dimensions(width: 720, height: 1280), encoding: VideoEncoding(maxBitrate: 2_000_000, maxFps: 30)),
-    ]
+    /// 1080p at 30 fps with hardware H.264: up to 6 Mbps when the scene moves.
+    static let maxBitrate = 6_000_000
+    /// The floor: 1080p30 H.264 stays clean at 2 Mbps, and the LAN carries it easily (measured
+    /// estimates of 6-9 Mbps whenever the phone actually sends).
+    static let minBitrate = 2_000_000
 
     /// Makes the "camera" track and returns the capturer the pipeline feeds. Call this before the
     /// camera starts: LiveKit's publish waits for the first frame (to learn its size), so frames
@@ -118,12 +120,12 @@ final class LiveKitPublisher {
             let options = VideoPublishOptions(
                 name: "camera",
                 encoding: VideoEncoding(maxBitrate: Self.maxBitrate, maxFps: Self.maxFPS),
-                simulcast: true,
-                simulcastLayers: Self.lowerLayers,
+                simulcast: false,
                 preferredCodec: .h264,
                 degradationPreference: .maintainFramerate
             )
             try await room.localParticipant.publish(videoTrack: track, options: options)
+            Self.setBitrateFloor(on: track, bps: Self.minBitrate)
         } catch {
             await room.disconnect()
             throw error
@@ -131,7 +133,58 @@ final class LiveKitPublisher {
         self.room = room
         roomName = grant.room
         state = .connected(room: grant.room)
+        // Like a video call: no auto-lock while live. Auto-lock sent the app to the background
+        // after the phone's Auto-Lock delay, which stops the camera and the stream (measured:
+        // the phone left the room cleanly 8-70 s after starting, with nobody touching it).
+        UIApplication.shared.isIdleTimerDisabled = true
         Log.stream.info("Publishing to LiveKit room \(grant.room, privacy: .public)")
+    }
+
+    /// Sets `minBitrateBps` on the WebRTC sender's encodings. The LiveKit SDK has no option for
+    /// it, so this finds the sender inside the track by reflection and uses Objective-C KVC on the
+    /// WebRTC objects (`RTCRtpSender.parameters`, `RTCRtpEncodingParameters.minBitrateBps`).
+    /// Best effort: if a future SDK hides the sender, the stream still works, only without floor.
+    static func setBitrateFloor(on track: LocalVideoTrack, bps: Int) {
+        guard let sender = findObject(in: track, classNameSuffix: "RtpSender"),
+              let parameters = sender.value(forKey: "parameters") as? NSObject,
+              let encodings = parameters.value(forKey: "encodings") as? [NSObject], !encodings.isEmpty
+        else {
+            Log.stream.error("Bitrate floor not set: WebRTC sender not found")
+            return
+        }
+        for encoding in encodings {
+            encoding.setValue(NSNumber(value: bps), forKey: "minBitrateBps")
+        }
+        sender.setValue(parameters, forKey: "parameters")
+        let applied = (sender.value(forKey: "parameters") as? NSObject)
+            .flatMap { $0.value(forKey: "encodings") as? [NSObject] }?
+            .compactMap { $0.value(forKey: "minBitrateBps") as? NSNumber }
+        Log.stream.info("Bitrate floor \(bps, privacy: .public) bps, sender reports \(String(describing: applied), privacy: .public)")
+    }
+
+    /// Depth-first search through stored properties (Mirror) for an Objective-C object whose class
+    /// name ends with `classNameSuffix`.
+    private static func findObject(in root: Any, classNameSuffix: String) -> NSObject? {
+        var seen = Set<ObjectIdentifier>()
+        func search(_ value: Any, depth: Int) -> NSObject? {
+            guard depth < 10 else { return nil }
+            if let object = value as? NSObject, NSStringFromClass(type(of: object)).hasSuffix(classNameSuffix) {
+                return object
+            }
+            var mirror: Mirror? = Mirror(reflecting: value)
+            if mirror?.displayStyle == .class {
+                let id = ObjectIdentifier(value as AnyObject)
+                guard seen.insert(id).inserted else { return nil }
+            }
+            while let current = mirror {
+                for child in current.children {
+                    if let found = search(child.value, depth: depth + 1) { return found }
+                }
+                mirror = current.superclassMirror
+            }
+            return nil
+        }
+        return search(root, depth: 0)
     }
 
     /// The room went away without us asking (the SDK's own quick reconnects gave up, or the
@@ -180,6 +233,7 @@ final class LiveKitPublisher {
     }
 
     func disconnect() async {
+        UIApplication.shared.isIdleTimerDisabled = false
         reconnectTask?.cancel()
         reconnectTask = nil
         api = nil

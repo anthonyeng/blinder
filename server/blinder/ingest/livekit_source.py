@@ -122,6 +122,9 @@ class LiveKitSource:
         @room.on("track_subscribed")
         def _on_track(track: Any, publication: Any, participant: Any) -> None:
             if track.kind == rtc.TrackKind.KIND_VIDEO:
+                # Ask for the top (1080p) simulcast layer: the sharpest frames for OCR, and only
+                # one layer for the phone to encode.
+                publication.set_video_quality(rtc.VideoQuality.VIDEO_QUALITY_HIGH)
                 task = asyncio.create_task(self._consume(rtc, track, participant.identity))
                 tasks.add(task)
                 task.add_done_callback(tasks.discard)
