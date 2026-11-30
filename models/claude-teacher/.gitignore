@@ -1,0 +1,12 @@
+# datasets, images and run outputs are produced by label.py and never committed
+data/
+runs/
+*.jpg
+*.jpeg
+*.png
+*.heic
+*.HEIC
+*.pt
+*.ts
+__pycache__/
+.pytest_cache/
