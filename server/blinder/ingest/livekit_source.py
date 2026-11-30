@@ -122,9 +122,15 @@ class LiveKitSource:
         @room.on("track_subscribed")
         def _on_track(track: Any, publication: Any, participant: Any) -> None:
             if track.kind == rtc.TrackKind.KIND_VIDEO:
-                # Ask for the top (1080p) simulcast layer: the sharpest frames for OCR, and only
-                # one layer for the phone to encode.
-                publication.set_video_quality(rtc.VideoQuality.VIDEO_QUALITY_HIGH)
+                # With simulcast, ask for the top (1080p) layer: the sharpest frames for OCR. Since
+                # 5c54ebb the phone sends ONE 1080p layer, and the SDK raises on a non-simulcast
+                # publication; that exception used to stop every frame from being read (0 frames
+                # stored, so Claude never saw anything). Never let it block the consumer.
+                if getattr(publication, "simulcasted", False):
+                    try:
+                        publication.set_video_quality(rtc.VideoQuality.VIDEO_QUALITY_HIGH)
+                    except ValueError:
+                        log.warning("livekit.quality_request_failed", sid=getattr(publication, "sid", None))
                 task = asyncio.create_task(self._consume(rtc, track, participant.identity))
                 tasks.add(task)
                 task.add_done_callback(tasks.discard)
