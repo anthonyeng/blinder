@@ -106,6 +106,29 @@ so the phone locked itself, the app went to the background, and that stops the c
 leaves the room (clean leaves 8–70 s after starting, nobody touching the phone). Like a video
 call, the screen now stays on while live.
 
+## Round 3: the network moves under the stack
+
+- **The Mac's address changed three times in one evening** (192.168.20.175 → .10.36 → .10.53).
+  LiveKit advertised the old address and the phone and the dashboard lost the server silently.
+  Fixed (commit 0ebba57): `scripts/dev.sh` takes the Mac's current Wi-Fi address for LiveKit at
+  every start and phones reach the Mac by its Bonjour name (`Ms-MacBook-Pro-2.local`), so an
+  address change needs a restart, not a new app build; `dev.sh status` warns when the address
+  in `.env` is stale.
+- **A LiveKit restart could leave the server down.** `dev.sh stop-one livekit` sent one SIGTERM,
+  on which LiveKit only *drains* (keeps its ports until every room is empty); the immediate
+  `start-one` failed with "address already in use" and the phone could not rejoin the draining
+  server (23:17, measured). Fixed (42d94ad): stop-one sends the second signal and waits for the
+  process to exit. `start-one` keeps the previous log as `<name>.prev.log`.
+- **The phone reconnects by itself** after a Wi-Fi drop: at 23:15:13 the media path broke
+  (ICE pair switch), at 23:16:04 the connection was declared dead, and the phone's own reconnect
+  loop rejoined at 23:16:32 with no help (attempts at 23:16:06, :16 and :27 failed while the link
+  was down). Mac→phone ping on this Wi-Fi was 15–98 ms at the time.
+- **The Bonjour name can resolve to the USB cable link.** With the iPhone plugged into the Mac,
+  `Ms-MacBook-Pro-2.local` also answers with the cable interface's 169.254 address (`en9`). When
+  that interface disappeared (~23:15) the phone stopped reaching the API and LiveKit, although
+  the Mac could still ping it on Wi-Fi. Keep the cable plugged in or unplugged for a whole
+  session, or give the phone the Mac's Wi-Fi address.
+
 ## What changed, and why
 
 | Change | Where | Why |
