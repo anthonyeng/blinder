@@ -46,7 +46,7 @@ let redirecting = false;
 export function goToLogin(): void {
   if (typeof window === "undefined" || redirecting) return;
   const { pathname, search } = window.location;
-  if (pathname.startsWith("/login") || pathname === "/feedback") return;
+  if (pathname.startsWith("/login") || pathname === "/feedback" || pathname.startsWith("/signup")) return;
   redirecting = true;
   const next = encodeURIComponent(pathname + search);
   // A full page load on purpose: it drops the socket and every cached list.

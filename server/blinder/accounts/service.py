@@ -175,6 +175,9 @@ class AccountService:
     def _check_can_use(user: User) -> None:
         if not can_use(user):
             raise AccountError(403, "account disabled")
+        if user.role != "person":
+            # A family member's account is for the website; the phone is the blind person's.
+            raise AccountError(403, "this is a family account: sign in on the website")
 
     # ------------------------------------------------------------------ reading
     async def get(self, user_id: uuid.UUID) -> User:

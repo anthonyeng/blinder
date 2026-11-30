@@ -52,18 +52,18 @@ export function BrandMark({
   );
 }
 
-/** The app icon: the mark on a navy squircle, as on the iPhone home screen. */
+/** The app icon (the speaking eye: a speech bubble with an eye cut out), as on the home screen. */
 export function AppIcon({ className = "size-8" }: { className?: string }) {
   return (
     <span
       className={cn(
-        "inline-grid shrink-0 place-items-center rounded-[22.5%] shadow-[0_1px_2px_rgb(0_0_0/0.18),inset_0_0_0_0.5px_rgb(255_255_255/0.12)]",
+        "inline-block shrink-0 overflow-hidden rounded-[22.5%] shadow-[0_1px_2px_rgb(0_0_0/0.16),inset_0_0_0_0.5px_rgb(0_0_0/0.06)]",
         className,
       )}
-      style={{ background: `linear-gradient(180deg, #22306a 0%, ${NAVY} 100%)` }}
       aria-hidden="true"
     >
-      <BrandMark className="h-[62%] w-[86%]" disc="#ffffff" />
+      {/* eslint-disable-next-line @next/next/no-img-element -- a static SVG, nothing to optimise */}
+      <img src="/app-icon.svg" alt="" className="size-full" draggable={false} />
     </span>
   );
 }

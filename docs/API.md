@@ -100,6 +100,31 @@ private relay address, or none at all on later sign-ins).
 - `POST /api/accounts/{id}/signout` (**admin**) → `204` — signs out every phone of that account.
 - `DELETE /api/accounts/{id}` (**admin**) → `204` — the same full deletion as `DELETE /api/account`.
 
+## Family (the website)
+
+A family member signs up on the website for the blind person they help. Session: the
+`blinder_family` HttpOnly cookie (30 days), separate from the admin `blinder_session`.
+A family member only ever reaches the people linked to them (404 otherwise).
+
+- `POST /api/family/register` `{name, email, password(>=8)}` → 201 + cookie + `FamilyMe`; 409 email taken
+- `POST /api/family/login` `{email, password}` → `FamilyMe`; 401 wrong; 403 if the account is a person's (iPhone)
+- `POST /api/family/logout` → `{ok}`
+- `GET /api/family/me` → `FamilyMe` = `{user, people: [Person], offer: {plan, price_cents, currency, trial_days}}`
+- `POST /api/family/people` `{name, relationship?, email, password(>=8)}` → 201 `{id, ...FamilyMe}`: creates the
+  person's account (role `person`, signs in on the iPhone with this email/password or Apple) and the care link
+- `POST /api/family/people/{id}/checkout` `{card_brand, card_last4}` → `FamilyMe`. **Demo checkout**: never
+  charges; the browser validates the card and sends only brand + last 4. First time: 7-day `trialing`.
+- `POST /api/family/people/{id}/cancel` → `FamilyMe` (`canceled`; the phone works until the period/trial ends)
+- `PATCH /api/family/people/{id}/profile` the setup survey, every field optional: `preferred_name, vision
+  (no_light|light_only|low_vision), mobility_aid (white_cane|guide_dog|both|none), languages [en|fr|ar],
+  voice_speed 0.5–2.0, detail_level (short|normal|detailed), priorities [crossings|doors|obstacles|signs|buses|
+  shops|people|stairs], usual_places [{name, note?}], notes, complete` → `FamilyMe`
+
+`Person` = `{id, name, email, created_at, relationship, subscription|null, profile|null, phone: {devices, last_seen_at}}`.
+
+The phone: a family account cannot sign in on the iPhone (403). A person whose plan was canceled and has run
+out gets **402** on every phone call. A person with no plan (made by the team) keeps working.
+
 ## Config
 
 - `GET /api/config` (**admin|device**) →

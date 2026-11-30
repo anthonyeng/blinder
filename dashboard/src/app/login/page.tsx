@@ -13,7 +13,7 @@ export default function LoginPage() {
           Sign in to Sighter
         </h1>
         <p className="mt-2 text-[1.0625rem] leading-snug text-balance text-muted-foreground">
-          The live camera, and every answer it gave.
+          For families looking after someone who uses Sighter.
         </p>
         <LoginForm />
       </div>

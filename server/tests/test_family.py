@@ -1,0 +1,171 @@
+"""The website sign-up flow for family members: register, add the person they help, demo
+checkout, setup survey; and what each kind of account may and may not do."""
+
+from __future__ import annotations
+
+from collections.abc import AsyncIterator
+from datetime import UTC, datetime, timedelta
+from typing import Any
+
+import httpx
+import pytest
+from sqlalchemy import update
+
+from blinder.api.app import create_app
+from blinder.db.models import Subscription
+from blinder.family.service import subscription_allows_use
+
+FAMILY = {"name": "Nadia Haddad", "email": "Nadia@Example.com", "password": "family-pass-1"}
+PERSON = {
+    "name": "Georges Haddad",
+    "relationship": "parent",
+    "email": "georges@example.com",
+    "password": "person-pass-1",
+}
+
+
+@pytest.fixture
+async def client(services: Any) -> AsyncIterator[httpx.AsyncClient]:
+    app = create_app(services.settings, services=services)
+    async with app.router.lifespan_context(app):
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as c:
+            yield c
+
+
+async def _signed_up(client: httpx.AsyncClient) -> str:
+    """Register the family member and add the person; returns the person's id."""
+    r = await client.post("/api/family/register", json=FAMILY)
+    assert r.status_code == 201 and "blinder_family" in r.cookies
+    r = await client.post("/api/family/people", json=PERSON)
+    assert r.status_code == 201
+    return str(r.json()["id"])
+
+
+async def test_the_whole_sign_up_flow(client: httpx.AsyncClient) -> None:
+    person_id = await _signed_up(client)
+
+    r = await client.post(
+        f"/api/family/people/{person_id}/checkout", json={"card_brand": "visa", "card_last4": "4242"}
+    )
+    assert r.status_code == 200
+    sub = r.json()["people"][0]["subscription"]
+    assert sub["status"] == "trialing" and sub["card_last4"] == "4242" and sub["demo"] is True
+
+    answers = {
+        "vision": "light_only",
+        "mobility_aid": "white_cane",
+        "languages": ["ar", "en"],
+        "voice_speed": 1.2,
+        "priorities": ["crossings", "doors"],
+        "usual_places": [{"name": "Pharmacy", "note": "Hamra"}],
+        "complete": True,
+    }
+    r = await client.patch(f"/api/family/people/{person_id}/profile", json=answers)
+    assert r.status_code == 200
+    profile = r.json()["people"][0]["profile"]
+    assert profile["vision"] == "light_only" and profile["languages"] == ["ar", "en"]
+    assert profile["completed_at"] is not None
+
+    me = (await client.get("/api/family/me")).json()
+    assert me["user"]["email"] == "nadia@example.com"  # lowercased
+    assert [p["name"] for p in me["people"]] == ["Georges Haddad"]
+    assert me["people"][0]["relationship"] == "parent"
+
+
+async def test_the_person_signs_in_on_the_phone_and_the_family_member_cannot(
+    client: httpx.AsyncClient,
+) -> None:
+    await _signed_up(client)
+    phone = {"device_name": "iPhone"}
+    r = await client.post(
+        "/api/account/signin", json={"email": PERSON["email"], "password": PERSON["password"], **phone}
+    )
+    assert r.status_code == 200 and r.json()["token"]
+    r = await client.post(
+        "/api/account/signin", json={"email": FAMILY["email"], "password": FAMILY["password"], **phone}
+    )
+    assert r.status_code == 403
+
+
+async def test_family_login_rules(client: httpx.AsyncClient) -> None:
+    await _signed_up(client)
+    client.cookies.clear()
+    assert (await client.get("/api/family/me")).status_code == 401
+    bad = await client.post(
+        "/api/family/login", json={"email": FAMILY["email"], "password": "wrong-password"}
+    )
+    assert bad.status_code == 401
+    # The blind person's account is for the iPhone, not the website.
+    person = await client.post(
+        "/api/family/login", json={"email": PERSON["email"], "password": PERSON["password"]}
+    )
+    assert person.status_code == 403
+    ok = await client.post(
+        "/api/family/login", json={"email": FAMILY["email"], "password": FAMILY["password"]}
+    )
+    assert ok.status_code == 200 and ok.json()["people"][0]["name"] == "Georges Haddad"
+    # The admin dashboard session is not a family session, and the family one is not admin.
+    assert (await client.get("/api/auth/me")).status_code == 401
+
+
+async def test_a_family_member_only_reaches_their_own_people(client: httpx.AsyncClient) -> None:
+    person_id = await _signed_up(client)
+    client.cookies.clear()
+    other = {"name": "Someone Else", "email": "else@example.com", "password": "another-pass-1"}
+    assert (await client.post("/api/family/register", json=other)).status_code == 201
+    card = {"card_brand": "visa", "card_last4": "4242"}
+    assert (await client.post(f"/api/family/people/{person_id}/checkout", json=card)).status_code == 404
+    assert (
+        await client.patch(f"/api/family/people/{person_id}/profile", json={"vision": "no_light"})
+    ).status_code == 404
+    assert (await client.get("/api/family/me")).json()["people"] == []
+
+
+async def test_bad_input_is_refused(client: httpx.AsyncClient) -> None:
+    person_id = await _signed_up(client)
+    assert (await client.post("/api/family/register", json=FAMILY)).status_code == 409  # email taken
+    url = f"/api/family/people/{person_id}"
+    assert (
+        await client.post(f"{url}/checkout", json={"card_brand": "visa", "card_last4": "42"})
+    ).status_code == 422
+    # The full card number is never accepted, only the last four digits.
+    full = {"card_brand": "visa", "card_last4": "4242", "card_number": "4242424242424242"}
+    assert (await client.post(f"{url}/checkout", json=full)).status_code == 422
+    assert (await client.patch(f"{url}/profile", json={"voice_speed": 9})).status_code == 422
+    assert (await client.patch(f"{url}/profile", json={"languages": []})).status_code == 422
+
+
+async def test_a_canceled_plan_stops_the_phone_after_the_paid_period(
+    client: httpx.AsyncClient, services: Any
+) -> None:
+    person_id = await _signed_up(client)
+    await client.post(
+        f"/api/family/people/{person_id}/checkout", json={"card_brand": "visa", "card_last4": "4242"}
+    )
+    phone = await client.post(
+        "/api/account/signin",
+        json={"email": PERSON["email"], "password": PERSON["password"], "device_name": "iPhone"},
+    )
+    headers = {"Authorization": f"Bearer {phone.json()['token']}"}
+    assert (await client.get("/api/account", headers=headers)).status_code == 200
+
+    r = await client.post(f"/api/family/people/{person_id}/cancel")
+    assert r.json()["people"][0]["subscription"]["status"] == "canceled"
+    assert (await client.get("/api/account", headers=headers)).status_code == 200  # until the trial ends
+
+    async with services.db.session() as s:
+        past = datetime.now(UTC) - timedelta(minutes=1)
+        await s.execute(update(Subscription).values(current_period_end=past, trial_ends_at=past))
+    assert (await client.get("/api/account", headers=headers)).status_code == 402
+
+
+def test_who_may_use_the_phone() -> None:
+    now = datetime.now(UTC)
+    later, earlier = now + timedelta(days=1), now - timedelta(days=1)
+    assert subscription_allows_use(None, now)  # made by the team, or before sign-up existed
+    assert subscription_allows_use(Subscription(status="trialing"), now)
+    assert subscription_allows_use(Subscription(status="active"), now)
+    assert subscription_allows_use(Subscription(status="canceled", current_period_end=later), now)
+    assert not subscription_allows_use(Subscription(status="canceled", current_period_end=earlier), now)
+    assert not subscription_allows_use(Subscription(status="past_due"), now)

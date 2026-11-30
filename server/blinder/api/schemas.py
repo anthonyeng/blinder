@@ -133,3 +133,62 @@ class FeedbackBody(_Strict):
     ratings: Ratings
     would_use_again: bool | None = None
     comments: str = Field(default="", max_length=2000)
+
+
+# ---------------------------------------------------------------------- family (website)
+Relationship = Literal["daughter", "son", "partner", "parent", "sibling", "friend", "caregiver", "other"]
+
+
+class FamilyRegisterBody(_AccountBody):
+    name: str = Field(min_length=1, max_length=120)
+    email: str = Field(max_length=254)
+    password: str = Field(min_length=8, max_length=200)
+
+    _check_email = field_validator("email")(_email)
+    _check_name = field_validator("name")(_device_name)
+
+
+class FamilySignInBody(_AccountBody):
+    email: str = Field(max_length=254)
+    password: str = Field(min_length=1, max_length=200)
+
+    _check_email = field_validator("email")(_email)
+
+
+class AddPersonBody(_AccountBody):
+    name: str = Field(min_length=1, max_length=120)
+    relationship: Relationship | None = None
+    email: str = Field(max_length=254)
+    password: str = Field(min_length=8, max_length=200)
+
+    _check_email = field_validator("email")(_email)
+    _check_name = field_validator("name")(_device_name)
+
+
+class CheckoutBody(_Strict):
+    """Demo checkout: the browser checks the card and sends only its brand and last four digits."""
+
+    card_brand: Literal["visa", "mastercard", "amex", "discover", "other"]
+    card_last4: str = Field(pattern=r"^[0-9]{4}$")
+
+
+class UsualPlace(_Strict):
+    name: str = Field(min_length=1, max_length=80)
+    note: str | None = Field(default=None, max_length=200)
+
+
+class ProfileBody(_Strict):
+    """The setup survey. Every field is optional so each step can save on its own."""
+
+    preferred_name: str | None = Field(default=None, max_length=80)
+    vision: Literal["no_light", "light_only", "low_vision"] | None = None
+    mobility_aid: Literal["white_cane", "guide_dog", "both", "none"] | None = None
+    languages: list[Literal["en", "fr", "ar"]] | None = Field(default=None, min_length=1, max_length=3)
+    voice_speed: float | None = Field(default=None, ge=0.5, le=2.0)
+    detail_level: Literal["short", "normal", "detailed"] | None = None
+    priorities: (
+        list[Literal["crossings", "doors", "obstacles", "signs", "buses", "shops", "people", "stairs"]] | None
+    ) = Field(default=None, max_length=8)
+    usual_places: list[UsualPlace] | None = Field(default=None, max_length=10)
+    notes: str | None = Field(default=None, max_length=1000)
+    complete: bool = False

@@ -21,6 +21,7 @@ from blinder.ask.search import Retriever
 from blinder.bus import Bus, create_bus
 from blinder.config import Settings
 from blinder.db.session import Database
+from blinder.family.service import FamilyService
 from blinder.ingest.service import IngestService
 from blinder.logs import get_logger
 from blinder.scene import SceneWatcher
@@ -51,11 +52,13 @@ class Services:
     lite_workers: list[Any] = field(default_factory=list)
     apple_verifier: AppleVerifier | None = None  # tests pass one that trusts their own keys
     accounts: AccountService = field(init=False)
+    family: FamilyService = field(init=False)
     apple: AppleVerifier = field(init=False)
     scene: SceneWatcher = field(init=False)
 
     def __post_init__(self) -> None:
         self.accounts = AccountService(self.settings, self.db, self.images, self.vectors, self.bus)
+        self.family = FamilyService(self.db)
         self.scene = SceneWatcher(self.settings, self.db, self.images, self.llm, self.bus, self.safety)
         self.apple = self.apple_verifier or AppleVerifier(self.settings.apple_audiences)
 

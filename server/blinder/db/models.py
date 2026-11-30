@@ -98,9 +98,80 @@ class User(Base):
     apple_sub: Mapped[str | None] = mapped_column(String(255), unique=True)  # Apple's stable user id
     name: Mapped[str | None] = mapped_column(String(120))
     plan: Mapped[str] = mapped_column(String(32), default="free", server_default="free")
+    # "person": the blind user, signs in on the iPhone. "family": signs in on the website and sets
+    # up and pays for the person they help (care_links).
+    role: Mapped[str] = mapped_column(String(16), default="person", server_default="person")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     disabled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class CareLink(Base):
+    """A family member who looks after a blind person (many to many)."""
+
+    __tablename__ = "care_links"
+
+    family_user_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    person_user_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), primary_key=True, index=True
+    )
+    relationship: Mapped[str | None] = mapped_column(String(32))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class Subscription(Base):
+    """The plan for one blind person, paid by a family member.
+
+    The demo checkout never charges: it keeps only the card brand and last four digits (`demo`).
+    """
+
+    __tablename__ = "subscriptions"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    person_user_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), unique=True
+    )
+    payer_user_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), index=True
+    )
+    plan: Mapped[str] = mapped_column(String(32), default="sighter_plus", server_default="sighter_plus")
+    status: Mapped[str] = mapped_column(String(16))  # trialing | active | past_due | canceled
+    price_cents: Mapped[int] = mapped_column(Integer, default=999, server_default="999")
+    currency: Mapped[str] = mapped_column(String(3), default="usd", server_default="usd")
+    trial_ends_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    current_period_end: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    card_brand: Mapped[str | None] = mapped_column(String(16))
+    card_last4: Mapped[str | None] = mapped_column(String(4))
+    demo: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    canceled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class PersonProfile(Base):
+    """The setup survey about a blind person. Sighter reads it to personalise what it says."""
+
+    __tablename__ = "person_profiles"
+
+    person_user_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    preferred_name: Mapped[str | None] = mapped_column(String(80))
+    vision: Mapped[str | None] = mapped_column(String(16))  # no_light | light_only | low_vision
+    mobility_aid: Mapped[str | None] = mapped_column(String(16))  # white_cane | guide_dog | both | none
+    languages: Mapped[list[str]] = mapped_column(
+        ARRAY(String(8)), default=lambda: ["en"], server_default="{en}"
+    )
+    voice_speed: Mapped[float] = mapped_column(Float, default=1.0, server_default="1.0")
+    detail_level: Mapped[str] = mapped_column(String(16), default="normal", server_default="normal")
+    priorities: Mapped[list[str]] = mapped_column(ARRAY(String(24)), default=list, server_default="{}")
+    usual_places: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list, server_default="[]")
+    notes: Mapped[str | None] = mapped_column(Text)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
 
 
 class Device(Base):

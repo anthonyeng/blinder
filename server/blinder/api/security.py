@@ -1,5 +1,6 @@
 """Authentication helpers and a small in-memory rate limiter.
 
+- Family members: email + password -> their own signed session cookie (30 days).
 - Dashboard: password login -> signed session cookie (JWT, HS256, 12 h), HttpOnly, SameSite=Lax.
 - Phone: a random token for each phone signed in to an account; only its SHA-256 hash is stored.
   (Account passwords themselves are scrypt hashes: blinder/accounts/passwords.py.)
@@ -12,12 +13,15 @@ import hashlib
 import hmac
 import secrets
 import time
+import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
 import jwt
 
 SESSION_COOKIE = "blinder_session"
+FAMILY_COOKIE = "blinder_family"  # a family member signed in on the website (not the admin)
+FAMILY_SESSION_DAYS = 30
 SESSION_HOURS = 12
 DEVICE_TOKEN_PREFIX = "blt_"  # noqa: S105 - a prefix, not a secret
 
@@ -49,6 +53,32 @@ def verify_session(token: str | None, secret: str) -> bool:
     except jwt.PyJWTError:
         return False
     return claims.get("sub") == "admin"
+
+
+def make_family_session(secret: str, user_id: uuid.UUID) -> str:
+    now = datetime.now(UTC)
+    return jwt.encode(
+        {"sub": f"family:{user_id}", "iat": now, "exp": now + timedelta(days=FAMILY_SESSION_DAYS)},
+        secret,
+        algorithm="HS256",
+    )
+
+
+def verify_family_session(token: str | None, secret: str) -> uuid.UUID | None:
+    """The family member's account id, or None."""
+    if not token:
+        return None
+    try:
+        claims = jwt.decode(token, secret, algorithms=["HS256"])
+    except jwt.PyJWTError:
+        return None
+    sub = str(claims.get("sub", ""))
+    if not sub.startswith("family:"):
+        return None
+    try:
+        return uuid.UUID(sub.removeprefix("family:"))
+    except ValueError:
+        return None
 
 
 @dataclass
