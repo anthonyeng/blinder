@@ -64,8 +64,8 @@ nonisolated struct UplinkStatsTracker: Sendable {
             )
             defer { previous[rid] = now }
             guard let before = previous[rid] else { continue }
-            // RTCStats timestamps are in milliseconds.
-            let seconds = (now.at - before.at) / 1000
+            // The SDK hands WebRTC's timestamp_us through: microseconds.
+            let seconds = (now.at - before.at) / 1_000_000
             guard seconds > 0.2 else { continue }
             let frames = now.frames >= before.frames ? now.frames - before.frames : 0
             let kbps = Int(Double(now.bytes &- before.bytes) * 8 / seconds / 1000)

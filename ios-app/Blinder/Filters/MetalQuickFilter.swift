@@ -72,8 +72,11 @@ nonisolated final class MetalQuickFilter {
 
     /// Scores a texture (used directly by the unit tests with synthetic images).
     func analyze(texture: any MTLTexture) -> FrameScores? {
-        // Sample every 2nd pixel on large frames: same answer, a quarter of the work.
-        let step = max(texture.width, texture.height) >= 960 ? 2 : 1
+        // Sample every 2nd pixel on large frames (every 3rd on 1080p): same answer, far less work,
+        // and the same ~640-sample grid on the long side, so the sharpness thresholds calibrated on
+        // 720p frames still hold at 1080p.
+        let longSide = max(texture.width, texture.height)
+        let step = longSide >= 1600 ? 3 : longSide >= 960 ? 2 : 1
         let rows = texture.height / step - 2
         guard rows > 0, rows <= QuickFilterResources.maxRows, texture.width / step > 2 else { return nil }
 

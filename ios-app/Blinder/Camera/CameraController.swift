@@ -1,6 +1,6 @@
 import AVFoundation
 
-/// Owns the AVCaptureSession: back wide camera, 1280x720 at 30 fps, BGRA frames, rotated to
+/// Owns the AVCaptureSession: back wide camera, 1920x1080 at 30 fps, BGRA frames, rotated to
 /// portrait so every later step (Vision, Core ML, the server) sees an upright image.
 ///
 /// An actor whose executor is a private serial queue, because `startRunning()` blocks and
@@ -68,7 +68,9 @@ actor CameraController {
         }
         session.beginConfiguration()
         defer { session.commitConfiguration() }
-        session.sessionPreset = .hd1280x720
+        // 1080p: the family's live view is Full HD (docs/STREAMING.md). Vision and Core ML scale
+        // their inputs down themselves, so detection costs about the same.
+        session.sessionPreset = .hd1920x1080
 
         let input = try AVCaptureDeviceInput(device: camera)
         guard session.canAddInput(input) else { throw CameraError.configurationFailed }
@@ -81,7 +83,7 @@ actor CameraController {
         session.addOutput(output)
 
         if let connection = output.connection(with: .video) {
-            // Portrait: the hardware rotates the buffers, so frames arrive 720x1280.
+            // Portrait: the hardware rotates the buffers, so frames arrive 1080x1920.
             if connection.isVideoRotationAngleSupported(90) {
                 connection.videoRotationAngle = 90
             }

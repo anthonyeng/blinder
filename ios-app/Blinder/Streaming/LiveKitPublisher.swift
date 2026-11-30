@@ -8,10 +8,10 @@ import LiveKit
 /// - The video track is a *buffer track*: LiveKit does not open the camera itself; it only
 ///   receives the frames our pipeline hands it, which already have faces blurred.
 /// - Encoding is WebRTC's VideoToolbox hardware H.264 encoder (decision D1).
-/// - Simulcast, two layers: 720x1280 (up to 2.5 Mbps) and 360x640 (up to 500 kbps). When the
-///   viewer's network or window can't take the full layer, the SFU switches it to the small one
-///   instead of letting the picture freeze. Dynacast pauses a layer nobody watches, so on a good
-///   network the phone encodes only the big one (no extra heat).
+/// - Simulcast, three layers: 1080x1920 (Full HD, up to 5.5 Mbps), 720x1280 (2 Mbps) and 360x640
+///   (500 kbps). When a viewer's network can't take the full layer, the SFU switches it to a
+///   smaller one instead of letting the picture freeze. Dynacast pauses a layer nobody watches,
+///   so on a good network the phone encodes only the 1080p one (no extra heat).
 /// - Under a weak network WebRTC lowers the resolution, never the frame rate, so the live view
 ///   stays fluid.
 /// - If the connection drops (Wi-Fi blip, server restart), it reconnects on its own with a fresh
@@ -39,16 +39,16 @@ final class LiveKitPublisher {
     }
     private var uplink = UplinkStatsTracker()
 
-    /// The frame size we publish: the pipeline delivers portrait 720x1280 frames.
-    static let dimensions = Dimensions(width: 720, height: 1280)
+    /// The frame size we publish: the pipeline delivers portrait 1080x1920 frames (Full HD).
+    static let dimensions = Dimensions(width: 1080, height: 1920)
     static let maxFPS = 30
-    /// 720p at 30 fps: enough for a sharp picture on the Wi-Fi without queueing.
-    static let maxBitrate = 2_500_000
-    /// The small simulcast layer: a quarter of the pixels, used when the big one can't get through.
-    static let lowLayer = VideoParameters(
-        dimensions: Dimensions(width: 360, height: 640),
-        encoding: VideoEncoding(maxBitrate: 500_000, maxFps: 30)
-    )
+    /// 1080p at 30 fps with hardware H.264: ~5-6 Mbps holds it sharp on the home Wi-Fi.
+    static let maxBitrate = 5_500_000
+    /// The lower simulcast layers, used when the top one can't get through.
+    static let lowerLayers = [
+        VideoParameters(dimensions: Dimensions(width: 360, height: 640), encoding: VideoEncoding(maxBitrate: 500_000, maxFps: 30)),
+        VideoParameters(dimensions: Dimensions(width: 720, height: 1280), encoding: VideoEncoding(maxBitrate: 2_000_000, maxFps: 30)),
+    ]
 
     /// Makes the "camera" track and returns the capturer the pipeline feeds. Call this before the
     /// camera starts: LiveKit's publish waits for the first frame (to learn its size), so frames
@@ -119,7 +119,7 @@ final class LiveKitPublisher {
                 name: "camera",
                 encoding: VideoEncoding(maxBitrate: Self.maxBitrate, maxFps: Self.maxFPS),
                 simulcast: true,
-                simulcastLayers: [Self.lowLayer],
+                simulcastLayers: Self.lowerLayers,
                 preferredCodec: .h264,
                 degradationPreference: .maintainFramerate
             )

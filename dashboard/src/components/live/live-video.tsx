@@ -8,7 +8,15 @@ import {
   useTracks,
   VideoTrack,
 } from "@livekit/components-react";
-import { ConnectionState, RemoteVideoTrack, RoomEvent, Track, type RemoteParticipant } from "livekit-client";
+import {
+  ConnectionState,
+  RemoteTrackPublication,
+  RemoteVideoTrack,
+  RoomEvent,
+  Track,
+  VideoQuality,
+  type RemoteParticipant,
+} from "livekit-client";
 import { HistoryIcon, RadioIcon, RefreshCwIcon, SmartphoneIcon, VideoOffIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DetectionsOverlay } from "@/components/live/detections-overlay";
@@ -108,6 +116,12 @@ function PhoneCamera({ onPlaying }: { onPlaying: (playing: boolean) => void }) {
   useEffect(() => {
     if (track instanceof RemoteVideoTrack) track.setPlayoutDelay(0);
   }, [track]);
+  // Always ask for the top simulcast layer (1080p): the stage is the main view. The SFU still
+  // drops to 720p / 360p on its own when this browser's link is congested.
+  const publication = camera?.publication;
+  useEffect(() => {
+    if (publication instanceof RemoteTrackPublication) publication.setVideoQuality(VideoQuality.HIGH);
+  }, [publication]);
 
   if (state !== ConnectionState.Connected) {
     return (
@@ -156,7 +170,8 @@ function PhoneCamera({ onPlaying }: { onPlaying: (playing: boolean) => void }) {
 
 interface Health {
   fps: number;
-  height: number;
+  /** The short side of the received picture: 1080, 720 or 360 (the simulcast layer). */
+  lines: number;
   /** Browser-side delay: network jitter buffer + decode, ms (the phone and Wi-Fi add ~50-100 ms). */
   delayMs: number;
   kbps: number;
@@ -191,7 +206,7 @@ function StreamHealth({ track }: { track: RemoteVideoTrack }) {
           const emitted = cur.emitted - prev.emitted;
           setHealth({
             fps: Math.round(frames / s),
-            height: r.frameHeight ?? 0,
+            lines: Math.min(r.frameWidth ?? 0, r.frameHeight ?? 0),
             delayMs: Math.round(
               (emitted > 0 ? (1000 * (cur.jb - prev.jb)) / emitted : 0) +
                 (frames > 0 ? (1000 * (cur.dec - prev.dec)) / frames : 0),
@@ -211,14 +226,14 @@ function StreamHealth({ track }: { track: RemoteVideoTrack }) {
     };
   }, [track]);
   if (!health) return null;
-  const quality = health.height >= 1000 ? "HD" : health.height >= 600 ? "SD" : "Low";
+  const quality = health.lines >= 1000 ? "Full HD" : health.lines >= 700 ? "HD" : "SD";
   return (
     <span
       className={`absolute end-3 bottom-3 tabular-nums ${CHIP}`}
       data-testid="live-video-health"
       title={`${health.kbps} kbps, ${health.freezes} freezes since joining`}
     >
-      {quality} {health.height}p · {health.fps} fps · {health.delayMs} ms
+      {quality} {health.lines}p · {health.fps} fps · {health.delayMs} ms
     </span>
   );
 }
@@ -330,10 +345,10 @@ export default function LiveVideo() {
           connect
           audio={false}
           video={false}
-          // adaptiveStream: the SFU sends the simulcast layer that fits the player (720p on a
-          // Retina screen, 360p in a small window or when the network is poor). The video keeps
-          // playing in a background tab, so coming back never waits for a keyframe.
-          options={{ adaptiveStream: { pauseVideoInBackground: false }, dynacast: false }}
+          // No adaptiveStream: it picks the layer from the player's size (360p for this stage on a
+          // 1x screen) and pauses background tabs. The stage asks for the 1080p layer instead
+          // (setVideoQuality above) and keeps playing in a background tab.
+          options={{ adaptiveStream: false, dynacast: false }}
           onError={(e) => {
             setError(`Cannot reach the video server (${e.message}).`);
             retrySoon();
