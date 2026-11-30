@@ -364,6 +364,58 @@ the items the phone should score now (Claude's latest focus for this account, el
 
 Kafka topics added: `detections` (ingest) and `scene` (API, so every API process can tell its dashboards).
 
+### Claude's verified labels (live verifier, topic `verified`)
+
+YOLO11 knows 80 COCO classes and forces anything else into the nearest one, often with high
+confidence (a leather wallet as "cell phone 83%", a bird statue as "bowl 100%"). The server's
+**live verifier** (`blinder verify`, `server/blinder/verify/`, started by `scripts/dev.sh` as
+`verify`) checks the phone's boxes with Claude:
+
+- It joins the LiveKit room as the hidden participant `blinder-verify`, reads every signed-in
+  phone's `camera` track and its `detections` packets.
+- About every `VERIFY_INTERVAL_SECONDS` (2 s) per phone, right after a packet arrives, it draws that
+  packet's boxes with numbers on the newest video frame (downscaled to ≤ 1024 px; faces are already
+  blurred by the phone) and makes **one** Claude call (`VERIFY_MODEL`, default `claude-haiku-5-5`,
+  structured JSON output): for each numbered box what it really is and whether the phone's name was
+  right, plus up to 5 clearly visible objects no box covers. People are only ever "person".
+- Only phones that are streaming (sending packets) are checked; with `VERIFY_WATCHED_ONLY=1` only
+  while a dashboard is in the room. Spend is capped: `VERIFY_MAX_USD_PER_HOUR` (default 2.00) over
+  the last hour, from each response's token usage. While the API refuses (e.g. its usage limit),
+  the verifier pauses and tries one tiny call every 3 minutes.
+- Every verdict is also appended to `models/claude-teacher/data/live_corrections/<date>.jsonl`
+  (gitignored; one line per box / missed object: box, padded crop box, phone id and score, Claude's
+  label and confidence, correct) as fine-tuning data. `VERIFY_SAVE_FRAMES=1` also keeps the crops of
+  the wrong and missed ones as JPEGs (off by default: camera images are otherwise deleted after
+  `RETENTION_SECONDS`).
+
+**Server → LiveKit data packet, topic `verified`** (reliable; sent to that phone and to every
+`dashboard-*` participant; about 1–2 s after the packet it checks):
+```json
+{"t": 1761055387123,                  // the `t` of the detections packet Claude checked
+ "at": 1761055388410,                 // when the verdict was sent, ms since epoch
+ "phone": "phone-<device_id>",        // whose boxes these are (the sender is hidden)
+ "model": "claude-haiku-5-5",
+ "items": [
+   {"box": [0.10, 0.50, 0.30, 0.60], "label": "wallet", "conf": 0.9, "was": "phone", "src": "yolo", "correct": false},
+   {"box": [0.55, 0.20, 0.95, 0.45], "label": "laptop", "conf": 0.95, "was": "laptop", "src": "yolo", "correct": true},
+   {"box": [0.52, 0.59, 0.78, 0.74], "label": "headphones", "conf": 0.8, "was": null, "src": null, "correct": null}
+ ]}
+```
+- `was` = the phone's `id` for the box Claude judged (its `box` is the phone's box, unchanged); `null`
+  = an object the phone did not box (`box` is where Claude saw it, approximate).
+- `label`: Claude's short plain English noun; `"nothing"` = no clear object in that box.
+- `correct`: whether the phone's name fits (`null` for missed objects). `conf`: Claude's confidence, 0–1.
+
+**Using it on the phone** (not wired yet): match each item with `was` to the box of the same `id`
+in the newest packets (IoU ≥ 0.5; the user may have moved, so drop a verdict that matches nothing)
+and, for about 6 s, speak/show Claude's `label` when `correct` is false (`"nothing"`: drop or hedge
+the box); `was: null` items can be announced as "Claude also sees …". The phone's LiveKit token
+(`can_subscribe: false`) already receives these packets.
+
+**Dashboard** (`/live`): a box Claude checked shows `wallet ✓` (Claude's word when the phone was
+wrong, the phone's name with ✓ when it was right, `name ?` for "nothing") while the box keeps its
+tracking; missed objects are dashed boxes with Claude's label. YOLOE (`src: "open"`) boxes are orange.
+
 ## Participant feedback
 
 - `POST /api/feedback` (public, 10/hour/IP)

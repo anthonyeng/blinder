@@ -119,15 +119,100 @@ export function useDetections(identity: string | null | undefined): Received | n
   );
 }
 
+// ------------------------------------------------------------------ Claude's verified labels
+// The server's live verifier (`blinder verify`, docs/API.md "Claude's verified labels") sends,
+// about every 2 s per phone, what Claude says each box really is, plus objects no box covers.
+
+/** One item of a "verified" packet. `was` is the phone's id for the box Claude judged, or null
+ * for an object Claude found that the phone did not box. */
+export interface VerifiedItem {
+  box: Box;
+  label: string;
+  conf: number;
+  was: string | null;
+  src?: DetectionItem["src"] | null;
+  /** Whether the phone's name was right; null for missed objects. */
+  correct?: boolean | null;
+}
+
+export interface VerifiedPacket {
+  /** The `t` of the detections packet Claude checked. */
+  t: number;
+  /** The phone (LiveKit identity) whose boxes these are. */
+  phone: string;
+  model?: string;
+  items: VerifiedItem[];
+}
+
+export interface ReceivedVerified {
+  packet: VerifiedPacket;
+  /** performance.now() when it arrived. */
+  at: number;
+}
+
+export function parseVerified(raw: unknown): VerifiedPacket | null {
+  if (!raw || typeof raw !== "object") return null;
+  const packet = raw as VerifiedPacket;
+  if (typeof packet.phone !== "string" || !Array.isArray(packet.items)) return null;
+  const items = packet.items.filter(
+    (i): i is VerifiedItem =>
+      Boolean(i) &&
+      typeof i.label === "string" &&
+      i.label.length > 0 &&
+      Array.isArray(i.box) &&
+      i.box.length === 4 &&
+      (i.was === null || typeof i.was === "string"),
+  );
+  return { t: Number(packet.t) || 0, phone: packet.phone, model: packet.model, items };
+}
+
+/** Overlap of two normalized boxes (intersection over union), 0..1. */
+export function iou(a: Box, b: Box): number {
+  const w = Math.min(a[2], b[2]) - Math.max(a[0], b[0]);
+  const h = Math.min(a[3], b[3]) - Math.max(a[1], b[1]);
+  if (w <= 0 || h <= 0) return 0;
+  const shared = w * h;
+  const union = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - shared;
+  return union > 0 ? shared / union : 0;
+}
+
+const latestVerified = new Map<string, ReceivedVerified>();
+const verifiedListeners = new Set<() => void>();
+
+/** A "verified" packet; it names its phone itself (the verifier is a hidden participant). */
+export function pushVerified(raw: unknown): void {
+  const packet = parseVerified(raw);
+  if (!packet) return;
+  latestVerified.set(packet.phone, { packet, at: performance.now() });
+  verifiedListeners.forEach((l) => l());
+}
+
+/** Claude's newest verdict on one phone's boxes (null until one arrives). */
+export function useVerified(identity: string | null | undefined): ReceivedVerified | null {
+  return useSyncExternalStore(
+    (l) => {
+      verifiedListeners.add(l);
+      return () => {
+        verifiedListeners.delete(l);
+      };
+    },
+    () => (identity ? (latestVerified.get(identity) ?? null) : null),
+    () => null,
+  );
+}
+
 declare global {
   interface Window {
     /** End-to-end tests only (NEXT_PUBLIC_TEST_HOOKS=1): inject a packet without LiveKit. */
-    __blinderTest?: { detections: (identity: string, packet: unknown) => void };
+    __blinderTest?: {
+      detections: (identity: string, packet: unknown) => void;
+      verified: (packet: unknown) => void;
+    };
   }
 }
 
 if (typeof window !== "undefined" && process.env.NEXT_PUBLIC_TEST_HOOKS === "1") {
-  window.__blinderTest = { detections: pushDetections };
+  window.__blinderTest = { detections: pushDetections, verified: pushVerified };
 }
 
 // ------------------------------------------------------------------ name language

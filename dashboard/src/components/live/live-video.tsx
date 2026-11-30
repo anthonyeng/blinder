@@ -26,7 +26,7 @@ import { FrameImage } from "@/components/frames/frame-image";
 import { Button } from "@/components/ui/button";
 import { accountLabel, pickPhone, useAccounts } from "@/lib/accounts";
 import { apiJson } from "@/lib/api";
-import { pushDetections } from "@/lib/detections";
+import { pushDetections, pushVerified } from "@/lib/detections";
 import { useNewestFrame } from "@/lib/use-newest-frame";
 import type { LiveKitToken } from "@/lib/types";
 import { useLiveStatus } from "@/lib/ws";
@@ -238,7 +238,8 @@ function StreamHealth({ track }: { track: RemoteVideoTrack }) {
   );
 }
 
-/** Feeds the phones' `detections` data packets (docs/API.md, "Item detection") to the overlay. */
+/** Feeds the phones' `detections` data packets (docs/API.md, "Item detection") and Claude's
+ * `verified` packets from the server's live verifier to the overlay. */
 function DetectionsListener() {
   const room = useRoomContext();
   useEffect(() => {
@@ -249,9 +250,13 @@ function DetectionsListener() {
       _kind?: unknown,
       topic?: string,
     ) => {
-      if (topic !== "detections" || !participant) return;
       try {
-        pushDetections(participant.identity, JSON.parse(decoder.decode(payload)));
+        if (topic === "detections" && participant) {
+          pushDetections(participant.identity, JSON.parse(decoder.decode(payload)));
+        } else if (topic === "verified") {
+          // From the hidden "blinder-verify" participant: the packet names its phone.
+          pushVerified(JSON.parse(decoder.decode(payload)));
+        }
       } catch {
         // a damaged packet: the next one comes within a fraction of a second
       }
