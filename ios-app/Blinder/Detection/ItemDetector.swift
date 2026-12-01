@@ -10,6 +10,19 @@ nonisolated struct DetectionFrame: @unchecked Sendable {
     let capturedAt: Date
     /// MobileCLIP runs on fewer frames than YOLO (about 2 vs 5 per second).
     let runClip: Bool
+    /// On those slower frames: YOLOE-Blinder, and Apple Vision's scene labels and signs. The
+    /// frame pipeline's heat ladder switches them off first when the phone warms up
+    /// (docs/STREAMING.md); YOLO11 and MobileCLIP keep naming things.
+    var runOpen = true
+    var runAppleVision = true
+
+    init(buffer: CVPixelBuffer, capturedAt: Date, runClip: Bool, runOpen: Bool = true, runAppleVision: Bool = true) {
+        self.buffer = buffer
+        self.capturedAt = capturedAt
+        self.runClip = runClip
+        self.runOpen = runOpen
+        self.runAppleVision = runAppleVision
+    }
 }
 
 /// Names what is around the user, on the phone (docs/API.md → Item detection):
@@ -100,8 +113,9 @@ actor ItemDetector {
         var ranClip = false
         if frame.runClip {
             ranClip = !clipRequests.isEmpty
-            let open = openItems(handler)
-            lastClip = (frame.capturedAt, slowItems(handler), open)
+            // A frame without YOLOE keeps the last YOLOE boxes for their usual moment.
+            let open = frame.runOpen ? openItems(handler) : (lastClip?.open ?? [])
+            lastClip = (frame.capturedAt, slowItems(handler, appleVision: frame.runAppleVision), open)
         }
         if let lastClip, frame.capturedAt.timeIntervalSince(lastClip.at) <= Self.clipReuse {
             items = Self.merged(boxed: Self.mergedOpen(yolo: items, open: lastClip.open, yoloIDs: yoloIDs),
@@ -165,14 +179,16 @@ actor ItemDetector {
         }
         let observations = openRequest.results as? [VNRecognizedObjectObservation] ?? []
         return observations.compactMap { observation in
-            guard let label = observation.labels.first, label.confidence >= Self.minimumConfidence else { return nil }
+            guard let label = observation.labels.first, Double(label.confidence) >= Self.openOverrideConfidence else { return nil }
             return DetectionPacket.Item(id: vocabulary.open.id(forLabel: label.identifier), conf: Double(label.confidence),
                                         box: DoorDetector.topLeft(observation.boundingBox), src: .open)
         }
     }
 
     /// Apple Vision's scene labels and signs, then MobileCLIP's focus items (about twice a second).
-    private func slowItems(_ handler: VNImageRequestHandler) -> [DetectionPacket.Item] {
+    /// `appleVision: false` (a hot phone) runs MobileCLIP only.
+    private func slowItems(_ handler: VNImageRequestHandler, appleVision: Bool = true) -> [DetectionPacket.Item] {
+        guard appleVision else { return clipItems(handler) }
         // Separately, so one that cannot run (no Neural Engine in the simulator) leaves the other.
         var scene: [DetectionPacket.Item] = []
         do {
@@ -208,15 +224,41 @@ actor ItemDetector {
     /// "door" and "garage door").
     static let sameObjectIoU: CGFloat = 0.7
 
-    /// YOLO11's boxes and YOLOE-Blinder's, best first:
-    /// 1. YOLOE boxes for an id YOLO11 reports are dropped (YOLO11m is better on COCO's classes:
-    ///    mAP@.5:.95 50.0 vs 36.1);
-    /// 2. when a YOLOE box overlaps another YOLOE box or a YOLO11 box with IoU ≥ 0.7, only the
-    ///    higher score stays (two YOLO11 boxes are left as YOLO11 gave them);
-    /// 3. at most `maxBoxes` boxes, the highest scores.
+    /// A YOLOE box and a YOLO11 box this alike are one object: boxes from two models for the
+    /// same thing rarely reach 0.7.
+    static let crossModelIoU: CGFloat = 0.5
+    /// YOLOE's specific name replaces YOLO11's on the same object from this score on (YOLO11's
+    /// confident wrong name used to win: "cell phone" 0.83 over YOLOE's right "wallet" 0.35).
+    static let openOverrideConfidence = 0.3
+    /// A YOLOE box with no YOLO11 box under it needs this score.
+    static let openAloneConfidence = 0.4
+
+    /// YOLO11's boxes and YOLOE-Blinder's:
+    /// 1. for each YOLO11 box, the YOLOE boxes on the same object (IoU ≥ 0.5) leave the pool; if
+    ///    the best of them names something else (not one of YOLO11's own classes, where YOLO11 is
+    ///    better: mAP@.5:.95 50.0 vs 36.1) with a score ≥ 0.3, its name and score go out on YOLO11's
+    ///    box (src "open"); otherwise YOLO11's item stays;
+    /// 2. the YOLOE boxes left alone: not a YOLO11 class, score ≥ 0.4;
+    /// 3. best first, a box that overlaps a kept one with IoU ≥ 0.7 (either from YOLOE) is a
+    ///    duplicate (YOLOE's per-class NMS can name one thing twice); two YOLO11 boxes stay;
+    /// 4. at most `maxBoxes` boxes, the highest scores.
     static func mergedOpen(yolo: [DetectionPacket.Item], open: [DetectionPacket.Item], yoloIDs: Set<String>,
                            maxBoxes: Int = maxBoxes) -> [DetectionPacket.Item] {
-        let candidates = (yolo + open.filter { !yoloIDs.contains($0.id) }).enumerated().sorted { lhs, rhs in
+        var pool = open
+        var combined: [DetectionPacket.Item] = []
+        for item in yolo {
+            let overlapping = pool.indices.filter { iou(pool[$0].box, item.box) >= crossModelIoU }
+            let best = overlapping.map { pool[$0] }.max { $0.conf < $1.conf }
+            pool = pool.indices.filter { !overlapping.contains($0) }.map { pool[$0] }
+            if let best, best.id != item.id, !yoloIDs.contains(best.id), best.conf >= openOverrideConfidence {
+                combined.append(DetectionPacket.Item(id: best.id, conf: best.conf, box: item.box, src: .open))
+            } else {
+                combined.append(item)
+            }
+        }
+        combined += pool.filter { !yoloIDs.contains($0.id) && $0.conf >= openAloneConfidence }
+
+        let candidates = combined.enumerated().sorted { lhs, rhs in
             lhs.element.conf != rhs.element.conf ? lhs.element.conf > rhs.element.conf : lhs.offset < rhs.offset
         }.map(\.element)
         var kept: [DetectionPacket.Item] = []
@@ -280,9 +322,10 @@ actor ItemDetector {
             yoloRequest = request
         }
         if let model = Self.loadModel(named: Self.openModelName, bundle: bundle) {
-            // Required inputs here too, the same 0.45 / 0.4 as YOLO11.
+            // Required inputs here too: IoU 0.45 like YOLO11, but confidence 0.3, so a specific
+            // name can replace YOLO11's on the same object (mergedOpen).
             model.featureProvider = try? MLDictionaryFeatureProvider(dictionary: [
-                "iouThreshold": 0.45, "confidenceThreshold": Double(Self.minimumConfidence),
+                "iouThreshold": 0.45, "confidenceThreshold": Self.openOverrideConfidence,
             ])
             let request = VNCoreMLRequest(model: model)
             request.imageCropAndScaleOption = .scaleFill

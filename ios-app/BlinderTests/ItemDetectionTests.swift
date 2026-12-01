@@ -292,16 +292,47 @@ final class ItemDetectionTests: XCTestCase {
         XCTAssertEqual(againstYOLO.map(\.id), ["person", "armchair"], "the higher score wins, YOLO11 or YOLOE")
         XCTAssertEqual(againstYOLO.map(\.src), [.yolo, .open])
 
-        let yoloLoses = ItemDetector.mergedOpen(
+        let specificName = ItemDetector.mergedOpen(
             yolo: [.init(id: "chair", conf: 0.9, box: door, src: .yolo)],
             open: [.init(id: "armchair", conf: 0.8, box: almost, src: .open)], yoloIDs: yoloIDs
         )
-        XCTAssertEqual(yoloLoses.map(\.id), ["chair"])
+        XCTAssertEqual(specificName.map(\.id), ["armchair"], "YOLOE's more specific name, on YOLO11's box")
+        XCTAssertEqual(specificName.first?.box, door)
 
         let twoYOLO = ItemDetector.mergedOpen(yolo: [
             .init(id: "person", conf: 0.9, box: door, src: .yolo), .init(id: "person", conf: 0.6, box: almost, src: .yolo),
         ], open: [], yoloIDs: yoloIDs)
         XCTAssertEqual(twoYOLO.count, 2, "YOLO11's own boxes are left as it gave them")
+    }
+
+    func testYOLOEsSpecificNameReplacesYOLO11sOnTheSameObject() throws {
+        let yoloIDs = Vocabulary.bundled.yoloIDs
+        let phone = CGRect(x: 0.30, y: 0.40, width: 0.20, height: 0.30)
+        let wallet = CGRect(x: 0.33, y: 0.44, width: 0.20, height: 0.30) // IoU ≈ 0.6: same object
+        XCTAssertGreaterThanOrEqual(ItemDetector.iou(phone, wallet), 0.5)
+        XCTAssertLessThan(ItemDetector.iou(phone, wallet), 0.7)
+
+        let merged = ItemDetector.mergedOpen(
+            yolo: [.init(id: "cell_phone", conf: 0.83, box: phone, src: .yolo)],
+            open: [.init(id: "wallet", conf: 0.35, box: wallet, src: .open)], yoloIDs: yoloIDs
+        )
+        let item = try XCTUnwrap(merged.first)
+        XCTAssertEqual(merged.count, 1)
+        XCTAssertEqual(item.id, "wallet")
+        XCTAssertEqual(item.src, .open)
+        XCTAssertEqual(item.conf, 0.35)
+        XCTAssertEqual(item.box, phone, "YOLO11's box")
+
+        let sameName = ItemDetector.mergedOpen(
+            yolo: [.init(id: "cell_phone", conf: 0.83, box: phone, src: .yolo)],
+            open: [.init(id: "cell_phone", conf: 0.6, box: wallet, src: .open)], yoloIDs: yoloIDs
+        )
+        XCTAssertEqual(sameName.map(\.src), [.yolo], "the same name: YOLO11's item stays")
+
+        let alone = ItemDetector.mergedOpen(
+            yolo: [], open: [.init(id: "wallet", conf: 0.35, box: wallet, src: .open)], yoloIDs: yoloIDs
+        )
+        XCTAssertTrue(alone.isEmpty, "a lone YOLOE box needs 0.4")
     }
 
     func testAtMostTwelveBoxes() {
@@ -387,8 +418,10 @@ final class ItemDetectionTests: XCTestCase {
         let result = await detector.detect(DetectionFrame(buffer: buffer, capturedAt: Date(), runClip: true), language: .english)
         let items = result.packet.items
         XCTAssertTrue(items.contains { $0.id == "chair" && $0.src == .yolo }, "YOLO should see the chairs: \(items)")
-        XCTAssertTrue(items.contains { $0.id == "door" && $0.box == nil && [.clip, .vision].contains($0.src) },
-                      "MobileCLIP or Apple's scene labels should name a door: \(items)")
+        // A door: boxed by YOLOE-Blinder, or else named for the whole scene by MobileCLIP or Apple's
+        // scene labels (a boxed name drops the whole-scene one, ItemDetector.merged).
+        XCTAssertTrue(items.contains { $0.id == "door" && ($0.box != nil ? $0.src == .open : [.clip, .vision].contains($0.src)) },
+                      "YOLOE, MobileCLIP or Apple's scene labels should name a door: \(items)")
         XCTAssertLessThanOrEqual(items.filter { $0.src == .clip }.count, 5)
         XCTAssertFalse(items.contains { $0.src == .clip && $0.box != nil }, "grid cells are not drawn as boxes")
         XCTAssertEqual(Set(items.filter { $0.box == nil }.map(\.id)).count, items.filter { $0.box == nil }.count,

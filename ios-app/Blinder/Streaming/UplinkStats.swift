@@ -1,5 +1,6 @@
 import Foundation
 import LiveKit
+import os
 
 /// What the phone's encoder and its Wi-Fi uplink did during the last second: the `stream` data
 /// packet (docs/STREAMING.md). The browser only sees the receiving side; this is the sending side,
@@ -27,6 +28,8 @@ nonisolated struct UplinkStatsPacket: Codable, Sendable, Equatable {
     var nacks: Int
     var plis: Int
     var retransmittedKbps: Int
+    /// The phone's own steps during the last second (PipelineTimings).
+    var costs: PipelineTimings.Snapshot?
 }
 
 /// Turns the SDK's cumulative counters into per-second numbers.
@@ -98,7 +101,66 @@ nonisolated struct UplinkStatsTracker: Sendable {
             bweKbps: pair?.availableOutgoingBitrate.map { Int($0 / 1000) },
             nacks: nacks,
             plis: plis,
-            retransmittedKbps: retransmittedKbps
+            retransmittedKbps: retransmittedKbps,
+            costs: PipelineTimings.shared.snapshot()
         )
+    }
+}
+
+/// How long the phone's own steps took during the last second, and how often they ran: the
+/// `costs` part of the `stream` packet. The frame pipeline and the item detector record; the
+/// publisher reads and resets it once a second. This is how docs/STREAMING.md finds what heats
+/// the phone (face detection, rendering, the GPU filter, the detector's models).
+nonisolated final class PipelineTimings: Sendable {
+    static let shared = PipelineTimings()
+
+    enum Step: String, CaseIterable, Sendable {
+        case face, render, filter, detect
+    }
+
+    struct Snapshot: Codable, Sendable, Equatable {
+        /// Average milliseconds per run, and runs during the window, per step.
+        var ms: [String: Double]
+        var runs: [String: Int]
+        /// "nominal", "fair", "serious", "critical": the heat level the pipeline acted on.
+        var heat: String
+    }
+
+    private struct State {
+        var total: [Step: Double] = [:]
+        var count: [Step: Int] = [:]
+        var heat = "nominal"
+    }
+
+    private let state = OSAllocatedUnfairLock(initialState: State())
+
+    func record(_ step: Step, milliseconds: Double) {
+        state.withLock {
+            $0.total[step, default: 0] += milliseconds
+            $0.count[step, default: 0] += 1
+        }
+    }
+
+    func setHeat(_ heat: String) {
+        state.withLock { $0.heat = heat }
+    }
+
+    /// The window's numbers, and a new window.
+    func snapshot() -> Snapshot {
+        state.withLock { current in
+            var ms: [String: Double] = [:]
+            var runs: [String: Int] = [:]
+            for step in Step.allCases {
+                let count = current.count[step] ?? 0
+                runs[step.rawValue] = count
+                if count > 0 {
+                    ms[step.rawValue] = ((current.total[step] ?? 0) / Double(count) * 10).rounded() / 10
+                }
+            }
+            let heat = current.heat
+            current = State()
+            current.heat = heat
+            return Snapshot(ms: ms, runs: runs, heat: heat)
+        }
     }
 }

@@ -32,8 +32,9 @@ nonisolated struct PipelineCallbacks: Sendable {
 ///  3. Vision face detection → drop the frame if it fails             (Privacy/, fail closed)
 ///  4. Core Image: brighten / sharpen, then blur every face           (rule 4)
 ///  5. Render into a fresh buffer — the raw camera buffer never leaves this function
-///  6. Every frame goes to LiveKit, at a steady 30 fps (15 when the phone is hot), so the
-///     family's live view is smooth. Only the frames the keep policy chose go on to the HTTP
+///  6. Every frame goes to LiveKit, always at a steady 30 fps: heat only cuts the analysis, and
+///     at "critical" the picture drops to 720p, never the frame rate (docs/STREAMING.md).
+///     Only the frames the keep policy chose go on to the HTTP
 ///     uploader, the walk recorder, the door detector and the item detector (YOLO +
 ///     MobileCLIP, on its own queue): their rates are the same as before.
 ///
@@ -61,6 +62,12 @@ actor FramePipeline {
     private var lastLiveAt = -Double.infinity
     private var lastAnalysedAt = -Double.infinity
     private var lastScores: FrameScores?
+    /// The heat ladder (docs/STREAMING.md): heat cuts the analysis first, the live video last.
+    private var heat = Heat.nominal
+    /// Face boxes from the last detection, reused (widened) on the frame in between when hot.
+    private var lastFaces: (rects: [CGRect], at: Double)?
+    private var faceFrameCounter = 0
+    private var openCounter = 0
     private var callbacks = PipelineCallbacks()
     private var uploadInterval: Double?
     private var lastUploadAt = -Double.infinity
@@ -68,8 +75,8 @@ actor FramePipeline {
     private var doorDetector: DoorDetector?
     private var doorPolicy = DoorAlertPolicy()
     private var lastDoorCheckAt = -Double.infinity
-    /// Door detection rate: about 5 times per second is plenty at walking speed.
-    private let doorCheckInterval = 0.2
+    /// Door detection rate: about 5 times per second is plenty at walking speed (3 when hot).
+    private var doorCheckInterval: Double { heat >= .serious ? 0.33 : 0.2 }
 
     private var itemDetector: ItemDetector?
     private var itemLanguage = AppLanguage.english
@@ -78,8 +85,8 @@ actor FramePipeline {
     private var lastClipAt = -Double.infinity
     /// YOLO about 5 times a second (the contract allows at most 5 packets per second),
     /// MobileCLIP about twice.
-    private let itemsInterval = 0.2
-    private let clipInterval = 0.45
+    private var itemsInterval: Double { heat >= .serious ? 0.5 : heat == .fair ? 0.25 : 0.2 }
+    private var clipInterval: Double { heat >= .serious ? 1.0 : heat == .fair ? 0.6 : 0.45 }
 
     private var wantsRecording = false
     private var recorder: WalkRecorder?
@@ -156,8 +163,7 @@ actor FramePipeline {
         stats.cameraFrame(at: time)
         defer { reportStatsIfDue(at: time) }
 
-        // The live video's pace (a hot phone halves it). Small tolerance so a 30 fps camera
-        // really reaches 30 / 15 fps.
+        // The live video's pace: 30 fps. Small tolerance so a 30 fps camera really reaches it.
         guard time - lastLiveAt + 0.004 >= 1 / liveFPS else { return }
 
         // 1–2. Quick filter on the GPU, then: is this frame worth analysing? Only as often as
@@ -167,7 +173,9 @@ actor FramePipeline {
         let scores: FrameScores
         let decision: KeepPolicy.Decision
         if time - lastAnalysedAt + 0.004 >= 1 / policy.configuration.maxFPS || lastScores == nil {
+            let filterStart = ContinuousClock.now
             scores = filter?.analyze(pixelBuffer) ?? FrameScores(sharpness: 1000, brightness: 0.5, novelty: 1)
+            PipelineTimings.shared.record(.filter, milliseconds: Self.ms(since: filterStart))
             decision = policy.decide(scores, at: time)
             lastAnalysedAt = time
             lastScores = scores
@@ -177,13 +185,24 @@ actor FramePipeline {
         }
 
         // 3. Faces. If detection fails we cannot promise the frame is anonymous: drop it.
+        //    Hot phone: Vision runs on every 2nd frame; the frame in between reuses the boxes of
+        //    the frame 33 ms earlier, widened by 25 % on every side for movement, so every frame
+        //    is still blurred.
         let faces: [CGRect]
-        do {
-            faces = try blurrer.detectFaces(in: pixelBuffer)
-        } catch {
-            stats.droppedForPrivacy()
-            Log.pipeline.error("Face detection failed, frame dropped: \(String(describing: error), privacy: .public)")
-            return
+        faceFrameCounter += 1
+        if heat >= .serious, faceFrameCounter % 2 == 0, let last = lastFaces, time - last.at < 0.07 {
+            faces = last.rects.map { Self.widened($0, by: 0.25, within: CGSize(width: CVPixelBufferGetWidth(pixelBuffer), height: CVPixelBufferGetHeight(pixelBuffer))) }
+        } else {
+            let faceStart = ContinuousClock.now
+            do {
+                faces = try blurrer.detectFaces(in: pixelBuffer)
+            } catch {
+                stats.droppedForPrivacy()
+                Log.pipeline.error("Face detection failed, frame dropped: \(String(describing: error), privacy: .public)")
+                return
+            }
+            PipelineTimings.shared.record(.face, milliseconds: Self.ms(since: faceStart))
+            lastFaces = (faces, time)
         }
 
         // 4. Enhance, then blur faces (blur last, so enhancement can never undo it).
@@ -192,9 +211,20 @@ actor FramePipeline {
         image = enhancer.apply(plan, to: image)
         image = blurrer.blur(faces, in: image)
 
-        // 5. Render into our own buffer.
-        guard let output = render(image, width: CVPixelBufferGetWidth(pixelBuffer), height: CVPixelBufferGetHeight(pixelBuffer))
+        // 5. Render into our own buffer: full size, or 720p (two thirds) when the phone is
+        //    critical. Faces are already blurred, so scaling cannot uncover one.
+        let renderStart = ContinuousClock.now
+        let scale: CGFloat = heat >= .critical ? 2.0 / 3.0 : 1
+        if scale != 1 {
+            image = image.transformed(by: CGAffineTransform(scaleX: scale, y: scale))
+        }
+        guard let output = render(
+            image,
+            width: Int((CGFloat(CVPixelBufferGetWidth(pixelBuffer)) * scale).rounded()) & ~1,
+            height: Int((CGFloat(CVPixelBufferGetHeight(pixelBuffer)) * scale).rounded()) & ~1
+        )
         else { return }
+        PipelineTimings.shared.record(.render, milliseconds: Self.ms(since: renderStart))
 
         // 6. Live video: every frame, evenly paced (the timestamp is the camera's own).
         capturer?.capture(output, timeStampNs: Int64(time * 1_000_000_000), rotation: ._0)
@@ -266,21 +296,29 @@ actor FramePipeline {
     private func detectItems(in output: CVPixelBuffer, at time: Double) {
         guard let itemDetector, let onDetections = callbacks.onDetections, !itemsInFlight else { return }
         let info = ProcessInfo.processInfo
-        // Heat and battery: a hot phone keeps only the door warnings; Low Power Mode keeps YOLO
-        // at 2 frames per second and skips MobileCLIP.
-        guard info.thermalState.rawValue < ProcessInfo.ThermalState.serious.rawValue else { return }
+        // Heat ladder: fair → YOLOE on every 2nd slow frame, YOLO 4/s; serious → YOLO11 2/s and
+        // MobileCLIP 1/s only (no YOLOE, no Apple scene/text); critical → door warnings only.
+        // Low Power Mode keeps YOLO at 2 frames per second and skips the slow models.
+        guard heat < .critical else { return }
         let lowPower = info.isLowPowerModeEnabled
         guard time - lastItemsAt >= (lowPower ? 0.5 : itemsInterval) else { return }
         let runClip = !lowPower && time - lastClipAt >= clipInterval
         lastItemsAt = time
+        var runOpen = false
         if runClip {
             lastClipAt = time
+            openCounter += 1
+            runOpen = heat == .nominal || (heat == .fair && openCounter % 2 == 0)
         }
         itemsInFlight = true
-        let frame = DetectionFrame(buffer: output, capturedAt: Self.captureDate(hostTime: time), runClip: runClip)
+        let frame = DetectionFrame(
+            buffer: output, capturedAt: Self.captureDate(hostTime: time), runClip: runClip,
+            runOpen: runOpen, runAppleVision: heat < .serious
+        )
         let language = itemLanguage
         Task {
             let result = await itemDetector.detect(frame, language: language)
+            PipelineTimings.shared.record(.detect, milliseconds: result.milliseconds)
             itemsInFlight = false
             onDetections(result)
         }
@@ -295,13 +333,29 @@ actor FramePipeline {
 
     private func reportStatsIfDue(at time: Double) {
         let thermal = ProcessInfo.processInfo.thermalState
-        // A hot phone sends and analyses fewer frames rather than shutting the camera down.
-        let hot = thermal.rawValue >= ProcessInfo.ThermalState.serious.rawValue
-        liveFPS = hot ? 15 : 30
-        policy.configuration.maxFPS = hot ? 8 : 15
+        // The heat ladder: the analysis gives way (see detectItems and the face step); the live
+        // video is always 30 fps, and only "critical" lowers it to 720p (measured 2026-12-01:
+        // dropping to 15 fps at "serious" made the family's view stutter for 7 of 10 minutes).
+        let newHeat = Heat(thermal)
+        if newHeat != heat {
+            heat = newHeat
+            PipelineTimings.shared.setHeat(thermal.apiName)
+        }
+        liveFPS = 30 // always: the user's rule (docs/STREAMING.md, "Heat ladder")
+        policy.configuration.maxFPS = heat >= .serious ? 8 : 15
         if let packet = stats.snapshotIfDue(at: time, thermal: thermal.apiName) {
             callbacks.onStats(packet)
         }
+    }
+
+    /// A face box widened on every side (clamped to the frame), for the frame that reuses it.
+    static func widened(_ rect: CGRect, by fraction: CGFloat, within size: CGSize) -> CGRect {
+        rect.insetBy(dx: -rect.width * fraction, dy: -rect.height * fraction)
+            .intersection(CGRect(origin: .zero, size: size))
+    }
+
+    private static func ms(since start: ContinuousClock.Instant) -> Double {
+        Double((ContinuousClock.now - start) / .microseconds(1)) / 1000
     }
 
     private static func makePool(width: Int, height: Int) -> CVPixelBufferPool? {
@@ -338,4 +392,21 @@ nonisolated final class FrameDelegate: NSObject, AVCaptureVideoDataOutputSampleB
             pipeline.process(frame)
         }
     }
+}
+
+/// The phone's thermal state as the pipeline's heat ladder (ordered, so `heat >= .serious` works).
+nonisolated enum Heat: Int, Comparable, Sendable {
+    case nominal, fair, serious, critical
+
+    init(_ state: ProcessInfo.ThermalState) {
+        switch state {
+        case .nominal: self = .nominal
+        case .fair: self = .fair
+        case .serious: self = .serious
+        case .critical: self = .critical
+        @unknown default: self = .serious
+        }
+    }
+
+    static func < (lhs: Heat, rhs: Heat) -> Bool { lhs.rawValue < rhs.rawValue }
 }

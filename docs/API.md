@@ -344,9 +344,13 @@ with a `coco` label come from YOLO). Detections are labels and boxes only: no id
 whole-scene name. `src`: `yolo` = object detector box (YOLO11, COCO items); `open` = YOLOE-Blinder box
 for something YOLO11 cannot name: its `id` is a `shared/vocabulary.json` id when the label is the same
 thing, else a stable snake_case id of the English label (`door_handle`, `bow_weapon`), named in EN/FR/AR
-by `ios-app/Blinder/Resources/open_vocabulary.json`. The phone drops YOLOE boxes for ids YOLO11 reports,
-keeps the higher score when two boxes overlap with IoU ≥ 0.7 (YOLOE vs YOLOE or vs YOLO11) and sends
-at most 12 boxes from the two together; `vision` = Apple's built-in Vision models (a
+by `ios-app/Blinder/Resources/open_vocabulary.json`. Merging (since 2026-12-01): for each YOLO11 box,
+the YOLOE boxes on the same object (IoU ≥ 0.5) are taken out; if the best of them names something else
+that is not a YOLO11 class, with a score ≥ 0.3, the item goes out with YOLOE's `id` and score on YOLO11's
+box and `src: "open"` (YOLO11's confident wrong "cell_phone" 0.83 no longer hides YOLOE's right "wallet"
+0.35); otherwise YOLO11's item stays. YOLOE boxes left alone need a score ≥ 0.4 and an id YOLO11 does not
+report. Then, best first, a box overlapping a kept one with IoU ≥ 0.7 (either from YOLOE) is dropped, and
+at most 12 boxes go out. A hot phone runs YOLOE less often or not at all (docs/STREAMING.md, heat ladder); `vision` = Apple's built-in Vision models (a
 scene label with no box, or a sign it read, with its box and the words in `text`); `clip` =
 MobileCLIP focus item named for the whole scene (since 2026-11-30 its 3x3 grid cell is no longer sent
 as a box: a cell is not where the thing is). `text` appears only on signs. The ingest forwards one packet per phone
