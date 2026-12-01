@@ -287,7 +287,10 @@ final class ItemDetectionTests: XCTestCase {
 
         let againstYOLO = ItemDetector.mergedOpen(
             main: [.init(id: "chair", conf: 0.6, box: door, src: .yolo), .init(id: "person", conf: 0.9, box: half, src: .yolo)],
-            open: [.init(id: "armchair", conf: 0.8, box: almost, src: .open), .init(id: "backpack", conf: 0.5, box: almost.offsetBy(dx: 0.3, dy: 0), src: .open)],
+            open: [
+                .init(id: "armchair", conf: 0.8, box: almost, src: .open),
+                .init(id: "backpack", conf: 0.5, box: almost.offsetBy(dx: 0.3, dy: 0), src: .open),
+            ],
             mainIDs: yoloIDs
         )
         XCTAssertEqual(againstYOLO.map(\.id), ["person", "armchair"], "the higher score wins, YOLO11 or YOLOE")
@@ -498,7 +501,7 @@ final class ItemDetectionTests: XCTestCase {
         let buffer = try XCTUnwrap(Self.pixelBuffer(from: XCTUnwrap(CIImage(contentsOf: url))))
         let yoloIDs = Vocabulary.bundled.yoloIDs
         let items = await ItemDetector(everyday: false).detect(DetectionFrame(buffer: buffer, capturedAt: Date(), runClip: true),
-                                                              language: .english).packet.items
+                                                               language: .english).packet.items
         XCTAssertTrue(items.contains { $0.src == .yolo }, "\(items)")
         XCTAssertTrue(items.filter { $0.src == .yolo }.allSatisfy { yoloIDs.contains($0.id) }, "only YOLO11's boxes are src yolo: \(items)")
         XCTAssertFalse(items.contains { $0.src == .open && yoloIDs.contains($0.id) }, "no YOLOE box for a YOLO11 class: \(items)")

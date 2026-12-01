@@ -21,7 +21,7 @@ import Observation
 /// The danger lines use the phone's own voice even with VoiceOver on: they must be heard, and
 /// listening for "I'm OK" can only start once the question has been spoken.
 @Observable
-final class DangerMonitor {
+final class DangerMonitor { // swiftlint:disable:this type_body_length
     enum Phase: Equatable {
         case idle
         /// "Are you OK?": waiting for an answer until `deadline` (a fall, or not moving).
@@ -242,6 +242,7 @@ final class DangerMonitor {
         }
     }
 
+    // swiftlint:disable:next cyclomatic_complexity
     private func sendAlert(_ kind: DangerKind, trigger: String, details: [String: DangerDetail],
                            generation: Int) async {
         guard generation == self.generation, cancelledWhileSending != generation else { return }

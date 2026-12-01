@@ -58,6 +58,7 @@ nonisolated struct FallDetector: Sendable {
     private var freeFallStart: Double?
     private var freeFallLast: Double?
     private var lastFreeFallEnd: Double?
+    // swiftlint:disable:next large_tuple
     private var impact: (at: Double, peak: Double, moving: Double)?
     private var lastT: Double?
 

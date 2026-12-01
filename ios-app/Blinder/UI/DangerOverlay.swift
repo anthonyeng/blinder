@@ -37,6 +37,7 @@ struct DangerOverlay: View {
             Image(systemName: symbol(phase))
                 .font(.system(size: 64, weight: .bold))
                 .symbolEffect(.pulse)
+                .accessibilityHidden(true)  // the whole card is one element with its own label
             title(phase)
                 .font(.largeTitle.weight(.bold))
             subtitle(phase)

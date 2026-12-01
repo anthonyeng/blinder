@@ -221,8 +221,7 @@ final class LiveKitPublisher {
         try? await room.localParticipant.publish(data: data, options: DataPublishOptions(topic: "stats", reliable: false))
         if let statistics = track?.statistics,
            let packet = uplink.packet(from: statistics, wallClock: Date()),
-           let data = try? JSONEncoder.api.encode(packet)
-        {
+           let data = try? JSONEncoder.api.encode(packet) {
             try? await room.localParticipant.publish(data: data, options: DataPublishOptions(topic: "stream", reliable: false))
         }
     }

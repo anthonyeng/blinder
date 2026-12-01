@@ -191,7 +191,10 @@ actor FramePipeline {
         let faces: [CGRect]
         faceFrameCounter += 1
         if heat >= .serious, faceFrameCounter % 2 == 0, let last = lastFaces, time - last.at < 0.07 {
-            faces = last.rects.map { Self.widened($0, by: 0.25, within: CGSize(width: CVPixelBufferGetWidth(pixelBuffer), height: CVPixelBufferGetHeight(pixelBuffer))) }
+            faces = last.rects.map {
+                Self.widened($0, by: 0.25, within: CGSize(width: CVPixelBufferGetWidth(pixelBuffer),
+                                                          height: CVPixelBufferGetHeight(pixelBuffer)))
+            }
         } else {
             let faceStart = ContinuousClock.now
             do {

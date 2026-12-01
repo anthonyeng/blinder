@@ -63,6 +63,7 @@ nonisolated struct CameraDangerPolicy: Sendable {
 
     var configuration = Configuration()
 
+    // swiftlint:disable:next large_tuple
     private var history: [(t: Double, area: Double, box: CGRect)] = []
     private var lastApproachAt: Double?
     private var approachStarts: [Double] = []

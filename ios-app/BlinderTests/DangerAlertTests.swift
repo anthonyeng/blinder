@@ -32,6 +32,7 @@ final class DangerPhrasesTests: XCTestCase {
     }
 
     func testAnswersToAreYouOK() {
+        // swiftlint:disable:next large_tuple
         let cases: [(String, Bool, DangerPhrases.Answer)] = [
             ("I'm OK", false, .ok), ("I'm okay", false, .ok), ("Yes, I'm fine", true, .ok), ("No, I'm fine", true, .ok),
             ("I'm OK, I don't need help", true, .ok), ("ça va", false, .ok), ("Je vais bien", true, .ok),
@@ -448,7 +449,9 @@ final class DangerAlertAPITests: XCTestCase {
     }
 
     func testAnAlertIsPostedWithTheDeviceTokenInTheServersShape() async throws {
-        StubProtocol.responses = [.success(status: 201, body: Data(#"{"id":"7f3c","status":"open","created_at":"2026-12-01T18:00:00Z"}"#.utf8), chunkSize: 1024)]
+        StubProtocol.responses = [
+            .success(status: 201, body: Data(#"{"id":"7f3c","status":"open","created_at":"2026-12-01T18:00:00Z"}"#.utf8), chunkSize: 1024),
+        ]
         let client = AccountFixtures.client(token: "blt_phone")
         let alert = DangerAlertRequest(kind: .cameraDanger, trigger: "vehicle_approaching",
                                        details: ["object": .text("car"), "area": .number(0.31), "grew": .number(1.8)],

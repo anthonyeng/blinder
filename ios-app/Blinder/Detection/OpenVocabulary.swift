@@ -29,6 +29,7 @@ nonisolated struct OpenVocabulary: Sendable {
 
     init(namesJSON: Data, labelsJSON: Data) throws {
         struct Labels: Decodable {
+            // swiftlint:disable:next identifier_name
             let vocab_id: [String: String?]
         }
         let labels = try JSONDecoder().decode(Labels.self, from: labelsJSON)

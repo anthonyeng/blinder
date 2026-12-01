@@ -56,6 +56,7 @@ struct OfflineSection: View {
         } header: {
             Text("Offline descriptions")
         } footer: {
+            // swiftlint:disable:next line_length
             Text("When the server can't be reached, the phone describes what the camera sees by itself, more slowly and less accurately. About 1.3 GB, downloaded once: use Wi-Fi and keep Blinder open until it finishes.")
         }
         // Shows Apple's download sheet for the language pack (Translation framework).

@@ -19,6 +19,7 @@ nonisolated struct EverydayLabels: Sendable {
     init(jsonData: Data) throws {
         struct File: Decodable {
             let labels: [String]
+            // swiftlint:disable:next identifier_name
             let vocab_id: [String: String?]
         }
         let file = try JSONDecoder().decode(File.self, from: jsonData)

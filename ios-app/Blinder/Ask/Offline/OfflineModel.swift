@@ -32,6 +32,7 @@ nonisolated enum OfflineModel {
     static var totalBytes: Int64 { files.reduce(0) { $0 + $1.bytes } }
 
     static func url(of file: String) -> URL {
+        // swiftlint:disable:next force_unwrapping
         URL(string: "https://huggingface.co/\(repository)/resolve/\(revision)/\(file)")!
     }
 
@@ -92,7 +93,7 @@ nonisolated enum OfflineModel {
 }
 
 /// Reports the bytes written so far for one file.
-private nonisolated final class DownloadProgress: NSObject, URLSessionDownloadDelegate, Sendable {
+nonisolated private final class DownloadProgress: NSObject, URLSessionDownloadDelegate, Sendable {
     let onBytes: @Sendable (Int64) -> Void
 
     init(onBytes: @escaping @Sendable (Int64) -> Void) {

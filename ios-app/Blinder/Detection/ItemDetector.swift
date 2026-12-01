@@ -1,3 +1,4 @@
+// swiftlint:disable file_length
 import CoreML
 import os
 import Vision
@@ -17,6 +18,7 @@ nonisolated struct DetectionFrame: @unchecked Sendable {
     var runEveryday = true
     var runAppleVision = true
 
+    // swiftlint:disable:next unneeded_synthesized_initializer
     init(buffer: CVPixelBuffer, capturedAt: Date, runClip: Bool, runOpen: Bool = true, runEveryday: Bool = true,
          runAppleVision: Bool = true) {
         self.buffer = buffer
@@ -50,7 +52,7 @@ nonisolated struct DetectionFrame: @unchecked Sendable {
 /// Runs on its own utility queue, so the camera pipeline never waits for it: the pipeline hands
 /// it a frame only when the previous one is done. The models load on the first frame; a model that
 /// is not bundled is simply left out.
-actor ItemDetector {
+actor ItemDetector { // swiftlint:disable:this type_body_length
     nonisolated let queue = DispatchSerialQueue(label: "edu.blinder.items", qos: .utility)
     nonisolated var unownedExecutor: UnownedSerialExecutor { queue.asUnownedSerialExecutor() }
 
@@ -93,7 +95,7 @@ actor ItemDetector {
     /// The last slow frame's results (MobileCLIP and Apple Vision names, YOLOE's and Everyday's
     /// boxes): packets in between reuse them for a moment, so names and boxes do not blink between
     /// their runs.
-    private var lastClip: (at: Date, items: [DetectionPacket.Item], open: SlowBoxes?, everyday: SlowBoxes?)?
+    private var lastClip: (at: Date, items: [DetectionPacket.Item], open: SlowBoxes?, everyday: SlowBoxes?)? // swiftlint:disable:this large_tuple
     private static let clipReuse: TimeInterval = 0.7
 
     /// A slow detector's boxes and when it ran (nil in `lastClip`: it did not run lately, or is not bundled).
@@ -476,6 +478,7 @@ actor ItemDetector {
                 return (box, request)
             }
         }
+        // swiftlint:disable:next line_length
         Log.pipeline.info("Item detection: YOLO11 \(self.yoloRequest != nil), Everyday \(self.everydayRequest != nil), YOLOE \(self.openRequest != nil), routing \(self.routing != nil), MobileCLIP \(!self.clipRequests.isEmpty)")
     }
 
