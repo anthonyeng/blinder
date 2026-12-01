@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Vendored upstream builds (hls.js 1.6.15, byte-identical to the CDN copy): not our code.
+    "public/vendor/**",
   ]),
 ]);
 

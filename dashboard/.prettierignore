@@ -9,3 +9,4 @@ src/app/fonts
 *.woff2
 AGENTS.md
 src/lib/vocabulary.json
+public/vendor

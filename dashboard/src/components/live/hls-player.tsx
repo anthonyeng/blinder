@@ -119,7 +119,11 @@ export function HlsPlayer({
       playsInline
       controls
       data-testid="live-hls"
-      aria-label={rewind ? "Replay of the last minute of the phone's camera" : "Phone camera (HLS, a few seconds behind)"}
+      aria-label={
+        rewind
+          ? "Replay of the last minute of the phone's camera"
+          : "Phone camera (HLS, a few seconds behind)"
+      }
     />
   );
 }

@@ -185,7 +185,8 @@ interface Health {
 function StreamHealth({ track }: { track: RemoteVideoTrack }) {
   const [health, setHealth] = useState<Health | null>(null);
   useEffect(() => {
-    let prev: { at: number; frames: number; bytes: number; jb: number; emitted: number; dec: number } | null = null;
+    let prev: { at: number; frames: number; bytes: number; jb: number; emitted: number; dec: number } | null =
+      null;
     let alive = true;
     const read = async () => {
       const report = await track.getRTCStatsReport().catch(() => undefined);

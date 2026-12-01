@@ -1,6 +1,13 @@
 "use client";
 
-import { CheckCircle2Icon, CircleDashedIcon, CircleIcon, LoaderIcon, PauseCircleIcon, XCircleIcon } from "lucide-react";
+import {
+  CheckCircle2Icon,
+  CircleDashedIcon,
+  CircleIcon,
+  LoaderIcon,
+  PauseCircleIcon,
+  XCircleIcon,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { PageHeader } from "@/components/shell/console-shell";
 import { Badge } from "@/components/ui/badge";
@@ -67,9 +74,16 @@ function StepIcon({ state }: { state: StepState }) {
   const common = "size-4 shrink-0";
   switch (state) {
     case "done":
-      return <CheckCircle2Icon className={cn(common, "text-green-600 dark:text-green-400")} aria-label="done" />;
+      return (
+        <CheckCircle2Icon className={cn(common, "text-green-600 dark:text-green-400")} aria-label="done" />
+      );
     case "active":
-      return <LoaderIcon className={cn(common, "animate-spin text-blue-600 dark:text-blue-400")} aria-label="in progress" />;
+      return (
+        <LoaderIcon
+          className={cn(common, "animate-spin text-blue-600 dark:text-blue-400")}
+          aria-label="in progress"
+        />
+      );
     case "failed":
       return <XCircleIcon className={cn(common, "text-red-600 dark:text-red-400")} aria-label="failed" />;
     default:
@@ -101,7 +115,12 @@ function AgentCard({ agent, now, featured }: { agent: Agent; now: number; featur
             {agent.steps.map((step) => (
               <li key={step.label} className="flex items-center gap-2.5 text-[15px]">
                 <StepIcon state={step.state} />
-                <span className={cn(step.state === "todo" && "text-muted-foreground", step.state === "active" && "font-medium")}>
+                <span
+                  className={cn(
+                    step.state === "todo" && "text-muted-foreground",
+                    step.state === "active" && "font-medium",
+                  )}
+                >
                   {step.label}
                 </span>
               </li>
@@ -109,7 +128,9 @@ function AgentCard({ agent, now, featured }: { agent: Agent; now: number; featur
           </ol>
         )}
         {agent.result && (
-          <p className="rounded-xl bg-muted/60 px-3.5 py-2.5 text-[15px] leading-relaxed whitespace-pre-line">{agent.result}</p>
+          <p className="rounded-xl bg-muted/60 px-3.5 py-2.5 text-[15px] leading-relaxed whitespace-pre-line">
+            {agent.result}
+          </p>
         )}
         <p className="text-xs text-muted-foreground">Updated {ago(agent.updatedAt, now)}</p>
       </CardContent>
@@ -150,7 +171,10 @@ export function AgentsView() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Agent work" description="What the Claude agents building Blinder are doing right now. Refreshes every 3 seconds." />
+      <PageHeader
+        title="Agent work"
+        description="What the Claude agents building Blinder are doing right now. Refreshes every 3 seconds."
+      />
 
       {error && !work && <p className="text-muted-foreground">No agent updates yet.</p>}
 
@@ -181,7 +205,9 @@ export function AgentsView() {
               <ol className="space-y-3">
                 {work.feed.slice(0, 40).map((entry, index) => (
                   <li key={`${entry.at}-${index}`} className="flex gap-3 text-[15px]">
-                    <span className="w-12 shrink-0 tabular-nums text-muted-foreground">{clock(entry.at)}</span>
+                    <span className="w-12 shrink-0 text-muted-foreground tabular-nums">
+                      {clock(entry.at)}
+                    </span>
                     <span className="min-w-0">{entry.text}</span>
                   </li>
                 ))}
