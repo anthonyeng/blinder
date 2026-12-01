@@ -143,7 +143,7 @@ out gets **402** on every phone call. A person with no plan (made by the team) k
   "max_kept_fps": 1.0,
   "tts": "elevenlabs",            // "elevenlabs" | "device" (phone speaks with AVSpeechSynthesizer)
   "door_alerts": true,
-  "confidence_threshold": 0.45    // below this the server says "I'm not sure" without calling Claude
+  "confidence_threshold": 0.20    // calibrated (tests/report/results.md); below this the server says "I'm not sure" without calling Claude
 }
 ```
 

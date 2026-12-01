@@ -72,7 +72,7 @@ class Settings(BaseSettings):
     question_retention_days: int = 30
 
     # ------------------------------------------------------------------ retrieval
-    confidence_threshold: float = 0.45
+    confidence_threshold: float = 0.20  # calibrated by tests/report/make_report.py (results.md)
     max_kept_fps: float = 1.0
     heartbeat_keep_seconds: float = 5.0  # keep a fresh frame this often even if the scene did not change
     ingest_sample_fps: float = 5.0  # how many frames/s the ingest looks at (the picker keeps <= max_kept_fps)

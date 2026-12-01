@@ -14,7 +14,7 @@ so it never touches the live system or its retention job.
 
 Usage (from server/):
     uv run --extra vision --extra ocr python ../tests/eval/run.py --threshold 0      # calibration run
-    uv run --extra vision --extra ocr python ../tests/eval/run.py --threshold 0.45   # confirmation run
+    uv run --extra vision --extra ocr python ../tests/eval/run.py --threshold 0.20   # confirmation run (the calibrated threshold)
 Options: --testset DIR (default tests/testset), --only synthetic|walks, --no-tts, --limit N
 """
 

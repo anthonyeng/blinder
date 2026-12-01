@@ -300,7 +300,7 @@ official release from source.
 
 Everything is an environment variable; see [`.env.example`](.env.example). The ones you will touch:
 `ANTHROPIC_API_KEY`, `ELEVENLABS_API_KEY`, `PUBLIC_HOST` (the Mac's LAN IP), `RETENTION_SECONDS`,
-`CONFIDENCE_THRESHOLD` (the report calibrated 0.20), `CLAUDE_MODEL_MAIN/FAST/HARD`, `BLINDER_MODE`
+`CONFIDENCE_THRESHOLD` (0.20, calibrated in the report), `CLAUDE_MODEL_MAIN/FAST/HARD`, `BLINDER_MODE`
 (`full` / `lite`), and `VERIFY_MAX_USD_PER_HOUR` for the live verifier's budget.
 
 ## Known limits
