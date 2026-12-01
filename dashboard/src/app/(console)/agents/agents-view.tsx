@@ -141,7 +141,8 @@ function AgentCard({ agent, now, featured }: { agent: Agent; now: number; featur
 export function AgentsView() {
   const [work, setWork] = useState<AgentWork | null>(null);
   const [error, setError] = useState(false);
-  const [now, setNow] = useState(() => Date.now());
+  // 0 until the first load() sets it: reading the clock while rendering breaks the prerender.
+  const [now, setNow] = useState(0);
 
   useEffect(() => {
     let stopped = false;
@@ -186,7 +187,7 @@ export function AgentsView() {
       )}
 
       {work && (
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(280px,360px)]">
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(280px,360px)]">
           <div className="grid gap-4 md:grid-cols-2">
             {[...work.agents]
               .sort((a, b) => Number(b.id === focusId) - Number(a.id === focusId))
