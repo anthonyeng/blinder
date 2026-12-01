@@ -1,0 +1,2794 @@
+{
+ "YOLO11 (Core ML)": {
+  "weights": "YOLO11.mlpackage",
+  "runtime": "Core ML, CPU_AND_NE, stretched to 640x640 (.scaleFill), NMS iou 0.45 conf 0.001, arg-max label, max 300 boxes",
+  "input": "image 640x640",
+  "n_labels": 80,
+  "per_class_nms": true,
+  "exported": "2026-11-30T20:23:05.317586+02:00",
+  "weights_written": "2026-11-30 20:23",
+  "sha256": "8cb17c257fdc",
+  "label_check": {
+   "labels_mapped": 44,
+   "classes_without_label": [
+    "traffic sign",
+    "street light",
+    "trash can",
+    "wheelchair",
+    "stairs",
+    "door",
+    "door handle",
+    "window",
+    "cart",
+    "shelf",
+    "bookcase",
+    "cabinet",
+    "lamp",
+    "light switch",
+    "mirror",
+    "sculpture",
+    "bathtub",
+    "tap",
+    "towel",
+    "toilet paper",
+    "stove",
+    "kettle",
+    "washing machine",
+    "fan",
+    "plate",
+    "computer monitor",
+    "tablet",
+    "headphones",
+    "glasses",
+    "sunglasses",
+    "watch",
+    "wallet",
+    "key",
+    "coin",
+    "pen",
+    "box"
+   ],
+   "labels_per_class": {
+    "person": [
+     "person"
+    ],
+    "dog": [
+     "dog"
+    ],
+    "cat": [
+     "cat"
+    ],
+    "bird": [
+     "bird"
+    ],
+    "car": [
+     "car"
+    ],
+    "bus": [
+     "bus"
+    ],
+    "truck": [
+     "truck"
+    ],
+    "bicycle": [
+     "bicycle"
+    ],
+    "motorcycle": [
+     "motorcycle"
+    ],
+    "traffic light": [
+     "traffic light"
+    ],
+    "stop sign": [
+     "stop sign"
+    ],
+    "bench": [
+     "bench"
+    ],
+    "fire hydrant": [
+     "fire hydrant"
+    ],
+    "chair": [
+     "chair"
+    ],
+    "couch": [
+     "couch"
+    ],
+    "bed": [
+     "bed"
+    ],
+    "table": [
+     "dining table"
+    ],
+    "clock": [
+     "clock"
+    ],
+    "vase": [
+     "vase"
+    ],
+    "houseplant": [
+     "potted plant"
+    ],
+    "sink": [
+     "sink"
+    ],
+    "toilet": [
+     "toilet"
+    ],
+    "refrigerator": [
+     "refrigerator"
+    ],
+    "microwave": [
+     "microwave"
+    ],
+    "oven": [
+     "oven"
+    ],
+    "bottle": [
+     "bottle"
+    ],
+    "cup": [
+     "cup"
+    ],
+    "wine glass": [
+     "wine glass"
+    ],
+    "bowl": [
+     "bowl"
+    ],
+    "knife": [
+     "knife"
+    ],
+    "fork": [
+     "fork"
+    ],
+    "spoon": [
+     "spoon"
+    ],
+    "television": [
+     "tv"
+    ],
+    "laptop": [
+     "laptop"
+    ],
+    "computer keyboard": [
+     "keyboard"
+    ],
+    "computer mouse": [
+     "mouse"
+    ],
+    "mobile phone": [
+     "cell phone"
+    ],
+    "remote control": [
+     "remote"
+    ],
+    "handbag": [
+     "handbag"
+    ],
+    "backpack": [
+     "backpack"
+    ],
+    "suitcase": [
+     "suitcase"
+    ],
+    "umbrella": [
+     "umbrella"
+    ],
+    "book": [
+     "book"
+    ],
+    "scissors": [
+     "scissors"
+    ]
+   }
+  },
+  "test": {
+   "mAP50": 0.3242,
+   "mAP50_95": 0.2758,
+   "n_classes": 76,
+   "n_images": 1238,
+   "per_class": {
+    "person": {
+     "n_gt": 635,
+     "AP50": 0.652,
+     "AP50_95": 0.4916,
+     "P@0.4": 0.6727,
+     "R@0.4": 0.6441
+    },
+    "dog": {
+     "n_gt": 41,
+     "AP50": 0.8538,
+     "AP50_95": 0.797,
+     "P@0.4": 0.7857,
+     "R@0.4": 0.8049
+    },
+    "cat": {
+     "n_gt": 28,
+     "AP50": 0.8556,
+     "AP50_95": 0.7467,
+     "P@0.4": 0.8214,
+     "R@0.4": 0.8214
+    },
+    "bird": {
+     "n_gt": 45,
+     "AP50": 0.7566,
+     "AP50_95": 0.6382,
+     "P@0.4": 0.8049,
+     "R@0.4": 0.7333
+    },
+    "car": {
+     "n_gt": 204,
+     "AP50": 0.6023,
+     "AP50_95": 0.4323,
+     "P@0.4": 0.6274,
+     "R@0.4": 0.652
+    },
+    "bus": {
+     "n_gt": 50,
+     "AP50": 0.7753,
+     "AP50_95": 0.6982,
+     "P@0.4": 0.7609,
+     "R@0.4": 0.7
+    },
+    "truck": {
+     "n_gt": 29,
+     "AP50": 0.8028,
+     "AP50_95": 0.7245,
+     "P@0.4": 0.4717,
+     "R@0.4": 0.8621
+    },
+    "bicycle": {
+     "n_gt": 57,
+     "AP50": 0.5172,
+     "AP50_95": 0.4152,
+     "P@0.4": 0.5522,
+     "R@0.4": 0.6491
+    },
+    "motorcycle": {
+     "n_gt": 31,
+     "AP50": 0.7579,
+     "AP50_95": 0.6196,
+     "P@0.4": 0.6571,
+     "R@0.4": 0.7419
+    },
+    "traffic light": {
+     "n_gt": 32,
+     "AP50": 0.9137,
+     "AP50_95": 0.7082,
+     "P@0.4": 0.8438,
+     "R@0.4": 0.8438
+    },
+    "traffic sign": {
+     "n_gt": 18,
+     "AP50": 0.0,
+     "AP50_95": 0.0,
+     "P@0.4": null,
+     "R@0.4": 0.0
+    },
+    "stop sign": {
+     "n_gt": 6,
+     "AP50": 0.995,
+     "AP50_95": 0.995,
+     "P@0.4": 0.6,
+     "R@0.4": 1.0
+    },
+    "street light": {
+     "n_gt": 59,
+     "AP50": 0.0,
+     "AP50_95": 0.0,
+     "P@0.4": null,
+     "R@0.4": 0.0
+    },
+    "bench": {
+     "n_gt": 3,
+     "AP50": 0.2428,
+     "AP50_95": 0.2277,
+     "P@0.4": 0.1538,
+     "R@0.4": 0.6667
+    },
+    "trash can": {
+     "n_gt": 30,
+     "AP50": 0.0,
+     "AP50_95": 0.0,
+     "P@0.4": null,
+     "R@0.4": 0.0
+    },
+    "fire hydrant": {
+     "n_gt": 16,
+     "AP50": 0.9585,
+     "AP50_95": 0.9246,
+     "P@0.4": 0.7895,
+     "R@0.4": 0.9375
+    },
+    "wheelchair": {
+     "n_gt": 47,
+     "AP50": 0.0,
+     "AP50_95": 0.0,
+     "P@0.4": null,
+     "R@0.4": 0.0
+    },
+    "stairs": {
+     "n_gt": 41,
+     "AP50": 0.0,
+     "AP50_95": 0.0,
+     "P@0.4": null,
+     "R@0.4": 0.0
+    },
+    "door": {
+     "n_gt": 37,
+     "AP50": 0.0,
+     "AP50_95": 0.0,
+     "P@0.4": null,
+     "R@0.4": 0.0
+    },
+    "door handle": {
+     "n_gt": 32,
+     "AP50": 0.0,
+     "AP50_95": 0.0,
+     "P@0.4": null,
+     "R@0.4": 0.0
+    },
+    "window": {
+     "n_gt": 210,
+     "AP50": 0.0,
+     "AP50_95": 0.0,
+     "P@0.4": null,
+     "R@0.4": 0.0
+    },
+    "cart": {
+     "n_gt": 33,
+     "AP50": 0.0,
+     "AP50_95": 0.0,
+     "P@0.4": null,
+     "R@0.4": 0.0
+    },
+    "chair": {
+     "n_gt": 77,
+     "AP50": 0.4062,
+     "AP50_95": 0.3366,
+     "P@0.4": 0.3154,
+     "R@0.4": 0.6104
+    },
+    "couch": {
+     "n_gt": 46,
+     "AP50": 0.6181,
+     "AP50_95": 0.5473,
+     "P@0.4": 0.75,
+     "R@0.4": 0.587
+    },
+    "bed": {
+     "n_gt": 34,
+     "AP50": 0.8256,
+     "AP50_95": 0.621,
+     "P@0.4": 0.675,
+     "R@0.4": 0.7941
+    },
+    "table": {
+     "n_gt": 104,
+     "AP50": 0.1617,
+     "AP50_95": 0.1151,
+     "P@0.4": 0.3409,
+     "R@0.4": 0.1442
+    },
+    "shelf": {
+     "n_gt": 107,
+     "AP50": 0.0,
+     "AP50_95": 0.0,
+     "P@0.4": null,
+     "R@0.4": 0.0
+    },
+    "bookcase": {
+     "n_gt": 52,
+     "AP50": 0.0,
+     "AP50_95": 0.0,
+     "P@0.4": null,
+     "R@0.4": 0.0
+    },
+    "cabinet": {
+     "n_gt": 126,
+     "AP50": 0.0,
+     "AP50_95": 0.0,
+     "P@0.4": null,
+     "R@0.4": 0.0
+    },
+    "lamp": {
+     "n_gt": 23,
+     "AP50": 0.0,
+     "AP50_95": 0.0,
+     "P@0.4": null,
+     "R@0.4": 0.0
+    },
+    "light switch": {
+     "n_gt": 2,
+     "AP50": 0.0,
+     "AP50_95": 0.0,
+     "P@0.4": null,
+     "R@0.4": 0.0
+    },
+    "mirror": {
+     "n_gt": 14,
+     "AP50": 0.0,
+     "AP50_95": 0.0,
+     "P@0.4": null,
+     "R@0.4": 0.0
+    },
+    "clock": {
+     "n_gt": 39,
+     "AP50": 0.36,
+     "AP50_95": 0.2775,
+     "P@0.4": 0.322,
+     "R@0.4": 0.4872
+    },
+    "vase": {
+     "n_gt": 43,
+     "AP50": 0.4512,
+     "AP50_95": 0.3641,
+     "P@0.4": 0.3137,
+     "R@0.4": 0.7442
+    },
+    "houseplant": {
+     "n_gt": 36,
+     "AP50": 0.3511,
+     "AP50_95": 0.2475,
+     "P@0.4": 0.3158,
+     "R@0.4": 0.5
+    },
+    "sculpture": {
+     "n_gt": 44,
+     "AP50": 0.0,
+     "AP50_95": 0.0,
+     "P@0.4": null,
+     "R@0.4": 0.0
+    },
+    "sink": {
+     "n_gt": 23,
+     "AP50": 0.5411,
+     "AP50_95": 0.4213,
+     "P@0.4": 0.5263,
+     "R@0.4": 0.4348
+    },
+    "toilet": {
+     "n_gt": 10,
+     "AP50": 0.5105,
+     "AP50_95": 0.4999,
+     "P@0.4": 0.3333,
+     "R@0.4": 0.8
+    },
+    "bathtub": {
+     "n_gt": 13,
+     "AP50": 0.0,
+     "AP50_95": 0.0,
+     "P@0.4": null,
+     "R@0.4": 0.0
+    },
+    "tap": {
+     "n_gt": 34,
+     "AP50": 0.0,
+     "AP50_95": 0.0,
+     "P@0.4": null,
+     "R@0.4": 0.0
+    },
+    "toilet paper": {
+     "n_gt": 3,
+     "AP50": 0.0,
+     "AP50_95": 0.0,
+     "P@0.4": null,
+     "R@0.4": 0.0
+    },
+    "refrigerator": {
+     "n_gt": 27,
+     "AP50": 0.6621,
+     "AP50_95": 0.5423,
+     "P@0.4": 0.7,
+     "R@0.4": 0.7778
+    },
+    "microwave": {
+     "n_gt": 12,
+     "AP50": 0.3617,
+     "AP50_95": 0.3081,
+     "P@0.4": 0.3636,
+     "R@0.4": 0.3333
+    },
+    "oven": {
+     "n_gt": 14,
+     "AP50": 0.3044,
+     "AP50_95": 0.2152,
+     "P@0.4": 0.3333,
+     "R@0.4": 0.6429
+    },
+    "stove": {
+     "n_gt": 16,
+     "AP50": 0.0,
+     "AP50_95": 0.0,
+     "P@0.4": null,
+     "R@0.4": 0.0
+    },
+    "kettle": {
+     "n_gt": 20,
+     "AP50": 0.0,
+     "AP50_95": 0.0,
+     "P@0.4": null,
+     "R@0.4": 0.0
+    },
+    "washing machine": {
+     "n_gt": 26,
+     "AP50": 0.0,
+     "AP50_95": 0.0,
+     "P@0.4": null,
+     "R@0.4": 0.0
+    },
+    "fan": {
+     "n_gt": 11,
+     "AP50": 0.0,
+     "AP50_95": 0.0,
+     "P@0.4": null,
+     "R@0.4": 0.0
+    },
+    "bottle": {
+     "n_gt": 85,
+     "AP50": 0.2634,
+     "AP50_95": 0.2196,
+     "P@0.4": 0.2069,
+     "R@0.4": 0.3529
+    },
+    "cup": {
+     "n_gt": 56,
+     "AP50": 0.6081,
+     "AP50_95": 0.5827,
+     "P@0.4": 0.3462,
+     "R@0.4": 0.8036
+    },
+    "wine glass": {
+     "n_gt": 45,
+     "AP50": 0.5872,
+     "AP50_95": 0.5023,
+     "P@0.4": 0.4045,
+     "R@0.4": 0.8
+    },
+    "bowl": {
+     "n_gt": 48,
+     "AP50": 0.175,
+     "AP50_95": 0.1523,
+     "P@0.4": 0.325,
+     "R@0.4": 0.2708
+    },
+    "plate": {
+     "n_gt": 59,
+     "AP50": 0.0,
+     "AP50_95": 0.0,
+     "P@0.4": null,
+     "R@0.4": 0.0
+    },
+    "knife": {
+     "n_gt": 38,
+     "AP50": 0.6884,
+     "AP50_95": 0.6511,
+     "P@0.4": 0.5,
+     "R@0.4": 0.7632
+    },
+    "fork": {
+     "n_gt": 23,
+     "AP50": 0.5253,
+     "AP50_95": 0.4793,
+     "P@0.4": 0.4815,
+     "R@0.4": 0.5652
+    },
+    "spoon": {
+     "n_gt": 42,
+     "AP50": 0.5375,
+     "AP50_95": 0.4129,
+     "P@0.4": 0.5532,
+     "R@0.4": 0.619
+    },
+    "television": {
+     "n_gt": 22,
+     "AP50": 0.5381,
+     "AP50_95": 0.4223,
+     "P@0.4": 0.4222,
+     "R@0.4": 0.8636
+    },
+    "laptop": {
+     "n_gt": 48,
+     "AP50": 0.6546,
+     "AP50_95": 0.6051,
+     "P@0.4": 0.7317,
+     "R@0.4": 0.625
+    },
+    "computer monitor": {
+     "n_gt": 36,
+     "AP50": 0.0,
+     "AP50_95": 0.0,
+     "P@0.4": null,
+     "R@0.4": 0.0
+    },
+    "computer keyboard": {
+     "n_gt": 41,
+     "AP50": 0.726,
+     "AP50_95": 0.6123,
+     "P@0.4": 0.7273,
+     "R@0.4": 0.5854
+    },
+    "computer mouse": {
+     "n_gt": 22,
+     "AP50": 0.7183,
+     "AP50_95": 0.7082,
+     "P@0.4": 0.5862,
+     "R@0.4": 0.7727
+    },
+    "mobile phone": {
+     "n_gt": 32,
+     "AP50": 0.8151,
+     "AP50_95": 0.7464,
+     "P@0.4": 0.619,
+     "R@0.4": 0.8125
+    },
+    "tablet": {
+     "n_gt": 7,
+     "AP50": 0.0,
+     "AP50_95": 0.0,
+     "P@0.4": null,
+     "R@0.4": 0.0
+    },
+    "remote control": {
+     "n_gt": 10,
+     "AP50": 0.7641,
+     "AP50_95": 0.7348,
+     "P@0.4": 0.6667,
+     "R@0.4": 0.8
+    },
+    "headphones": {
+     "n_gt": 18,
+     "AP50": 0.0,
+     "AP50_95": 0.0,
+     "P@0.4": null,
+     "R@0.4": 0.0
+    },
+    "glasses": {
+     "n_gt": 34,
+     "AP50": 0.0,
+     "AP50_95": 0.0,
+     "P@0.4": null,
+     "R@0.4": 0.0
+    },
+    "sunglasses": {
+     "n_gt": 41,
+     "AP50": 0.0,
+     "AP50_95": 0.0,
+     "P@0.4": null,
+     "R@0.4": 0.0
+    },
+    "watch": {
+     "n_gt": 21,
+     "AP50": 0.0,
+     "AP50_95": 0.0,
+     "P@0.4": null,
+     "R@0.4": 0.0
+    },
+    "handbag": {
+     "n_gt": 27,
+     "AP50": 0.3914,
+     "AP50_95": 0.3124,
+     "P@0.4": 0.3793,
+     "R@0.4": 0.4074
+    },
+    "backpack": {
+     "n_gt": 23,
+     "AP50": 0.4737,
+     "AP50_95": 0.2955,
+     "P@0.4": 0.5455,
+     "R@0.4": 0.5217
+    },
+    "suitcase": {
+     "n_gt": 26,
+     "AP50": 0.4671,
+     "AP50_95": 0.3166,
+     "P@0.4": 0.4,
+     "R@0.4": 0.6923
+    },
+    "umbrella": {
+     "n_gt": 17,
+     "AP50": 0.3632,
+     "AP50_95": 0.2304,
+     "P@0.4": 0.3077,
+     "R@0.4": 0.4706
+    },
+    "coin": {
+     "n_gt": 63,
+     "AP50": 0.0,
+     "AP50_95": 0.0,
+     "P@0.4": null,
+     "R@0.4": 0.0
+    },
+    "pen": {
+     "n_gt": 38,
+     "AP50": 0.0,
+     "AP50_95": 0.0,
+     "P@0.4": null,
+     "R@0.4": 0.0
+    },
+    "book": {
+     "n_gt": 398,
+     "AP50": 0.109,
+     "AP50_95": 0.0646,
+     "P@0.4": 0.1967,
+     "R@0.4": 0.0302
+    },
+    "box": {
+     "n_gt": 49,
+     "AP50": 0.0,
+     "AP50_95": 0.0,
+     "P@0.4": null,
+     "R@0.4": 0.0
+    }
+   },
+   "phone": {
+    "precision": 0.5162,
+    "recall": 0.353
+   }
+  },
+  "test_lvis": {
+   "mAP50": 0.3181,
+   "mAP50_95": 0.2554,
+   "n_classes": 11,
+   "n_images": 1863,
+   "per_class": {
+    "stop sign": {
+     "n_gt": 216,
+     "AP50": 0.8586,
+     "AP50_95": 0.7682,
+     "P@0.4": 0.9518,
+     "R@0.4": 0.7315
+    },
+    "bench": {
+     "n_gt": 807,
+     "AP50": 0.5384,
+     "AP50_95": 0.3917,
+     "P@0.4": 0.8978,
+     "R@0.4": 0.3594
+    },
+    "sculpture": {
+     "n_gt": 442,
+     "AP50": 0.0,
+     "AP50_95": 0.0,
+     "P@0.4": null,
+     "R@0.4": 0.0
+    },
+    "towel": {
+     "n_gt": 445,
+     "AP50": 0.0,
+     "AP50_95": 0.0,
+     "P@0.4": null,
+     "R@0.4": 0.0
+    },
+    "toilet paper": {
+     "n_gt": 349,
+     "AP50": 0.0,
+     "AP50_95": 0.0,
+     "P@0.4": null,
+     "R@0.4": 0.0
+    },
+    "mobile phone": {
+     "n_gt": 575,
+     "AP50": 0.7356,
+     "AP50_95": 0.5572,
+     "P@0.4": 0.9143,
+     "R@0.4": 0.5565
+    },
+    "remote control": {
+     "n_gt": 483,
+     "AP50": 0.7101,
+     "AP50_95": 0.5441,
+     "P@0.4": 0.8931,
+     "R@0.4": 0.5362
+    },
+    "headphones": {
+     "n_gt": 146,
+     "AP50": 0.0,
+     "AP50_95": 0.0,
+     "P@0.4": null,
+     "R@0.4": 0.0
+    },
+    "wallet": {
+     "n_gt": 29,
+     "AP50": 0.0,
+     "AP50_95": 0.0,
+     "P@0.4": null,
+     "R@0.4": 0.0
+    },
+    "key": {
+     "n_gt": 104,
+     "AP50": 0.0,
+     "AP50_95": 0.0,
+     "P@0.4": null,
+     "R@0.4": 0.0
+    },
+    "scissors": {
+     "n_gt": 265,
+     "AP50": 0.6562,
+     "AP50_95": 0.5479,
+     "P@0.4": 0.8896,
+     "R@0.4": 0.517
+    }
+   },
+   "phone": {
+    "precision": 0.9072,
+    "recall": 0.3015
+   }
+  },
+  "confusion": {
+   "mobile phone": {
+    "cell phone": 347,
+    "(nothing)": 251,
+    "remote": 6,
+    "laptop": 2,
+    "scissors": 1,
+    "_total": 607
+   },
+   "sculpture": {
+    "(nothing)": 422,
+    "person": 34,
+    "elephant": 8,
+    "horse": 7,
+    "vase": 5,
+    "bird": 3,
+    "_total": 486
+   },
+   "headphones": {
+    "(nothing)": 159,
+    "scissors": 3,
+    "toothbrush": 1,
+    "mouse": 1,
+    "_total": 164
+   },
+   "key": {
+    "(nothing)": 104,
+    "_total": 104
+   },
+   "wallet": {
+    "(nothing)": 25,
+    "cell phone": 2,
+    "cup": 1,
+    "handbag": 1,
+    "_total": 29
+   }
+  },
+  "predict_ms_per_image": 6.68,
+  "eval_seconds": 30.6
+ },
+ "YOLOE-Blinder (Core ML)": {
+  "weights": "YOLOE-Blinder.mlpackage",
+  "runtime": "Core ML, CPU_AND_NE, stretched to 640x640 (.scaleFill), NMS iou 0.45 conf 0.001, arg-max label, max 300 boxes",
+  "input": "image 640x640",
+  "n_labels": 1360,
+  "per_class_nms": true,
+  "exported": "2026-11-30T21:13:55.092161+02:00",
+  "weights_written": "2026-11-30 21:14",
+  "sha256": "c9846cee7392",
+  "label_check": {
+   "labels_mapped": 157,
+   "classes_without_label": [],
+   "labels_per_class": {
+    "person": [
+     "person"
+    ],
+    "dog": [
+     "dog"
+    ],
+    "cat": [
+     "cat"
+    ],
+    "bird": [
+     "bird",
+     "chicken",
+     "duck",
+     "eagle",
+     "falcon",
+     "goose",
+     "ostrich",
+     "owl",
+     "parakeet",
+     "parrot",
+     "penguin",
+     "pigeon"
+    ],
+    "car": [
+     "car",
+     "taxi",
+     "police cruiser",
+     "limousine",
+     "minivan"
+    ],
+    "bus": [
+     "bus",
+     "school bus"
+    ],
+    "truck": [
+     "truck",
+     "pickup truck"
+    ],
+    "bicycle": [
+     "bicycle"
+    ],
+    "motorcycle": [
+     "motorcycle"
+    ],
+    "traffic light": [
+     "traffic light"
+    ],
+    "traffic sign": [
+     "street sign"
+    ],
+    "stop sign": [
+     "stop sign"
+    ],
+    "street light": [
+     "lamppost",
+     "streetlight"
+    ],
+    "bench": [
+     "bench"
+    ],
+    "trash can": [
+     "trash can"
+    ],
+    "fire hydrant": [
+     "fire hydrant"
+    ],
+    "wheelchair": [
+     "wheelchair"
+    ],
+    "stairs": [
+     "stairs"
+    ],
+    "door": [
+     "door"
+    ],
+    "door handle": [
+     "door handle",
+     "doorknob"
+    ],
+    "window": [
+     "window"
+    ],
+    "cart": [
+     "shopping cart"
+    ],
+    "chair": [
+     "chair",
+     "armchair",
+     "folding chair",
+     "highchair",
+     "rocking chair"
+    ],
+    "couch": [
+     "sofa",
+     "couch",
+     "sofa bed",
+     "loveseat"
+    ],
+    "bed": [
+     "bed",
+     "bunk bed",
+     "crib"
+    ],
+    "table": [
+     "table",
+     "desk",
+     "dining table",
+     "coffee table",
+     "kitchen table"
+    ],
+    "shelf": [
+     "shelf"
+    ],
+    "bookcase": [
+     "bookcase"
+    ],
+    "cabinet": [
+     "cabinet",
+     "cupboard",
+     "dresser",
+     "file cabinet",
+     "wardrobe",
+     "nightstand"
+    ],
+    "lamp": [
+     "lamp",
+     "table lamp",
+     "floor lamp"
+    ],
+    "light switch": [
+     "light switch"
+    ],
+    "mirror": [
+     "mirror"
+    ],
+    "clock": [
+     "clock",
+     "alarm clock",
+     "wall clock"
+    ],
+    "vase": [
+     "vase"
+    ],
+    "houseplant": [
+     "plant",
+     "potted plant"
+    ],
+    "sculpture": [
+     "figurine",
+     "sculpture",
+     "statue"
+    ],
+    "sink": [
+     "sink"
+    ],
+    "toilet": [
+     "toilet"
+    ],
+    "bathtub": [
+     "bathtub"
+    ],
+    "tap": [
+     "faucet"
+    ],
+    "towel": [
+     "towel",
+     "dishtowel",
+     "paper towel"
+    ],
+    "toilet paper": [
+     "toilet tissue",
+     "toilet paper"
+    ],
+    "refrigerator": [
+     "fridge",
+     "refrigerator"
+    ],
+    "microwave": [
+     "microwave"
+    ],
+    "oven": [
+     "oven"
+    ],
+    "stove": [
+     "stove"
+    ],
+    "kettle": [
+     "kettle",
+     "teakettle"
+    ],
+    "washing machine": [
+     "washing machine"
+    ],
+    "fan": [
+     "fan",
+     "ceiling fan"
+    ],
+    "bottle": [
+     "bottle",
+     "water bottle",
+     "beer bottle",
+     "wine bottle"
+    ],
+    "cup": [
+     "cup",
+     "mug",
+     "teacup",
+     "coffee cup"
+    ],
+    "wine glass": [
+     "wine glass",
+     "wineglass"
+    ],
+    "bowl": [
+     "bowl",
+     "soup bowl"
+    ],
+    "plate": [
+     "plate",
+     "platter",
+     "saucer"
+    ],
+    "knife": [
+     "knife",
+     "steak knife"
+    ],
+    "fork": [
+     "fork"
+    ],
+    "spoon": [
+     "spoon"
+    ],
+    "television": [
+     "television",
+     "tv"
+    ],
+    "laptop": [
+     "laptop"
+    ],
+    "computer monitor": [
+     "computer monitor"
+    ],
+    "computer keyboard": [
+     "keyboard",
+     "computer keyboard"
+    ],
+    "computer mouse": [
+     "mouse",
+     "computer mouse"
+    ],
+    "mobile phone": [
+     "phone",
+     "cell phone"
+    ],
+    "tablet": [
+     "tablet"
+    ],
+    "remote control": [
+     "remote control",
+     "remote"
+    ],
+    "headphones": [
+     "headphones",
+     "earphone",
+     "headset"
+    ],
+    "glasses": [
+     "glasses",
+     "eyeglasses"
+    ],
+    "sunglasses": [
+     "sunglasses"
+    ],
+    "watch": [
+     "watch"
+    ],
+    "handbag": [
+     "handbag",
+     "clutch bag",
+     "shoulder bag"
+    ],
+    "backpack": [
+     "backpack"
+    ],
+    "suitcase": [
+     "suitcase",
+     "briefcase"
+    ],
+    "umbrella": [
+     "umbrella"
+    ],
+    "wallet": [
+     "wallet"
+    ],
+    "key": [
+     "keys",
+     "key",
+     "keychain"
+    ],
+    "coin": [
+     "coin",
+     "penny"
+    ],
+    "pen": [
+     "pen",
+     "marker"
+    ],
+    "book": [
+     "book"
+    ],
+    "scissors": [
+     "scissors"
+    ],
+    "box": [
+     "box",
+     "carton"
+    ]
+   }
+  },
+  "test": {
+   "mAP50": 0.3514,
+   "mAP50_95": 0.2708,
+   "n_classes": 76,
+   "n_images": 1238,
+   "per_class": {
+    "person": {
+     "n_gt": 635,
+     "AP50": 0.6142,
+     "AP50_95": 0.4507,
+     "P@0.4": 0.6463,
+     "R@0.4": 0.6331
+    },
+    "dog": {
+     "n_gt": 41,
+     "AP50": 0.5215,
+     "AP50_95": 0.4272,
+     "P@0.4": 0.7241,
+     "R@0.4": 0.5122
+    },
+    "cat": {
+     "n_gt": 28,
+     "AP50": 0.7051,
+     "AP50_95": 0.608,
+     "P@0.4": 0.6389,
+     "R@0.4": 0.8214
+    },
+    "bird": {
+     "n_gt": 45,
+     "AP50": 0.5556,
+     "AP50_95": 0.4594,
+     "P@0.4": 0.7857,
+     "R@0.4": 0.4889
+    },
+    "car": {
+     "n_gt": 204,
+     "AP50": 0.5559,
+     "AP50_95": 0.3867,
+     "P@0.4": 0.6977,
+     "R@0.4": 0.4412
+    },
+    "bus": {
+     "n_gt": 50,
+     "AP50": 0.7442,
+     "AP50_95": 0.6698,
+     "P@0.4": 0.7222,
+     "R@0.4": 0.78
+    },
+    "truck": {
+     "n_gt": 29,
+     "AP50": 0.6145,
+     "AP50_95": 0.5687,
+     "P@0.4": 0.6429,
+     "R@0.4": 0.6207
+    },
+    "bicycle": {
+     "n_gt": 57,
+     "AP50": 0.5596,
+     "AP50_95": 0.3734,
+     "P@0.4": 0.5132,
+     "R@0.4": 0.6842
+    },
+    "motorcycle": {
+     "n_gt": 31,
+     "AP50": 0.4849,
+     "AP50_95": 0.398,
+     "P@0.4": 0.7143,
+     "R@0.4": 0.4839
+    },
+    "traffic light": {
+     "n_gt": 32,
+     "AP50": 0.8363,
+     "AP50_95": 0.5875,
+     "P@0.4": 0.6579,
+     "R@0.4": 0.7812
+    },
+    "traffic sign": {
+     "n_gt": 18,
+     "AP50": 0.0867,
+     "AP50_95": 0.0434,
+     "P@0.4": 0.4286,
+     "R@0.4": 0.1667
+    },
+    "stop sign": {
+     "n_gt": 6,
+     "AP50": 0.8785,
+     "AP50_95": 0.8644,
+     "P@0.4": 0.5,
+     "R@0.4": 1.0
+    },
+    "street light": {
+     "n_gt": 59,
+     "AP50": 0.3512,
+     "AP50_95": 0.1742,
+     "P@0.4": 0.4231,
+     "R@0.4": 0.1864
+    },
+    "bench": {
+     "n_gt": 3,
+     "AP50": 0.069,
+     "AP50_95": 0.0555,
+     "P@0.4": 0.0625,
+     "R@0.4": 0.3333
+    },
+    "trash can": {
+     "n_gt": 30,
+     "AP50": 0.0363,
+     "AP50_95": 0.0351,
+     "P@0.4": 0.25,
+     "R@0.4": 0.0333
+    },
+    "fire hydrant": {
+     "n_gt": 16,
+     "AP50": 0.9594,
+     "AP50_95": 0.9272,
+     "P@0.4": 0.7778,
+     "R@0.4": 0.875
+    },
+    "wheelchair": {
+     "n_gt": 47,
+     "AP50": 0.4588,
+     "AP50_95": 0.2755,
+     "P@0.4": 1.0,
+     "R@0.4": 0.2128
+    },
+    "stairs": {
+     "n_gt": 41,
+     "AP50": 0.2675,
+     "AP50_95": 0.161,
+     "P@0.4": 0.5,
+     "R@0.4": 0.0488
+    },
+    "door": {
+     "n_gt": 37,
+     "AP50": 0.0591,
+     "AP50_95": 0.0457,
+     "P@0.4": 0.4,
+     "R@0.4": 0.0541
+    },
+    "door handle": {
+     "n_gt": 32,
+     "AP50": 0.005,
+     "AP50_95": 0.0029,
+     "P@0.4": 0.0,
+     "R@0.4": 0.0
+    },
+    "window": {
+     "n_gt": 210,
+     "AP50": 0.0919,
+     "AP50_95": 0.0509,
+     "P@0.4": 0.2,
+     "R@0.4": 0.0048
+    },
+    "cart": {
+     "n_gt": 33,
+     "AP50": 0.0,
+     "AP50_95": 0.0,
+     "P@0.4": null,
+     "R@0.4": 0.0
+    },
+    "chair": {
+     "n_gt": 77,
+     "AP50": 0.3588,
+     "AP50_95": 0.302,
+     "P@0.4": 0.3411,
+     "R@0.4": 0.5714
+    },
+    "couch": {
+     "n_gt": 46,
+     "AP50": 0.5935,
+     "AP50_95": 0.5283,
+     "P@0.4": 0.6591,
+     "R@0.4": 0.6304
+    },
+    "bed": {
+     "n_gt": 34,
+     "AP50": 0.7573,
+     "AP50_95": 0.5424,
+     "P@0.4": 0.5472,
+     "R@0.4": 0.8529
+    },
+    "table": {
+     "n_gt": 104,
+     "AP50": 0.3936,
+     "AP50_95": 0.2875,
+     "P@0.4": 0.2629,
+     "R@0.4": 0.5865
+    },
+    "shelf": {
+     "n_gt": 107,
+     "AP50": 0.0791,
+     "AP50_95": 0.0567,
+     "P@0.4": 0.1421,
+     "R@0.4": 0.243
+    },
+    "bookcase": {
+     "n_gt": 52,
+     "AP50": 0.1266,
+     "AP50_95": 0.0585,
+     "P@0.4": 1.0,
+     "R@0.4": 0.0192
+    },
+    "cabinet": {
+     "n_gt": 126,
+     "AP50": 0.1601,
+     "AP50_95": 0.0931,
+     "P@0.4": 0.2561,
+     "R@0.4": 0.3333
+    },
+    "lamp": {
+     "n_gt": 23,
+     "AP50": 0.0408,
+     "AP50_95": 0.0365,
+     "P@0.4": 0.0611,
+     "R@0.4": 0.3478
+    },
+    "light switch": {
+     "n_gt": 2,
+     "AP50": 0.0,
+     "AP50_95": 0.0,
+     "P@0.4": 0.0,
+     "R@0.4": 0.0
+    },
+    "mirror": {
+     "n_gt": 14,
+     "AP50": 0.1427,
+     "AP50_95": 0.0546,
+     "P@0.4": 0.25,
+     "R@0.4": 0.4286
+    },
+    "clock": {
+     "n_gt": 39,
+     "AP50": 0.2434,
+     "AP50_95": 0.1851,
+     "P@0.4": 0.3393,
+     "R@0.4": 0.4872
+    },
+    "vase": {
+     "n_gt": 43,
+     "AP50": 0.5344,
+     "AP50_95": 0.4009,
+     "P@0.4": 0.4054,
+     "R@0.4": 0.6977
+    },
+    "houseplant": {
+     "n_gt": 36,
+     "AP50": 0.2019,
+     "AP50_95": 0.1238,
+     "P@0.4": 0.3143,
+     "R@0.4": 0.3056
+    },
+    "sculpture": {
+     "n_gt": 44,
+     "AP50": 0.0631,
+     "AP50_95": 0.0493,
+     "P@0.4": 0.375,
+     "R@0.4": 0.0682
+    },
+    "sink": {
+     "n_gt": 23,
+     "AP50": 0.5231,
+     "AP50_95": 0.3865,
+     "P@0.4": 0.4333,
+     "R@0.4": 0.5652
+    },
+    "toilet": {
+     "n_gt": 10,
+     "AP50": 0.5557,
+     "AP50_95": 0.3311,
+     "P@0.4": 0.3889,
+     "R@0.4": 0.7
+    },
+    "bathtub": {
+     "n_gt": 13,
+     "AP50": 0.5628,
+     "AP50_95": 0.4903,
+     "P@0.4": 0.75,
+     "R@0.4": 0.4615
+    },
+    "tap": {
+     "n_gt": 34,
+     "AP50": 0.4445,
+     "AP50_95": 0.3083,
+     "P@0.4": 0.56,
+     "R@0.4": 0.4118
+    },
+    "toilet paper": {
+     "n_gt": 3,
+     "AP50": 0.103,
+     "AP50_95": 0.0412,
+     "P@0.4": 0.0,
+     "R@0.4": 0.0
+    },
+    "refrigerator": {
+     "n_gt": 27,
+     "AP50": 0.5149,
+     "AP50_95": 0.447,
+     "P@0.4": 0.5926,
+     "R@0.4": 0.5926
+    },
+    "microwave": {
+     "n_gt": 12,
+     "AP50": 0.317,
+     "AP50_95": 0.2581,
+     "P@0.4": 0.4,
+     "R@0.4": 0.3333
+    },
+    "oven": {
+     "n_gt": 14,
+     "AP50": 0.3651,
+     "AP50_95": 0.2452,
+     "P@0.4": 0.3,
+     "R@0.4": 0.4286
+    },
+    "stove": {
+     "n_gt": 16,
+     "AP50": 0.68,
+     "AP50_95": 0.4006,
+     "P@0.4": 0.7143,
+     "R@0.4": 0.3125
+    },
+    "kettle": {
+     "n_gt": 20,
+     "AP50": 0.0444,
+     "AP50_95": 0.0399,
+     "P@0.4": 0.1667,
+     "R@0.4": 0.05
+    },
+    "washing machine": {
+     "n_gt": 26,
+     "AP50": 0.6824,
+     "AP50_95": 0.607,
+     "P@0.4": 0.5455,
+     "R@0.4": 0.6923
+    },
+    "fan": {
+     "n_gt": 11,
+     "AP50": 0.2811,
+     "AP50_95": 0.1052,
+     "P@0.4": 0.6,
+     "R@0.4": 0.2727
+    },
+    "bottle": {
+     "n_gt": 85,
+     "AP50": 0.3228,
+     "AP50_95": 0.2387,
+     "P@0.4": 0.2406,
+     "R@0.4": 0.5294
+    },
+    "cup": {
+     "n_gt": 56,
+     "AP50": 0.4753,
+     "AP50_95": 0.4465,
+     "P@0.4": 0.2583,
+     "R@0.4": 0.6964
+    },
+    "wine glass": {
+     "n_gt": 45,
+     "AP50": 0.4952,
+     "AP50_95": 0.3921,
+     "P@0.4": 0.4286,
+     "R@0.4": 0.6
+    },
+    "bowl": {
+     "n_gt": 48,
+     "AP50": 0.0926,
+     "AP50_95": 0.0747,
+     "P@0.4": 0.1702,
+     "R@0.4": 0.1667
+    },
+    "plate": {
+     "n_gt": 59,
+     "AP50": 0.455,
+     "AP50_95": 0.368,
+     "P@0.4": 0.339,
+     "R@0.4": 0.678
+    },
+    "knife": {
+     "n_gt": 38,
+     "AP50": 0.15,
+     "AP50_95": 0.1286,
+     "P@0.4": 0.4231,
+     "R@0.4": 0.2895
+    },
+    "fork": {
+     "n_gt": 23,
+     "AP50": 0.3283,
+     "AP50_95": 0.2116,
+     "P@0.4": 0.3548,
+     "R@0.4": 0.4783
+    },
+    "spoon": {
+     "n_gt": 42,
+     "AP50": 0.1661,
+     "AP50_95": 0.0914,
+     "P@0.4": 0.4444,
+     "R@0.4": 0.1905
+    },
+    "television": {
+     "n_gt": 22,
+     "AP50": 0.3592,
+     "AP50_95": 0.3027,
+     "P@0.4": 0.2742,
+     "R@0.4": 0.7727
+    },
+    "laptop": {
+     "n_gt": 48,
+     "AP50": 0.6184,
+     "AP50_95": 0.5384,
+     "P@0.4": 0.7143,
+     "R@0.4": 0.625
+    },
+    "computer monitor": {
+     "n_gt": 36,
+     "AP50": 0.1745,
+     "AP50_95": 0.1022,
+     "P@0.4": null,
+     "R@0.4": 0.0
+    },
+    "computer keyboard": {
+     "n_gt": 41,
+     "AP50": 0.6438,
+     "AP50_95": 0.53,
+     "P@0.4": 0.5556,
+     "R@0.4": 0.6098
+    },
+    "computer mouse": {
+     "n_gt": 22,
+     "AP50": 0.4357,
+     "AP50_95": 0.4346,
+     "P@0.4": 0.4667,
+     "R@0.4": 0.6364
+    },
+    "mobile phone": {
+     "n_gt": 32,
+     "AP50": 0.5727,
+     "AP50_95": 0.5009,
+     "P@0.4": 0.375,
+     "R@0.4": 0.75
+    },
+    "tablet": {
+     "n_gt": 7,
+     "AP50": 0.145,
+     "AP50_95": 0.116,
+     "P@0.4": 1.0,
+     "R@0.4": 0.1429
+    },
+    "remote control": {
+     "n_gt": 10,
+     "AP50": 0.5554,
+     "AP50_95": 0.5454,
+     "P@0.4": 0.2857,
+     "R@0.4": 0.6
+    },
+    "headphones": {
+     "n_gt": 18,
+     "AP50": 0.1132,
+     "AP50_95": 0.0392,
+     "P@0.4": 0.1429,
+     "R@0.4": 0.0556
+    },
+    "glasses": {
+     "n_gt": 34,
+     "AP50": 0.5376,
+     "AP50_95": 0.4087,
+     "P@0.4": 0.3671,
+     "R@0.4": 0.8529
+    },
+    "sunglasses": {
+     "n_gt": 41,
+     "AP50": 0.2232,
+     "AP50_95": 0.1261,
+     "P@0.4": 0.875,
+     "R@0.4": 0.1707
+    },
+    "watch": {
+     "n_gt": 21,
+     "AP50": 0.0227,
+     "AP50_95": 0.0197,
+     "P@0.4": 0.1053,
+     "R@0.4": 0.0952
+    },
+    "handbag": {
+     "n_gt": 27,
+     "AP50": 0.2246,
+     "AP50_95": 0.1405,
+     "P@0.4": 0.1594,
+     "R@0.4": 0.4074
+    },
+    "backpack": {
+     "n_gt": 23,
+     "AP50": 0.4668,
+     "AP50_95": 0.2632,
+     "P@0.4": 0.3846,
+     "R@0.4": 0.4348
+    },
+    "suitcase": {
+     "n_gt": 26,
+     "AP50": 0.2967,
+     "AP50_95": 0.1991,
+     "P@0.4": 0.4,
+     "R@0.4": 0.2308
+    },
+    "umbrella": {
+     "n_gt": 17,
+     "AP50": 0.2801,
+     "AP50_95": 0.1417,
+     "P@0.4": 0.2609,
+     "R@0.4": 0.3529
+    },
+    "coin": {
+     "n_gt": 63,
+     "AP50": 0.029,
+     "AP50_95": 0.0285,
+     "P@0.4": 0.5,
+     "R@0.4": 0.0159
+    },
+    "pen": {
+     "n_gt": 38,
+     "AP50": 0.0216,
+     "AP50_95": 0.0136,
+     "P@0.4": 0.0,
+     "R@0.4": 0.0
+    },
+    "book": {
+     "n_gt": 398,
+     "AP50": 0.0346,
+     "AP50_95": 0.0187,
+     "P@0.4": 0.2692,
+     "R@0.4": 0.0176
+    },
+    "box": {
+     "n_gt": 49,
+     "AP50": 0.2449,
+     "AP50_95": 0.2138,
+     "P@0.4": 0.5263,
+     "R@0.4": 0.2041
+    }
+   },
+   "phone": {
+    "precision": 0.4108,
+    "recall": 0.3849
+   }
+  },
+  "test_lvis": {
+   "mAP50": 0.3687,
+   "mAP50_95": 0.2637,
+   "n_classes": 11,
+   "n_images": 1863,
+   "per_class": {
+    "stop sign": {
+     "n_gt": 216,
+     "AP50": 0.7258,
+     "AP50_95": 0.6423,
+     "P@0.4": 0.9648,
+     "R@0.4": 0.6343
+    },
+    "bench": {
+     "n_gt": 807,
+     "AP50": 0.4956,
+     "AP50_95": 0.3403,
+     "P@0.4": 0.8855,
+     "R@0.4": 0.3259
+    },
+    "sculpture": {
+     "n_gt": 442,
+     "AP50": 0.229,
+     "AP50_95": 0.1142,
+     "P@0.4": 0.9032,
+     "R@0.4": 0.0633
+    },
+    "towel": {
+     "n_gt": 445,
+     "AP50": 0.2512,
+     "AP50_95": 0.1695,
+     "P@0.4": 0.7087,
+     "R@0.4": 0.164
+    },
+    "toilet paper": {
+     "n_gt": 349,
+     "AP50": 0.2512,
+     "AP50_95": 0.145,
+     "P@0.4": 0.7838,
+     "R@0.4": 0.0831
+    },
+    "mobile phone": {
+     "n_gt": 575,
+     "AP50": 0.6203,
+     "AP50_95": 0.4196,
+     "P@0.4": 0.8324,
+     "R@0.4": 0.4922
+    },
+    "remote control": {
+     "n_gt": 483,
+     "AP50": 0.4666,
+     "AP50_95": 0.3373,
+     "P@0.4": 0.8717,
+     "R@0.4": 0.3375
+    },
+    "headphones": {
+     "n_gt": 146,
+     "AP50": 0.3043,
+     "AP50_95": 0.1926,
+     "P@0.4": 0.8158,
+     "R@0.4": 0.2123
+    },
+    "wallet": {
+     "n_gt": 29,
+     "AP50": 0.3166,
+     "AP50_95": 0.2559,
+     "P@0.4": 0.6,
+     "R@0.4": 0.2069
+    },
+    "key": {
+     "n_gt": 104,
+     "AP50": 0.0212,
+     "AP50_95": 0.007,
+     "P@0.4": 0.0,
+     "R@0.4": 0.0
+    },
+    "scissors": {
+     "n_gt": 265,
+     "AP50": 0.3735,
+     "AP50_95": 0.2773,
+     "P@0.4": 0.7717,
+     "R@0.4": 0.2679
+    }
+   },
+   "phone": {
+    "precision": 0.8475,
+    "recall": 0.2808
+   }
+  },
+  "confusion": {
+   "mobile phone": {
+    "cell phone": 259,
+    "(nothing)": 240,
+    "phone": 24,
+    "pager": 18,
+    "remote": 17,
+    "camera": 10,
+    "_total": 607
+   },
+   "sculpture": {
+    "(nothing)": 299,
+    "person": 113,
+    "statue": 24,
+    "elephant": 8,
+    "puppet": 4,
+    "horse": 4,
+    "_total": 486
+   },
+   "headphones": {
+    "(nothing)": 116,
+    "headset": 30,
+    "scissors": 4,
+    "headphones": 2,
+    "cell phone": 1,
+    "nailfile": 1,
+    "_total": 164
+   },
+   "key": {
+    "(nothing)": 99,
+    "corkscrew": 2,
+    "spoon": 1,
+    "razorblade": 1,
+    "sharpener": 1,
+    "_total": 104
+   },
+   "wallet": {
+    "(nothing)": 11,
+    "wallet": 6,
+    "cell phone": 4,
+    "cup": 1,
+    "pager": 1,
+    "booklet": 1,
+    "_total": 29
+   }
+  },
+  "predict_ms_per_image": 12.31,
+  "eval_seconds": 48.6
+ },
+ "Everyday (Core ML)": {
+  "weights": "Everyday.mlpackage",
+  "runtime": "Core ML, CPU_AND_NE, stretched to 640x640 (.scaleFill), NMS iou 0.45 conf 0.001, arg-max label, max 300 boxes",
+  "input": "image 640x640",
+  "n_labels": 80,
+  "per_class_nms": true,
+  "exported": "2026-12-01T11:29:04.525119+02:00",
+  "weights_written": "2026-12-01 11:29",
+  "sha256": "e646df2ff468",
+  "label_check": {
+   "labels_mapped": 80,
+   "classes_without_label": [],
+   "labels_per_class": {
+    "person": [
+     "person"
+    ],
+    "dog": [
+     "dog"
+    ],
+    "cat": [
+     "cat"
+    ],
+    "bird": [
+     "bird"
+    ],
+    "car": [
+     "car"
+    ],
+    "bus": [
+     "bus"
+    ],
+    "truck": [
+     "truck"
+    ],
+    "bicycle": [
+     "bicycle"
+    ],
+    "motorcycle": [
+     "motorcycle"
+    ],
+    "traffic light": [
+     "traffic light"
+    ],
+    "traffic sign": [
+     "traffic sign"
+    ],
+    "stop sign": [
+     "stop sign"
+    ],
+    "street light": [
+     "street light"
+    ],
+    "bench": [
+     "bench"
+    ],
+    "trash can": [
+     "trash can"
+    ],
+    "fire hydrant": [
+     "fire hydrant"
+    ],
+    "wheelchair": [
+     "wheelchair"
+    ],
+    "stairs": [
+     "stairs"
+    ],
+    "door": [
+     "door"
+    ],
+    "door handle": [
+     "door handle"
+    ],
+    "window": [
+     "window"
+    ],
+    "cart": [
+     "cart"
+    ],
+    "chair": [
+     "chair"
+    ],
+    "couch": [
+     "couch"
+    ],
+    "bed": [
+     "bed"
+    ],
+    "table": [
+     "table"
+    ],
+    "shelf": [
+     "shelf"
+    ],
+    "bookcase": [
+     "bookcase"
+    ],
+    "cabinet": [
+     "cabinet"
+    ],
+    "lamp": [
+     "lamp"
+    ],
+    "light switch": [
+     "light switch"
+    ],
+    "mirror": [
+     "mirror"
+    ],
+    "clock": [
+     "clock"
+    ],
+    "vase": [
+     "vase"
+    ],
+    "houseplant": [
+     "houseplant"
+    ],
+    "sculpture": [
+     "sculpture"
+    ],
+    "sink": [
+     "sink"
+    ],
+    "toilet": [
+     "toilet"
+    ],
+    "bathtub": [
+     "bathtub"
+    ],
+    "tap": [
+     "tap"
+    ],
+    "towel": [
+     "towel"
+    ],
+    "toilet paper": [
+     "toilet paper"
+    ],
+    "refrigerator": [
+     "refrigerator"
+    ],
+    "microwave": [
+     "microwave"
+    ],
+    "oven": [
+     "oven"
+    ],
+    "stove": [
+     "stove"
+    ],
+    "kettle": [
+     "kettle"
+    ],
+    "washing machine": [
+     "washing machine"
+    ],
+    "fan": [
+     "fan"
+    ],
+    "bottle": [
+     "bottle"
+    ],
+    "cup": [
+     "cup"
+    ],
+    "wine glass": [
+     "wine glass"
+    ],
+    "bowl": [
+     "bowl"
+    ],
+    "plate": [
+     "plate"
+    ],
+    "knife": [
+     "knife"
+    ],
+    "fork": [
+     "fork"
+    ],
+    "spoon": [
+     "spoon"
+    ],
+    "television": [
+     "television"
+    ],
+    "laptop": [
+     "laptop"
+    ],
+    "computer monitor": [
+     "computer monitor"
+    ],
+    "computer keyboard": [
+     "computer keyboard"
+    ],
+    "computer mouse": [
+     "computer mouse"
+    ],
+    "mobile phone": [
+     "mobile phone"
+    ],
+    "tablet": [
+     "tablet"
+    ],
+    "remote control": [
+     "remote control"
+    ],
+    "headphones": [
+     "headphones"
+    ],
+    "glasses": [
+     "glasses"
+    ],
+    "sunglasses": [
+     "sunglasses"
+    ],
+    "watch": [
+     "watch"
+    ],
+    "handbag": [
+     "handbag"
+    ],
+    "backpack": [
+     "backpack"
+    ],
+    "suitcase": [
+     "suitcase"
+    ],
+    "umbrella": [
+     "umbrella"
+    ],
+    "wallet": [
+     "wallet"
+    ],
+    "key": [
+     "key"
+    ],
+    "coin": [
+     "coin"
+    ],
+    "pen": [
+     "pen"
+    ],
+    "book": [
+     "book"
+    ],
+    "scissors": [
+     "scissors"
+    ],
+    "box": [
+     "box"
+    ]
+   }
+  },
+  "test": {
+   "mAP50": 0.5629,
+   "mAP50_95": 0.4408,
+   "n_classes": 76,
+   "n_images": 1238,
+   "per_class": {
+    "person": {
+     "n_gt": 635,
+     "AP50": 0.5048,
+     "AP50_95": 0.3536,
+     "P@0.4": 0.8302,
+     "R@0.4": 0.1386
+    },
+    "dog": {
+     "n_gt": 41,
+     "AP50": 0.8564,
+     "AP50_95": 0.8138,
+     "P@0.4": 0.9697,
+     "R@0.4": 0.7805
+    },
+    "cat": {
+     "n_gt": 28,
+     "AP50": 0.8714,
+     "AP50_95": 0.7161,
+     "P@0.4": 0.8636,
+     "R@0.4": 0.6786
+    },
+    "bird": {
+     "n_gt": 45,
+     "AP50": 0.8233,
+     "AP50_95": 0.6315,
+     "P@0.4": 0.8966,
+     "R@0.4": 0.5778
+    },
+    "car": {
+     "n_gt": 204,
+     "AP50": 0.6094,
+     "AP50_95": 0.4255,
+     "P@0.4": 0.7551,
+     "R@0.4": 0.3627
+    },
+    "bus": {
+     "n_gt": 50,
+     "AP50": 0.7913,
+     "AP50_95": 0.7022,
+     "P@0.4": 0.9394,
+     "R@0.4": 0.62
+    },
+    "truck": {
+     "n_gt": 29,
+     "AP50": 0.5444,
+     "AP50_95": 0.4086,
+     "P@0.4": 0.7143,
+     "R@0.4": 0.3448
+    },
+    "bicycle": {
+     "n_gt": 57,
+     "AP50": 0.7588,
+     "AP50_95": 0.5336,
+     "P@0.4": 0.7959,
+     "R@0.4": 0.6842
+    },
+    "motorcycle": {
+     "n_gt": 31,
+     "AP50": 0.7576,
+     "AP50_95": 0.568,
+     "P@0.4": 1.0,
+     "R@0.4": 0.5484
+    },
+    "traffic light": {
+     "n_gt": 32,
+     "AP50": 0.5841,
+     "AP50_95": 0.4271,
+     "P@0.4": 0.75,
+     "R@0.4": 0.2812
+    },
+    "traffic sign": {
+     "n_gt": 18,
+     "AP50": 0.1827,
+     "AP50_95": 0.1408,
+     "P@0.4": 0.2222,
+     "R@0.4": 0.2222
+    },
+    "stop sign": {
+     "n_gt": 6,
+     "AP50": 0.631,
+     "AP50_95": 0.631,
+     "P@0.4": 0.6667,
+     "R@0.4": 0.6667
+    },
+    "street light": {
+     "n_gt": 59,
+     "AP50": 0.404,
+     "AP50_95": 0.2375,
+     "P@0.4": 0.8182,
+     "R@0.4": 0.1525
+    },
+    "bench": {
+     "n_gt": 3,
+     "AP50": 0.0335,
+     "AP50_95": 0.01,
+     "P@0.4": 0.0,
+     "R@0.4": 0.0
+    },
+    "trash can": {
+     "n_gt": 30,
+     "AP50": 0.8333,
+     "AP50_95": 0.7111,
+     "P@0.4": 0.9375,
+     "R@0.4": 0.5
+    },
+    "fire hydrant": {
+     "n_gt": 16,
+     "AP50": 0.995,
+     "AP50_95": 0.8521,
+     "P@0.4": 1.0,
+     "R@0.4": 0.875
+    },
+    "wheelchair": {
+     "n_gt": 47,
+     "AP50": 0.6944,
+     "AP50_95": 0.4535,
+     "P@0.4": 0.9524,
+     "R@0.4": 0.4255
+    },
+    "stairs": {
+     "n_gt": 41,
+     "AP50": 0.5185,
+     "AP50_95": 0.3633,
+     "P@0.4": 0.7778,
+     "R@0.4": 0.3415
+    },
+    "door": {
+     "n_gt": 37,
+     "AP50": 0.2051,
+     "AP50_95": 0.1472,
+     "P@0.4": 0.5714,
+     "R@0.4": 0.1081
+    },
+    "door handle": {
+     "n_gt": 32,
+     "AP50": 0.2678,
+     "AP50_95": 0.1973,
+     "P@0.4": 0.6667,
+     "R@0.4": 0.1875
+    },
+    "window": {
+     "n_gt": 210,
+     "AP50": 0.3193,
+     "AP50_95": 0.1781,
+     "P@0.4": 0.6842,
+     "R@0.4": 0.0619
+    },
+    "cart": {
+     "n_gt": 33,
+     "AP50": 0.6164,
+     "AP50_95": 0.399,
+     "P@0.4": 0.8333,
+     "R@0.4": 0.303
+    },
+    "chair": {
+     "n_gt": 77,
+     "AP50": 0.5577,
+     "AP50_95": 0.4082,
+     "P@0.4": 0.7273,
+     "R@0.4": 0.4156
+    },
+    "couch": {
+     "n_gt": 46,
+     "AP50": 0.6012,
+     "AP50_95": 0.5503,
+     "P@0.4": 1.0,
+     "R@0.4": 0.0217
+    },
+    "bed": {
+     "n_gt": 34,
+     "AP50": 0.7984,
+     "AP50_95": 0.4956,
+     "P@0.4": 0.8696,
+     "R@0.4": 0.5882
+    },
+    "table": {
+     "n_gt": 104,
+     "AP50": 0.5036,
+     "AP50_95": 0.3782,
+     "P@0.4": 0.9231,
+     "R@0.4": 0.1154
+    },
+    "shelf": {
+     "n_gt": 107,
+     "AP50": 0.061,
+     "AP50_95": 0.035,
+     "P@0.4": 0.3333,
+     "R@0.4": 0.0093
+    },
+    "bookcase": {
+     "n_gt": 52,
+     "AP50": 0.6105,
+     "AP50_95": 0.4622,
+     "P@0.4": 0.7143,
+     "R@0.4": 0.4808
+    },
+    "cabinet": {
+     "n_gt": 126,
+     "AP50": 0.3257,
+     "AP50_95": 0.2139,
+     "P@0.4": 0.8571,
+     "R@0.4": 0.0476
+    },
+    "lamp": {
+     "n_gt": 23,
+     "AP50": 0.2838,
+     "AP50_95": 0.24,
+     "P@0.4": 0.5,
+     "R@0.4": 0.1304
+    },
+    "light switch": {
+     "n_gt": 2,
+     "AP50": 0.995,
+     "AP50_95": 0.995,
+     "P@0.4": 1.0,
+     "R@0.4": 1.0
+    },
+    "mirror": {
+     "n_gt": 14,
+     "AP50": 0.5508,
+     "AP50_95": 0.3323,
+     "P@0.4": 0.8571,
+     "R@0.4": 0.4286
+    },
+    "clock": {
+     "n_gt": 39,
+     "AP50": 0.3715,
+     "AP50_95": 0.3107,
+     "P@0.4": 1.0,
+     "R@0.4": 0.0513
+    },
+    "vase": {
+     "n_gt": 43,
+     "AP50": 0.4056,
+     "AP50_95": 0.3039,
+     "P@0.4": 0.55,
+     "R@0.4": 0.2558
+    },
+    "houseplant": {
+     "n_gt": 36,
+     "AP50": 0.4222,
+     "AP50_95": 0.3011,
+     "P@0.4": 0.5789,
+     "R@0.4": 0.3056
+    },
+    "sculpture": {
+     "n_gt": 44,
+     "AP50": 0.4767,
+     "AP50_95": 0.3649,
+     "P@0.4": 0.6667,
+     "R@0.4": 0.1818
+    },
+    "sink": {
+     "n_gt": 23,
+     "AP50": 0.4677,
+     "AP50_95": 0.1549,
+     "P@0.4": 0.6364,
+     "R@0.4": 0.3043
+    },
+    "toilet": {
+     "n_gt": 10,
+     "AP50": 0.6435,
+     "AP50_95": 0.4412,
+     "P@0.4": 0.6667,
+     "R@0.4": 0.4
+    },
+    "bathtub": {
+     "n_gt": 13,
+     "AP50": 0.7753,
+     "AP50_95": 0.6236,
+     "P@0.4": 1.0,
+     "R@0.4": 0.2308
+    },
+    "tap": {
+     "n_gt": 34,
+     "AP50": 0.4442,
+     "AP50_95": 0.3233,
+     "P@0.4": 1.0,
+     "R@0.4": 0.0882
+    },
+    "toilet paper": {
+     "n_gt": 3,
+     "AP50": 0.0,
+     "AP50_95": 0.0,
+     "P@0.4": null,
+     "R@0.4": 0.0
+    },
+    "refrigerator": {
+     "n_gt": 27,
+     "AP50": 0.5687,
+     "AP50_95": 0.4855,
+     "P@0.4": 0.7778,
+     "R@0.4": 0.2593
+    },
+    "microwave": {
+     "n_gt": 12,
+     "AP50": 0.205,
+     "AP50_95": 0.1562,
+     "P@0.4": 1.0,
+     "R@0.4": 0.0833
+    },
+    "oven": {
+     "n_gt": 14,
+     "AP50": 0.6746,
+     "AP50_95": 0.5558,
+     "P@0.4": 1.0,
+     "R@0.4": 0.2143
+    },
+    "stove": {
+     "n_gt": 16,
+     "AP50": 0.2953,
+     "AP50_95": 0.0992,
+     "P@0.4": 1.0,
+     "R@0.4": 0.125
+    },
+    "kettle": {
+     "n_gt": 20,
+     "AP50": 0.7817,
+     "AP50_95": 0.7281,
+     "P@0.4": 1.0,
+     "R@0.4": 0.2
+    },
+    "washing machine": {
+     "n_gt": 26,
+     "AP50": 0.5458,
+     "AP50_95": 0.4206,
+     "P@0.4": 0.6667,
+     "R@0.4": 0.4615
+    },
+    "fan": {
+     "n_gt": 11,
+     "AP50": 0.788,
+     "AP50_95": 0.7307,
+     "P@0.4": 1.0,
+     "R@0.4": 0.2727
+    },
+    "bottle": {
+     "n_gt": 85,
+     "AP50": 0.4883,
+     "AP50_95": 0.361,
+     "P@0.4": 0.88,
+     "R@0.4": 0.2588
+    },
+    "cup": {
+     "n_gt": 56,
+     "AP50": 0.6862,
+     "AP50_95": 0.6229,
+     "P@0.4": 0.8,
+     "R@0.4": 0.0714
+    },
+    "wine glass": {
+     "n_gt": 45,
+     "AP50": 0.6178,
+     "AP50_95": 0.5161,
+     "P@0.4": 0.6571,
+     "R@0.4": 0.5111
+    },
+    "bowl": {
+     "n_gt": 48,
+     "AP50": 0.3249,
+     "AP50_95": 0.2743,
+     "P@0.4": 0.6667,
+     "R@0.4": 0.0417
+    },
+    "plate": {
+     "n_gt": 59,
+     "AP50": 0.4413,
+     "AP50_95": 0.2864,
+     "P@0.4": 0.5,
+     "R@0.4": 0.0169
+    },
+    "knife": {
+     "n_gt": 38,
+     "AP50": 0.8326,
+     "AP50_95": 0.7505,
+     "P@0.4": 1.0,
+     "R@0.4": 0.6053
+    },
+    "fork": {
+     "n_gt": 23,
+     "AP50": 0.2827,
+     "AP50_95": 0.1982,
+     "P@0.4": 0.5714,
+     "R@0.4": 0.1739
+    },
+    "spoon": {
+     "n_gt": 42,
+     "AP50": 0.3151,
+     "AP50_95": 0.2304,
+     "P@0.4": 0.6,
+     "R@0.4": 0.0714
+    },
+    "television": {
+     "n_gt": 22,
+     "AP50": 0.56,
+     "AP50_95": 0.4346,
+     "P@0.4": 0.5714,
+     "R@0.4": 0.1818
+    },
+    "laptop": {
+     "n_gt": 48,
+     "AP50": 0.6164,
+     "AP50_95": 0.5036,
+     "P@0.4": 1.0,
+     "R@0.4": 0.4375
+    },
+    "computer monitor": {
+     "n_gt": 36,
+     "AP50": 0.5543,
+     "AP50_95": 0.3837,
+     "P@0.4": 0.8,
+     "R@0.4": 0.3333
+    },
+    "computer keyboard": {
+     "n_gt": 41,
+     "AP50": 0.8855,
+     "AP50_95": 0.7303,
+     "P@0.4": 0.8485,
+     "R@0.4": 0.6829
+    },
+    "computer mouse": {
+     "n_gt": 22,
+     "AP50": 0.8643,
+     "AP50_95": 0.7633,
+     "P@0.4": 0.85,
+     "R@0.4": 0.7727
+    },
+    "mobile phone": {
+     "n_gt": 32,
+     "AP50": 0.8058,
+     "AP50_95": 0.7386,
+     "P@0.4": 0.6667,
+     "R@0.4": 0.75
+    },
+    "tablet": {
+     "n_gt": 7,
+     "AP50": 0.489,
+     "AP50_95": 0.444,
+     "P@0.4": 0.6667,
+     "R@0.4": 0.2857
+    },
+    "remote control": {
+     "n_gt": 10,
+     "AP50": 0.775,
+     "AP50_95": 0.7501,
+     "P@0.4": 1.0,
+     "R@0.4": 0.5
+    },
+    "headphones": {
+     "n_gt": 18,
+     "AP50": 0.6586,
+     "AP50_95": 0.6053,
+     "P@0.4": 0.75,
+     "R@0.4": 0.5
+    },
+    "glasses": {
+     "n_gt": 34,
+     "AP50": 0.7399,
+     "AP50_95": 0.4009,
+     "P@0.4": 0.9,
+     "R@0.4": 0.2647
+    },
+    "sunglasses": {
+     "n_gt": 41,
+     "AP50": 0.8248,
+     "AP50_95": 0.5166,
+     "P@0.4": 1.0,
+     "R@0.4": 0.3659
+    },
+    "watch": {
+     "n_gt": 21,
+     "AP50": 0.3444,
+     "AP50_95": 0.3296,
+     "P@0.4": 1.0,
+     "R@0.4": 0.1905
+    },
+    "handbag": {
+     "n_gt": 27,
+     "AP50": 0.8717,
+     "AP50_95": 0.7652,
+     "P@0.4": 0.9524,
+     "R@0.4": 0.7407
+    },
+    "backpack": {
+     "n_gt": 23,
+     "AP50": 0.7332,
+     "AP50_95": 0.5075,
+     "P@0.4": 0.8667,
+     "R@0.4": 0.5652
+    },
+    "suitcase": {
+     "n_gt": 26,
+     "AP50": 0.3857,
+     "AP50_95": 0.2551,
+     "P@0.4": 1.0,
+     "R@0.4": 0.0769
+    },
+    "umbrella": {
+     "n_gt": 17,
+     "AP50": 0.4898,
+     "AP50_95": 0.3029,
+     "P@0.4": 1.0,
+     "R@0.4": 0.3529
+    },
+    "coin": {
+     "n_gt": 63,
+     "AP50": 0.8685,
+     "AP50_95": 0.8137,
+     "P@0.4": 0.6471,
+     "R@0.4": 0.873
+    },
+    "pen": {
+     "n_gt": 38,
+     "AP50": 0.4782,
+     "AP50_95": 0.3429,
+     "P@0.4": 0.4571,
+     "R@0.4": 0.4211
+    },
+    "book": {
+     "n_gt": 398,
+     "AP50": 0.3363,
+     "AP50_95": 0.197,
+     "P@0.4": 0.4253,
+     "R@0.4": 0.1859
+    },
+    "box": {
+     "n_gt": 49,
+     "AP50": 0.5519,
+     "AP50_95": 0.4639,
+     "P@0.4": 0.84,
+     "R@0.4": 0.4286
+    }
+   },
+   "phone": {
+    "precision": 0.7383,
+    "recall": 0.2709
+   }
+  },
+  "test_lvis": {
+   "mAP50": 0.1489,
+   "mAP50_95": 0.1157,
+   "n_classes": 11,
+   "n_images": 1863,
+   "per_class": {
+    "stop sign": {
+     "n_gt": 216,
+     "AP50": 0.4866,
+     "AP50_95": 0.4679,
+     "P@0.4": 0.9655,
+     "R@0.4": 0.3889
+    },
+    "bench": {
+     "n_gt": 807,
+     "AP50": 0.2198,
+     "AP50_95": 0.1477,
+     "P@0.4": 0.9306,
+     "R@0.4": 0.083
+    },
+    "sculpture": {
+     "n_gt": 442,
+     "AP50": 0.1519,
+     "AP50_95": 0.0869,
+     "P@0.4": 1.0,
+     "R@0.4": 0.009
+    },
+    "towel": {
+     "n_gt": 445,
+     "AP50": 0.0294,
+     "AP50_95": 0.0208,
+     "P@0.4": null,
+     "R@0.4": 0.0
+    },
+    "toilet paper": {
+     "n_gt": 349,
+     "AP50": 0.1458,
+     "AP50_95": 0.0829,
+     "P@0.4": null,
+     "R@0.4": 0.0
+    },
+    "mobile phone": {
+     "n_gt": 575,
+     "AP50": 0.2982,
+     "AP50_95": 0.2364,
+     "P@0.4": 0.9718,
+     "R@0.4": 0.12
+    },
+    "remote control": {
+     "n_gt": 483,
+     "AP50": 0.0517,
+     "AP50_95": 0.0441,
+     "P@0.4": 0.75,
+     "R@0.4": 0.0124
+    },
+    "headphones": {
+     "n_gt": 146,
+     "AP50": 0.0344,
+     "AP50_95": 0.0122,
+     "P@0.4": null,
+     "R@0.4": 0.0
+    },
+    "wallet": {
+     "n_gt": 29,
+     "AP50": 0.0,
+     "AP50_95": 0.0,
+     "P@0.4": null,
+     "R@0.4": 0.0
+    },
+    "key": {
+     "n_gt": 104,
+     "AP50": 0.0,
+     "AP50_95": 0.0,
+     "P@0.4": null,
+     "R@0.4": 0.0
+    },
+    "scissors": {
+     "n_gt": 265,
+     "AP50": 0.2201,
+     "AP50_95": 0.1734,
+     "P@0.4": 1.0,
+     "R@0.4": 0.0151
+    }
+   },
+   "phone": {
+    "precision": 0.9512,
+    "recall": 0.0606
+   }
+  },
+  "confusion": {
+   "mobile phone": {
+    "(nothing)": 513,
+    "mobile phone": 92,
+    "tablet": 1,
+    "remote control": 1,
+    "_total": 607
+   },
+   "sculpture": {
+    "(nothing)": 465,
+    "sculpture": 12,
+    "person": 6,
+    "dog": 2,
+    "vase": 1,
+    "_total": 486
+   },
+   "headphones": {
+    "(nothing)": 155,
+    "headphones": 9,
+    "_total": 164
+   },
+   "key": {
+    "(nothing)": 104,
+    "_total": 104
+   },
+   "wallet": {
+    "(nothing)": 29,
+    "_total": 29
+   }
+  },
+  "predict_ms_per_image": 6.2,
+  "eval_seconds": 28.2
+ }
+}
