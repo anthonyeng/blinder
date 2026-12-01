@@ -4,6 +4,7 @@ import { ChevronRightIcon, CreditCardIcon, SlidersHorizontalIcon, SmartphoneIcon
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { BRAND_LABEL } from "@/components/family/card";
+import { ActiveAlerts, AlertHistory } from "@/components/family/danger-alerts";
 import { Survey } from "@/components/family/survey";
 import { FamilyBar, Group, SecondaryButton } from "@/components/family/ui";
 import {
@@ -22,6 +23,7 @@ import {
   type CaredPerson,
   type FamilyMe,
 } from "@/lib/family";
+import { useFamilyAlerts } from "@/lib/danger";
 import { cn } from "@/lib/utils";
 
 function greeting(now: Date): string {
@@ -49,6 +51,8 @@ function initials(name: string | null): string {
 
 export function HomeView() {
   const { me, setMe, error } = useFamily();
+  // Danger alerts for the people this family member looks after: polled every 5 s.
+  const alerts = useFamilyAlerts(Boolean(me?.people.length));
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the greeting needs the browser's clock
@@ -92,6 +96,7 @@ export function HomeView() {
           </div>
         ) : (
           <>
+            <ActiveAlerts danger={alerts} />
             <h1 className="text-[2.5rem] leading-[1.08] font-semibold tracking-[-0.03em] sm:text-[3rem]">
               {now ? greeting(now) : "Hello"}, {firstName(me.user.name)}.
             </h1>
@@ -100,6 +105,12 @@ export function HomeView() {
                 ? `Here's how Sighter is doing for ${firstName(me.people[0].name)}.`
                 : "Here's how Sighter is doing."}
             </p>
+            <div className="mt-10">
+              <AlertHistory
+                danger={alerts}
+                personName={me.people.length === 1 ? firstName(me.people[0].name) : "someone you look after"}
+              />
+            </div>
             <div className="mt-10 space-y-12">
               {me.people.map((p) => (
                 <PersonSection key={p.id} person={p} onChange={setMe} />
@@ -133,7 +144,7 @@ function PersonSection({ person, onChange }: { person: CaredPerson; onChange: (m
             {relation ? `Your ${relation.toLowerCase()}` : person.email}
           </p>
         </div>
-        <div className="flex items-center gap-3 rounded-2xl bg-background px-4 py-3">
+        <div className="flex basis-full items-center gap-3 rounded-2xl bg-background px-4 py-3 sm:basis-auto">
           <span
             className={cn("size-2.5 rounded-full", signedIn ? "bg-[#34c759]" : "bg-[#ff9500]")}
             aria-hidden="true"

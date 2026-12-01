@@ -2,6 +2,7 @@
 
 import { ChevronRightIcon, RadioIcon, VideoOffIcon } from "lucide-react";
 import Link from "next/link";
+import { DangerAlertsPanel } from "@/components/dashboard/danger-alerts-panel";
 import { AlertsList, RecentQuestions } from "@/components/live/live-feeds";
 import { StatusPanel } from "@/components/live/status-panel";
 import { PageHeader } from "@/components/shell/console-shell";
@@ -120,6 +121,7 @@ export function Overview() {
         <section aria-label="Key numbers">
           <StatusPanel />
         </section>
+        {ready && <DangerAlertsPanel key={`danger-${key}`} />}
         {ready && (
           <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
             <RecentQuestions key={`questions-${key}`} />

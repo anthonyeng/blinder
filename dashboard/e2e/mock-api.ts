@@ -753,6 +753,10 @@ const server = createServer(async (req, res) => {
       return send(res, 200, { items: items.slice(0, limit) });
     }
 
+    if (path === "/api/danger-alerts" && method === "GET") {
+      return send(res, 200, { items: [] });
+    }
+
     if (path === "/api/accounts" && method === "GET") {
       const items = [...state.accounts]
         .sort((a, b) => b.created_at.localeCompare(a.created_at))

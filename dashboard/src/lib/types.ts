@@ -146,6 +146,16 @@ export interface Alert {
   at: string;
 }
 
+/** WebSocket `danger_alert`: a danger alert was created, acknowledged or cancelled. */
+export interface DangerAlertEvent {
+  event: "created" | "acknowledged" | "cancelled";
+  id: string;
+  person_user_id: string;
+  kind: string;
+  status: string;
+  at: string;
+}
+
 export type SignInMethod = "apple" | "password";
 
 /** A person's account in the iPhone app (Sign in with Apple, or email + password). */
@@ -254,6 +264,7 @@ export type WsMessage =
   | { type: "frame.ready"; frame: Frame }
   | { type: "frames.deleted"; ids: string[]; count: number }
   | { type: "alert"; alert: Alert }
+  | { type: "danger_alert"; alert: DangerAlertEvent }
   | { type: "question"; question: Question }
   | { type: "scene"; scene: Scene }
   | { type: "pong" };
