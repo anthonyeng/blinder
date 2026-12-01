@@ -29,63 +29,85 @@ final class PCM16DecoderTests: XCTestCase {
     }
 }
 
-/// Phase 6 bonus: when a door earns a spoken warning.
+/// When a door earns a warning: "Door, 2 meters ahead." on the phone and three taps on the watch.
 final class DoorAlertPolicyTests: XCTestCase {
-    private let closeCentredDoor = DoorAlertPolicy.Detection(confidence: 0.8, box: CGRect(x: 0.3, y: 0.1, width: 0.4, height: 0.8))
+    /// tan(half the field of view) 0.6 across the frame's height, 0.3375 (9:16) across its width.
+    private static let optics = CameraOptics(tanHalfHeight: 0.6, tanHalfWidth: 0.3375)
+    /// Its top is out of the picture, so the width counts: 0.85 / (2 · 0.3375 · 0.7) = 1.8 m. Centred.
+    private let nearDoor = DoorAlertPolicy.Detection(confidence: 0.8, box: CGRect(x: 0.15, y: 0, width: 0.7, height: 0.9))
 
-    func testNeedsFourFramesInARow() {
-        var policy = DoorAlertPolicy()
-        XCTAssertNil(policy.update(detections: [closeCentredDoor], sharpness: 200, at: 0.0))
-        XCTAssertNil(policy.update(detections: [closeCentredDoor], sharpness: 200, at: 0.2))
-        XCTAssertNil(policy.update(detections: [closeCentredDoor], sharpness: 200, at: 0.4))
-        XCTAssertEqual(policy.update(detections: [closeCentredDoor], sharpness: 200, at: 0.6), closeCentredDoor)
+    private func makePolicy() -> DoorAlertPolicy {
+        DoorAlertPolicy(optics: Self.optics)
+    }
+
+    func testNeedsThreeFramesInARow() {
+        var policy = makePolicy()
+        XCTAssertNil(policy.update(detections: [nearDoor], sharpness: 200, at: 0.0))
+        XCTAssertNil(policy.update(detections: [nearDoor], sharpness: 200, at: 0.2))
+        XCTAssertEqual(policy.update(detections: [nearDoor], sharpness: 200, at: 0.4), nearDoor)
+        XCTAssertEqual(policy.metres(to: nearDoor), 1.8, accuracy: 0.01)
     }
 
     func testAMissedFrameResetsTheStreak() {
-        var policy = DoorAlertPolicy()
-        _ = policy.update(detections: [closeCentredDoor], sharpness: 200, at: 0.0)
-        _ = policy.update(detections: [closeCentredDoor], sharpness: 200, at: 0.2)
-        _ = policy.update(detections: [closeCentredDoor], sharpness: 200, at: 0.4)
-        XCTAssertNil(policy.update(detections: [], sharpness: 200, at: 0.6))
+        var policy = makePolicy()
+        _ = policy.update(detections: [nearDoor], sharpness: 200, at: 0.0)
+        _ = policy.update(detections: [nearDoor], sharpness: 200, at: 0.2)
+        XCTAssertNil(policy.update(detections: [], sharpness: 200, at: 0.4))
         XCTAssertEqual(policy.streak, 0)
-        XCTAssertNil(policy.update(detections: [closeCentredDoor], sharpness: 200, at: 0.8))
+        XCTAssertNil(policy.update(detections: [nearDoor], sharpness: 200, at: 0.6))
     }
 
     func testCooldownStopsRepeats() {
-        var policy = DoorAlertPolicy()
+        var policy = makePolicy()
         var alerts = 0
         // The same door in view for 25 s at 5 checks per second.
-        for step in 0..<125 where policy.update(detections: [closeCentredDoor], sharpness: 200, at: Double(step) * 0.2) != nil {
+        for step in 0..<125 where policy.update(detections: [nearDoor], sharpness: 200, at: Double(step) * 0.2) != nil {
             alerts += 1
         }
-        XCTAssertEqual(alerts, 3) // at ~0.6 s, ~10.6 s and ~20.6 s
+        XCTAssertEqual(alerts, 3) // at ~0.4 s, ~10.4 s and ~20.4 s
     }
 
-    func testFarOffCentreOrUnsureDoorsAreIgnored() {
-        let policy = DoorAlertPolicy()
-        let far = DoorAlertPolicy.Detection(confidence: 0.9, box: CGRect(x: 0.45, y: 0.4, width: 0.1, height: 0.2))
-        let left = DoorAlertPolicy.Detection(confidence: 0.9, box: CGRect(x: 0.0, y: 0.1, width: 0.3, height: 0.8))
-        let unsure = DoorAlertPolicy.Detection(confidence: 0.3, box: closeCentredDoor.box)
-        XCTAssertFalse(policy.qualifies(far))
+    func testOnlyDoorsWithinTwoMetresAndStraightAheadCount() {
+        let policy = makePolicy()
+        // A whole door 0.564 of the frame tall: 3 m away.
+        let threeMetres = DoorAlertPolicy.Detection(confidence: 0.9, box: CGRect(x: 0.4, y: 0.2, width: 0.25, height: 0.564))
+        // Cut off at the top and the left: under 1 m, but its centre (0.2) is off to the side.
+        let left = DoorAlertPolicy.Detection(confidence: 0.9, box: CGRect(x: 0.0, y: 0.0, width: 0.4, height: 0.9))
+        let unsure = DoorAlertPolicy.Detection(confidence: 0.3, box: nearDoor.box)
+        XCTAssertEqual(policy.metres(to: threeMetres), 3.0, accuracy: 0.01)
+        XCTAssertFalse(policy.qualifies(threeMetres))
         XCTAssertFalse(policy.qualifies(left))
         XCTAssertFalse(policy.qualifies(unsure))
-        XCTAssertTrue(policy.qualifies(closeCentredDoor))
+        XCTAssertTrue(policy.qualifies(nearDoor))
+        // From a quarter to three quarters across counts as ahead.
+        let quarter = DoorAlertPolicy.Detection(confidence: 0.9, box: CGRect(x: 0.0, y: 0.0, width: 0.5, height: 0.9))
+        XCTAssertTrue(policy.qualifies(quarter))
     }
 
     func testBlankWallsNeverTriggerAWarning() {
         // The model sees a confident "door" in a flat wall or a covered lens (measured: 0.57-0.76
         // on uniform frames). Such frames are textureless, so the policy ignores them.
-        var policy = DoorAlertPolicy()
+        var policy = makePolicy()
         for step in 0..<20 {
-            XCTAssertNil(policy.update(detections: [closeCentredDoor], sharpness: 3, at: Double(step) * 0.2))
+            XCTAssertNil(policy.update(detections: [nearDoor], sharpness: 3, at: Double(step) * 0.2))
         }
         XCTAssertEqual(policy.streak, 0)
     }
 
     func testABoxFillingTheWholeViewIsIgnored() {
-        let policy = DoorAlertPolicy()
+        let policy = makePolicy()
         let wholeView = DoorAlertPolicy.Detection(confidence: 0.9, box: CGRect(x: 0.0, y: 0.0, width: 0.98, height: 0.97))
         XCTAssertFalse(policy.qualifies(wholeView))
+    }
+
+    func testTheOtherDoorSourceWarningRestsThisOne() {
+        // The door model and the item detectors watch the same door: one warning, not two.
+        var policy = makePolicy()
+        policy.rest(from: 0)
+        for step in 1...3 {
+            XCTAssertNil(policy.update(detections: [nearDoor], sharpness: 200, at: Double(step) * 0.2))
+        }
+        XCTAssertEqual(policy.update(detections: [nearDoor], sharpness: 200, at: 10.2), nearDoor)
     }
 
     func testVisionBoxesAreFlippedToTopLeft() {

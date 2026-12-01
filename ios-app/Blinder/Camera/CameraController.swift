@@ -47,6 +47,7 @@ actor CameraController {
         if !isConfigured {
             try configure()
             isConfigured = true
+            publishOptics()
         }
         output.setSampleBufferDelegate(delegate, queue: frameQueue)
         if !session.isRunning {
@@ -60,6 +61,16 @@ actor CameraController {
             session.stopRunning()
         }
         output.setSampleBufferDelegate(nil, queue: nil)
+    }
+
+    /// The camera's field of view, for distances from box sizes (Detection/Distance.swift). Read
+    /// once the configuration is committed, so it is the 1080p format's.
+    private func publishOptics() {
+        guard let device = session.inputs.compactMap({ ($0 as? AVCaptureDeviceInput)?.device }).first else { return }
+        let degrees = Double(device.activeFormat.videoFieldOfView)
+        guard degrees > 1 else { return }
+        CameraOptics.current = CameraOptics(landscapeHorizontalFOV: degrees)
+        Log.camera.info("Field of view: \(degrees, privacy: .public) degrees across the sensor's long side")
     }
 
     private func configure() throws {

@@ -336,7 +336,9 @@ final class AppModel {
     private func handleDoorAlert(_ alert: DoorAlert) {
         guard settings.doorWarnings else { return }
         feedback.doorAhead()
-        Task { await voice.speak(phrases.text(.doorAhead, settings.language), language: settings.language) }
+        // "Door, 2 meters ahead.": the estimated distance, to the nearest metre.
+        let warning = phrases.text(.door(metres: alert.metres), settings.language)
+        Task { await voice.speak(warning, language: settings.language) }
         guard let api else { return }
         let box = alert.detection.box
         let request = AlertRequest(

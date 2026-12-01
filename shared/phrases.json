@@ -20,6 +20,16 @@
     "fr": "Porte devant vous.",
     "ar": "باب أمامك."
   },
+  "door_1m": {
+    "en": "Door, 1 meter ahead.",
+    "fr": "Porte à 1 mètre devant vous.",
+    "ar": "باب أمامك على بعد متر واحد."
+  },
+  "door_2m": {
+    "en": "Door, 2 meters ahead.",
+    "fr": "Porte à 2 mètres devant vous.",
+    "ar": "باب أمامك على بعد مترين."
+  },
   "listening": {
     "en": "Listening.",
     "fr": "Je vous écoute.",

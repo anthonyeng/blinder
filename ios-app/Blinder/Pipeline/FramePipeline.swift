@@ -13,6 +13,8 @@ nonisolated struct FrameUpload: Sendable {
 nonisolated struct DoorAlert: Sendable {
     let detection: DoorAlertPolicy.Detection
     let at: Date
+    /// The estimated distance in metres ("Door, 2 meters ahead."); nil when not known.
+    var metres: Double?
 }
 
 /// Where the pipeline reports to. All closures are called on the pipeline's queue and must
@@ -72,8 +74,11 @@ actor FramePipeline {
     private var uploadInterval: Double?
     private var lastUploadAt = -Double.infinity
 
+    private var doorWarnings = false
     private var doorDetector: DoorDetector?
     private var doorPolicy = DoorAlertPolicy()
+    /// The same rules for the item detectors' "door" boxes (a door warns whichever model saw it).
+    private var itemDoorPolicy = DoorAlertPolicy()
     private var lastDoorCheckAt = -Double.infinity
     /// Door detection rate: about 5 times per second is plenty at walking speed (3 when hot).
     private var doorCheckInterval: Double { heat >= .serious ? 0.33 : 0.2 }
@@ -122,12 +127,14 @@ actor FramePipeline {
         self.capturer = capturer
         self.uploadInterval = uploadInterval
         self.callbacks = callbacks
+        self.doorWarnings = doorWarnings
         if doorWarnings, doorDetector == nil {
             doorDetector = DoorDetector()
         } else if !doorWarnings {
             doorDetector = nil
         }
         doorPolicy = DoorAlertPolicy()
+        itemDoorPolicy = DoorAlertPolicy()
         policy = KeepPolicy()
         lastLiveAt = -.infinity
         lastAnalysedAt = -.infinity
@@ -244,7 +251,7 @@ actor FramePipeline {
         uploadIfDue(output, scores: scores, at: time)
         record(output, pts: pts, scores: scores, faces: faces.count)
         checkForDoors(in: output, sharpness: scores.sharpness, at: time)
-        detectItems(in: output, at: time)
+        detectItems(in: output, sharpness: scores.sharpness, at: time)
     }
 
     // MARK: - Steps
@@ -285,18 +292,32 @@ actor FramePipeline {
     }
 
     private func checkForDoors(in output: CVPixelBuffer, sharpness: Double, at time: Double) {
-        guard let doorDetector, let onDoorAlert = callbacks.onDoorAlert, time - lastDoorCheckAt >= doorCheckInterval
+        guard let doorDetector, callbacks.onDoorAlert != nil, time - lastDoorCheckAt >= doorCheckInterval
         else { return }
         lastDoorCheckAt = time
-        let detections = doorDetector.detect(in: output)
-        if let door = doorPolicy.update(detections: detections, sharpness: sharpness, at: time) {
-            onDoorAlert(DoorAlert(detection: door, at: Date()))
-        }
+        doorPolicy.optics = CameraOptics.current
+        let door = doorPolicy.update(detections: doorDetector.detect(in: output), sharpness: sharpness, at: time)
+        announce(door, at: time)
+    }
+
+    /// The item detectors' "door" boxes, one packet at a time, through the same door rules.
+    private func checkItemDoors(in packet: DetectionPacket, sharpness: Double, at time: Double) {
+        guard doorWarnings, callbacks.onDoorAlert != nil else { return }
+        itemDoorPolicy.optics = CameraOptics.current
+        announce(itemDoorPolicy.update(detections: DoorAlertPolicy.detections(in: packet), sharpness: sharpness, at: time), at: time)
+    }
+
+    /// One warning per door: after either source warned, both rest for the cooldown.
+    private func announce(_ door: DoorAlertPolicy.Detection?, at time: Double) {
+        guard let door else { return }
+        doorPolicy.rest(from: time)
+        itemDoorPolicy.rest(from: time)
+        callbacks.onDoorAlert?(DoorAlert(detection: door, at: Date(), metres: doorPolicy.metres(to: door)))
     }
 
     /// Hands a frame to the item detector when it is free and one is due. It runs on its own
     /// queue, so the camera never waits for it; a busy detector just skips frames.
-    private func detectItems(in output: CVPixelBuffer, at time: Double) {
+    private func detectItems(in output: CVPixelBuffer, sharpness: Double, at time: Double) {
         guard let itemDetector, let onDetections = callbacks.onDetections, !itemsInFlight else { return }
         let info = ProcessInfo.processInfo
         // Heat ladder: fair → Everyday off, YOLOE on every 2nd slow frame, YOLO11 4/s; serious →
@@ -325,6 +346,7 @@ actor FramePipeline {
             PipelineTimings.shared.record(.detect, milliseconds: result.milliseconds)
             itemsInFlight = false
             onDetections(result)
+            checkItemDoors(in: result.packet, sharpness: sharpness, at: time)
         }
     }
 

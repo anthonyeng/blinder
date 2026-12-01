@@ -129,6 +129,7 @@ final class WatchLink: NSObject {
             lastAround = items
             session.sendMessage(WatchMessage.around(items).dictionary, replyHandler: nil, errorHandler: nil)
         }
+        objectAlerts.optics = CameraOptics.current // distances from box sizes need the camera's view
         for object in objectAlerts.update(result.packet.items, at: Date()) {
             session.sendMessage(WatchMessage.objectAhead(object).dictionary, replyHandler: nil, errorHandler: nil)
         }

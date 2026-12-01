@@ -123,10 +123,10 @@ compiled into both).
 |---|---|
 | Tap the big **Ask** button (or the magic tap, Double Tap on Series 9 / Ultra 2 and newer, or an AssistiveTouch clench), speak, tap again | The watch records AAC 16 kHz mono (max 12 s) and sends it to the phone as message data (file transfer if it is long or the phone is asleep). The phone transcribes it with the same three engines as live listening (`Speech/RecordedQuestion.swift`), asks as usual, and **speaks the answer on the phone / AirPods**. The watch taps the wrist when the answer starts and shows its text. |
 | "Hey Siri, ask Blinder" on the watch | Siri asks "What's your question?", the text goes to the phone, the answer comes back and Siri reads it on the watch; the phone stays quiet. |
-| Door ahead | The phone forwards its door warning: three strong taps on the wrist and a yellow "Door ahead" screen. An extended runtime session keeps this working for up to an hour with the wrist down. |
+| Door ahead | The phone forwards its door warning (a centred door estimated within 2 m, from the door model or the item detectors' "door" boxes; the phone says "Door, 2 meters ahead."): three strong taps on the wrist and a yellow "Door ahead" screen. An extended runtime session keeps this working for up to an hour with the wrist down. |
 | Quick questions | Three buttons under Ask: "What's in front of me?", "What does the sign say?", "What have I just passed?" (worded so the server's time words read them right in EN/FR/AR). One tap, no speaking; the phone speaks the answer. |
 | What's around | Turn the Digital Crown through what the camera detects right now ("person, ahead, close"), a tick per item; VoiceOver reads each one (swipe up/down with VoiceOver on). The phone sends the list from its detection packets (`Watch/ObjectAlertPolicy.swift` → `AroundList`), names already through the "safe" filter. |
-| Wrist alerts | Besides doors: people, vehicles, bikes and scooters, steps and stairs, poles, obstacles, close and centred in 3 packets in a row (8 s cooldown each), each with its own tap pattern and a banner. Chosen in the watch's Settings; people are off at first (a busy street would tap all the time). The phone doesn't speak these, the watch announces them to VoiceOver. |
+| Wrist alerts | Besides doors: people, vehicles, bikes and scooters, steps and stairs, poles, obstacles, near and centred in 3 packets in a row (8 s cooldown each). Near is the estimated distance where the real size is known (`Detection/Distance.swift`, pinhole: vehicles 4 m, bikes and scooters 2.5 m, people 2 m) and the box size for the rest, each with its own tap pattern and a banner. Chosen in the watch's Settings; people are off at first (a busy street would tap all the time). The phone doesn't speak these, the watch announces them to VoiceOver. |
 | Settings | Repeat the last answer (on the phone), language and door warnings (changed on the phone), wrist alerts, the iPhone's battery. |
 | Complication | Camera live / starting / off / stopped, or "No news from your iPhone" after 2 minutes of silence. Tapping it opens the Ask button. |
 
@@ -155,7 +155,7 @@ iPhone paired with a watch (Developer Mode on) installs it on the watch too.
 | `Speech/` | Microphone, the three speech-to-text engines, PCM player, the offline voice |
 | `Ask/` | API client and contract types, NDJSON parsing, `AskCoordinator`, `AnswerPlayback`; `Offline/`: FastVLM on the phone when the server is unreachable |
 | `Safety/` | `SafetyFilter` — same word lists and test cases as the server (`shared/`) |
-| `Warnings/` | `DoorDetector` (Core ML), `DoorAlertPolicy` (4 frames in a row, centred, close, 10 s cooldown), haptics |
+| `Warnings/` | `DoorDetector` (Core ML), `DoorAlertPolicy` (within 2 m by the box against a door's real size, centred, 3 frames in a row, 10 s cooldown), haptics |
 | `Detection/` | Item detection: `ItemDetector` (YOLO11 + Everyday + YOLOE with `DetectorRouting`, Apple Vision, MobileCLIP), vocabulary, text embeddings, `ClipMatcher`, the `detections` packet |
 | `Safety/` | Danger alerts to the family (`DangerMonitor`: SOS, fall, vehicle closing in, not moving; outbox with retries), spoken car / stairs warnings |
 | `Watch/` | `WatchLink`: the phone's side of the Apple Watch app (status, questions from the wrist, door warnings) |
