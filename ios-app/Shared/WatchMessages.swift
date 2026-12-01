@@ -113,7 +113,7 @@ nonisolated struct WatchItem: Codable, Equatable, Sendable, Identifiable {
 
 /// The things that tap the wrist when they are close and straight ahead (besides doors).
 nonisolated enum WatchObject: String, Codable, CaseIterable, Sendable {
-    case person, car, bicycle, stairs, pole, obstacle
+    case person, car, bicycle, stairs, pole, obstacle, furniture
 
     /// The vocabulary ids each one covers.
     var vocabularyIDs: Set<String> {
@@ -122,8 +122,14 @@ nonisolated enum WatchObject: String, Codable, CaseIterable, Sendable {
         case .car: ["car", "bus", "truck", "taxi", "motorcycle"]
         case .bicycle: ["bicycle", "scooter", "motor_scooter"]
         case .stairs: ["stairs", "step", "escalator", "curb"]
-        case .pole: ["pole", "pillar", "traffic_light", "street_sign", "parking_meter", "fire_hydrant"]
-        case .obstacle: ["barrier", "cone", "construction", "hole", "puddle", "trash_can", "bench"]
+        case .pole: ["pole", "pillar", "traffic_light", "street_sign", "parking_meter", "fire_hydrant", "streetlight",
+                     "stop_sign"]
+        case .obstacle: ["barrier", "cone", "construction", "hole", "puddle", "trash_can", "bench", "box", "suitcase",
+                         "stroller", "shopping_cart", "wheelchair", "fence", "wall", "sculpture"]
+        // Things indoors that a cane finds late (12-01: "vibrate when I am close to an object").
+        case .furniture: ["chair", "couch", "bed", "dining_table", "desk", "cabinet", "shelf", "bookcase",
+                          "toilet", "bathtub", "sink", "refrigerator", "washing_machine", "oven", "stove", "tv",
+                          "computer_monitor", "lamp", "potted_plant", "mirror"]
         }
     }
 

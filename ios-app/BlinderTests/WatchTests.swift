@@ -140,6 +140,18 @@ final class WatchTests: XCTestCase {
         XCTAssertEqual(policy.update([item("stairs", ahead)], at: now), [])
     }
 
+    func testAChairOrTableCloseAheadBuzzesTheWrist() {
+        var policy = ObjectAlertPolicy()
+        let start = Date()
+        for step in 0..<2 {
+            XCTAssertEqual(policy.update([item("chair", ahead)], at: start.addingTimeInterval(Double(step) * 0.2)), [])
+        }
+        XCTAssertEqual(policy.update([item("chair", ahead)], at: start.addingTimeInterval(0.4)), [.furniture])
+        XCTAssertEqual(WatchObject.matching("dining_table"), .furniture, "Everyday's \"table\"")
+        XCTAssertEqual(WatchObject.matching("box"), .obstacle)
+        XCTAssertNil(WatchObject.matching("cup"), "small things in the hand never buzz")
+    }
+
     func testEveryWristAlertKindCoversRealVocabularyIDs() {
         let known = Set(Vocabulary.bundled.items.map(\.id))
         for object in WatchObject.allCases {

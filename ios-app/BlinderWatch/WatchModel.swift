@@ -345,6 +345,7 @@ final class WatchModel: NSObject {
         case .stairs: [.directionDown, .directionDown]
         case .pole: [.click, .click, .click]
         case .obstacle: [.failure]
+        case .furniture: [.click, .click]
         }
     }
 
@@ -355,6 +356,7 @@ final class WatchModel: NSObject {
         case .bicycle: "bicycle"
         case .stairs: "figure.stairs"
         case .pole, .obstacle: "exclamationmark.triangle.fill"
+        case .furniture: "chair.fill"
         }
     }
 

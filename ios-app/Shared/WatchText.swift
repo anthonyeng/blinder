@@ -43,12 +43,14 @@ nonisolated enum WatchPhrase: String, CaseIterable, Sendable {
     case stairsAhead
     case poleAhead
     case obstacleAhead
+    case furnitureAhead
     case people
     case vehicles
     case bikes
     case steps
     case poles
     case obstacles
+    case furnitureSetting
     case settings
     case repeatLast
     case language
@@ -111,6 +113,7 @@ nonisolated enum WatchText {
         case .stairs: .stairsAhead
         case .pole: .poleAhead
         case .obstacle: .obstacleAhead
+        case .furniture: .furnitureAhead
         }
     }
 
@@ -123,6 +126,7 @@ nonisolated enum WatchText {
         case .stairs: .steps
         case .pole: .poles
         case .obstacle: .obstacles
+        case .furniture: .furnitureSetting
         }
     }
 
@@ -194,12 +198,14 @@ nonisolated enum WatchText {
         .stairsAhead: Row("Step or stairs ahead.", "Marche ou escalier devant vous.", "درجة أو سلالم أمامك."),
         .poleAhead: Row("Pole ahead.", "Poteau devant vous.", "عمود أمامك."),
         .obstacleAhead: Row("Obstacle ahead.", "Obstacle devant vous.", "عائق أمامك."),
+        .furnitureAhead: Row("Furniture ahead, close.", "Meuble juste devant vous.", "أثاث قريب أمامك."),
         .people: Row("People", "Personnes", "الأشخاص"),
         .vehicles: Row("Vehicles", "Véhicules", "المركبات"),
         .bikes: Row("Bikes and scooters", "Vélos et trottinettes", "الدراجات والسكوترات"),
         .steps: Row("Steps and stairs", "Marches et escaliers", "الدرجات والسلالم"),
         .poles: Row("Poles", "Poteaux", "الأعمدة"),
         .obstacles: Row("Obstacles", "Obstacles", "العوائق"),
+        .furnitureSetting: Row("Furniture and things", "Meubles et objets", "الأثاث والأغراض"),
         .settings: Row("Settings", "Réglages", "الإعدادات"),
         .repeatLast: Row("Repeat the last answer", "Répéter la dernière réponse", "أعد الإجابة الأخيرة"),
         .language: Row("Language", "Langue", "اللغة"),
