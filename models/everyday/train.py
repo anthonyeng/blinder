@@ -5,9 +5,11 @@ imgsz 640, AdamW at a low learning rate (the head already knows 78 of the 80 cla
 augmentations (augment_phone.py + rotation, scale, brightness), early stopping, a time budget, and a
 checkpoint every epoch (runs/everyday/weights/last.pt; --resume continues it).
 
-    uv run --project ../door-yolo python train.py --hours 2.5
-    uv run --project ../door-yolo python train.py --resume
-    uv run --project ../door-yolo python train.py --hours 2 --batch 4 --no-val   # a 16 GB Mac beside other apps
+    uv run --project . python train.py --hours 2.5 --batch 4 --no-val
+    uv run --project . python train.py --resume
+
+Train with this folder's env (PyTorch >= 2.9): PyTorch 2.7.1 in ../door-yolo leaks ~30 MB per step on the Apple GPU
+(41 GB after one epoch). Evaluate and export with ../door-yolo as before.
 
 On a 16 GB Mac, batch 16 filled the disk with swap and batch 8 was killed by macOS while validating (12-01):
 batch 4 without per-epoch validation is what fits next to the user's apps.
@@ -19,6 +21,7 @@ import argparse
 from pathlib import Path
 
 import augment_phone
+import federated
 from ultralytics import YOLO
 
 HERE = Path(__file__).resolve().parent
@@ -32,9 +35,14 @@ def main() -> None:
     ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--name", default="everyday")
     ap.add_argument("--resume", action="store_true")
+    ap.add_argument("--lr", type=float, default=0.0002)
+    ap.add_argument("--plain-loss", action="store_true", help="Ultralytics' class loss instead of federated.py")
+    ap.add_argument("--warmup", type=float, default=0.3, help="warmup epochs")
     ap.add_argument("--no-val", action="store_true", help="no validation between epochs (less memory; evaluate.py after)")
     a = ap.parse_args()
     augment_phone.install()
+    if not a.plain_loss:
+        federated.install()
     if a.resume:
         YOLO(str(HERE / "runs" / a.name / "weights" / "last.pt")).train(resume=True)
         return
@@ -48,17 +56,21 @@ def main() -> None:
         device="mps",
         workers=6,
         optimizer="AdamW",
-        lr0=0.0005,
+        lr0=a.lr,
         lrf=0.1,
         cos_lr=True,
-        warmup_epochs=1,
+        # Short warmup, and biases warm up from 0, not Ultralytics' 0.1: with AdamW a bias lr of 0.1 moves every
+        # bias by ~0.1 per step and wrecked the pretrained head in epoch 1 (mAP50 0.38 -> 0.12, 12-01).
+        warmup_epochs=a.warmup,
+        warmup_bias_lr=0.0,
         weight_decay=0.0005,
         degrees=7,
         translate=0.1,
         scale=0.5,
         hsv_v=0.5,
         fliplr=0.5,
-        mosaic=1.0,
+        # federated.py needs one photo per training image: a mosaic mixes photos with different labelled classes
+        mosaic=1.0 if a.plain_loss else 0.0,
         close_mosaic=4,
         mixup=0.0,
         project=str(HERE / "runs"),

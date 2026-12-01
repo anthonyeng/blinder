@@ -1,0 +1,9 @@
+[project]
+name = "everyday-train"
+version = "0.1.0"
+description = "Training env for the Everyday detector (train.py). PyTorch 2.7.1 leaks ~30 MB per step on Apple GPUs, so training needs a newer PyTorch than ../door-yolo (pinned for the Core ML export)."
+requires-python = ">=3.12"
+dependencies = ["torch>=2.9", "torchvision", "ultralytics==8.4.183"]
+
+[tool.uv]
+package = false
