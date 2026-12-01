@@ -12,6 +12,8 @@ nonisolated struct Phrases: Sendable {
         case doorAhead = "door_ahead"
         case listening
         case disclaimer
+        /// "Blinder is ready." after "Hey Siri, open Blinder", in the server's voice when it has one.
+        case ready
     }
 
     /// key -> language code -> sentence

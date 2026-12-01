@@ -18,6 +18,9 @@ final class AppModel {
 
     /// The disclaimer is shown once at every app start (rule 7).
     var disclaimerAccepted = false
+    /// The phone's voice has read the disclaimer to the end at this launch (DisclaimerView): what a
+    /// Siri request that opened the app waits for (`openedWithSiri`, `askedWithSiri`).
+    @ObservationIgnored var disclaimerReadAloud = false
     private(set) var serverConfig: ServerConfig?
     /// This phone's token for its account, from signing in (kept in the Keychain).
     private(set) var token: String?
@@ -134,6 +137,54 @@ final class AppModel {
     func stopSession() async {
         ask.interrupt()
         await stream.stop()
+    }
+
+    // MARK: - Siri (Intents/BlinderIntents.swift)
+
+    /// "Hey Siri, open Blinder": the camera starts (signed in, not running yet), then Blinder says
+    /// "Blinder is ready." in the server's voice, the one the answers use (the phone's own voice
+    /// when the server has none or can't be reached).
+    func openedWithSiri() async {
+        await letDisclaimerFinish()
+        guard disclaimerAccepted, isSignedIn, !planEnded else { return }
+        if !stream.isRunning {
+            await startSession()
+            // Coming to the front starts the camera too: wait for whichever start is under way.
+            await waitUntil(.seconds(20)) { stream.state != .starting }
+        }
+        guard isSignedIn, !planEnded, stream.isRunning || stream.state == .starting else { return }
+        Self.configureAudioSession() // Siri had the audio a moment ago
+        await ask.sayPhrase(.ready)
+    }
+
+    /// "Hey Siri, ask Blinder": Blinder speaks the answer itself, in the server's voice, after the
+    /// disclaimer when it is being read at this launch.
+    func askedWithSiri(_ question: String) async {
+        if await letDisclaimerFinish() {
+            Task { await startSession() } // what Continue does; the answer doesn't wait for the camera
+        }
+        Self.configureAudioSession()
+        await ask.ask(question, speakAloud: true)
+    }
+
+    /// The disclaimer comes first at every start (rule 7). A Siri request waits until the phone's
+    /// voice has read it to the end, then counts as Continue (returns true then); with VoiceOver on,
+    /// VoiceOver reads it and the person taps Continue as usual.
+    @discardableResult
+    private func letDisclaimerFinish() async -> Bool {
+        guard !disclaimerAccepted else { return false }
+        await waitUntil(.seconds(600)) { disclaimerAccepted || disclaimerReadAloud }
+        guard !disclaimerAccepted, disclaimerReadAloud else { return false }
+        disclaimerAccepted = true
+        return true
+    }
+
+    /// Checks `condition` every 0.1 s until it holds or `timeout` has passed.
+    private func waitUntil(_ timeout: Duration, _ condition: () -> Bool) async {
+        let deadline = ContinuousClock.now + timeout
+        while !condition(), ContinuousClock.now < deadline {
+            try? await Task.sleep(for: .milliseconds(100))
+        }
     }
 
     // MARK: - The plan

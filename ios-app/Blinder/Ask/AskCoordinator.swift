@@ -41,6 +41,8 @@ final class AskCoordinator {
     @ObservationIgnored var intercept: ((String) -> Bool)?
     @ObservationIgnored private let sessionID: String
     @ObservationIgnored private let player = PCMStreamPlayer()
+    /// Fixed phrases in the answers' voice ("Blinder is ready."): Speech/PhraseVoice.swift.
+    @ObservationIgnored private let phraseVoice: PhraseVoice
     @ObservationIgnored private var input: (any SpeechInput)?
     /// The listen-or-ask task started by the button, so a new question can cancel it.
     @ObservationIgnored private var activeTask: Task<Void, Never>?
@@ -55,6 +57,7 @@ final class AskCoordinator {
         self.voice = voice
         self.feedback = feedback
         self.sessionID = sessionID
+        phraseVoice = PhraseVoice(phrases: phrases, clips: ClipPlayer(), voice: voice)
     }
 
     var language: AppLanguage { settings.language }
@@ -102,6 +105,7 @@ final class AskCoordinator {
         input = nil
         player.stop()
         voice.stop()
+        phraseVoice.stop()
         phase = .idle
     }
 
@@ -168,10 +172,19 @@ final class AskCoordinator {
         _ = await ask(question, speakAloud: true, speechEnded: speechEnded, sttTime: sttTime)
     }
 
+    // MARK: - Fixed phrases
+
+    /// Says a fixed phrase ("Blinder is ready.") in the voice the answers are spoken in: the
+    /// server's ElevenLabs clip, or the phone's own voice when the server has none (204) or can't
+    /// be reached. A new question interrupts it like an answer.
+    func sayPhrase(_ key: Phrases.Key) async {
+        await phraseVoice.say(key, language: language, api: apiProvider())
+    }
+
     // MARK: - Asking
 
-    /// Asks a question and returns the answer text. Used by the button and by Siri
-    /// (`speakAloud: false`: Siri reads the returned text itself).
+    /// Asks a question and returns the answer text. Used by the button, by Siri on the phone
+    /// (spoken here) and by the watch (`speakAloud: false`: Siri on the watch reads the text).
     @discardableResult
     func ask(_ question: String, speakAloud: Bool, speechEnded: ContinuousClock.Instant? = nil,
              sttTime: Duration? = nil) async -> String {

@@ -40,6 +40,10 @@ struct DisclaimerView: View {
             // VoiceOver reads the focused notice itself; otherwise the phone's voice reads it.
             if !UIAccessibility.isVoiceOverRunning {
                 await model.voice.speak(notice, language: model.settings.language)
+                // Read to the end: a "Hey Siri, open Blinder" that is waiting goes on from here.
+                if !Task.isCancelled {
+                    model.disclaimerReadAloud = true
+                }
             }
         }
     }

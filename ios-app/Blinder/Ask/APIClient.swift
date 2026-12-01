@@ -183,6 +183,23 @@ nonisolated struct APIClient: Sendable {
         return try await send(request)
     }
 
+    // MARK: - Fixed phrases in the server's voice
+
+    /// A fixed phrase ("ready": "Blinder is ready.") in the ElevenLabs voice the answers are spoken
+    /// in, as a WAV file; nil when the server has no voice (204: no ElevenLabs key).
+    func phraseAudio(_ key: String, language: String) async throws -> Data? {
+        var path = URLComponents()
+        path.path = "/api/tts/phrase"
+        path.queryItems = [URLQueryItem(name: "key", value: key), URLQueryItem(name: "language", value: language)]
+        var request = try request("GET", path.string ?? "/api/tts/phrase")
+        request.setValue("audio/wav", forHTTPHeaderField: "Accept")
+        request.timeoutInterval = 4 // a cached clip on the local server; after this the phone's voice says it
+        let (data, response) = try await session.data(for: request)
+        try verify(response, data, for: request)
+        guard (response as? HTTPURLResponse)?.statusCode != 204, !data.isEmpty else { return nil }
+        return data
+    }
+
     // MARK: - Asking (streamed NDJSON)
 
     /// Sends a question and streams the answer events as they arrive.
