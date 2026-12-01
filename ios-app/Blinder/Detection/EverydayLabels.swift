@@ -25,7 +25,8 @@ nonisolated struct EverydayLabels: Sendable {
         self.init(labels: file.labels, vocabularyIDs: file.vocab_id.compactMapValues { $0 })
     }
 
-    /// everyday_labels.json from `bundle`; nil when it is not bundled (YOLO11 then boxes).
+    /// everyday_labels.json from `bundle`; nil when it is not bundled (the phone then runs YOLO11
+    /// and YOLOE only).
     static func bundled(in bundle: Bundle = .main) -> EverydayLabels? {
         guard let url = bundle.url(forResource: resourceName, withExtension: "json") else { return nil }
         do {
@@ -41,6 +42,6 @@ nonisolated struct EverydayLabels: Sendable {
         vocabularyIDs[label] ?? OpenVocabulary.snakeID(label)
     }
 
-    /// The ids Everyday reports: YOLOE's boxes for these are dropped (ItemDetector.mergedOpen).
+    /// The ids Everyday reports (detector_routing.json says which model owns each).
     var ids: Set<String> { Set(labels.map(id(forLabel:))) }
 }

@@ -4,7 +4,8 @@ import XCTest
 
 /// Item detection on the phone (docs/API.md → Item detection): the vocabulary and its
 /// embeddings, YOLO11 and Everyday label mapping, the focus fallback, the packet's exact JSON, the grid and
-/// overlay box math, MobileCLIP matching, and the real models on a real photo.
+/// overlay box math, MobileCLIP matching, and the real models on a real photo. Which detector's boxes
+/// are kept: DetectorRoutingTests.
 final class ItemDetectionTests: XCTestCase {
     // MARK: Vocabulary
 
@@ -344,7 +345,7 @@ final class ItemDetectionTests: XCTestCase {
         XCTAssertEqual(merged.map(\.conf), (yolo + open).map(\.conf).sorted(by: >).prefix(12).map { $0 }, "the highest scores")
     }
 
-    // MARK: Everyday (the box detector when bundled)
+    // MARK: Everyday (next to YOLO11 and YOLOE when bundled)
 
     func testEveryEverydayLabelHasAVocabularyIDAndThreeNames() throws {
         let labels = try XCTUnwrap(EverydayLabels.bundled(), "everyday_labels.json must be bundled")
@@ -379,51 +380,16 @@ final class ItemDetectionTests: XCTestCase {
         XCTAssertEqual(labels.ids, ["wallet", "door_handle"])
     }
 
-    func testEverydayBoxesWhenBundledElseYOLO11() async throws {
+    func testAllThreeBoxDetectorsLoadWhenBundledAndEverydayCanBeLeftOut() async throws {
         XCTAssertNotNil(Bundle.main.url(forResource: ItemDetector.everydayModelName, withExtension: "mlmodelc"),
                         "Everyday missing from the app bundle: run models/everyday/export_coreml.py")
-        let everyday = await ItemDetector().mainDetector
-        XCTAssertEqual(everyday.name, "Everyday")
-        XCTAssertEqual(everyday.ids, try XCTUnwrap(EverydayLabels.bundled()).ids)
-        XCTAssertTrue(everyday.ids.isSuperset(of: ["wallet", "keys", "headphones", "sculpture", "door", "door_handle", "stairs"]))
+        let detector = ItemDetector()
+        let models = await detector.boxModels
+        XCTAssertEqual(models, [.yolo11, .everyday, .yoloe])
+        XCTAssertNotNil(detector.routing, "detector_routing.json missing from the app bundle: run models/everyday/routing.py")
 
-        let fallback = await ItemDetector(everyday: false).mainDetector
-        XCTAssertEqual(fallback.name, "YOLO11", "without Everyday, YOLO11 boxes as before")
-        XCTAssertEqual(fallback.ids, Vocabulary.bundled.yoloIDs)
-    }
-
-    func testYOLOEDoesNotOverrideEverydaysOwnClasses() throws {
-        let everydayIDs = try XCTUnwrap(EverydayLabels.bundled()).ids
-        let phone = CGRect(x: 0.30, y: 0.40, width: 0.20, height: 0.30)
-        let wallet = CGRect(x: 0.33, y: 0.44, width: 0.20, height: 0.30) // IoU ≈ 0.6: same object
-
-        let own = ItemDetector.mergedOpen(
-            main: [.init(id: "cell_phone", conf: 0.83, box: phone, src: .yolo)],
-            open: [.init(id: "wallet", conf: 0.35, box: wallet, src: .open)], mainIDs: everydayIDs
-        )
-        XCTAssertEqual(own.map(\.id), ["cell_phone"], "Everyday knows wallets: its own name stays")
-        XCTAssertEqual(own.map(\.src), [.yolo])
-        let withYOLO11 = ItemDetector.mergedOpen(
-            main: [.init(id: "cell_phone", conf: 0.83, box: phone, src: .yolo)],
-            open: [.init(id: "wallet", conf: 0.35, box: wallet, src: .open)], mainIDs: Vocabulary.bundled.yoloIDs
-        )
-        XCTAssertEqual(withYOLO11.map(\.id), ["wallet"], "YOLO11 does not: YOLOE's name wins, as before")
-
-        let specific = ItemDetector.mergedOpen(
-            main: [.init(id: "door", conf: 0.7, box: phone, src: .yolo)],
-            open: [.init(id: "garage_door", conf: 0.5, box: wallet, src: .open)], mainIDs: everydayIDs
-        )
-        XCTAssertEqual(specific.map(\.id), ["garage_door"], "a name Everyday does not have still replaces its own")
-        XCTAssertEqual(specific.first?.box, phone)
-
-        let alone = ItemDetector.mergedOpen(main: [], open: [
-            .init(id: "wallet", conf: 0.9, box: Self.box(0), src: .open),
-            .init(id: "headphones", conf: 0.8, box: Self.box(1), src: .open),
-            .init(id: "sculpture", conf: 0.8, box: Self.box(2), src: .open),
-            .init(id: "door_handle", conf: 0.8, box: Self.box(3), src: .open),
-            .init(id: "handrail", conf: 0.5, box: Self.box(4), src: .open),
-        ], mainIDs: everydayIDs)
-        XCTAssertEqual(alone.map(\.id), ["handrail"], "YOLOE's boxes for Everyday's classes are dropped")
+        let withoutEveryday = await ItemDetector(everyday: false).boxModels
+        XCTAssertEqual(withoutEveryday, [.yolo11, .yoloe], "without Everyday: YOLO11 and YOLOE, as before it")
     }
 
     func testAnOpenBoxIsSentAsSrcOpen() throws {
@@ -499,7 +465,11 @@ final class ItemDetectionTests: XCTestCase {
 
         let result = await detector.detect(DetectionFrame(buffer: buffer, capturedAt: Date(), runClip: true), language: .english)
         let items = result.packet.items
-        XCTAssertTrue(items.contains { $0.id == "chair" && $0.src == .yolo }, "YOLO should see the chairs: \(items)")
+        let routing = try XCTUnwrap(detector.routing)
+        // The chairs: boxed by the model that owns chairs (YOLO11 or Everyday: src yolo; YOLOE: open).
+        let chairSource: DetectionPacket.Item.Source = routing.owner(of: "chair") == .yoloe ? .open : .yolo
+        XCTAssertTrue(items.contains { $0.id == "chair" && $0.src == chairSource && $0.box != nil },
+                      "\(String(describing: routing.owner(of: "chair"))) should see the chairs: \(items)")
         // A door: boxed by Everyday or YOLOE-Blinder, or else named for the whole scene by MobileCLIP
         // or Apple's scene labels (a boxed name drops the whole-scene one, ItemDetector.merged).
         XCTAssertTrue(items.contains { $0.id == "door" && ($0.box != nil ? [.yolo, .open].contains($0.src) : [.clip, .vision].contains($0.src)) },
@@ -508,11 +478,11 @@ final class ItemDetectionTests: XCTestCase {
         XCTAssertFalse(items.contains { $0.src == .clip && $0.box != nil }, "grid cells are not drawn as boxes")
         XCTAssertEqual(Set(items.filter { $0.box == nil }.map(\.id)).count, items.filter { $0.box == nil }.count,
                        "each whole-scene name once")
-        let mainIDs = await detector.mainDetector.ids
         let openItems = items.filter { $0.src == .open }
-        XCTAssertTrue(openItems.contains { !mainIDs.contains($0.id) && $0.box != nil },
-                      "YOLOE-Blinder should name something the box detector cannot (desk, carpet…): \(items)")
-        XCTAssertFalse(openItems.contains { mainIDs.contains($0.id) }, "no YOLOE box for a box detector class")
+        XCTAssertTrue(openItems.contains { $0.box != nil && (routing.owner(of: $0.id).map { $0 == .yoloe } ?? true) },
+                      "YOLOE-Blinder should box something (desk, carpet…): \(items)")
+        XCTAssertFalse(openItems.contains { routing.owner(of: $0.id).map { $0 != .yoloe } ?? false },
+                       "no YOLOE box for a class another model owns: \(items)")
         XCTAssertLessThanOrEqual(items.filter { [.yolo, .open].contains($0.src) }.count, ItemDetector.maxBoxes)
         XCTAssertTrue(result.ranClip)
         XCTAssertEqual(result.frameSize, CGSize(width: 640, height: 480))
@@ -521,6 +491,17 @@ final class ItemDetectionTests: XCTestCase {
                 XCTAssertTrue(box.minX >= -0.01 && box.maxX <= 1.01 && box.minY >= -0.01 && box.maxY <= 1.01, "\(box)")
             }
         }
+    }
+
+    func testWithoutEverydayTheRealModelsMergeAsBeforeIt() async throws {
+        let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "room-sample", withExtension: "jpg"))
+        let buffer = try XCTUnwrap(Self.pixelBuffer(from: XCTUnwrap(CIImage(contentsOf: url))))
+        let yoloIDs = Vocabulary.bundled.yoloIDs
+        let items = await ItemDetector(everyday: false).detect(DetectionFrame(buffer: buffer, capturedAt: Date(), runClip: true),
+                                                              language: .english).packet.items
+        XCTAssertTrue(items.contains { $0.src == .yolo }, "\(items)")
+        XCTAssertTrue(items.filter { $0.src == .yolo }.allSatisfy { yoloIDs.contains($0.id) }, "only YOLO11's boxes are src yolo: \(items)")
+        XCTAssertFalse(items.contains { $0.src == .open && yoloIDs.contains($0.id) }, "no YOLOE box for a YOLO11 class: \(items)")
     }
 
     private static func normalized(_ values: [Float]) -> [Float] {

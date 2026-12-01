@@ -296,24 +296,25 @@ actor FramePipeline {
     private func detectItems(in output: CVPixelBuffer, at time: Double) {
         guard let itemDetector, let onDetections = callbacks.onDetections, !itemsInFlight else { return }
         let info = ProcessInfo.processInfo
-        // Heat ladder: fair → YOLOE on every 2nd slow frame, YOLO 4/s; serious → YOLO11 2/s and
-        // MobileCLIP 1/s only (no YOLOE, no Apple scene/text); critical → door warnings only.
-        // Low Power Mode keeps YOLO at 2 frames per second and skips the slow models.
+        // Heat ladder: fair → Everyday off, YOLOE on every 2nd slow frame, YOLO11 4/s; serious →
+        // YOLO11 2/s and MobileCLIP 1/s only (no Everyday, no YOLOE, no Apple scene/text); critical
+        // → door warnings only. Low Power Mode keeps YOLO11 at 2 frames per second and skips the
+        // slow models.
         guard heat < .critical else { return }
         let lowPower = info.isLowPowerModeEnabled
         guard time - lastItemsAt >= (lowPower ? 0.5 : itemsInterval) else { return }
         let runClip = !lowPower && time - lastClipAt >= clipInterval
         lastItemsAt = time
-        var runOpen = false
+        var slow = (open: false, everyday: false)
         if runClip {
             lastClipAt = time
             openCounter += 1
-            runOpen = heat == .nominal || (heat == .fair && openCounter % 2 == 0)
+            slow = Self.slowDetectors(heat: heat, slowFrame: openCounter)
         }
         itemsInFlight = true
         let frame = DetectionFrame(
             buffer: output, capturedAt: Self.captureDate(hostTime: time), runClip: runClip,
-            runOpen: runOpen, runAppleVision: heat < .serious
+            runOpen: slow.open, runEveryday: slow.everyday, runAppleVision: heat < .serious
         )
         let language = itemLanguage
         Task {
@@ -321,6 +322,18 @@ actor FramePipeline {
             PipelineTimings.shared.record(.detect, milliseconds: result.milliseconds)
             itemsInFlight = false
             onDetections(result)
+        }
+    }
+
+    /// Which slow detectors run on the `slowFrame`-th slow frame (about 2 per second when cool):
+    /// both when nominal (Everyday adds about 2 runs per second to the Neural Engine); when the
+    /// phone warms up Everyday goes first (fair: YOLOE alone, on every 2nd slow frame, as before
+    /// Everyday), then YOLOE (serious and up: neither).
+    static func slowDetectors(heat: Heat, slowFrame: Int) -> (open: Bool, everyday: Bool) {
+        switch heat {
+        case .nominal: (true, true)
+        case .fair: (slowFrame % 2 == 0, false)
+        case .serious, .critical: (false, false)
         }
     }
 

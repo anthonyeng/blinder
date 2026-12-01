@@ -82,7 +82,7 @@ nonisolated struct Vocabulary: Sendable {
         }
     }
 
-    /// The ids YOLO11 reports (items with a COCO label): when YOLO11 is the box detector,
+    /// The ids YOLO11 reports (items with a COCO label): outside Everyday's routed classes,
     /// YOLOE-Blinder's boxes for these are dropped, YOLO11 is better at them.
     var yoloIDs: Set<String> { Set(items.filter { $0.coco != nil }.map(\.id)) }
 

@@ -42,8 +42,9 @@ final class StreamingHeatTests: XCTestCase {
         CVPixelBufferCreate(nil, 64, 64, kCVPixelFormatType_32BGRA, nil, &buffer)
         let pixels = try XCTUnwrap(buffer)
         let frame = DetectionFrame(buffer: pixels, capturedAt: Date(), runClip: true)
-        XCTAssertTrue(frame.runOpen && frame.runAppleVision)
-        let hot = DetectionFrame(buffer: pixels, capturedAt: Date(), runClip: true, runOpen: false, runAppleVision: false)
-        XCTAssertFalse(hot.runOpen || hot.runAppleVision)
+        XCTAssertTrue(frame.runOpen && frame.runEveryday && frame.runAppleVision)
+        let hot = DetectionFrame(buffer: pixels, capturedAt: Date(), runClip: true, runOpen: false, runEveryday: false,
+                                 runAppleVision: false)
+        XCTAssertFalse(hot.runOpen || hot.runEveryday || hot.runAppleVision)
     }
 }

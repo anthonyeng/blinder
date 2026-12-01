@@ -7,10 +7,10 @@ import Foundation
 nonisolated struct DetectionPacket: Encodable, Sendable, Equatable {
     struct Item: Encodable, Sendable, Equatable {
         enum Source: String, Encodable, Sendable {
-            /// The box detector: Everyday when it is bundled, else YOLO11 (ItemDetector).
+            /// YOLO11's and Everyday's boxes (ItemDetector; the packet does not say which).
             case yolo
-            /// YOLOE-Blinder, the open-vocabulary detector (1,360 names): boxes for what the box
-            /// detector cannot name.
+            /// YOLOE-Blinder, the open-vocabulary detector (1,360 names): boxes for the classes it
+            /// owns (detector_routing.json) and for what the other two cannot name.
             case open
             case clip
             /// Apple's built-in Vision models: scene labels (no box) and signs read as text.
