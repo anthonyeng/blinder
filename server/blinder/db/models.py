@@ -8,6 +8,7 @@ from typing import Any
 
 from sqlalchemy import (
     ARRAY,
+    REAL,
     Boolean,
     Computed,
     DateTime,
@@ -238,6 +239,41 @@ class Alert(Base):
     device_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("devices.id", ondelete="SET NULL")
     )
+
+
+class DangerAlert(Base):
+    """The blind person may be in danger: SOS, a fall, danger seen by the camera, or not moving.
+
+    Sent by the phone; the family members linked to the person (care_links) see it on the website
+    and one of them presses "I'm on it" (acknowledged). The person can cancel it ("I'm OK").
+    The snapshot lives in the image store under `danger/<person>/<id>.jpg`, outside the frames'
+    10-minute retention; the cleanup job removes it after 7 days and clears `snapshot_key`.
+    Not the `alerts` table, which holds the phone's "Door ahead" warnings.
+    """
+
+    __tablename__ = "danger_alerts"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    person_user_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE")
+    )
+    device_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("devices.id", ondelete="SET NULL")
+    )
+    kind: Mapped[str] = mapped_column(String(16))  # sos | fall | camera_danger | not_moving
+    trigger: Mapped[str | None] = mapped_column(String(32))  # voice, long_press, vehicle_approaching, ...
+    details: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict, server_default="{}")
+    snapshot_key: Mapped[str | None] = mapped_column(Text)
+    latitude: Mapped[float | None] = mapped_column(Float)
+    longitude: Mapped[float | None] = mapped_column(Float)
+    location_accuracy_m: Mapped[float | None] = mapped_column(REAL)
+    status: Mapped[str] = mapped_column(String(16), default="open", server_default="open")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    acknowledged_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    acknowledged_by: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL")
+    )
+    cancelled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class Feedback(Base):

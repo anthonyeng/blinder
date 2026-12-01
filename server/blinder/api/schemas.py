@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import json
 import re
 import uuid
-from typing import Literal
+from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 _CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
 _EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -117,6 +118,47 @@ class AlertBody(_Strict):
         if value is not None and not all(-0.01 <= v <= 1.01 for v in value):
             raise ValueError("box values must be normalized 0..1")
         return value
+
+
+DangerKind = Literal["sos", "fall", "camera_danger", "not_moving"]
+DANGER_DETAILS_MAX_BYTES = 4096
+DANGER_SNAPSHOT_MAX_BYTES = 600 * 1024  # decoded JPEG
+
+
+class DangerAlertBody(BaseModel):
+    """The phone says its person may be in danger (docs/API.md "Danger alerts").
+
+    Unknown fields are ignored rather than refused: an SOS must not fail because a newer app
+    sends something extra. The snapshot is checked in the route (size, really a JPEG).
+    """
+
+    model_config = ConfigDict(extra="ignore", str_strip_whitespace=True)
+
+    kind: DangerKind
+    trigger: str | None = Field(default=None, max_length=32)
+    details: dict[str, Any] | None = None
+    # base64 of at most 600 KB, with a little room for line breaks or a data: URL prefix
+    snapshot_jpeg: str | None = Field(default=None, max_length=1_000_000)
+    latitude: float | None = Field(default=None, ge=-90, le=90, allow_inf_nan=False)
+    longitude: float | None = Field(default=None, ge=-180, le=180, allow_inf_nan=False)
+    accuracy_m: float | None = Field(default=None, ge=0, le=10_000_000, allow_inf_nan=False)
+
+    _check_trigger = field_validator("trigger")(_optional_name)
+
+    @field_validator("details")
+    @classmethod
+    def _details_size(cls, value: dict[str, Any] | None) -> dict[str, Any] | None:
+        if value is not None:
+            size = len(json.dumps(value, separators=(",", ":"), ensure_ascii=False).encode())
+            if size > DANGER_DETAILS_MAX_BYTES:
+                raise ValueError("details must be at most 4 KB of JSON")
+        return value
+
+    @model_validator(mode="after")
+    def _location_pair(self) -> DangerAlertBody:
+        if (self.latitude is None) != (self.longitude is None):
+            raise ValueError("latitude and longitude come together or not at all")
+        return self
 
 
 class Ratings(_Strict):

@@ -17,7 +17,8 @@ ALERTS = "alerts"
 QA = "qa"
 DETECTIONS = "detections"  # the phones' item detections, 1 per phone per second (for Claude's context)
 SCENE = "scene"  # Claude's "what's around" for a watched account
-TOPICS = (FRAMES_KEPT, FRAMES_READY, FRAMES_DELETED, ALERTS, QA, DETECTIONS, SCENE)
+DANGER = "danger"  # a danger alert was created, acknowledged or cancelled (for the dashboards)
+TOPICS = (FRAMES_KEPT, FRAMES_READY, FRAMES_DELETED, ALERTS, QA, DETECTIONS, SCENE, DANGER)
 
 Message = dict[str, Any]
 Handler = Callable[[Message], Awaitable[None]]

@@ -271,6 +271,74 @@ Response: `200`, `Content-Type: application/x-ndjson`, one JSON object per line,
 - `POST /api/alerts` (**device**) `{"kind":"door","confidence":0.82,"box":[0.3,0.1,0.6,0.95],"at":"..."}` → `202 {"id":"uuid"}`
 - `GET /api/alerts?limit=50&user_id=<uuid>` (**admin**) → `{"items":[{"id","user_id","kind","confidence","box","at"}]}`
 
+## Danger alerts
+
+When the blind person may be in danger, the phone sends a **danger alert**. The family members
+linked to that person (`care_links`) see it on the family website at once (red, with a sound, the
+snapshot and the phone's location); one of them presses **"I'm on it"**; the person can cancel it
+(**"I'm OK"**). This is not the door alerts above (`/api/alerts`). Server: `server/blinder/api/routes/danger.py`,
+table `danger_alerts` (migration 0004).
+
+Kinds: `sos` (asked for help), `fall`, `camera_danger` (a vehicle approaching, stairs ahead),
+`not_moving`. Status: `open` → `acknowledged` (a family member is on it) and/or `cancelled` (the
+person said "I'm OK"; this also works on an acknowledged alert, and the family then sees it cancelled).
+
+**The phone** (**device**; the alert belongs to the signed-in account):
+
+- `POST /api/danger-alerts`
+  ```json
+  {"kind": "sos",                       // sos | fall | camera_danger | not_moving
+   "trigger": "voice",                  // optional, ≤ 32 chars: voice, long_press, no_answer,
+                                        //   vehicle_approaching, stairs_ahead, ...
+   "details": {"minutes": 15},          // optional JSON object, ≤ 4 KB
+   "snapshot_jpeg": "<base64>",         // optional, ≤ 600 KB decoded, must really be a JPEG
+   "latitude": 33.8961, "longitude": 35.4786,   // optional, together or not at all
+   "accuracy_m": 8}                     // optional, metres
+  ```
+  → `201 {"id", "status": "open", "created_at"}`.
+  **At most one open alert of the same kind per person per 60 s**: a repeat within 60 s answers
+  `200` with the existing alert (same body) and stores nothing new. A cancelled or acknowledged
+  alert does not count, so a new SOS right after "I'm OK" is a new alert.
+  Errors (nothing is stored): `422` bad kind, trigger > 32 chars, details > 4 KB or not an object,
+  latitude without longitude (or the reverse), latitude outside ±90 / longitude outside ±180,
+  negative accuracy, a snapshot that is not base64 or not a decodable JPEG; `413` snapshot over
+  600 KB. Fields the server does not know are ignored (an SOS is never refused for an extra field).
+  Rate limit 30/min per phone. `details` is free-form; the website reads `details.minutes` (or
+  `details.seconds`) of `not_moving` to say "hasn't moved for 15 minutes".
+  The snapshot is stored at `danger/<person_id>/<alert_id>.jpg`, outside the frames' 10-minute
+  retention: the cleanup job deletes it after **7 days** and clears it (the alert row stays).
+  If storing the picture fails, the alert is still created, without it.
+- `POST /api/danger-alerts/{id}/cancel` → `{"id", "status": "cancelled"}`. Only the person's own
+  alerts (`404` otherwise). Cancelling twice changes nothing.
+
+**The family website** (the `blinder_family` cookie; only alerts of linked people, `404` otherwise):
+
+- `GET /api/family/alerts?limit=20` (1–100) → a JSON **array**, newest first:
+  ```json
+  [{"id": "uuid", "person": {"id": "uuid", "name": "Georges Haddad"},
+    "kind": "sos", "trigger": "voice", "details": {}, "created_at": "...",
+    "status": "open", "acknowledged_at": null, "acknowledged_by_name": null,
+    "acknowledged_by_me": false,          // this family member pressed "I'm on it"
+    "cancelled_at": null, "has_snapshot": true,
+    "latitude": 33.8961, "longitude": 35.4786, "accuracy_m": 8.0,
+    "maps_url": "https://maps.google.com/?q=33.896100,35.478600"}]   // null without a location
+  ```
+- `GET /api/family/alerts/{id}/snapshot` → `image/jpeg`; `404` when there is none (or it is older than 7 days).
+- `POST /api/family/alerts/{id}/ack` → the alert as above. Sets `acknowledged` with `acknowledged_at`
+  and `acknowledged_by` only while the alert is `open`: a cancelled alert stays cancelled, and an alert
+  another family member already took keeps their name.
+
+The family home (`/home`) polls `GET /api/family/alerts` every 5 s. On a new open alert it plays a
+beep (WebAudio, no sound file), flashes the tab title and shows a browser notification when allowed;
+"Turn on alert sound and notifications" is the click browsers need before they play sound.
+
+**The team dashboard** (**admin**):
+
+- `GET /api/danger-alerts?limit=50&user_id=<uuid>` → `{"items": [...]}`: the same shape for every
+  account, with `person.email` (and without `acknowledged_by_me`).
+- `GET /api/danger-alerts/{id}/snapshot` → `image/jpeg` or `404`.
+- WebSocket `danger_alert` on every create, acknowledge and cancel (see below).
+
 ## Live status
 
 `GET /api/status` (**admin**) →
@@ -304,6 +372,7 @@ alert carries its `user_id`, so the dashboard can show one account):
 | `frame.ready` | `{"frame": Frame}` |
 | `frames.deleted` | `{"ids": [...], "count": 9}` |
 | `alert` | `{"alert": {"id","user_id","kind","confidence","box","at"}}` |
+| `danger_alert` | `{"alert": {"event": "created"\|"acknowledged"\|"cancelled", "id", "person_user_id", "kind", "status", "at"}}` |
 | `question` | `{"question": Question}` |
 
 Client → server: `{"type":"ping"}` → `{"type":"pong"}`.
@@ -460,6 +529,7 @@ tracking; missed objects are dashed boxes with Claude's label. YOLOE (`src: "ope
 | `frames.ready` | last worker to finish a frame | `{"frame_id"}` |
 | `frames.deleted` | cleanup job, account deletion | `{"ids":[...]}` |
 | `alerts` | API (`POST /api/alerts`) | `{"id","user_id","kind","confidence","box","at","device_id"}` |
+| `danger` | API (danger alerts: create, ack, cancel) | `{"event","id","person_user_id","kind","status","at"}` |
 | `qa` | API (after each answer) | `{"question_id"}` |
 | `detections` | ingest (1 per phone per second) | `{"user_id","device_id","t","lang","items"}` |
 | `scene` | API (Claude's scene check) | the WebSocket `scene` payload |

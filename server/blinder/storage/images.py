@@ -17,6 +17,14 @@ from urllib.parse import urlparse
 
 from blinder.config import Settings
 
+# Danger-alert snapshots (`danger/<person>/<alert>.jpg`) are kept for days, not minutes: the
+# frames' age sweep (`delete_older_than`) never touches them. The cleanup job removes them by row.
+DANGER_PREFIX = "danger/"
+
+
+def danger_snapshot_key(person_id: object, alert_id: object) -> str:
+    return f"{DANGER_PREFIX}{person_id}/{alert_id}.jpg"
+
 
 class ImageStore(Protocol):
     async def ensure_ready(self) -> None: ...
@@ -108,13 +116,17 @@ class MinioImageStore:
         return await self.delete_many(await asyncio.to_thread(_keys))
 
     async def delete_older_than(self, cutoff: datetime) -> int:
-        """Safety sweep: remove images whose database row never got written (e.g. a crash mid-ingest)."""
+        """Safety sweep: remove images whose database row never got written (e.g. a crash mid-ingest).
+        Danger-alert snapshots are not frames and are left alone."""
 
         def _old_keys() -> list[str]:
             return [
                 obj.object_name
                 for obj in self.client.list_objects(self.bucket, recursive=True)
-                if obj.object_name and obj.last_modified and obj.last_modified < cutoff
+                if obj.object_name
+                and not obj.object_name.startswith(DANGER_PREFIX)
+                and obj.last_modified
+                and obj.last_modified < cutoff
             ]
 
         keys = await asyncio.to_thread(_old_keys)
@@ -173,7 +185,10 @@ class LocalImageStore:
     async def delete_older_than(self, cutoff: datetime) -> int:
         deleted = 0
         limit = cutoff.timestamp()
+        keep = (self.root / DANGER_PREFIX).resolve()
         for path in self.root.rglob("*.jpg"):
+            if path.resolve().is_relative_to(keep):
+                continue  # danger-alert snapshots are not frames
             if path.stat().st_mtime < limit:
                 path.unlink()
                 deleted += 1

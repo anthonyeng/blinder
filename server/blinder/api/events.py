@@ -17,7 +17,17 @@ from sqlalchemy import select
 from blinder.api.serialize import frame_json, iso, question_json
 from blinder.api.services import Services
 from blinder.api.status import build_status
-from blinder.bus import ALERTS, DETECTIONS, FRAMES_DELETED, FRAMES_KEPT, FRAMES_READY, QA, SCENE, Message
+from blinder.bus import (
+    ALERTS,
+    DANGER,
+    DETECTIONS,
+    FRAMES_DELETED,
+    FRAMES_KEPT,
+    FRAMES_READY,
+    QA,
+    SCENE,
+    Message,
+)
 from blinder.db.models import Frame, Question
 from blinder.logs import get_logger
 from blinder.metrics import WS_CLIENTS
@@ -122,6 +132,11 @@ def start_bridges(services: Services, hub: EventHub) -> list[asyncio.Task[None]]
             }
         )
 
+    async def on_danger(msg: Message) -> None:
+        # A danger alert was created, acknowledged or cancelled: the dashboard re-reads its list.
+        keys = ("event", "id", "person_user_id", "kind", "status", "at")
+        hub.broadcast({"type": "danger_alert", "alert": {k: msg.get(k) for k in keys}})
+
     async def on_qa(msg: Message) -> None:
         if hub.has_clients and (event := await question_event(services, msg["question_id"])):
             hub.broadcast(event)
@@ -149,6 +164,7 @@ def start_bridges(services: Services, hub: EventHub) -> list[asyncio.Task[None]]
         asyncio.create_task(bus.consume(FRAMES_READY, group, on_ready, from_beginning=False)),
         asyncio.create_task(bus.consume(FRAMES_DELETED, group, on_deleted, from_beginning=False)),
         asyncio.create_task(bus.consume(ALERTS, group, on_alert, from_beginning=False)),
+        asyncio.create_task(bus.consume(DANGER, group, on_danger, from_beginning=False)),
         asyncio.create_task(bus.consume(QA, group, on_qa, from_beginning=False)),
         asyncio.create_task(bus.consume(DETECTIONS, group, on_detections, from_beginning=False)),
         asyncio.create_task(bus.consume(SCENE, group, on_scene, from_beginning=False)),

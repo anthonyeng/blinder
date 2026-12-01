@@ -28,7 +28,7 @@ from blinder.config import Settings
 from blinder.db.models import Device, Frame, User
 from blinder.db.session import Database
 from blinder.logs import get_logger
-from blinder.storage.images import ImageStore
+from blinder.storage.images import DANGER_PREFIX, ImageStore
 from blinder.storage.vectors import VectorStore
 
 log = get_logger(__name__)
@@ -256,7 +256,8 @@ class AccountService:
         if self.vectors is not None:
             await self.vectors.delete_for_user(user_id)
         await self.images.delete_prefix(image_prefix(user_id))
-        # The account row last: its questions, alerts and phones go with it (ON DELETE CASCADE)
+        await self.images.delete_prefix(f"{DANGER_PREFIX}{user_id}/")  # danger-alert snapshots
+        # The account row last: its questions, alerts, danger alerts and phones go with it (CASCADE)
         async with self.db.session() as s:
             await s.execute(delete(User).where(User.id == user_id))
         log.info("account.deleted", user_id=str(user_id), frames=deleted)

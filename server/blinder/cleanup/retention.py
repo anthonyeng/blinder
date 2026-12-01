@@ -5,7 +5,8 @@ Every CLEANUP_INTERVAL_SECONDS (default 30 s), frames older than RETENTION_SECON
     Qdrant vectors -> MinIO images -> PostgreSQL rows (last, so a crash halfway is
     simply finished by the next run), then "frames.deleted" tells the dashboards.
 Extra sweeps catch orphans: vectors by time, images by age, and old alerts and
-question history (QUESTION_RETENTION_DAYS).
+question history (QUESTION_RETENTION_DAYS). Danger alerts are different: their rows stay, and
+their snapshots (`danger/...`, never touched by the frame sweeps) go after DANGER_SNAPSHOT_DAYS.
 """
 
 from __future__ import annotations
@@ -14,11 +15,11 @@ import asyncio
 import time
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, select, update
 
 from blinder.bus import FRAMES_DELETED, Bus
 from blinder.config import Settings
-from blinder.db.models import Alert, Frame, Question
+from blinder.db.models import Alert, DangerAlert, Frame, Question
 from blinder.db.session import Database
 from blinder.logs import get_logger
 from blinder.metrics import CLEANUP_DELETED, CLEANUP_SECONDS, OLDEST_FRAME_AGE, STORED_FRAMES
@@ -29,6 +30,7 @@ log = get_logger(__name__)
 
 BATCH = 500
 ORPHAN_SWEEP_EVERY = 10  # runs
+DANGER_SNAPSHOT_DAYS = 7  # danger-alert snapshots; the alert rows themselves stay
 
 
 class RetentionJob:
@@ -80,6 +82,8 @@ class RetentionJob:
         if delete_all or self.runs % ORPHAN_SWEEP_EVERY == 1:
             await self.images.delete_older_than(cutoff - timedelta(seconds=60))
 
+        await self.delete_old_danger_snapshots(now)
+
         async with self.db.session() as s:
             await s.execute(delete(Alert).where(Alert.at < cutoff))
             await s.execute(
@@ -97,6 +101,34 @@ class RetentionJob:
         if deleted:
             log.info("cleanup.deleted", frames=deleted, cutoff=cutoff.isoformat())
         return deleted
+
+    async def delete_old_danger_snapshots(self, now: datetime) -> int:
+        """Snapshots of danger alerts older than DANGER_SNAPSHOT_DAYS: image deleted, snapshot_key
+        cleared, the row kept (the family's history still says what happened)."""
+        cutoff = now - timedelta(days=DANGER_SNAPSHOT_DAYS)
+        removed = 0
+        while True:
+            async with self.db.session() as s:
+                rows = (
+                    await s.execute(
+                        select(DangerAlert.id, DangerAlert.snapshot_key)
+                        .where(DangerAlert.snapshot_key.is_not(None), DangerAlert.created_at < cutoff)
+                        .limit(BATCH)
+                    )
+                ).all()
+            if not rows:
+                break
+            await self.images.delete_many([r.snapshot_key for r in rows])
+            async with self.db.session() as s:
+                await s.execute(
+                    update(DangerAlert)
+                    .where(DangerAlert.id.in_([r.id for r in rows]))
+                    .values(snapshot_key=None)
+                )
+            removed += len(rows)
+        if removed:
+            log.info("cleanup.danger_snapshots", removed=removed)
+        return removed
 
     async def loop(self) -> None:
         while True:
