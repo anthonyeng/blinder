@@ -11,6 +11,8 @@ final class AppModel {
     let phrases: Phrases
     let stream: StreamController
     let ask: AskCoordinator
+    /// Danger alerts to the family: SOS, a fall, a vehicle coming, not moving (Safety/DangerMonitor).
+    let danger: DangerMonitor
     /// FastVLM on the phone, for questions when the server can't be reached (Ask/Offline/).
     let offline = OfflineDescriber()
 
@@ -62,12 +64,20 @@ final class AppModel {
         token = keychain.read(Self.tokenAccount)
         voice.rateMultiplier = settings.speechRate
 
+        danger = DangerMonitor(settings: settings, voice: voice, feedback: feedback)
         ask = AskCoordinator(settings: settings, phrases: phrases, voice: voice, feedback: feedback,
                              sessionID: stream.sessionID)
         // The coordinator asks for the API client each time, so a new sign-in applies at once.
         ask.apiProvider = { [weak self] in self?.api }
         ask.offline = offline
         offline.frameProvider = { [pipeline = stream.pipeline] in await pipeline.latestFrameImage() }
+        danger.apiProvider = { [weak self] in self?.api }
+        danger.snapshotProvider = { [pipeline = stream.pipeline] in await pipeline.latestFrameImage(maxAge: 30) }
+        danger.isCameraRunning = { [weak stream] in stream?.isRunning ?? false }
+        danger.interruptAsk = { [weak self] in self?.ask.interrupt() }
+        // "Help me" goes to the family instead of Claude; "I'm OK" answers an alert.
+        ask.intercept = { [weak self] question in self?.danger.handleSpokenQuestion(question) ?? false }
+        stream.onDetections = { [weak self] result in self?.danger.handle(detections: result) }
         stream.onDoorAlert = { [weak self] alert in self?.handleDoorAlert(alert) }
         stream.onLensDirty = { [weak self] in
             guard let self else { return }
@@ -116,6 +126,9 @@ final class AppModel {
         guard isSignedIn, !planEnded else { return }
         await stream.start(api: api, config: serverConfig, doorWarnings: settings.doorWarnings,
                            recordWalks: settings.recordWalks, language: settings.language)
+        if stream.isRunning {
+            danger.sessionStarted() // motion on; the location permission is asked the first time
+        }
     }
 
     func stopSession() async {

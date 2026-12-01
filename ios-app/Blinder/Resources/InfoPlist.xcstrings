@@ -70,6 +70,29 @@
         }
       }
     },
+    "NSLocationWhenInUseUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يرسل بليندر موقعك إلى عائلتك فقط عندما ينبّهها بأنك قد تحتاج إلى مساعدة."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blinder sends your location to your family only when it alerts them that you may need help."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blinder envoie votre position à votre famille uniquement lorsqu'il l'alerte que vous avez peut-être besoin d'aide."
+          }
+        }
+      }
+    },
     "NSMicrophoneUsageDescription": {
       "extractionState": "manual",
       "localizations": {

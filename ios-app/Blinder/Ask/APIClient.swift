@@ -132,6 +132,21 @@ nonisolated struct APIClient: Sendable {
         return try await send(request)
     }
 
+    /// The person may be in danger: tell the family (Safety/DangerMonitor). 201 for a new alert,
+    /// 200 with the same alert when one of the same kind was sent in the last 60 s.
+    func sendDangerAlert(_ alert: DangerAlertRequest) async throws -> DangerAlertResponse {
+        var request = try request("POST", "/api/danger-alerts")
+        request.httpBody = try JSONEncoder.api.encode(alert)
+        request.timeoutInterval = 15 // the snapshot makes it a bigger request than most
+        return try await send(request)
+    }
+
+    /// "I'm OK": the family sees the alert as cancelled.
+    func cancelDangerAlert(id: String) async throws -> DangerAlertCancelResponse {
+        let escaped = id.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? id
+        return try await send(request("POST", "/api/danger-alerts/\(escaped)/cancel"))
+    }
+
     func sendClientTiming(questionID: String, timing: ClientTiming) async throws {
         var request = try request("POST", "/api/questions/\(questionID)/client-timing")
         request.httpBody = try JSONEncoder.api.encode(timing)

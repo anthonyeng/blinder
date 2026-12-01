@@ -144,6 +144,8 @@ targets:
         NSMicrophoneUsageDescription: Blinder listens to your question after you press the Ask button.
         NSSpeechRecognitionUsageDescription: Blinder turns your spoken question into text on your phone.
         NSLocalNetworkUsageDescription: Blinder connects to your Blinder server on this Wi-Fi network.
+        # Danger alerts (Safety/DangerMonitor): one fix per alert, asked when the camera first starts.
+        NSLocationWhenInUseUsageDescription: Blinder sends your location to your family only when it alerts them that you may need help.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
 

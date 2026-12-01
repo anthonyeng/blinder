@@ -39,6 +39,8 @@
 	<string>Blinder uses the camera to see what is in front of you and describe it out loud. Faces are blurred on your phone before anything is sent.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Blinder connects to your Blinder server on this Wi-Fi network.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Blinder sends your location to your family only when it alerts them that you may need help.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Blinder listens to your question after you press the Ask button.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>

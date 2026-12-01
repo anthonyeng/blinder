@@ -13,6 +13,7 @@ struct MainView: View {
             HStack(alignment: .center) {
                 StatusLine()
                 Spacer(minLength: 8)
+                SOSButton()
                 Button {
                     showSettings = true
                 } label: {
@@ -39,6 +40,7 @@ struct MainView: View {
         .padding(16)
         // VoiceOver "magic tap" (two-finger double tap) starts or stops listening from anywhere.
         .accessibilityAction(.magicTap) { model.ask.toggle() }
+        .overlay { DangerOverlay() } // "Are you OK?" / "Family alerted" (Safety/DangerMonitor)
         .sheet(isPresented: $showSettings) {
             SettingsView()
                 .environment(model)

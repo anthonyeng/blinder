@@ -19,6 +19,16 @@ final class WarningFeedback {
         play(Self.pattern(taps: [0, 0.18, 0.36], intensity: 1.0, sharpness: 0.9))
     }
 
+    /// Five strong, fast taps: "a vehicle is very close" (Safety/CameraDangerPolicy).
+    func vehicleClose() {
+        play(Self.pattern(taps: [0, 0.1, 0.2, 0.3, 0.4], intensity: 1.0, sharpness: 1.0))
+    }
+
+    /// Two long-spaced strong pairs: "Are you OK?" / "alerting your family" (Safety/DangerMonitor).
+    func danger() {
+        play(Self.pattern(taps: [0, 0.12, 0.6, 0.72], intensity: 1.0, sharpness: 0.7))
+    }
+
     /// One soft tap: "I'm listening".
     func listening() {
         play(Self.pattern(taps: [0], intensity: 0.6, sharpness: 0.4))

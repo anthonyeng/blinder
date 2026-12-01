@@ -47,6 +47,8 @@ final class StreamController {
 
     /// Called on the main actor when a door passes the alert policy.
     @ObservationIgnored var onDoorAlert: ((DoorAlert) -> Void)?
+    /// Called on the main actor with every detection result (Safety/DangerMonitor: vehicles, stairs).
+    @ObservationIgnored var onDetections: ((DetectionResult) -> Void)?
     /// Called on the main actor when the camera lens has looked smudged for a while.
     @ObservationIgnored var onLensDirty: (() -> Void)?
     @ObservationIgnored private var lensCheck = LensCheckPolicy()
@@ -184,6 +186,7 @@ final class StreamController {
     private func handleDetections(_ result: DetectionResult) {
         guard isRunning else { return }
         detections = result
+        onDetections?(result)
         Task { await publisher.send(result.packet) }
         if let smudge = result.lensSmudge, lensCheck.record(smudge, at: Date()) {
             onLensDirty?()

@@ -36,6 +36,9 @@ final class AskCoordinator {
     @ObservationIgnored var apiProvider: () -> APIClient? = { nil }
     /// The phone's own model, used when the server can't be reached (Ask/Offline/).
     @ObservationIgnored var offline: OfflineDescriber?
+    /// Sees every spoken question first; returns true when it took it (a call for help, or
+    /// "I'm OK" during an alert: Safety/DangerMonitor), and then Claude is not asked.
+    @ObservationIgnored var intercept: ((String) -> Bool)?
     @ObservationIgnored private let sessionID: String
     @ObservationIgnored private let player = PCMStreamPlayer()
     @ObservationIgnored private var input: (any SpeechInput)?
@@ -155,6 +158,10 @@ final class AskCoordinator {
         guard !question.isEmpty else {
             phase = .idle
             await voice.speak(L10n.string("I didn't hear a question. Please try again.", language), language: language)
+            return
+        }
+        if intercept?(question) == true {
+            if phase == .thinking { phase = .idle }
             return
         }
         let sttTime = ContinuousClock.now - speechEnded
