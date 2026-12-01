@@ -182,10 +182,11 @@ function Line({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-function workerAge(iso: string | null | undefined, now: number): string {
+/** A heartbeat is late after 15 s, or after 45 s for cleanup, which only runs every 30 s. */
+function workerAge(iso: string | null | undefined, now: number, lateAfter = 15): string {
   const s = secondsBetween(iso, now);
   if (s == null) return "—";
-  return s < 15 ? "ok" : `${ago(iso, now)}`;
+  return s < lateAfter ? "ok" : `${ago(iso, now)}`;
 }
 
 const GRID = "grid gap-4 md:grid-cols-2";
@@ -298,7 +299,7 @@ function StatusGrid({ status, now }: { status: Status; now: number }) {
           {(["ingest", "ocr", "objects", "embed", "cleanup"] as const).map((w) => {
             const beat = status.workers[w] ?? status.workers[`worker-${w}`];
             if (w === "cleanup" && beat === undefined) return null;
-            const age = workerAge(beat, now);
+            const age = workerAge(beat, now, w === "cleanup" ? 45 : 15);
             return (
               <li
                 key={w}

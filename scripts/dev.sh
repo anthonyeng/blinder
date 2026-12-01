@@ -123,6 +123,13 @@ stop_one() {
       kill -0 "$pid" 2>/dev/null && kill -TERM "$pid" 2>/dev/null
       for _ in 1 2 3 4 5 6 7 8 9 10; do kill -0 "$pid" 2>/dev/null || break; sleep 0.5; done
     fi
+    # Wait until it (and its uv child) really exited, so an immediate start-one can bind its port
+    # (12-01: a quick api restart failed with "Address already in use" and left the API down).
+    for _ in $(seq 1 30); do
+      kill -0 "$pid" 2>/dev/null || pgrep -P "$pid" >/dev/null 2>&1 || break
+      sleep 0.5
+    done
+    kill -0 "$pid" 2>/dev/null && { pkill -KILL -P "$pid" 2>/dev/null; kill -KILL "$pid" 2>/dev/null; }
     echo "stopped $name"
   fi
   rm -f "$RUN/$name.pid"
