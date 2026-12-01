@@ -46,11 +46,15 @@ def upgrade() -> None:
         sa.Column("acknowledged_at", sa.DateTime(timezone=True), nullable=True),
         sa.Column("acknowledged_by", _UUID, sa.ForeignKey("users.id", ondelete="SET NULL"), nullable=True),
         sa.Column("cancelled_at", sa.DateTime(timezone=True), nullable=True),
-        sa.CheckConstraint("kind IN ('sos', 'fall', 'camera_danger', 'not_moving')", name="ck_danger_alerts_kind"),
+        sa.CheckConstraint(
+            "kind IN ('sos', 'fall', 'camera_danger', 'not_moving')", name="ck_danger_alerts_kind"
+        ),
         sa.CheckConstraint("status IN ('open', 'acknowledged', 'cancelled')", name="ck_danger_alerts_status"),
         sa.CheckConstraint("(latitude IS NULL) = (longitude IS NULL)", name="ck_danger_alerts_latlon"),
     )
-    op.create_index("ix_danger_alerts_person_created", "danger_alerts", ["person_user_id", sa.text("created_at DESC")])
+    op.create_index(
+        "ix_danger_alerts_person_created", "danger_alerts", ["person_user_id", sa.text("created_at DESC")]
+    )
     op.create_index("ix_danger_alerts_device", "danger_alerts", ["device_id"])
     op.create_index("ix_danger_alerts_ack_by", "danger_alerts", ["acknowledged_by"])
 

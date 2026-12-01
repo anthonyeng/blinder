@@ -93,9 +93,10 @@ async def test_the_phone_gets_claudes_focus_or_the_default(services: Any) -> Non
     from tests.test_api import phone
 
     app = create_app(services.settings, services=services)
-    async with app.router.lifespan_context(app), httpx.AsyncClient(
-        transport=httpx.ASGITransport(app=app), base_url="http://test"
-    ) as client:
+    async with (
+        app.router.lifespan_context(app),
+        httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client,
+    ):
         headers = await phone(client)
         first = (await client.get("/api/vocabulary", headers=headers)).json()
         assert first == {"focus": DEFAULT_FOCUS, "updated_at": None}
