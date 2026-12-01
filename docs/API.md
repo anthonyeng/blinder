@@ -321,6 +321,11 @@ Three parts work together:
    Since 2026-11-30 YOLO11m replaces YOLOv3, and **YOLOE-Blinder** (YOLOE-11m, 1,360 object names,
    models/apple-detection) runs next to it about twice a second, boxing what YOLO11 cannot name
    (door handle, handrail, phone charger…), sent with `src: "open"`.
+   Since 2026-12-01 the **Everyday** detector (models/everyday: YOLOv8m from Open Images V7, fine-tuned
+   on 80 everyday classes from Open Images V7 + LVIS: person, door, door handle, stairs, wallet, key,
+   headphones, sculpture, traffic sign…) replaces YOLO11 as the box detector when the app bundles it
+   (`Everyday.mlpackage` + `everyday_labels.json`); YOLO11 stays in the app as the fallback, and only
+   one of the two runs.
 2. **Claude** (server, Claude Haiku, every 5 s per account, **only while a dashboard watches that
    account**, needs ANTHROPIC_API_KEY): looks at the newest kept frame plus the phone's latest
    detections and writes a short "what's around" list in the phone's language, and picks which
@@ -329,8 +334,8 @@ Three parts work together:
 3. **The dashboard** draws the phone's boxes over the live video (straight from LiveKit, in sync)
    and shows the live item list and Claude's card.
 
-Items are identified by the `id`s of `shared/vocabulary.json` (139 items, EN/FR/AR names; the ones
-with a `coco` label come from YOLO). Detections are labels and boxes only: no identities, nothing stored.
+Items are identified by the `id`s of `shared/vocabulary.json` (150 items, EN/FR/AR names; Everyday's 80
+labels map to them by `models/apple-detection/export/everyday_labels.json`, YOLO11's by the `coco` label). Detections are labels and boxes only: no identities, nothing stored.
 
 **Phone → LiveKit data packet, topic `detections`** (lossy, at most 5 per second):
 ```json
@@ -345,15 +350,18 @@ with a `coco` label come from YOLO). Detections are labels and boxes only: no id
  ]}
 ```
 `box` is normalized `[x1, y1, x2, y2]` on the portrait frame the phone publishes, or null for a
-whole-scene name. `src`: `yolo` = object detector box (YOLO11, COCO items); `open` = YOLOE-Blinder box
-for something YOLO11 cannot name: its `id` is a `shared/vocabulary.json` id when the label is the same
+whole-scene name. `src`: `yolo` = the box detector's box: Everyday's (80 items) when the app bundles it,
+else YOLO11's (COCO items). It stays `yolo` for both, the value the server and the dashboard already
+handle (the dashboard's item list calls any other value a "scene match"), so a packet does not say which
+of the two boxed it; `open` = YOLOE-Blinder box for something the box detector cannot name: its `id` is a `shared/vocabulary.json` id when the label is the same
 thing, else a stable snake_case id of the English label (`door_handle`, `bow_weapon`), named in EN/FR/AR
-by `ios-app/Blinder/Resources/open_vocabulary.json`. Merging (since 2026-12-01): for each YOLO11 box,
-the YOLOE boxes on the same object (IoU ≥ 0.5) are taken out; if the best of them names something else
-that is not a YOLO11 class, with a score ≥ 0.3, the item goes out with YOLOE's `id` and score on YOLO11's
-box and `src: "open"` (YOLO11's confident wrong "cell_phone" 0.83 no longer hides YOLOE's right "wallet"
-0.35); otherwise YOLO11's item stays. YOLOE boxes left alone need a score ≥ 0.4 and an id YOLO11 does not
-report. Then, best first, a box overlapping a kept one with IoU ≥ 0.7 (either from YOLOE) is dropped, and
+by `ios-app/Blinder/Resources/open_vocabulary.json`. Merging (since 2026-12-01): for each box detector
+box, the YOLOE boxes on the same object (IoU ≥ 0.5) are taken out; if the best of them names something
+else that is not one of the box detector's classes (Everyday's 80 ids, or YOLO11's COCO items), with a
+score ≥ 0.3, the item goes out with YOLOE's `id` and score on the box detector's box and `src: "open"`
+(YOLO11's confident wrong "cell_phone" 0.83 no longer hides YOLOE's right "wallet" 0.35; Everyday knows
+wallets itself, so there its own name stays); otherwise the box detector's item stays. YOLOE boxes left
+alone need a score ≥ 0.4 and an id the box detector does not report. Then, best first, a box overlapping a kept one with IoU ≥ 0.7 (either from YOLOE) is dropped, and
 at most 12 boxes go out. A hot phone runs YOLOE less often or not at all (docs/STREAMING.md, heat ladder); `vision` = Apple's built-in Vision models (a
 scene label with no box, or a sign it read, with its box and the words in `text`); `clip` =
 MobileCLIP focus item named for the whole scene (since 2026-11-30 its 3x3 grid cell is no longer sent

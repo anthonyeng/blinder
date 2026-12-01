@@ -1,5 +1,5 @@
 {
- "about": "Items Blinder can name. The phone's MobileCLIP scores these (text embeddings precomputed into the app); YOLOv3 finds the ones with a 'coco' label as boxes. Claude picks a per-scene 'focus' list from these ids.",
+ "about": "Items Blinder can name. The phone's MobileCLIP scores these (text embeddings precomputed into the app); its Everyday detector boxes 80 of them (models/apple-detection/export/everyday_labels.json), or, without it, YOLO11 boxes the ones with a 'coco' label. Claude picks a per-scene 'focus' list from these ids.",
  "default_focus": [
   "door",
   "stairs",
@@ -902,6 +902,72 @@
    "en": "bike rack",
    "fr": "range-vélos",
    "ar": "موقف دراجات"
+  },
+  {
+   "id": "door_handle",
+   "en": "door handle",
+   "fr": "poignée de porte",
+   "ar": "مقبض الباب"
+  },
+  {
+   "id": "streetlight",
+   "en": "street light",
+   "fr": "lampadaire",
+   "ar": "عمود إنارة"
+  },
+  {
+   "id": "bookcase",
+   "en": "bookcase",
+   "fr": "bibliothèque",
+   "ar": "خزانة كتب"
+  },
+  {
+   "id": "sculpture",
+   "en": "sculpture",
+   "fr": "sculpture",
+   "ar": "منحوتة"
+  },
+  {
+   "id": "faucet",
+   "en": "tap",
+   "fr": "robinet",
+   "ar": "صنبور"
+  },
+  {
+   "id": "toilet_paper",
+   "en": "toilet paper",
+   "fr": "papier toilette",
+   "ar": "ورق تواليت"
+  },
+  {
+   "id": "stove",
+   "en": "stove",
+   "fr": "cuisinière",
+   "ar": "موقد"
+  },
+  {
+   "id": "wine_glass",
+   "en": "wine glass",
+   "fr": "verre à vin",
+   "ar": "كأس نبيذ"
+  },
+  {
+   "id": "computer_monitor",
+   "en": "computer monitor",
+   "fr": "écran d'ordinateur",
+   "ar": "شاشة الحاسوب"
+  },
+  {
+   "id": "sunglasses",
+   "en": "sunglasses",
+   "fr": "lunettes de soleil",
+   "ar": "نظارات شمسية"
+  },
+  {
+   "id": "watch",
+   "en": "watch",
+   "fr": "montre",
+   "ar": "ساعة يد"
   }
  ]
 }

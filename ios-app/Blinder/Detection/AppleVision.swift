@@ -17,7 +17,8 @@ nonisolated enum AppleVision {
     static let maxSceneItems = 4
 
     /// Apple's taxonomy id → Blinder vocabulary id. Ids that are the same in both are matched
-    /// directly (71 of them); these are the ones that differ.
+    /// directly (74 of them since stove, computer_monitor and watch joined the vocabulary for
+    /// Everyday); these are the ones that differ.
     static let renamed: [String: String] = [
         "oranges": "orange",
         "toilet_seat": "toilet",

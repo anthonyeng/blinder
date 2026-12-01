@@ -2,7 +2,8 @@ import Foundation
 
 /// The items Blinder can name: `shared/vocabulary.json`, bundled as-is (the server reads the
 /// same file). Each item has an id, its name in English, French and Arabic, and — for the
-/// 48 YOLO can find — its COCO label.
+/// 48 YOLO11 can find — its COCO label. The Everyday detector's 80 labels map to these ids by
+/// everyday_labels.json (`EverydayLabels`).
 nonisolated struct Vocabulary: Sendable {
     struct Item: Codable, Sendable, Equatable {
         let id: String
@@ -81,8 +82,8 @@ nonisolated struct Vocabulary: Sendable {
         }
     }
 
-    /// The ids YOLO11 reports (items with a COCO label): YOLOE-Blinder's boxes for these are
-    /// dropped, YOLO11 is better at them.
+    /// The ids YOLO11 reports (items with a COCO label): when YOLO11 is the box detector,
+    /// YOLOE-Blinder's boxes for these are dropped, YOLO11 is better at them.
     var yoloIDs: Set<String> { Set(items.filter { $0.coco != nil }.map(\.id)) }
 
     /// A YOLO class label → vocabulary id, or nil when the vocabulary does not have it.

@@ -71,6 +71,15 @@ targets:
       # name in Detection/ItemDetector.swift, plus the precomputed vocabulary text embeddings.
       - path: ../models/apple-detection/export/YOLO11.mlpackage
         group: Models
+      # Everyday (models/everyday: YOLOv8m fine-tuned on 80 everyday classes, door handle, wallet,
+      # key, headphones…): the box detector instead of YOLO11 when bundled (YOLO11 stays as the
+      # fallback; only one runs). Written by models/everyday/export_coreml.py with its label file,
+      # which maps each label to a vocabulary id (Detection/EverydayLabels.swift).
+      - path: ../models/apple-detection/export/Everyday.mlpackage
+        group: Models
+      - path: ../models/apple-detection/export/everyday_labels.json
+        buildPhase: resources
+        group: Models
       # YOLOE-Blinder (YOLOE-11m, 8-bit, 1,360 object names, 21.5 MB), next to YOLO11 for what
       # YOLO11 cannot name: compiled to YOLOE-Blinder.mlmodelc, loaded by name in ItemDetector.
       # Its label file maps labels to vocabulary ids (Detection/OpenVocabulary.swift); the other
