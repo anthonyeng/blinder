@@ -125,9 +125,9 @@ testset: ## Build the synthetic proxy walks (until the recorded walks exist)
 eval: ## Calibration run (threshold 0) over the whole test set; ARGS="--no-tts" to save credits
 	cd server && uv run $(UV_EXTRAS) python ../tests/eval/run.py --threshold 0 $(ARGS)
 
-report: ## results.md + charts from the newest calibration run (CONFIRM=<run dir> optional)
+report: ## results.md + charts from the newest (by time) calibration run (CONFIRM=<run dir> optional)
 	cd server && uv run $(UV_EXTRAS) python ../tests/report/make_report.py \
-	  --calibration "$$(ls -d ../tests/eval/runs/*-t0.00 | tail -1)" $(if $(CONFIRM),--confirm $(CONFIRM),)
+	  --calibration "$$(ls -td ../tests/eval/runs/*-t0.00 | head -1)" $(if $(CONFIRM),--confirm $(CONFIRM),)
 
 clean-data: ## Delete ALL stored frames, vectors and images (keeps question history)
 	cd server && uv run blinder cleanup --all
