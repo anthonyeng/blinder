@@ -1,6 +1,8 @@
 import AVFoundation
+import UIKit
 
-/// The on-phone voice (AVSpeechSynthesizer). Used for:
+/// The on-phone voice (AVSpeechSynthesizer), in the best voice installed (`VoicePicker`: Premium,
+/// then Enhanced), or the person's own VoiceOver voice while VoiceOver runs. Used for:
 /// - the disclaimer at start, "Listening.", "Door ahead." — instant and offline;
 /// - the offline backup when the server's ElevenLabs audio is unavailable.
 ///
@@ -18,6 +20,12 @@ final class LocalVoice: NSObject, AVSpeechSynthesizerDelegate {
         self.safety = safety
         super.init()
         synthesizer.delegate = self
+        // A Premium voice downloaded in Settings is picked up when the app comes back.
+        NotificationCenter.default.addObserver(
+            forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main
+        ) { _ in
+            MainActor.assumeIsolated { VoicePicker.reset() }
+        }
     }
 
     var isSpeaking: Bool { synthesizer.isSpeaking }
@@ -35,7 +43,11 @@ final class LocalVoice: NSObject, AVSpeechSynthesizerDelegate {
             spoken = kept
         }
         let utterance = AVSpeechUtterance(string: spoken)
-        utterance.voice = AVSpeechSynthesisVoice(language: language.voiceLanguage)
+        utterance.voice = VoicePicker.voice(for: language.voiceLanguage)
+        // With VoiceOver on, speak in the voice and speed the person chose there.
+        utterance.prefersAssistiveTechnologySettings = true
+        // A short breath between sentences; commas get the voice's own natural pause.
+        utterance.postUtteranceDelay = 0.06
         utterance.rate = Float(Double(AVSpeechUtteranceDefaultSpeechRate) * rateMultiplier)
             .clamped(to: AVSpeechUtteranceMinimumSpeechRate...AVSpeechUtteranceMaximumSpeechRate)
         await withCheckedContinuation { continuation in
