@@ -1,0 +1,708 @@
+{
+ "about": "gemini_label.py: Gemini labels for Everyday training photos, merged with the human labels. Per class: human = boxes from Open Images / LVIS; gemini = Gemini's boxes after name mapping; same = dropped as a human box of the class (IoU >= 0.6); loose = dropped as a human box's one-to-one match at IoU 0.3-0.6 (a loose box around the same object); added = written to the dataset; human_found_by_gemini = human boxes Gemini also boxed (same class, IoU >= 0.5).",
+ "model": "gemini-2.5-flash",
+ "photos_picked": 800,
+ "photos_labelled": 794,
+ "photos_failed": 6,
+ "picked_for": {
+  "random": 320,
+  "remote control": 26,
+  "person": 26,
+  "mobile phone": 26,
+  "cup": 26,
+  "sink": 25,
+  "fork": 25,
+  "wallet": 25,
+  "truck": 25,
+  "toilet paper": 25,
+  "microwave": 25,
+  "scissors": 25,
+  "headphones": 25,
+  "traffic light": 25,
+  "bench": 25,
+  "key": 25,
+  "sculpture": 24,
+  "towel": 24,
+  "laptop": 24,
+  "chair": 23
+ },
+ "boxes": {
+  "human": 3717,
+  "gemini": 7338,
+  "same_as_human": 1880,
+  "loose_same_as_human": 388,
+  "added": 5070,
+  "human_found_by_gemini": 2063,
+  "labels_dropped_unknown_name": 106,
+  "tiny_dropped": 2,
+  "repeats_dropped": 388
+ },
+ "dropped_names": {
+  "candle": 23,
+  "light": 15,
+  "napkin": 10,
+  "computer": 9,
+  "gloves": 3,
+  "speaker": 3,
+  "hat": 3,
+  "rifle": 3,
+  "guitar": 3,
+  "toaster": 2,
+  "shoes": 2,
+  "can": 2,
+  "fruit": 2,
+  "camera": 2,
+  "train": 2,
+  "salt": 2,
+  "toothbrush": 2,
+  "help": 1,
+  "SAMSUNG": 1,
+  "NC10": 1,
+  "figurine": 1,
+  "coffee maker": 1,
+  "license plate": 1,
+  "towel paper": 1,
+  "printer": 1,
+  "comb": 1,
+  "air conditioner": 1,
+  "horse": 1,
+  "pillow": 1,
+  "toy": 1
+ },
+ "tokens": {
+  "calls": 874,
+  "prompt": 755360,
+  "output": 566645,
+  "thoughts": 0,
+  "total": 1322005
+ },
+ "per_class": {
+  "person": {
+   "human": 363,
+   "human_found_by_gemini": 263,
+   "gemini": 1065,
+   "same": 235,
+   "loose": 45,
+   "added": 785
+  },
+  "book": {
+   "gemini": 480,
+   "added": 396,
+   "human": 194,
+   "human_found_by_gemini": 65,
+   "same": 54,
+   "loose": 30
+  },
+  "window": {
+   "gemini": 307,
+   "added": 284,
+   "human": 57,
+   "human_found_by_gemini": 21,
+   "same": 18,
+   "loose": 5
+  },
+  "box": {
+   "gemini": 302,
+   "added": 273,
+   "human": 46,
+   "human_found_by_gemini": 26,
+   "same": 23,
+   "loose": 6
+  },
+  "cabinet": {
+   "gemini": 247,
+   "added": 183,
+   "human": 129,
+   "human_found_by_gemini": 59,
+   "same": 52,
+   "loose": 12
+  },
+  "traffic sign": {
+   "gemini": 191,
+   "added": 177,
+   "human": 40,
+   "human_found_by_gemini": 13,
+   "same": 10,
+   "loose": 4
+  },
+  "car": {
+   "gemini": 257,
+   "added": 174,
+   "human": 129,
+   "human_found_by_gemini": 78,
+   "same": 70,
+   "loose": 13
+  },
+  "street light": {
+   "gemini": 156,
+   "added": 144,
+   "human": 23,
+   "human_found_by_gemini": 7,
+   "same": 6,
+   "loose": 6
+  },
+  "lamp": {
+   "gemini": 154,
+   "added": 135,
+   "human": 26,
+   "human_found_by_gemini": 14,
+   "same": 12,
+   "loose": 7
+  },
+  "chair": {
+   "human": 105,
+   "human_found_by_gemini": 63,
+   "gemini": 196,
+   "added": 131,
+   "loose": 9,
+   "same": 56
+  },
+  "cup": {
+   "gemini": 168,
+   "added": 124,
+   "human": 68,
+   "human_found_by_gemini": 40,
+   "same": 38,
+   "loose": 6
+  },
+  "table": {
+   "human": 79,
+   "human_found_by_gemini": 48,
+   "gemini": 168,
+   "same": 41,
+   "added": 120,
+   "loose": 7
+  },
+  "plate": {
+   "human": 40,
+   "human_found_by_gemini": 34,
+   "gemini": 147,
+   "same": 33,
+   "added": 113,
+   "loose": 1
+  },
+  "towel": {
+   "gemini": 150,
+   "added": 110,
+   "human": 111,
+   "human_found_by_gemini": 39,
+   "same": 36,
+   "loose": 4
+  },
+  "door handle": {
+   "gemini": 112,
+   "added": 104,
+   "human": 21,
+   "human_found_by_gemini": 5,
+   "loose": 5,
+   "same": 3
+  },
+  "bottle": {
+   "gemini": 151,
+   "added": 97,
+   "human": 113,
+   "human_found_by_gemini": 53,
+   "same": 47,
+   "loose": 7
+  },
+  "door": {
+   "gemini": 104,
+   "added": 95,
+   "human": 15,
+   "human_found_by_gemini": 9,
+   "same": 9
+  },
+  "shelf": {
+   "gemini": 86,
+   "added": 83,
+   "human": 81,
+   "human_found_by_gemini": 3,
+   "same": 2,
+   "loose": 1
+  },
+  "pen": {
+   "gemini": 121,
+   "added": 80,
+   "human": 54,
+   "human_found_by_gemini": 41,
+   "same": 40,
+   "loose": 1
+  },
+  "mobile phone": {
+   "human": 59,
+   "human_found_by_gemini": 51,
+   "gemini": 119,
+   "added": 67,
+   "same": 50,
+   "loose": 2
+  },
+  "tap": {
+   "human": 47,
+   "human_found_by_gemini": 21,
+   "gemini": 96,
+   "loose": 15,
+   "same": 17,
+   "added": 64
+  },
+  "bowl": {
+   "gemini": 84,
+   "added": 59,
+   "human": 31,
+   "human_found_by_gemini": 25,
+   "same": 25
+  },
+  "sculpture": {
+   "gemini": 87,
+   "added": 59,
+   "human": 44,
+   "human_found_by_gemini": 28,
+   "same": 26,
+   "loose": 2
+  },
+  "mirror": {
+   "human": 23,
+   "human_found_by_gemini": 17,
+   "gemini": 63,
+   "same": 14,
+   "added": 45,
+   "loose": 4
+  },
+  "houseplant": {
+   "human": 19,
+   "human_found_by_gemini": 12,
+   "gemini": 58,
+   "same": 9,
+   "loose": 5,
+   "added": 44
+  },
+  "light switch": {
+   "gemini": 44,
+   "added": 44
+  },
+  "stairs": {
+   "human": 8,
+   "human_found_by_gemini": 3,
+   "gemini": 47,
+   "same": 3,
+   "added": 42,
+   "loose": 2
+  },
+  "glasses": {
+   "human": 28,
+   "human_found_by_gemini": 13,
+   "gemini": 57,
+   "loose": 8,
+   "added": 41,
+   "same": 8
+  },
+  "vase": {
+   "gemini": 48,
+   "added": 40,
+   "human": 15,
+   "human_found_by_gemini": 7,
+   "same": 7,
+   "loose": 1
+  },
+  "sink": {
+   "human": 66,
+   "human_found_by_gemini": 47,
+   "gemini": 93,
+   "same": 41,
+   "added": 38,
+   "loose": 14
+  },
+  "clock": {
+   "gemini": 49,
+   "added": 37,
+   "human": 16,
+   "human_found_by_gemini": 11,
+   "same": 10,
+   "loose": 2
+  },
+  "key": {
+   "human": 107,
+   "human_found_by_gemini": 10,
+   "gemini": 62,
+   "loose": 20,
+   "added": 37,
+   "same": 5
+  },
+  "traffic light": {
+   "human": 87,
+   "human_found_by_gemini": 43,
+   "gemini": 85,
+   "same": 34,
+   "loose": 15,
+   "added": 36
+  },
+  "bird": {
+   "human": 49,
+   "human_found_by_gemini": 32,
+   "gemini": 68,
+   "same": 30,
+   "added": 35,
+   "loose": 3
+  },
+  "headphones": {
+   "human": 69,
+   "human_found_by_gemini": 23,
+   "gemini": 64,
+   "added": 33,
+   "same": 21,
+   "loose": 10
+  },
+  "coin": {
+   "human": 55,
+   "human_found_by_gemini": 25,
+   "gemini": 59,
+   "added": 31,
+   "loose": 3,
+   "same": 25
+  },
+  "television": {
+   "human": 36,
+   "human_found_by_gemini": 27,
+   "gemini": 59,
+   "same": 27,
+   "added": 30,
+   "loose": 2
+  },
+  "handbag": {
+   "gemini": 49,
+   "added": 30,
+   "human": 27,
+   "human_found_by_gemini": 16,
+   "same": 16,
+   "loose": 3
+  },
+  "bench": {
+   "gemini": 66,
+   "added": 28,
+   "human": 84,
+   "human_found_by_gemini": 32,
+   "same": 30,
+   "loose": 8
+  },
+  "bookcase": {
+   "human": 8,
+   "human_found_by_gemini": 3,
+   "gemini": 34,
+   "same": 2,
+   "loose": 4,
+   "added": 28
+  },
+  "sunglasses": {
+   "gemini": 49,
+   "added": 28,
+   "human": 27,
+   "human_found_by_gemini": 20,
+   "loose": 2,
+   "same": 19
+  },
+  "motorcycle": {
+   "human": 16,
+   "human_found_by_gemini": 9,
+   "gemini": 34,
+   "loose": 1,
+   "same": 9,
+   "added": 24
+  },
+  "computer mouse": {
+   "human": 45,
+   "human_found_by_gemini": 32,
+   "gemini": 59,
+   "same": 32,
+   "loose": 3,
+   "added": 24
+  },
+  "watch": {
+   "gemini": 33,
+   "added": 24,
+   "human": 16,
+   "human_found_by_gemini": 8,
+   "same": 7,
+   "loose": 2
+  },
+  "trash can": {
+   "gemini": 37,
+   "added": 23,
+   "human": 18,
+   "human_found_by_gemini": 14,
+   "same": 14
+  },
+  "stove": {
+   "gemini": 34,
+   "added": 23,
+   "human": 14,
+   "human_found_by_gemini": 4,
+   "same": 4,
+   "loose": 7
+  },
+  "wine glass": {
+   "gemini": 56,
+   "added": 23,
+   "human": 49,
+   "human_found_by_gemini": 28,
+   "same": 26,
+   "loose": 7
+  },
+  "knife": {
+   "gemini": 34,
+   "added": 22,
+   "human": 15,
+   "human_found_by_gemini": 11,
+   "loose": 1,
+   "same": 11
+  },
+  "computer keyboard": {
+   "human": 48,
+   "human_found_by_gemini": 35,
+   "gemini": 58,
+   "same": 33,
+   "loose": 3,
+   "added": 22
+  },
+  "toilet": {
+   "human": 44,
+   "human_found_by_gemini": 38,
+   "gemini": 60,
+   "same": 36,
+   "added": 21,
+   "loose": 3
+  },
+  "remote control": {
+   "human": 82,
+   "human_found_by_gemini": 37,
+   "gemini": 60,
+   "same": 33,
+   "added": 20,
+   "loose": 7
+  },
+  "toilet paper": {
+   "human": 63,
+   "human_found_by_gemini": 22,
+   "gemini": 48,
+   "same": 16,
+   "loose": 12,
+   "added": 20
+  },
+  "oven": {
+   "human": 27,
+   "human_found_by_gemini": 11,
+   "gemini": 32,
+   "same": 11,
+   "added": 20,
+   "loose": 1
+  },
+  "umbrella": {
+   "gemini": 33,
+   "added": 20,
+   "human": 13,
+   "human_found_by_gemini": 13,
+   "same": 11,
+   "loose": 2
+  },
+  "truck": {
+   "human": 35,
+   "human_found_by_gemini": 33,
+   "gemini": 52,
+   "same": 32,
+   "added": 18,
+   "loose": 2
+  },
+  "laptop": {
+   "human": 54,
+   "human_found_by_gemini": 44,
+   "gemini": 64,
+   "same": 43,
+   "added": 18,
+   "loose": 3
+  },
+  "kettle": {
+   "gemini": 28,
+   "added": 18,
+   "human": 13,
+   "human_found_by_gemini": 10,
+   "same": 9,
+   "loose": 1
+  },
+  "spoon": {
+   "human": 31,
+   "human_found_by_gemini": 21,
+   "gemini": 40,
+   "same": 19,
+   "loose": 4,
+   "added": 17
+  },
+  "computer monitor": {
+   "gemini": 62,
+   "added": 17,
+   "human": 69,
+   "human_found_by_gemini": 44,
+   "same": 43,
+   "loose": 2
+  },
+  "bicycle": {
+   "human": 33,
+   "human_found_by_gemini": 16,
+   "gemini": 37,
+   "loose": 6,
+   "added": 17,
+   "same": 14
+  },
+  "bed": {
+   "human": 22,
+   "human_found_by_gemini": 12,
+   "gemini": 28,
+   "added": 16,
+   "same": 10,
+   "loose": 2
+  },
+  "couch": {
+   "gemini": 35,
+   "added": 15,
+   "human": 38,
+   "human_found_by_gemini": 21,
+   "same": 19,
+   "loose": 1
+  },
+  "fork": {
+   "human": 45,
+   "human_found_by_gemini": 42,
+   "gemini": 55,
+   "same": 39,
+   "added": 14,
+   "loose": 2
+  },
+  "wallet": {
+   "human": 41,
+   "human_found_by_gemini": 24,
+   "gemini": 38,
+   "same": 23,
+   "added": 14,
+   "loose": 1
+  },
+  "backpack": {
+   "human": 21,
+   "human_found_by_gemini": 9,
+   "gemini": 22,
+   "same": 9,
+   "added": 13
+  },
+  "cat": {
+   "human": 16,
+   "human_found_by_gemini": 15,
+   "gemini": 27,
+   "same": 15,
+   "added": 12
+  },
+  "scissors": {
+   "human": 42,
+   "human_found_by_gemini": 30,
+   "gemini": 46,
+   "same": 29,
+   "added": 12,
+   "loose": 5
+  },
+  "dog": {
+   "human": 12,
+   "human_found_by_gemini": 12,
+   "gemini": 24,
+   "same": 11,
+   "added": 12,
+   "loose": 1
+  },
+  "refrigerator": {
+   "human": 14,
+   "human_found_by_gemini": 10,
+   "gemini": 19,
+   "same": 10,
+   "added": 9
+  },
+  "fan": {
+   "gemini": 23,
+   "added": 8,
+   "human": 17,
+   "human_found_by_gemini": 16,
+   "same": 15
+  },
+  "fire hydrant": {
+   "human": 2,
+   "human_found_by_gemini": 1,
+   "gemini": 10,
+   "same": 1,
+   "added": 8,
+   "loose": 1
+  },
+  "bus": {
+   "human": 11,
+   "human_found_by_gemini": 8,
+   "gemini": 17,
+   "added": 7,
+   "same": 8,
+   "loose": 2
+  },
+  "bathtub": {
+   "human": 18,
+   "human_found_by_gemini": 14,
+   "gemini": 23,
+   "loose": 5,
+   "added": 6,
+   "same": 12
+  },
+  "cart": {
+   "human": 15,
+   "human_found_by_gemini": 3,
+   "gemini": 10,
+   "added": 6,
+   "same": 3,
+   "loose": 1
+  },
+  "microwave": {
+   "human": 34,
+   "human_found_by_gemini": 14,
+   "gemini": 21,
+   "same": 14,
+   "added": 6,
+   "loose": 1
+  },
+  "washing machine": {
+   "human": 9,
+   "human_found_by_gemini": 8,
+   "gemini": 13,
+   "same": 8,
+   "added": 5
+  },
+  "suitcase": {
+   "gemini": 11,
+   "added": 4,
+   "human": 14,
+   "human_found_by_gemini": 6,
+   "same": 6,
+   "loose": 1
+  },
+  "wheelchair": {
+   "human": 23,
+   "human_found_by_gemini": 16,
+   "gemini": 23,
+   "same": 16,
+   "added": 4,
+   "loose": 3
+  },
+  "tablet": {
+   "human": 3,
+   "human_found_by_gemini": 2,
+   "gemini": 5,
+   "same": 2,
+   "added": 3
+  },
+  "stop sign": {
+   "human": 36,
+   "human_found_by_gemini": 23,
+   "gemini": 25,
+   "same": 23,
+   "added": 1,
+   "loose": 1
+  }
+ }
+}

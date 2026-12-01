@@ -33,6 +33,7 @@ xcuserdata/
 # models and data (downloaded or produced by scripts)
 models/**/weights/
 models/*/data/
+models/everyday/data_gemini/
 models/**/runs/
 *.pt
 *.onnx

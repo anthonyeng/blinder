@@ -8,6 +8,13 @@ checkpoint every epoch (runs/everyday/weights/last.pt; --resume continues it).
     uv run --project . python train.py --hours 2.5 --batch 4 --no-val
     uv run --project . python train.py --resume
 
+Gemini-labelled photos (gemini_label.py: every instance of the 80 classes boxed, so the plain loss is valid), exactly
+5 epochs (--hours 0: with a time budget Ultralytics re-computes the epoch count to fill it), BatchNorm statistics kept
+from the pretrained model (--freeze-bn, see freeze_bn) and 2 dataloader processes to spare memory:
+
+    uv run --project . python train.py --data data_gemini/data_gemini.yaml --plain-loss --lr 0.0001 --batch 4 \
+        --no-val --epochs 5 --hours 0 --freeze-bn --workers 2 --name everyday-gemini
+
 Train with this folder's env (PyTorch >= 2.9): PyTorch 2.7.1 in ../door-yolo leaks ~30 MB per step on the Apple GPU
 (41 GB after one epoch). Evaluate and export with ../door-yolo as before.
 
@@ -27,10 +34,32 @@ from ultralytics import YOLO
 HERE = Path(__file__).resolve().parent
 
 
+def freeze_bn() -> None:
+    """Keep every BatchNorm layer in eval mode while training: it normalises with the pretrained running statistics and
+    never updates them (its scale and shift still train). With batch 4 the statistics drift: updating them alone, no
+    weight change, took the init model from 0.644 to 0.543 mAP50 on 300 test photos (12-01; MPS and CPU alike)."""
+    from torch import nn
+    from ultralytics.engine.trainer import BaseTrainer
+
+    original = BaseTrainer._model_train  # model.train() at the start of every epoch
+    if getattr(original, "frozen_bn", False):
+        return
+
+    def model_train(self) -> None:
+        original(self)
+        for m in self.model.modules():
+            if isinstance(m, nn.BatchNorm2d):
+                m.eval()
+
+    model_train.frozen_bn = True
+    BaseTrainer._model_train = model_train
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--init", default=str(HERE / "weights" / "yolov8m-oiv7-everyday-init.pt"))
-    ap.add_argument("--hours", type=float, default=2.5)
+    ap.add_argument("--data", default=str(HERE / "data" / "data.yaml"), help="dataset yaml (relative to this folder)")
+    ap.add_argument("--hours", type=float, default=2.5, help="time budget; 0 = none, run exactly --epochs")
     ap.add_argument("--epochs", type=int, default=30)
     ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--name", default="everyday")
@@ -39,22 +68,26 @@ def main() -> None:
     ap.add_argument("--plain-loss", action="store_true", help="Ultralytics' class loss instead of federated.py")
     ap.add_argument("--warmup", type=float, default=0.3, help="warmup epochs")
     ap.add_argument("--no-val", action="store_true", help="no validation between epochs (less memory; evaluate.py after)")
+    ap.add_argument("--freeze-bn", action="store_true", help="BatchNorm keeps its pretrained statistics (freeze_bn)")
+    ap.add_argument("--workers", type=int, default=6, help="dataloader processes (fewer = less memory)")
     a = ap.parse_args()
     augment_phone.install()
     if not a.plain_loss:
         federated.install()
+    if a.freeze_bn:
+        freeze_bn()
     if a.resume:
         YOLO(str(HERE / "runs" / a.name / "weights" / "last.pt")).train(resume=True)
         return
     YOLO(a.init).train(
-        data=str(HERE / "data" / "data.yaml"),
+        data=str((HERE / a.data).resolve()),
         imgsz=640,
         epochs=a.epochs,
-        time=a.hours,
+        time=a.hours or None,
         patience=6,
         batch=a.batch,
         device="mps",
-        workers=6,
+        workers=a.workers,
         optimizer="AdamW",
         lr0=a.lr,
         lrf=0.1,
