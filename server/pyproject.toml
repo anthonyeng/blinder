@@ -24,7 +24,7 @@ dependencies = [
   # PaddleX, so OCR and vision share ONE cv2 (Ultralytics' opencv-python is overridden below).
   "opencv-contrib-python==4.10.0.84",
   "pillow>=11",
-  "pyjwt>=2.10",
+  "pyjwt[crypto]>=2.10",  # RS256 needs cryptography: Sign in with Apple identity tokens
   "python-multipart>=0.0.20",
   "structlog>=25.1",
   "prometheus-client>=0.22",
