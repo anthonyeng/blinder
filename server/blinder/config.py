@@ -127,6 +127,10 @@ class Settings(BaseSettings):
     siglip_model: str = "google/siglip2-base-patch16-256"
     yolo_model: str = "yolo11n.pt"
     door_model: Path = REPO_ROOT / "models" / "door-yolo" / "export" / "door-yolo.pt"
+    # Open Images detector cut to the 80 "Everyday" classes (stairs, door, bench, traffic sign ...;
+    # models/everyday/make_init.py). Only the init weights: the fine-tuned ones were trained on
+    # Open Images validation photos, which the synthetic test set is built from. Optional.
+    everyday_model: Path = REPO_ROOT / "models" / "everyday" / "weights" / "yolov8m-oiv7-everyday-init.pt"
     yolo_device: str = "auto"  # auto | cpu | mps | cuda
     yolo_tensorrt: bool = False
     object_min_confidence: float = 0.35

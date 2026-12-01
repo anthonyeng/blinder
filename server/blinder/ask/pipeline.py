@@ -21,6 +21,7 @@ import io
 import re
 import time
 import uuid
+from collections import OrderedDict
 from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
@@ -30,7 +31,13 @@ from PIL import Image
 from sqlalchemy import select
 
 from blinder.ask.confidence import Confidence, compute_confidence
-from blinder.ask.intent import QuestionAnalysis, analyze_question
+from blinder.ask.intent import (
+    UNDERSTAND_INSTRUCTION,
+    UNDERSTAND_SCHEMA,
+    QuestionAnalysis,
+    analyze_question,
+    with_understanding,
+)
 from blinder.ask.llm import ClaudeClient, LLMRefused, LLMResult, LLMUnavailable
 from blinder.ask.prompt import SYSTEM_PROMPT, build_user_content, profile_note
 from blinder.ask.safety import SafetyFilter
@@ -56,6 +63,9 @@ AUDIO_EVENT_BYTES = 16_384  # ~0.37 s of 22.05 kHz 16-bit mono per audio event
 CLAUDE_IMAGE_WIDTH = 768  # ~440 image tokens per frame: plenty for signs, fast to upload
 REPEAT_WINDOW = timedelta(seconds=60)
 WIDEN_NOW_SECONDS = 30.0
+UNDERSTAND_TIME_LIMIT = 1.5  # seconds Claude Haiku may take to name an unknown object word
+UNDERSTAND_CACHE = 512
+_UNDERSTOOD: OrderedDict[str, dict[str, Any]] = OrderedDict()
 
 # Keep references to fire-and-forget tasks so they are not garbage-collected mid-flight.
 _background: set[asyncio.Task[None]] = set()
@@ -139,9 +149,13 @@ class AskPipeline:
             t = time.perf_counter()
             out.language = await self._language(req)
 
-            # 2. what is being asked, about which moment
-            out.analysis = analyze_question(req.question)
-            out.window = await self._window(req, out.language)
+            # 2. what is being asked, about which moment (both may need Claude Haiku: in parallel)
+            analysis, window = await asyncio.gather(
+                self._understand(req, analyze_question(req.question, out.language)),
+                self._window(req, out.language),
+            )
+            out.analysis = analysis
+            out.window = window
             out.latency_ms["parse"] = _ms(t)
 
             # 3. hybrid search (+ widen once when the window came back empty). "Now" only widens to
@@ -165,12 +179,16 @@ class AskPipeline:
             out.latency_ms["embed"] = round(out.search.timings_ms.get("embed", 0.0), 1)
             out.latency_ms["search"] = round(out.search.timings_ms.get("search", 0.0), 1)
 
-            # 4. confidence -> answer with Claude, or "I'm not sure" without calling it
-            best = out.search.best
-            out.confidence = compute_confidence(
-                out.analysis.intent,
-                best.signals if best else None,
-                needs_subject=out.analysis.intent == "read" and bool(out.analysis.subject_words),
+            # 4. confidence -> answer with Claude, or "I'm not sure" without calling it. Claude sees
+            #    all the frames found, so the strongest evidence among them counts.
+            needs_subject = out.analysis.intent == "read" and bool(out.analysis.subject_words)
+            out.confidence = max(
+                (
+                    compute_confidence(out.analysis.intent, r.signals, needs_subject=needs_subject)
+                    for r in out.search.frames
+                ),
+                key=lambda c: c.value,
+                default=compute_confidence(out.analysis.intent, None),
             )
             ASK_CONFIDENCE.observe(out.confidence.value)
             threshold = self.settings.confidence_threshold
@@ -267,6 +285,31 @@ class AskPipeline:
                 retention,
             )
         return window
+
+    async def _understand(self, req: AskRequest, analysis: QuestionAnalysis) -> QuestionAnalysis:
+        """A "find" question whose object word the lexicon does not know ("is there a piano?",
+        a dialect word, a typo): ask Claude Haiku for the English name and any vocabulary ids.
+        Cached per question, so a repeated question costs nothing."""
+        if analysis.intent != "find" or analysis.concepts or not analysis.keywords:
+            return analysis
+        key = _comparable(req.question)
+        data = _UNDERSTOOD.get(key)
+        if data is not None:
+            _UNDERSTOOD.move_to_end(key)
+        else:
+            data = await self.llm.json_task(
+                instruction=UNDERSTAND_INSTRUCTION,
+                user_text=req.question,
+                schema=UNDERSTAND_SCHEMA,
+                max_tokens=80,
+                time_limit=UNDERSTAND_TIME_LIMIT,
+            )
+            if data is None:
+                return analysis  # no answer in time: search with the words we have
+            _UNDERSTOOD[key] = data
+            while len(_UNDERSTOOD) > UNDERSTAND_CACHE:
+                _UNDERSTOOD.popitem(last=False)
+        return with_understanding(analysis, data)
 
     async def _search(self, req: AskRequest, analysis: QuestionAnalysis, window: TimeWindow) -> SearchResult:
         if req.user_id is None:
@@ -515,6 +558,8 @@ class AskPipeline:
                 "candidates": out.search.candidates if out.search else 0,
                 "targets": out.analysis.targets if out.analysis else [],
                 "keywords": out.analysis.keywords if out.analysis else [],
+                "concepts": out.analysis.concepts if out.analysis else [],
+                "understood_by": out.analysis.understood_by if out.analysis else None,
                 "frames": [
                     {
                         "id": str(r.frame.id),

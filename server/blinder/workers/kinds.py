@@ -37,7 +37,7 @@ class OcrWorker(FrameWorker):
 
 
 class ObjectWorker(FrameWorker):
-    """YOLO (COCO + fine-tuned door model; TensorRT on NVIDIA) -> frames.objects."""
+    """YOLO (COCO + fine-tuned door model + Open Images Everyday; TensorRT on NVIDIA) -> frames.objects."""
 
     kind = "objects"
 
@@ -52,7 +52,13 @@ class ObjectWorker(FrameWorker):
         s = self.settings
         weights = await asyncio.to_thread(ensure_weights, s.yolo_model, s.models_dir / "yolo")
         self.detector = await asyncio.to_thread(
-            ObjectDetector, weights, s.door_model, s.yolo_device, s.yolo_tensorrt, s.object_min_confidence
+            ObjectDetector,
+            weights,
+            s.door_model,
+            s.yolo_device,
+            s.yolo_tensorrt,
+            s.object_min_confidence,
+            s.everyday_model,
         )
 
     async def process(self, image: Image, message: Message) -> dict[str, Any]:

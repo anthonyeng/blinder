@@ -5,7 +5,9 @@ Three sources are combined for every frame inside the time window:
   1. PostgreSQL  - full-text search (blinder_multi config) + trigram similarity on OCR text
   2. Qdrant      - meaning: SigLIP 2 text embedding of the question vs image embeddings
   3. Frame data  - detected objects, sharpness/brightness, and how recent the frame is
-Each frame gets a rank (per intent); the top 3 go to Claude.
+Each frame gets a rank (per intent); the top 3 go to Claude. For "read" and "find" the three
+are different moments (no two near-identical frames of one scene): if the best guess is wrong,
+Claude still sees the next candidates and can tell.
 """
 
 from __future__ import annotations
@@ -19,7 +21,7 @@ from typing import Any, Protocol
 
 from sqlalchemy import text
 
-from blinder.ask.confidence import FrameSignals, text_quality
+from blinder.ask.confidence import FrameSignals, text_prominence, text_quality
 from blinder.ask.intent import QuestionAnalysis
 from blinder.ask.timewords import TimeWindow
 from blinder.db.session import Database
@@ -30,6 +32,9 @@ log = get_logger(__name__)
 
 TOP_K = 3
 MAX_CANDIDATES = 600  # 10 minutes at 1 kept frame per second
+SAME_SCENE_COSINE = 0.9  # two frames this similar (SigLIP 2 image vectors) show the same scene
+SAME_SCENE_SECONDS = 2.0  # without vectors: frames this close in time count as the same scene
+DIVERSE_POOL = 12  # how many top-ranked frames the scene check looks through
 
 _FRAMES_SQL = text(
     """
@@ -105,16 +110,62 @@ def recency_score(captured_at: datetime, window: TimeWindow) -> float:
     return math.pow(0.5, distance / max(1.0, window.half_life))
 
 
-def rank_frame(intent: str, s: FrameSignals, needs_subject: bool = False) -> float:
+def rank_frame(intent: str, s: FrameSignals, needs_subject: bool = False, has_targets: bool = False) -> float:
+    """Order the frames of the window for one question (higher first). Not a confidence."""
     if intent == "describe":
         return 0.55 * s.recency + 0.45 * s.quality
     if intent == "read" and needs_subject:
-        return 0.5 * s.text_match + 0.2 * s.text_quality + 0.1 * s.semantic + 0.2 * s.recency
+        return 0.5 * s.text_match + 0.2 * s.text_quality + 0.1 * s.semantic_rank + 0.2 * s.recency
     if intent == "read":
-        text_score = s.text_quality
-        return 0.35 * text_score + 0.25 * s.text_match + 0.15 * s.semantic + 0.25 * s.recency
-    match = max(s.semantic, s.object_match, s.text_match)
+        # a sign = real words, written big; recency decides between signs
+        return (
+            0.3 * s.text_quality
+            + 0.25 * s.text_prominence
+            + 0.15 * s.text_match
+            + 0.1 * s.semantic_rank
+            + 0.2 * s.recency
+        )
+    # find: the detector and SigLIP 2 are two independent witnesses; a frame both agree on wins.
+    # Without a detector label (a pharmacy, a staircase on an old model) SigLIP 2 is the witness.
+    seen = 0.5 * s.object_match + 0.5 * s.semantic_rank if has_targets else s.semantic_rank
+    match = max(seen, s.text_match)
     return 0.6 * match + 0.15 * s.quality + 0.25 * s.recency
+
+
+def _cosine(a: list[float], b: list[float]) -> float:
+    return sum(x * y for x, y in zip(a, b, strict=False))
+
+
+def pick_diverse(
+    ranked: list[RankedFrame], vectors: dict[uuid.UUID, list[float]], k: int = TOP_K
+) -> list[RankedFrame]:
+    """The k best frames, skipping any that shows the same scene as one already picked.
+
+    Falls back to the plain top k when there are not enough different scenes.
+    """
+    chosen: list[RankedFrame] = []
+    for candidate in ranked[:DIVERSE_POOL]:
+        if len(chosen) == k:
+            break
+        vec = vectors.get(candidate.frame.id)
+        same = False
+        for picked in chosen:
+            other = vectors.get(picked.frame.id)
+            if vec is not None and other is not None:
+                same = _cosine(vec, other) >= SAME_SCENE_COSINE
+            else:
+                gap = abs((candidate.frame.captured_at - picked.frame.captured_at).total_seconds())
+                same = gap < SAME_SCENE_SECONDS
+            if same:
+                break
+        if not same:
+            chosen.append(candidate)
+    for candidate in ranked:  # not enough different scenes: fill up with the next best frames
+        if len(chosen) == k:
+            break
+        if candidate not in chosen:
+            chosen.append(candidate)
+    return sorted(chosen, key=lambda r: r.rank, reverse=True)
 
 
 class Retriever:
@@ -155,6 +206,7 @@ class Retriever:
 
         # 2. Qdrant: meaning match between the question and every frame in the window
         semantic: dict[uuid.UUID, float] = {}
+        semantic_rank: dict[uuid.UUID, float] = {}
         if analysis.query_text and rows and self.vectors is not None and self.embedder is not None:
             t1 = time.perf_counter()
             try:
@@ -164,11 +216,14 @@ class Retriever:
                 hits = await self.vectors.search(vector, user_id, window.since, window.until, limit=50)
                 timings["vector"] = (time.perf_counter() - t2) * 1000
                 semantic = {h.frame_id: self.embedder.match_probability(h.cosine) for h in hits}
+                if semantic and (best_p := max(semantic.values())) > 0:
+                    semantic_rank = {fid: p / best_p for fid, p in semantic.items()}
             except Exception:
                 log.exception("search.vector_failed")
 
         # 3. Combine everything per frame
         targets = set(analysis.targets)
+        needs_subject = analysis.intent == "read" and bool(analysis.subject_words)
         ranked: list[RankedFrame] = []
         for row in rows:
             frame = FrameRecord(
@@ -201,10 +256,21 @@ class Retriever:
                 text_quality=text_quality(frame.ocr_text, frame.ocr_confidence),
                 quality=frame_quality(frame.sharpness, frame.brightness),
                 recency=recency_score(frame.captured_at, window),
+                semantic_rank=semantic_rank.get(frame.id, 0.0),
+                text_prominence=text_prominence(frame.ocr_lines),
             )
-            needs_subject = analysis.intent == "read" and bool(analysis.subject_words)
-            ranked.append(RankedFrame(frame, signals, rank_frame(analysis.intent, signals, needs_subject)))
+            rank = rank_frame(analysis.intent, signals, needs_subject, bool(targets))
+            ranked.append(RankedFrame(frame, signals, rank))
 
         ranked.sort(key=lambda r: r.rank, reverse=True)
+        top = ranked[:TOP_K]
+        if analysis.intent in ("read", "find") and len(ranked) > TOP_K:
+            vectors: dict[uuid.UUID, list[float]] = {}
+            if self.vectors is not None:
+                try:
+                    vectors = await self.vectors.get_vectors([r.frame.id for r in ranked[:DIVERSE_POOL]])
+                except Exception:
+                    log.exception("search.vectors_failed")
+            top = pick_diverse(ranked, vectors)
         timings["search"] = (time.perf_counter() - t0) * 1000
-        return SearchResult(ranked[:TOP_K], len(rows), timings)
+        return SearchResult(top, len(rows), timings)

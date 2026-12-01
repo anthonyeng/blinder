@@ -4,6 +4,11 @@ Text is DETECTED once per frame, then each text box is READ by two recognizers:
 the Latin-script model (English + French) and the Arabic model. For every box we keep
 the reading with the higher confidence, so a frame with both "PHARMACIE" and
 "صيدلية" gets both right without knowing the language in advance.
+
+Both models read every box. The Latin model is often confident about the part of a mixed
+box it can read: on a "غرفة 305" sign it returns "305" at 0.90 and drops the Arabic word,
+while the Arabic model reads "غرفة 305" at 0.99. The second reading costs ~70 ms per frame
+in the OCR worker, never in the time to answer a question.
 """
 
 from __future__ import annotations
@@ -22,7 +27,6 @@ log = get_logger(__name__)
 DET_MODEL = "PP-OCRv5_mobile_det"
 LATIN_REC_MODEL = "latin_PP-OCRv5_mobile_rec"
 ARABIC_REC_MODEL = "arabic_PP-OCRv5_mobile_rec"
-SKIP_SECOND_READER_ABOVE = 0.90  # a Latin reading this confident does not need the Arabic model
 
 
 @dataclass
@@ -116,13 +120,12 @@ class OcrEngine:
         crops = [crop_quad(bgr, p) for p in polys]
 
         latin = self._read(self.latin, crops)
-        need_arabic = [i for i, (_, score) in enumerate(latin) if score < SKIP_SECOND_READER_ABOVE]
-        arabic = dict(zip(need_arabic, self._read(self.arabic, [crops[i] for i in need_arabic]), strict=True))
+        arabic = self._read(self.arabic, crops)
 
         lines: list[OcrLine] = []
         for i, poly in enumerate(polys):
             text, score = latin[i]
-            if i in arabic and arabic[i][1] > score:
+            if arabic[i][1] > score:
                 text, score = arabic[i]
             if not text or score < self.min_confidence:
                 continue

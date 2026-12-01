@@ -392,6 +392,10 @@ async def main() -> None:
             "hard": settings.claude_model_hard,
             "siglip": settings.siglip_model,
             "yolo": settings.yolo_model,
+            "object_models": [
+                settings.yolo_model,
+                *(p.name for p in (settings.door_model, settings.everyday_model) if p.exists()),
+            ],
             "tts": settings.elevenlabs_model_id if audio else None,
         },
         "machine": f"{platform.system()} {platform.machine()}",

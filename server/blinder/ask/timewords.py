@@ -187,6 +187,27 @@ _PATTERNS: dict[Language, dict[str, list[str]]] = {
     },
 }
 
+# Time ADVERBS ("just", "earlier", "للتو", "سابقًا", "plus tôt") say when; verbs and demonstratives
+# ("I passed", "مررت", "that sign") only hint at it. An adverb anywhere in the question beats a hint,
+# so "هل مررت بجانب حافلة سابقًا؟" (did I pass a bus EARLIER?) is "earlier", not "just".
+_HINTS: dict[Language, set[str]] = {
+    "en": {
+        r"\bwe (just )?passed\b",
+        r"\bi passed\b",
+        r"\bthat (sign|door|thing)\b",
+        r"\bhave you seen\b",
+        r"\bdid (i|we) (pass|see)\b",
+    },
+    "fr": {
+        r"\bce panneau\b",
+        r"\bcette porte\b",
+        r"\bas-tu vu\b",
+        r"\bavez-vous vu\b",
+        r"\best-ce que j'ai (passé|vu)\b",
+    },
+    "ar": {r"مررت", r"مررنا", r"تلك اللافته", r"ذلك الباب", r"هل رايت", r"هل مررت"},
+}
+
 # words that show the question is about time even when no rule matched
 _TIME_HINTS = re.compile(
     r"\b(when|ago|after|before|minute|second|hour|while|quand|après|heure|depuis|lorsque)\b|عندما|بعد|ساعه|حين"
@@ -227,8 +248,13 @@ def parse_time_window(
                     half_life=spread,
                     matched=m.group(0),
                 )
-        for kind, seconds, half_life in (("just", JUST_SECONDS, 15.0), ("earlier", retention_seconds, 240.0)):
+        hints = _HINTS[lang]  # type: ignore[index]
+        # adverbs first ("just" before "earlier"), then hints ("did I pass" before "I passed")
+        for kind, adverbs_only in (("just", True), ("earlier", True), ("earlier", False), ("just", False)):
+            seconds, half_life = (JUST_SECONDS, 15.0) if kind == "just" else (retention_seconds, 240.0)
             for pattern in rules[kind]:
+                if (pattern in hints) == adverbs_only:
+                    continue
                 m = re.search(pattern, text)
                 if m:
                     return TimeWindow(kind, now - timedelta(seconds=seconds), now, half_life, m.group(0))  # type: ignore[arg-type]

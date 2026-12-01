@@ -107,6 +107,19 @@ class VectorStore:
         )
         return [VectorHit(uuid.UUID(str(p.id)), float(p.score)) for p in result.points] if result else []
 
+    async def get_vectors(self, frame_ids: list[uuid.UUID]) -> dict[uuid.UUID, list[float]]:
+        """The stored image vectors of these frames (missing ones are left out)."""
+        if not frame_ids:
+            return {}
+        points = await _unless_missing(
+            self.client.retrieve(COLLECTION, ids=[str(i) for i in frame_ids], with_vectors=True)
+        )
+        out: dict[uuid.UUID, list[float]] = {}
+        for point in points or []:
+            if isinstance(point.vector, list):
+                out[uuid.UUID(str(point.id))] = [float(x) for x in point.vector if isinstance(x, int | float)]
+        return out
+
     async def delete(self, frame_ids: list[uuid.UUID]) -> None:
         if frame_ids:
             await _unless_missing(

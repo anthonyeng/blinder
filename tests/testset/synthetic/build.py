@@ -45,16 +45,22 @@ LOCAL_RAW = REPO / "models" / "door-yolo" / "data" / "raw"
 FRAME_W, FRAME_H = 960, 720
 
 # Open Images class -> (our object label, words per language for answers)
+# Answers are matched as substrings, so EN/FR plurals ("chairs", "chaises") already count. Arabic
+# plurals do not contain the singular (كرسي -> كراسي, مقعد -> مقاعد, سيارة -> سيارات), so the
+# Arabic plural is listed next to the singular: "there are benches" is a right answer.
 CLASSES: dict[str, tuple[str, dict[str, list[str]]]] = {
-    "Door": ("door", {"en": ["door"], "fr": ["porte"], "ar": ["باب"]}),
-    "Car": ("car", {"en": ["car"], "fr": ["voiture"], "ar": ["سياره"]}),
-    "Chair": ("chair", {"en": ["chair"], "fr": ["chaise"], "ar": ["كرسي"]}),
-    "Bicycle": ("bicycle", {"en": ["bicycle", "bike"], "fr": ["vélo", "bicyclette"], "ar": ["دراجه"]}),
-    "Bench": ("bench", {"en": ["bench"], "fr": ["banc"], "ar": ["مقعد"]}),
-    "Bus": ("bus", {"en": ["bus"], "fr": ["bus", "autobus"], "ar": ["حافله", "باص"]}),
-    "Stairs": ("stairs", {"en": ["stair"], "fr": ["escalier"], "ar": ["درج", "سلم"]}),
-    "Dog": ("dog", {"en": ["dog"], "fr": ["chien"], "ar": ["كلب"]}),
-    "Traffic light": ("traffic light", {"en": ["traffic light"], "fr": ["feu"], "ar": ["اشاره"]}),
+    "Door": ("door", {"en": ["door"], "fr": ["porte"], "ar": ["باب", "ابواب"]}),
+    "Car": ("car", {"en": ["car"], "fr": ["voiture"], "ar": ["سياره", "سيارات"]}),
+    "Chair": ("chair", {"en": ["chair"], "fr": ["chaise"], "ar": ["كرسي", "كراسي"]}),
+    "Bicycle": (
+        "bicycle",
+        {"en": ["bicycle", "bike"], "fr": ["vélo", "bicyclette"], "ar": ["دراجه", "دراجات"]},
+    ),
+    "Bench": ("bench", {"en": ["bench"], "fr": ["banc"], "ar": ["مقعد", "مقاعد"]}),
+    "Bus": ("bus", {"en": ["bus"], "fr": ["bus", "autobus"], "ar": ["حافله", "حافلات", "باص"]}),
+    "Stairs": ("stairs", {"en": ["stair"], "fr": ["escalier"], "ar": ["درج", "سلم", "سلالم"]}),
+    "Dog": ("dog", {"en": ["dog"], "fr": ["chien"], "ar": ["كلب", "كلاب"]}),
+    "Traffic light": ("traffic light", {"en": ["traffic light"], "fr": ["feu"], "ar": ["اشاره", "اشارات"]}),
 }
 FILLER = ["Tree", "Building", "Window", "Plant", "Lamp", "Shelf", "Curtain", "Desk", "Cabinetry", "Flower"]
 

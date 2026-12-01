@@ -4,9 +4,10 @@
     read      "What did that sign say?"           -> frames with OCR text
     find      "Is there a door?" / "Did I pass a pharmacy?" -> frames matching an object/word
 
-Rule-based, per language, so it is instant and testable. The `targets` are canonical
-English object labels that match what the object worker stores (COCO + "door"), so
-"porte" and "باب" both look for "door".
+Rule-based, per language, so it is instant and testable. Object words in any of the three
+languages go through the lexicon (blinder.ask.lexicon): `targets` are the labels the object
+worker stores (so "porte" and "باب" both look for "door") and the image search embeds the
+English name ("escalier" and "درج" both search for "a photo of stairs").
 """
 
 from __future__ import annotations
@@ -15,94 +16,10 @@ import re
 from dataclasses import dataclass, field
 from typing import Literal
 
+from blinder.ask.lexicon import all_ids, concept, find_concepts, fold, with_article
 from blinder.ask.textnorm import normalize_for_rules
 
 Intent = Literal["describe", "read", "find"]
-
-# canonical label -> words in en / fr / ar (Arabic written normalized: ا for أإآ, ه for ة, ي for ى)
-LABEL_SYNONYMS: dict[str, list[str]] = {
-    "door": [
-        "door",
-        "doors",
-        "doorway",
-        "entrance",
-        "porte",
-        "portes",
-        "entrée",
-        "باب",
-        "الباب",
-        "ابواب",
-        "مدخل",
-    ],
-    "person": [
-        "person",
-        "people",
-        "someone",
-        "anybody",
-        "anyone",
-        "man",
-        "woman",
-        "personne",
-        "personnes",
-        "quelqu'un",
-        "gens",
-        "homme",
-        "femme",
-        "شخص",
-        "اشخاص",
-        "احد",
-        "رجل",
-        "امراه",
-        "ناس",
-    ],
-    "car": ["car", "cars", "vehicle", "voiture", "voitures", "véhicule", "سياره", "سيارات", "مركبه"],
-    "bicycle": ["bicycle", "bike", "vélo", "bicyclette", "دراجه", "بسكليت"],
-    "motorcycle": [
-        "motorcycle",
-        "motorbike",
-        "scooter",
-        "moto",
-        "scooter",
-        "دراجه ناريه",
-        "موتوسيكل",
-        "موتو",
-    ],
-    "bus": ["bus", "autobus", "باص", "حافله", "اوتوبيس"],
-    "truck": ["truck", "lorry", "camion", "شاحنه", "كميون"],
-    "traffic light": [
-        "traffic light",
-        "traffic lights",
-        "feu",
-        "feux",
-        "feu rouge",
-        "اشاره",
-        "اشاره مرور",
-        "ضوء المرور",
-    ],
-    "stop sign": ["stop sign", "panneau stop", "اشاره قف", "قف"],
-    "bench": ["bench", "banc", "مقعد", "كنبه"],
-    "chair": ["chair", "chairs", "seat", "chaise", "chaises", "siège", "كرسي", "كراسي"],
-    "couch": ["couch", "sofa", "canapé", "كنبايه", "صوفا", "اريكه"],
-    "dining table": ["table", "tables", "desk", "bureau", "طاوله", "طاولة", "مكتب"],
-    "bed": ["bed", "lit", "سرير"],
-    "toilet": ["toilet", "toilets", "restroom", "bathroom", "toilettes", "wc", "مرحاض", "حمام", "تواليت"],
-    "sink": ["sink", "lavabo", "évier", "مغسله", "مجلى"],
-    "refrigerator": ["fridge", "refrigerator", "frigo", "réfrigérateur", "براد", "ثلاجه"],
-    "dog": ["dog", "dogs", "chien", "chiens", "كلب", "كلاب"],
-    "cat": ["cat", "cats", "chat", "chats", "قطه", "قط", "بسه"],
-    "bottle": ["bottle", "bouteille", "زجاجه", "قنينه", "قنينة"],
-    "cup": ["cup", "mug", "tasse", "verre", "كوب", "فنجان"],
-    "laptop": ["laptop", "computer", "ordinateur", "حاسوب", "لابتوب", "كمبيوتر"],
-    "cell phone": ["phone", "cell phone", "mobile", "téléphone", "portable", "هاتف", "تلفون", "موبايل"],
-    "tv": ["tv", "television", "screen", "télé", "télévision", "écran", "تلفاز", "تلفزيون", "شاشه"],
-    "book": ["book", "books", "livre", "livres", "كتاب", "كتب"],
-    "clock": ["clock", "horloge", "pendule", "ساعه حائط", "ساعه"],
-    "backpack": ["backpack", "bag", "sac", "sac à dos", "حقيبه", "شنطه"],
-    "umbrella": ["umbrella", "parapluie", "مظله", "شمسيه"],
-    "suitcase": ["suitcase", "luggage", "valise", "حقيبه سفر"],
-    "potted plant": ["plant", "plants", "plante", "plantes", "نبته", "نبات", "زرعه"],
-    "fire hydrant": ["fire hydrant", "hydrant", "bouche d'incendie", "حنفيه حريق", "صنبور حريق"],
-}
 
 # question words, verbs of seeing/passing and filler that never help a search
 # (normalized exactly like the questions, so "على" matches "علي")
@@ -274,6 +191,8 @@ _STOPWORDS = {
         "الي",
         "الى",
         "اين",
+        "وين",
+        "فين",
         "كيف",
         "متي",
         "هذا",
@@ -332,7 +251,7 @@ _FIND = {
     r"have you seen|any|find|look for|was there)\b",
     "fr": r"(y a-t-il|est-ce qu'il y a|il y a-t-il|où est|où sont|où se trouve|as-tu vu|avez-vous vu|vois-tu|"
     r"voyez-vous|est-ce que j'ai passé|cherche|trouve)",
-    "ar": r"(هل يوجد|هل هناك|اين|هل رايت|هل مررت|ابحث|هل تري|هل كان)",
+    "ar": r"(هل يوجد|هل هناك|اين|وين|فين|هل رايت|هل مررت|ابحث|هل تري|هل كان)",
 }
 
 _TOKEN = re.compile(r"[a-zàâçéèêëîïôûùüÿœæ'0-9-]+|[\u0621-\u064a]+")
@@ -342,24 +261,15 @@ _QUOTED = re.compile(r"[\"“«](.+?)[\"”»]")
 @dataclass(frozen=True)
 class QuestionAnalysis:
     intent: Intent
-    targets: list[str] = field(default_factory=list)  # canonical object labels, e.g. ["door"]
+    targets: list[str] = field(default_factory=list)  # object-detector labels, e.g. ["door"]
     keywords: list[str] = field(default_factory=list)  # content words for the OCR text search
-    query_text: str | None = None  # what to embed with SigLIP 2 for search-by-meaning
+    query_text: str | None = None  # what to embed with SigLIP 2 for search-by-meaning (English)
     # Keywords that name WHAT the text should be about ("pharmacy" in "what did the pharmacy sign
     # say?"). Object words ("door" in "the sign on the door") are not subjects. When a read question
     # has a subject, the OCR text must match it, or we are not sure.
     subject_words: list[str] = field(default_factory=list)
-
-
-def _find_labels(text: str) -> list[str]:
-    found: list[str] = []
-    for label, words in LABEL_SYNONYMS.items():
-        for word in words:
-            w = normalize_for_rules(word)
-            if re.search(rf"(?<![\w\u0621-\u064a]){re.escape(w)}(?![\w\u0621-\u064a])", text):
-                found.append(label)
-                break
-    return found
+    concepts: list[str] = field(default_factory=list)  # shared/vocabulary.json ids, e.g. ["stairs"]
+    understood_by: str = "rules"  # rules | llm (Claude Haiku filled in what the rules missed)
 
 
 def _strip_article(token: str) -> str:
@@ -370,7 +280,24 @@ def _strip_article(token: str) -> str:
     return token
 
 
-def analyze_question(question: str) -> QuestionAnalysis:
+def _is_object_word(keyword: str) -> bool:
+    """Does this word name a thing the object detectors can box (door, chair, bus ...)?"""
+    return any(c.labels for c in find_concepts(keyword))
+
+
+def semantic_query(intent: Intent, english: list[str], keywords: list[str]) -> str | None:
+    """The text SigLIP 2 embeds. English names when we have them: its Arabic is weak."""
+    if intent == "describe":
+        return None
+    if intent == "find":
+        if english:
+            return "a photo of " + " and ".join(with_article(e) for e in english)
+        return "a photo of " + " ".join(keywords[:6]) if keywords else None
+    words = english or keywords
+    return "a photo of a sign with written text" + (f": {' '.join(words[:6])}" if words else "")
+
+
+def analyze_question(question: str, language: str | None = None) -> QuestionAnalysis:
     text = normalize_for_rules(question)
     quoted = [q.strip() for q in _QUOTED.findall(question) if q.strip()]
 
@@ -387,7 +314,8 @@ def analyze_question(question: str) -> QuestionAnalysis:
     else:
         intent = "describe"
 
-    targets = _find_labels(text)
+    concepts = find_concepts(question, language)
+    targets = list(dict.fromkeys(label for c in concepts for label in sorted(c.labels)))
     keywords = quoted + [
         stripped
         for tok in _TOKEN.findall(text)
@@ -402,22 +330,58 @@ def analyze_question(question: str) -> QuestionAnalysis:
         for k in dict.fromkeys(keywords)
         if not any(re.fullmatch(p, k) for p in (*_STRONG_READ.values(), *_WEAK_READ.values()))
     ]
-
-    if intent == "describe":
-        query_text = None
-    elif intent == "find" and targets:
-        query_text = "a photo of " + " and ".join(f"a {t}" for t in targets)
-    elif intent == "find" and keywords:
-        query_text = "a photo of " + " ".join(keywords[:6])
-    elif intent == "read":
-        query_text = "a photo of a sign with written text" + (
-            f": {' '.join(keywords[:6])}" if keywords else ""
-        )
-    else:
-        query_text = question.strip()
-
     if intent == "find" and not targets and not keywords:
         intent = "describe"  # "is there anything?" is really "what do you see?"
-    label_words = {normalize_for_rules(w) for words in LABEL_SYNONYMS.values() for w in words}
-    subjects = [k for k in keywords if k not in label_words and normalize_for_rules(k) not in label_words]
-    return QuestionAnalysis(intent, targets, keywords[:8], query_text, subjects[:4])
+
+    # words of multi-word object names ("feu de circulation", "إشارة مرور") are not subjects either
+    object_tokens = {t for c in concepts if c.labels for name in c.names for t in fold(name).split()}
+    subjects = [k for k in keywords if fold(k) not in object_tokens and not _is_object_word(k)]
+    # Things no detector boxes (a pharmacy, an exit sign) are found by their written name, in any of
+    # the three languages: a sign in Beirut may say "PHARMACIE" to someone who asked in Arabic.
+    written = [name for c in concepts if not c.labels for name in c.names]
+    english = [c.english for c in concepts]
+    query_text = semantic_query(intent, english, keywords)
+    keywords = list(dict.fromkeys([*keywords[:8], *written]))
+    return QuestionAnalysis(
+        intent, targets, keywords[:14], query_text, subjects[:4], [c.id for c in concepts]
+    )
+
+
+# ---------------------------------------------------------------- Claude Haiku, when the rules miss
+UNDERSTAND_INSTRUCTION = (
+    "A blind person asks whether their phone camera saw something. Name the thing they are looking "
+    "for in English, as a short noun phrase for an image search (for example 'a piano', 'stairs', "
+    "'a bus stop'). Also list the ids from this vocabulary that name the same thing, or an empty list "
+    "if none does. Vocabulary ids: " + ", ".join(all_ids())
+)
+UNDERSTAND_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "english": {"type": "string"},
+        "ids": {"type": "array", "items": {"type": "string"}},
+    },
+    "required": ["english", "ids"],
+    "additionalProperties": False,
+}
+
+
+def with_understanding(analysis: QuestionAnalysis, data: dict[str, object]) -> QuestionAnalysis:
+    """Merge Claude Haiku's reading of a find question into the rule-based analysis."""
+    found = [c for vid in data.get("ids") or [] if isinstance(vid, str) and (c := concept(vid))]  # type: ignore[attr-defined]
+    english_raw = data.get("english")
+    english = english_raw.strip()[:60] if isinstance(english_raw, str) else ""
+    if not found and not english:
+        return analysis
+    names = [c.english for c in found] or [english]
+    targets = list(dict.fromkeys(label for c in found for label in sorted(c.labels)))
+    written = [name for c in found if not c.labels for name in c.names]
+    keywords = list(dict.fromkeys([*analysis.keywords, *([english] if english else []), *written]))
+    return QuestionAnalysis(
+        analysis.intent,
+        targets or analysis.targets,
+        keywords[:14],
+        "a photo of " + " and ".join(with_article(n) for n in names),
+        analysis.subject_words,
+        [c.id for c in found],
+        understood_by="llm",
+    )
