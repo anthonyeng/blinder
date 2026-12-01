@@ -343,11 +343,13 @@ actor ItemDetector {
         // combinedOpen with every routed id (and YOLO11's COCO ids) as `mainIDs`: a long-tail name
         // can go on the same object's box or stand alone; another model's class only keeps YOLOE
         // from renaming that object, as a YOLO11 class did before.
-        let ownedByYOLOE = (open ?? []).filter { owner($0.id) == .yoloe && $0.conf >= openAloneConfidence }
-            .map { Tagged(item: $0, model: .yoloe) }
-        let rest = (open ?? []).filter { owner($0.id) != .yoloe }
-        let combined = combinedOpen(main: main, open: rest, mainIDs: yoloIDs.union(routing.routedIDs))
-        return deduped(combined + ownedByYOLOE, maxBoxes: maxBoxes)
+        // YOLOE's own classes (wallet, key, towel…) go through combinedOpen too, so its specific name
+        // still goes on the same object's YOLO11/Everyday box ("wallet" 0.35 over YOLO11's wrong
+        // "cell phone" 0.83, the 12-01 fix): they are left out of `mainIDs`.
+        let ownedByYOLOE = Set(routing.routedIDs.filter { owner($0) == .yoloe })
+        let combined = combinedOpen(main: main, open: open ?? [],
+                                    mainIDs: yoloIDs.union(routing.routedIDs).subtracting(ownedByYOLOE))
+        return deduped(combined, maxBoxes: maxBoxes)
     }
 
     /// A box and the detector it came from (YOLO11 and Everyday are both `src: "yolo"`).

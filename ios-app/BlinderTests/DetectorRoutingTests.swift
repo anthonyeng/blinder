@@ -102,20 +102,27 @@ final class DetectorRoutingTests: XCTestCase {
         XCTAssertEqual(merged.map(\.conf), [0.90, 0.80, 0.80, 0.70])
     }
 
-    func testARoutedYOLOEClassIsABoxNotANameOnAnotherBox() {
+    func testARoutedYOLOEClassStillRenamesTheSameObjectsBox() {
         let phone = CGRect(x: 0.30, y: 0.40, width: 0.20, height: 0.30)
         let wallet = CGRect(x: 0.33, y: 0.44, width: 0.20, height: 0.30) // IoU ≈ 0.6
         let weak = ItemDetector.routedBoxes(
             yolo11: [.init(id: "cell_phone", conf: 0.83, box: phone, src: .yolo)], everyday: [],
             open: [.init(id: "wallet", conf: 0.35, box: wallet, src: .open)], routing: Self.routing, yoloIDs: Self.yoloIDs
         )
-        XCTAssertEqual(weak.map(\.id), ["cell_phone"], "YOLOE's wallet below 0.4 is not kept")
-        let both = ItemDetector.routedBoxes(
-            yolo11: [.init(id: "cell_phone", conf: 0.83, box: phone, src: .yolo)], everyday: [],
-            open: [.init(id: "wallet", conf: 0.55, box: wallet, src: .open)], routing: Self.routing, yoloIDs: Self.yoloIDs
+        XCTAssertEqual(weak.map(\.id), ["wallet"], "YOLOE's wallet (>= 0.3) beats YOLO11's wrong cell phone, as on 12-01")
+        XCTAssertEqual(weak.first?.box, phone, "on YOLO11's box")
+        XCTAssertEqual(weak.first?.src, .open)
+        let alone = ItemDetector.routedBoxes(
+            yolo11: [.init(id: "person", conf: 0.9, box: CGRect(x: 0.7, y: 0.1, width: 0.2, height: 0.8), src: .yolo)],
+            everyday: [], open: [.init(id: "wallet", conf: 0.45, box: wallet, src: .open)],
+            routing: Self.routing, yoloIDs: Self.yoloIDs
         )
-        XCTAssertEqual(both.map(\.id), ["cell_phone", "wallet"], "each owner's box; under IoU 0.7 both stay")
-        XCTAssertEqual(both.last?.box, wallet, "YOLOE's own box")
+        XCTAssertEqual(alone.map(\.id), ["person", "wallet"], "a wallet on its own needs 0.4")
+        let tooWeakAlone = ItemDetector.routedBoxes(
+            yolo11: [], everyday: [], open: [.init(id: "wallet", conf: 0.35, box: wallet, src: .open)],
+            routing: Self.routing, yoloIDs: Self.yoloIDs
+        )
+        XCTAssertEqual(tooWeakAlone.map(\.id), [])
     }
 
     // MARK: Fallbacks
