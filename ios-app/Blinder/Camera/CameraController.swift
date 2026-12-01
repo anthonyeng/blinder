@@ -101,6 +101,14 @@ actor CameraController {
         if camera.isLowLightBoostSupported {
             camera.automaticallyEnablesLowLightBoostWhenAvailable = true
         }
+        // Sharper frames while walking (12-01): indoors auto exposure went up to 1/30 s and a moving
+        // hand smeared every frame. 1/60 s at most; the camera raises ISO instead (a little grain,
+        // which the encoder and the detectors handle better than motion blur).
+        let format = camera.activeFormat
+        let cap = CMTime(value: 1, timescale: 60)
+        camera.activeMaxExposureDuration = CMTimeClampToRange(
+            cap, range: CMTimeRange(start: format.minExposureDuration, end: format.maxExposureDuration)
+        )
         camera.unlockForConfiguration()
     }
 }

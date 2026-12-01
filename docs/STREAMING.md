@@ -11,7 +11,7 @@ with the iPhone 15 (iOS 26) on the same Wi-Fi as the Mac running the stack.
 flowchart LR
   subgraph Phone["iPhone 15"]
     CAM["Camera 1920x1080 @ 30 fps"] --> PIPE["FramePipeline<br/>face blur on the GPU (every frame)"]
-    PIPE --> ENC["VideoToolbox H.264<br/>1080x1920, 2–6 Mbps, 2 Mbps floor"]
+    PIPE --> ENC["VideoToolbox H.264<br/>1080x1920, 4–8 Mbps, 4 Mbps floor"]
     PIPE --> DET["Item detector (YOLO11m)<br/>≤ 5 / s"]
   end
   ENC -- "WebRTC (UDP 7882, TCP 7881 fallback)" --> SFU["LiveKit SFU<br/>(on the Mac)"]
@@ -133,7 +133,7 @@ call, the screen now stays on while live.
 
 | Change | Where | Why |
 |---|---|---|
-| **One 1080x1920 layer**, hardware H.264, 2–6 Mbps, **2 Mbps floor** (`minBitrateBps`), `maintainFramerate` | `Streaming/LiveKitPublisher.swift` | Round 2: simulcast kept the 1080p layer off on this Wi-Fi (see above). Congestion lowers resolution, not fps. |
+| **One 1080x1920 layer**, hardware H.264, 4–8 Mbps (2–6 until 12-01), **4 Mbps floor** (`minBitrateBps`), `maintainFramerate`; shutter capped at 1/60 s (`activeMaxExposureDuration`) | `Streaming/LiveKitPublisher.swift` | Round 2: simulcast kept the 1080p layer off on this Wi-Fi (see above). Congestion lowers resolution, not fps. |
 | No auto-lock while live (`isIdleTimerDisabled`) | same | Auto-lock backgrounded the app and stopped the stream. |
 | Camera **1920x1080** (was 1280x720) | `Camera/CameraController.swift` | Full HD live view. Vision / Core ML downscale internally; the Metal quick filter samples every 3rd pixel at 1080p so its sharpness thresholds keep their 720p calibration. |
 | Connect retries 3x (0.5 s, 1 s); on an unexpected disconnect: **reconnect with a fresh token**, back-off 0.25 s → 5 s, republish the same track | `LiveKitPublisher.swift` | Fixes "no connection" after a Wi-Fi blip or a server restart. |
@@ -247,3 +247,11 @@ mediamtx ffmpeg`; `make dev` starts them when installed).
   https://developer.apple.com/documentation/technotes/tn3121-selecting-a-pixel-format-for-an-avcapturevideodataoutput,
   https://developer.apple.com/documentation/avfoundation/avcapturedevice/systempressurestate-swift.property
 - MediaMTX (LL-HLS): https://mediamtx.org ; hls.js: https://github.com/video-dev/hls.js
+
+## Round 4 (2026-12-01): sharper picture
+
+The family's view was real 1080p but soft. Measured in the dashboard's browser (WebRTC `getStats`): 1080x1920
+decoded, 26-30 fps, 3.3-3.7 Mbps; the camera captures 1920x1080 (`.hd1920x1080`), so nothing was upscaled.
+Two causes: the encoder settled near the old 2 Mbps floor and dropped fine detail (indoor sensor noise eats
+bits), and indoor auto exposure went up to 1/30 s, so a moving hand smeared each frame. Now: 4-8 Mbps with a
+4 Mbps floor, and the shutter is capped at 1/60 s (more ISO grain, less motion blur).

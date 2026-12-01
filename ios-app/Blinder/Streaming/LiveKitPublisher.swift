@@ -9,7 +9,7 @@ import UIKit
 /// - The video track is a *buffer track*: LiveKit does not open the camera itself; it only
 ///   receives the frames our pipeline hands it, which already have faces blurred.
 /// - Encoding is WebRTC's VideoToolbox hardware H.264 encoder (decision D1).
-/// - One 1080x1920 layer (Full HD), 2-6 Mbps, with a bandwidth floor. Simulcast was measured and
+/// - One 1080x1920 layer (Full HD), 4-8 Mbps, with a bandwidth floor. Simulcast was measured and
 ///   dropped: WebRTC only turns a layer on once its bandwidth estimate covers it, and on a still
 ///   scene the phone sends ~40 kbps, so the estimate sank to 0.1-1 Mbps (Wi-Fi power save made the
 ///   uplink RTT jump to 0.5 s) and the 1080p and 720p layers stayed off: the laptop got 360p.
@@ -46,11 +46,12 @@ final class LiveKitPublisher {
     /// The frame size we publish: the pipeline delivers portrait 1080x1920 frames (Full HD).
     static let dimensions = Dimensions(width: 1080, height: 1920)
     static let maxFPS = 30
-    /// 1080p at 30 fps with hardware H.264: up to 6 Mbps when the scene moves.
-    static let maxBitrate = 6_000_000
-    /// The floor: 1080p30 H.264 stays clean at 2 Mbps, and the LAN carries it easily (measured
-    /// estimates of 6-9 Mbps whenever the phone actually sends).
-    static let minBitrate = 2_000_000
+    /// 1080p at 30 fps with hardware H.264: up to 8 Mbps when the scene moves.
+    static let maxBitrate = 8_000_000
+    /// The floor: at 2 Mbps the encoder settled around 3.5 Mbps and the family saw a soft picture
+    /// (12-01, measured in the browser: 1080x1920, 30 fps); 4 Mbps keeps fine detail, and the LAN
+    /// carries it easily (estimates of 6-9 Mbps whenever the phone actually sends).
+    static let minBitrate = 4_000_000
 
     /// Makes the "camera" track and returns the capturer the pipeline feeds. Call this before the
     /// camera starts: LiveKit's publish waits for the first frame (to learn its size), so frames
