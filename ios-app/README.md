@@ -38,34 +38,40 @@ compile-check the Metal 4 code: the simulator SDK does not contain the Metal 4 A
 ## What happens to a camera frame (Pipeline/FramePipeline.swift)
 
 ```
-camera 30 fps (AVFoundation, 720x1280 portrait, BGRA)
+camera 30 fps (AVFoundation, 1080x1920 portrait, BGRA, shutter ≤ 1/60 s)   Camera/CameraController.swift
   → Metal quick filter: sharpness, brightness, "is this new"     Filters/QuickFilter.metal
-  → keep policy: drop blurry + repeated, ≥ 5 fps, ≤ 15 fps         Filters/FrameScores.swift (D2)
   → Vision face detection — if it fails, the frame is dropped      Privacy/FaceBlurrer.swift (rule 4)
   → Core Image: brighten dark frames, sharpen soft ones, blur faces
   → render into a fresh buffer (the raw camera buffer never leaves)
-  → LiveKit buffer track "camera" (WebRTC, hardware H.264)        Streaming/LiveKitPublisher.swift (D1)
+  → LiveKit buffer track "camera": EVERY frame, 30 fps (15 when hot),
+    one 1080p layer, H.264 4–8 Mbps                                Streaming/LiveKitPublisher.swift (D1)
     or POST /api/frames once a second in lite mode
+  → keep policy (blurry / repeated frames skip ANALYSIS only)      Filters/FrameScores.swift (D2)
   → walk recorder (VideoToolbox HEVC .mov, test mode)             Recording/WalkRecorder.swift
   → door detector (Core ML on the Neural Engine, 5 checks/s)       Warnings/
   → item detector, on its own queue (skips frames while busy)      Detection/
-      YOLOv3 (Apple, 8-bit) ~5/s → COCO items with boxes
-      MobileCLIP-S0 image encoder ~2/s, whole frame + 3x3 grid → the focus items
+      YOLO11m (8-bit) ~5/s → COCO items with boxes
+      slow frames ~2/s: Everyday (80 classes) + YOLOE-Blinder (1,360 names),
+        each class kept from its owner model (detector_routing.json)
+      Apple Vision scene labels + signs, MobileCLIP-S0 focus items ~2/s
+  → danger monitor: fall, vehicle closing in, stairs, not moving, SOS   Safety/
       → LiveKit data packet "detections" + boxes on the camera card
 ```
 
 ## Item detection (Detection/)
 
-Apple's own models from models/apple-detection (README there: licences, sizes, calibration):
-**YOLOv3** names the vocabulary's COCO items (darknet names like `motorbike`, `sofa` are mapped
-first); **MobileCLIP-S0** compares the whole frame and 9 grid cells with the precomputed text
-embeddings of the current **focus** items (`VocabularyEmbeddings.bin` — the phone never tokenizes)
-and names a region when the softmax probability is ≥ 0.4 (calibrated on real photos). The focus
-list comes from `GET /api/vocabulary` every 10 s while streaming, or `default_focus` of the bundled
-`shared/vocabulary.json`. Each result goes out as a LiveKit data packet on topic `detections`
-(≤ 5/s, the contract's exact JSON) and is drawn on the phone's camera card. A hot phone (thermal
-state serious or worse) keeps only the door warnings; Low Power Mode keeps YOLO at 2/s without
-MobileCLIP. Settings → Status shows the measured rates. MobileCLIP's licence is research-only:
+Core ML models from models/apple-detection and models/everyday (READMEs there: licences, sizes, results).
+Three box detectors, each kept for the classes it does best (`DetectorRouting`, `Resources/detector_routing.json`,
+chosen on validation photos by models/everyday/routing.py: YOLO11 owns 28 of the 80 everyday classes, Everyday 38,
+YOLOE 14): **YOLO11m** (COCO, every detection frame), **Everyday** (YOLOv8m pre-trained on Open Images, cut to 80
+everyday classes: doors, stairs, windows…) and **YOLOE-Blinder** (1,360 names for the long tail) on the slower frames.
+A YOLOE name for a class it owns also renames the same object's box from another model ("wallet" over YOLO11's
+"cell phone"). Apple Vision adds scene labels and reads signs; **MobileCLIP-S0** compares the whole frame with the
+precomputed text embeddings of the current **focus** items (`VocabularyEmbeddings.bin` — the phone never tokenizes).
+The focus list comes from `GET /api/vocabulary` every 10 s while streaming, or `default_focus` of the bundled
+`shared/vocabulary.json`. Each result goes out as a LiveKit data packet on topic `detections` (≤ 5/s, the contract's
+exact JSON) and is drawn on the phone's camera card. Heat ladder: a warm phone ("fair") switches Everyday off, then
+("serious") YOLOE too; YOLO11, MobileCLIP and the door warnings keep running. Settings → Status shows the measured rates. MobileCLIP's licence is research-only:
 replace it before any commercial use.
 
 ## Asking (Ask/, Speech/)
@@ -150,7 +156,8 @@ iPhone paired with a watch (Developer Mode on) installs it on the watch too.
 | `Ask/` | API client and contract types, NDJSON parsing, `AskCoordinator`, `AnswerPlayback`; `Offline/`: FastVLM on the phone when the server is unreachable |
 | `Safety/` | `SafetyFilter` — same word lists and test cases as the server (`shared/`) |
 | `Warnings/` | `DoorDetector` (Core ML), `DoorAlertPolicy` (4 frames in a row, centred, close, 10 s cooldown), haptics |
-| `Detection/` | Item detection: `ItemDetector` (YOLOv3 + MobileCLIP via Vision), vocabulary, text embeddings, `ClipMatcher`, the `detections` packet |
+| `Detection/` | Item detection: `ItemDetector` (YOLO11 + Everyday + YOLOE with `DetectorRouting`, Apple Vision, MobileCLIP), vocabulary, text embeddings, `ClipMatcher`, the `detections` packet |
+| `Safety/` | Danger alerts to the family (`DangerMonitor`: SOS, fall, vehicle closing in, not moving; outbox with retries), spoken car / stairs warnings |
 | `Watch/` | `WatchLink`: the phone's side of the Apple Watch app (status, questions from the wrist, door warnings) |
 | `Intents/` | Siri: "Open Blinder", "Ask Blinder" (Siri then asks "What's your question?" — D6) |
 | `Account/` | Sign in with Apple (nonce + SHA-256), the email form's checks and messages, the phone's model name |

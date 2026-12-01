@@ -9,8 +9,12 @@ Machine-learning models used by Blinder and the scripts that produce them.
 | SigLIP 2 | Server embedding worker | Image and question vectors for search by meaning (Qdrant) | Hugging Face, downloaded by the server |
 | PaddleOCR (PP-OCRv5) | Server OCR worker | Reads text in EN / FR / AR | PaddleOCR model zoo, downloaded on first use |
 | YuNet | Server face guard | Finds faces so they can be blurred (detection only, never identity) | OpenCV model zoo |
+| **YOLO11m, YOLOE-Blinder, MobileCLIP** (`apple-detection/`) | iPhone (Core ML) | Item detection: COCO items, 1,360 open-vocabulary names, focus items | Ultralytics / Apple release weights, exported and evaluated here (YOLO11m vs Apple’s YOLOv3: mAP@.5:.95 50.0 vs 32.8 on held-out COCO photos) |
+| **Everyday** (`everyday/`) | iPhone (Core ML) and server object worker | 80 everyday classes: doors, stairs, windows, cars, chairs… | Ultralytics YOLOv8m pre-trained on Open Images V7, cut here to our 80 classes; per-class routing with YOLO11 and YOLOE in `everyday/results/routing.md` |
 
-Only the door detector is trained in this repository. Everything else is used as published.
+The door detector is the only model fine-tuned here and shipped. The Everyday detector was fine-tuned too
+(Open Images + LVIS, `everyday/train.py`), but every run was worse than the untrained cut model on held-out photos
+(partly labelled datasets: see `everyday/federated.py` and the notes in `train.py`), so the cut model ships.
 
 ## Door detector — short version
 
