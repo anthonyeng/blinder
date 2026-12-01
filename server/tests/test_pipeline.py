@@ -10,7 +10,7 @@ from sqlalchemy import select
 
 from blinder.ask.llm import LLMUnavailable
 from blinder.ask.pipeline import AskRequest
-from blinder.db.models import Question
+from blinder.db.models import PersonProfile, Question
 from blinder.i18n import phrase
 from tests.conftest import TEST_ACCOUNT
 
@@ -193,3 +193,36 @@ async def test_now_widens_to_the_last_30_seconds(services: Any, make_frame: Any,
     await make_frame(seconds_ago=20)  # a short pause in the stream
     events = await ask(services, "What's in front of me?", language="en")
     assert not events[0]["said_not_sure"] and len(fake_llm.calls) == 1
+
+
+async def test_family_survey_reaches_claude_and_not_the_system_prompt(
+    services: Any, make_frame: Any, fake_llm: Any
+) -> None:
+    async with services.db.session() as s:
+        s.add(
+            PersonProfile(
+                person_user_id=TEST_ACCOUNT,
+                vision="no_light",
+                mobility_aid="white_cane",
+                detail_level="short",
+                priorities=["doors", "stairs"],
+                usual_places=[{"name": "Hamra pharmacy"}],
+            )
+        )
+        await s.commit()
+    door = [{"label": "door", "confidence": 0.9, "box": [0.3, 0.1, 0.7, 0.9]}]
+    await make_frame(seconds_ago=2, label="door", objects=door)
+    await ask(services, "What's in front of me?", language="en")
+    sent = [part["text"] for part in fake_llm.calls[0]["content"] if part["type"] == "text"]
+    note = next(text for text in sent if text.startswith("About the person asking"))
+    assert "white cane" in note and "Hamra pharmacy" in note
+    assert "doors and entrances, stairs and steps" in note
+    assert sent[-1].startswith("Answer in English.")  # the question stays last
+
+
+async def test_no_survey_means_no_profile_note(services: Any, make_frame: Any, fake_llm: Any) -> None:
+    door = [{"label": "door", "confidence": 0.9, "box": [0.3, 0.1, 0.7, 0.9]}]
+    await make_frame(seconds_ago=2, label="door", objects=door)
+    await ask(services, "What's in front of me?", language="en")
+    sent = [part["text"] for part in fake_llm.calls[0]["content"] if part["type"] == "text"]
+    assert not any(text.startswith("About the person asking") for text in sent)

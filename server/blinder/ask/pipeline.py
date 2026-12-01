@@ -32,7 +32,7 @@ from sqlalchemy import select
 from blinder.ask.confidence import Confidence, compute_confidence
 from blinder.ask.intent import QuestionAnalysis, analyze_question
 from blinder.ask.llm import ClaudeClient, LLMRefused, LLMResult, LLMUnavailable
-from blinder.ask.prompt import SYSTEM_PROMPT, build_user_content
+from blinder.ask.prompt import SYSTEM_PROMPT, build_user_content, profile_note
 from blinder.ask.safety import SafetyFilter
 from blinder.ask.search import RankedFrame, Retriever, SearchResult
 from blinder.ask.sentences import SentenceSplitter
@@ -40,7 +40,7 @@ from blinder.ask.textnorm import normalize_for_rules
 from blinder.ask.timewords import TimeWindow, parse_time_window, window_from_seconds
 from blinder.bus import QA, Bus
 from blinder.config import Language, Settings
-from blinder.db.models import Question
+from blinder.db.models import PersonProfile, Question
 from blinder.db.session import Database
 from blinder.i18n import detect_language, phrase
 from blinder.logs import get_logger
@@ -328,7 +328,7 @@ class AskPipeline:
         # Frames go to Claude oldest first, so "earlier" and "now" read naturally.
         chosen = sorted(out.search.frames, key=lambda r: r.frame.captured_at)
         t = time.perf_counter()
-        images = await asyncio.gather(*(self._image_b64(r) for r in chosen))
+        profile, *images = await asyncio.gather(self._profile(req), *(self._image_b64(r) for r in chosen))
         frames = [(r, img) for r, img in zip(chosen, images, strict=True) if img is not None]
         out.latency_ms["images"] = _ms(t)
         if not frames:
@@ -337,7 +337,7 @@ class AskPipeline:
                 yield event
             return
 
-        content = build_user_content(req.question, out.language, frames, req.received_at)
+        content = build_user_content(req.question, out.language, frames, req.received_at, profile=profile)
         events: asyncio.Queue[Event | None] = asyncio.Queue()
         sentences: asyncio.Queue[str | None] = asyncio.Queue()
         deltas: asyncio.Queue[str | None] = asyncio.Queue()
@@ -464,6 +464,18 @@ class AskPipeline:
             first_token_ms=llm_result.first_token_ms,
             safety_hits=out.safety_hits,
         )
+
+    async def _profile(self, req: AskRequest) -> str | None:
+        """The family's setup survey about this person, as a note for Claude (None if there is none)."""
+        if req.user_id is None:
+            return None
+        try:
+            async with self.db.session() as s:
+                profile = await s.get(PersonProfile, req.user_id)
+        except Exception as exc:  # a missing survey must never cost the person their answer
+            log.warning("ask.profile_load_failed", error=str(exc)[:200])
+            return None
+        return profile_note(profile)
 
     async def _image_b64(self, ranked: RankedFrame) -> str | None:
         data = await self.images.get(ranked.frame.image_key)

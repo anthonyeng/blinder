@@ -118,7 +118,11 @@ A family member only ever reaches the people linked to them (404 otherwise).
 - `PATCH /api/family/people/{id}/profile` the setup survey, every field optional: `preferred_name, vision
   (no_light|light_only|low_vision), mobility_aid (white_cane|guide_dog|both|none), languages [en|fr|ar],
   voice_speed 0.5–2.0, detail_level (short|normal|detailed), priorities [crossings|doors|obstacles|signs|buses|
-  shops|people|stairs], usual_places [{name, note?}], notes, complete` → `FamilyMe`
+  shops|people|stairs], usual_places [{name, note?}], notes, complete` → `FamilyMe`.
+  `POST /api/ask` uses it (since 2026-12-01): vision, mobility aid, detail level, priorities, usual place
+  names and the notes go to Claude as a short note next to the question (`server/blinder/ask/prompt.py`
+  → `profile_note`), never in the cached system prompt; its rules (nothing is "safe", no identifying
+  people, "I'm not sure") still win. Languages and voice speed are not used by the answer yet.
 
 `Person` = `{id, name, email, created_at, relationship, subscription|null, profile|null, phone: {devices, last_seen_at}}`.
 
