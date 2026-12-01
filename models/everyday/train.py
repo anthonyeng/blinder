@@ -7,6 +7,10 @@ checkpoint every epoch (runs/everyday/weights/last.pt; --resume continues it).
 
     uv run --project ../door-yolo python train.py --hours 2.5
     uv run --project ../door-yolo python train.py --resume
+    uv run --project ../door-yolo python train.py --hours 2 --batch 4 --no-val   # a 16 GB Mac beside other apps
+
+On a 16 GB Mac, batch 16 filled the disk with swap and batch 8 was killed by macOS while validating (12-01):
+batch 4 without per-epoch validation is what fits next to the user's apps.
 """
 
 from __future__ import annotations
@@ -28,6 +32,7 @@ def main() -> None:
     ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--name", default="everyday")
     ap.add_argument("--resume", action="store_true")
+    ap.add_argument("--no-val", action="store_true", help="no validation between epochs (less memory; evaluate.py after)")
     a = ap.parse_args()
     augment_phone.install()
     if a.resume:
@@ -60,6 +65,7 @@ def main() -> None:
         name=a.name,
         exist_ok=True,
         plots=False,
+        val=not a.no_val,
         seed=11,
         amp=False,
     )
