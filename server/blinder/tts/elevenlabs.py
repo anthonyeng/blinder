@@ -3,13 +3,16 @@
 - Text-to-speech: streaming endpoint, multilingual Flash model, raw 16-bit PCM at 22 050 Hz,
   so the phone can play chunks the moment they arrive (no MP3 decoding).
 - Speech-to-text: Scribe, used only when the phone cannot transcribe a language on device.
-- The fixed phrases ("I'm not sure", the apology) are synthesized once and cached on disk,
-  so the "not sure" answer starts playing instantly.
+- The fixed phrases ("I'm not sure", the apology, "Blinder is ready.") are synthesized once and
+  cached on disk, so the "not sure" answer starts playing instantly. GET /api/tts/phrase hands
+  them to the phone as WAV ("Blinder is ready." after "Hey Siri, open Blinder").
 """
 
 from __future__ import annotations
 
 import hashlib
+import io
+import wave
 from collections.abc import AsyncIterator
 from pathlib import Path
 
@@ -25,11 +28,23 @@ API_BASE = "https://api.elevenlabs.io"
 OUTPUT_FORMAT = "pcm_22050"
 AUDIO_FORMAT = "pcm_s16le_22050_mono"  # name used in our NDJSON events (docs/API.md)
 SAMPLE_RATE = 22_050
-CACHED_PHRASES = ("not_sure", "nothing_seen_yet", "error")
+# Recorded when the API starts (warm_cache), so they never wait for ElevenLabs.
+CACHED_PHRASES = ("not_sure", "nothing_seen_yet", "error", "ready")
 
 
 class TTSError(RuntimeError):
     pass
+
+
+def wav_bytes(pcm: bytes, sample_rate: int = SAMPLE_RATE) -> bytes:
+    """Our raw 16-bit little-endian mono PCM in a WAV header, so any player can play it as is."""
+    buffer = io.BytesIO()
+    with wave.open(buffer, "wb") as out:
+        out.setnchannels(1)
+        out.setsampwidth(2)
+        out.setframerate(sample_rate)
+        out.writeframes(pcm)
+    return buffer.getvalue()
 
 
 class ElevenLabs:

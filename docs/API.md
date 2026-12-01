@@ -266,6 +266,19 @@ Response: `200`, `Content-Type: application/x-ndjson`, one JSON object per line,
 `multipart/form-data`: `audio` (m4a or wav, ≤ 5 MB), `language` → `{"text":"...","language":"ar"}`.
 `503` when the server has no ElevenLabs key.
 
+## Fixed phrases in the server's voice
+
+`GET /api/tts/phrase?key=ready&language=en` (**device**) — one sentence from `shared/phrases.json` in the
+same ElevenLabs voice and style as the answers. The phone plays `ready` ("Blinder is ready.") after
+"Hey Siri, open Blinder".
+
+- `200`, `Content-Type: audio/wav`: 16-bit mono PCM at 22 050 Hz in a WAV header. Recorded once, then
+  served from the cache; `ready`, `not_sure`, `nothing_seen_yet` and `error` are recorded when the API starts.
+- `204` (empty): the server has no voice (no ElevenLabs key, lite mode). The phone says the phrase with
+  its own voice, as it does when the call fails.
+- `404` for a key that is not in `phrases.json` (no free text), `422` for a language other than `en`/`fr`/`ar`,
+  `503` when ElevenLabs could not record it.
+
 ## Door alerts
 
 - `POST /api/alerts` (**device**) `{"kind":"door","confidence":0.82,"box":[0.3,0.1,0.6,0.95],"at":"..."}` → `202 {"id":"uuid"}`
