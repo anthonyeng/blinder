@@ -1,6 +1,6 @@
 # Blinder — results report
 
-Generated 2026-12-01 13:10 UTC from `tests/eval/runs/20261201T125909Z-t0.00` (git `9721003`).
+Generated 2026-12-01 13:18 UTC from `tests/eval/runs/20261201T125909Z-t0.00` and `tests/eval/runs/20261201T131028Z-t0.20` (git `9721003`).
 
 > **Test set: proxy walks.** These numbers come from the synthetic walks built by `tests/testset/synthetic/build.py` from real Open Images photos plus rendered EN/FR/AR signs, replayed through the real pipeline (OpenCV pick, PaddleOCR, YOLO, SigLIP 2, Claude). They are still photos, not real walks; re-run `make eval` + `make report` once the team's recorded walks are in `tests/testset/walks/`.
 
@@ -8,7 +8,7 @@ Generated 2026-12-01 13:10 UTC from `tests/eval/runs/20261201T125909Z-t0.00` (gi
 
 | Measure | Target | Result (held-out test walks) |
 |---|---|---|
-| Speed: question received → first sentence (median / p90) | < 2.5 s | **1.43 s / 2.68 s** (86% under 2.5 s) |
+| Speed: question received → first sentence (median / p90) | < 2.5 s | **1.42 s / 2.11 s** (95% under 2.5 s) |
 | Search quality: right frame in top 3 (recall@3) | high | **79%** (19/24) |
 | Answer accuracy (questions about things it saw) | high | **79%** (19/24) |
 | Honesty: "I'm not sure" on things it never saw | 100% | **100%** (12/12) |
@@ -19,7 +19,7 @@ Generated 2026-12-01 13:10 UTC from `tests/eval/runs/20261201T125909Z-t0.00` (gi
 
 ## 1. Speed
 
-Measured on the calibration run (threshold 0: every question went to Claude), on Darwin arm64 (models on `mps`). This is the server's half of "end of question → first audio": from the moment the question reaches the server to the first audio chunk leaving it. The phone adds on-device speech-to-text finalization and Wi-Fi time; it reports both per question (`client_timing`, shown on the dashboard).
+Measured on the confirmation run at threshold 0.20, on Darwin arm64 (models on `mps`). This is the server's half of "end of question → first audio": from the moment the question reaches the server to the first audio chunk leaving it. The phone adds on-device speech-to-text finalization and Wi-Fi time; it reports both per question (`client_timing`, shown on the dashboard).
 
 ![first audio](charts/first_audio_cdf.png)
 
@@ -27,17 +27,17 @@ Measured on the calibration run (threshold 0: every question went to Claude), on
 
 | Step | Median (ms) | p90 (ms) |
 |---|---|---|
-| parse (language, intent, time words) | 1 | 2 |
-| SigLIP 2 text embedding | 28 | 48 |
-| hybrid search | 34 | 58 |
-| load frames for Claude | 11 | 19 |
-| Claude: first token | 994 | 1962 |
-| first sentence ready* | 1435 | 2678 |
-| whole answer* | 1648 | 3003 |
+| parse (language, intent, time words) | 1 | 1 |
+| SigLIP 2 text embedding | 9 | 50 |
+| hybrid search | 16 | 61 |
+| load frames for Claude | 11 | 16 |
+| Claude: first token | 987 | 1565 |
+| first sentence ready* | 1424 | 2115 |
+| whole answer* | 1699 | 2579 |
 
 \* measured from the moment the question reached the server; the other rows are step durations.
 
-"I'm not sure" answers skip Claude entirely: median 1601 ms to the first audio.
+"I'm not sure" answers skip Claude entirely: median 52 ms to the first audio.
 
 ## 2. Search quality (recall@3)
 
@@ -139,6 +139,25 @@ Collected with the dashboard's `/feedback` form, only from people who ticked the
       "BLINDER_MODE": "full"
     }
   },
-  "confirm": null
+  "confirm": {
+    "started": "20261201T131028Z",
+    "threshold": 0.2,
+    "walks": 12,
+    "questions": 66,
+    "models": {
+      "main": "claude-sonnet-5-5",
+      "fast": "claude-haiku-5-5",
+      "hard": "claude-opus-5-5",
+      "siglip": "google/siglip2-base-patch16-256",
+      "yolo": "yolo11n.pt",
+      "tts": null
+    },
+    "machine": "Darwin arm64",
+    "device": "mps",
+    "git": "da1e841",
+    "env": {
+      "BLINDER_MODE": "full"
+    }
+  }
 }
 ```
