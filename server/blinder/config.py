@@ -43,6 +43,12 @@ class Settings(BaseSettings):
     elevenlabs_voice_id: str = "JBFqnCBsd6RMkjVDRZzb"
     elevenlabs_model_id: str = "eleven_flash_v2_5"
     elevenlabs_stt_model_id: str = "scribe_v1"
+    # The voice style (ElevenLabs voice_settings): the "warm and natural" preset chosen 12-01.
+    elevenlabs_stability: float = 0.45
+    elevenlabs_similarity: float = 0.8
+    elevenlabs_style: float = 0.25
+    elevenlabs_speed: float = 1.0
+    elevenlabs_speaker_boost: bool = True
     dashboard_password: SecretStr = SecretStr("change-me")
     session_secret: SecretStr = SecretStr("dev-session-secret-change-me")
     cookie_secure: bool = False  # True when the dashboard is served over HTTPS

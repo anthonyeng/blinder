@@ -536,3 +536,11 @@ tracking; missed objects are dashed boxes with Claude's label. YOLOE (`src: "ope
 
 Images never travel through Kafka; workers read them from MinIO by `image_key`
 (`u-<user_id>/<session_id>/<yyyymmdd>/<frame_id>.jpg`).
+
+## Voice (ElevenLabs)
+
+Answers are spoken by ElevenLabs (`ELEVENLABS_VOICE_ID`, model `ELEVENLABS_MODEL_ID`, PCM s16le 22050 Hz mono in the
+NDJSON `audio` events) with the voice style in `ELEVENLABS_STABILITY` (0.45), `ELEVENLABS_SIMILARITY` (0.8),
+`ELEVENLABS_STYLE` (0.25), `ELEVENLABS_SPEED` (1.0) and `ELEVENLABS_SPEAKER_BOOST` (true). The style is part of the
+fixed-phrase cache key, so changing it re-records "I'm not sure" and the other cached phrases. Without a key, no audio
+events are sent and the phone speaks with its best installed voice.

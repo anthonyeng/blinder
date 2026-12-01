@@ -39,6 +39,13 @@ class ElevenLabs:
         self.voice_id = settings.elevenlabs_voice_id
         self.model_id = settings.elevenlabs_model_id
         self.stt_model_id = settings.elevenlabs_stt_model_id
+        self.voice_settings = {
+            "stability": settings.elevenlabs_stability,
+            "similarity_boost": settings.elevenlabs_similarity,
+            "style": settings.elevenlabs_style,
+            "speed": settings.elevenlabs_speed,
+            "use_speaker_boost": settings.elevenlabs_speaker_boost,
+        }
         self._http = httpx.AsyncClient(base_url=API_BASE, timeout=httpx.Timeout(15.0, connect=3.0))
         self._cache_dir = settings.data_dir / "tts-cache"
         self._memory: dict[str, bytes] = {}
@@ -55,7 +62,12 @@ class ElevenLabs:
         """Yield PCM chunks (always an even number of bytes = whole 16-bit samples)."""
         if not self.available:
             raise TTSError("ELEVENLABS_API_KEY is not set")
-        body = {"text": text, "model_id": self.model_id, "language_code": language}
+        body = {
+            "text": text,
+            "model_id": self.model_id,
+            "language_code": language,
+            "voice_settings": self.voice_settings,
+        }
         async with self._http.stream(
             "POST",
             f"/v1/text-to-speech/{self.voice_id}/stream",
@@ -78,9 +90,11 @@ class ElevenLabs:
         return b"".join([chunk async for chunk in self.stream_pcm(text, language)])
 
     def _cache_path(self, text: str, language: Language) -> Path:
-        digest = hashlib.sha256(f"{self.voice_id}|{self.model_id}|{language}|{text}".encode()).hexdigest()[
-            :24
-        ]
+        # The style is part of the key, so a new style re-records the fixed phrases.
+        style = "|".join(f"{k}={v}" for k, v in sorted(self.voice_settings.items()))
+        digest = hashlib.sha256(
+            f"{self.voice_id}|{self.model_id}|{style}|{language}|{text}".encode()
+        ).hexdigest()[:24]
         return self._cache_dir / f"{digest}.pcm"
 
     async def cached_phrase(self, key: str, language: Language) -> bytes | None:
