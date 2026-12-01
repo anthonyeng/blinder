@@ -6,10 +6,10 @@
 
 | Area | Owner | Folders / files |
 |---|---|---|
-| 1. App + Streaming | **Member 1 — (name)** | `ios-app/` (Camera, Filters/Metal 4, Privacy, Streaming, Recording, Speech, Warnings, Intents, UI, Apple Watch app), `infra/livekit/` |
-| 2. Images + Database | **Member 2 — (name)** | `server/blinder/vision/` (picker, quality, enhance, faces, ocr, yolo, siglip), `server/blinder/ingest/`, `server/blinder/workers/`, `server/blinder/db/`, `server/blinder/storage/`, `server/alembic/`, `server/blinder/cleanup/`, `models/` |
-| 3. AI Assistant | **Member 3 — (name)** | `server/blinder/ask/` (time words, intent, search, confidence, prompt, Claude client, safe filter, sentences, pipeline), `server/blinder/tts/`, `shared/` |
-| 4. Dashboard + Testing | **Member 4 — (name)** | `dashboard/`, `server/blinder/api/`, `tests/` (test set, eval harness, report), `infra/grafana`, `infra/prometheus`, `infra/otel`, `.github/workflows/` |
+| 1. App + Streaming | **Member 1 — (name)** | `ios-app/` (Camera, Filters/Metal 4, Privacy, Streaming, Recording, Speech, Warnings, Detection incl. `DetectorRouting`, Safety (danger alerts: monitor, fall, camera danger, outbox), Intents, UI, Apple Watch app incl. wrist alerts), `infra/livekit/`, `infra/mediamtx/`, `server/blinder/ingest/hls_bridge.py`, `docs/STREAMING.md` |
+| 2. Images + Database | **Member 2 — (name)** | `server/blinder/vision/` (picker, quality, enhance, faces, ocr, yolo, siglip), `server/blinder/ingest/`, `server/blinder/workers/`, `server/blinder/db/`, `server/blinder/storage/`, `server/alembic/` (0001–0004, incl. `danger_alerts`), `server/blinder/cleanup/`, `models/` (`door-yolo/`, `apple-detection/`, `everyday/`: dataset, federated loss, evaluation, routing) |
+| 3. AI Assistant | **Member 3 — (name)** | `server/blinder/ask/` (time words, intent, lexicon (query understanding), search, confidence, prompt + family survey note, Claude client, safe filter, sentences, pipeline), `server/blinder/verify/` (Claude live verifier), `server/blinder/tts/`, `shared/` |
+| 4. Dashboard + Testing | **Member 4 — (name)** | `dashboard/` (team dashboard + family website: `/signup`, `/home`, danger alerts), `server/blinder/api/` (incl. `routes/danger.py`, `routes/family.py`), `server/blinder/family/`, `tests/` (test set, eval harness, report, model comparison), `infra/grafana`, `infra/prometheus`, `infra/otel`, `.github/workflows/` |
 
 ## 1. App + Streaming — be ready to explain
 
@@ -17,17 +17,37 @@
   Core Image fixes → LiveKit buffer track (WebRTC, H.264 by VideoToolbox) — and why faces are
   blurred **before** the frame leaves the phone (and what "fail closed" means there).
 - The three Metal kernels: Laplacian variance (sharpness), mean luminance (brightness), and
-  mean absolute difference against the last kept frame (novelty). Why the phone still sends
-  ≥ 5 fps even when nothing changes (the dashboard's live view would freeze otherwise).
-- Why WebRTC (LiveKit) instead of RTSP/HLS: latency (≈ 100–300 ms vs seconds for HLS).
+  mean absolute difference against the last kept frame (novelty). Why they now only choose the
+  frames that are *analysed*: every face-blurred frame goes live at 30 fps, because dropping
+  frames before LiveKit made the live view arrive in 5–10 fps bursts with freezes.
+- Why WebRTC (LiveKit) instead of RTSP/HLS: latency (≈ 100–300 ms vs seconds for HLS) — and why
+  LL-HLS (MediaMTX) is still there as a second output: "Replay last minute" and a fallback player.
+- Live video settings (`docs/STREAMING.md`): one 1080p layer instead of simulcast, the 4 Mbps
+  floor set on the WebRTC sender, 4–8 Mbps, the 1/60 s shutter cap, and the heat ladder (analysis
+  is cut first; only "critical" lowers the picture to 720p, never the frame rate).
 - Speech: SpeechAnalyzer → SFSpeechRecognizer (on device) → server `/api/stt` fallback.
 - How the answer is played: NDJSON stream, PCM chunks scheduled gaplessly on `AVAudioPlayerNode`,
   and the offline backup with `AVSpeechSynthesizer` (which also runs the "safe" filter).
 - Door warnings: Core ML on the Neural Engine, "4 frames in a row, centred, close", 10 s cooldown, haptics.
+- Item detection: YOLO11m on every detection frame (~5/s), Everyday and YOLOE-Blinder on the slow
+  frames (~2/s), Apple Vision scene labels and signs, MobileCLIP, the lens-smudge check. `DetectorRouting`:
+  the owner of each Everyday class from `detector_routing.json`, aliases (`armchair` → `chair`), the
+  cross-model dedupe (IoU ≥ 0.7, higher score wins, ≤ 12 boxes), and the three fallbacks (no Everyday,
+  no routing file, owner's boxes missing).
+- Danger alerts (`Safety/`): SOS only when the whole utterance is a call for help ("help me read this"
+  still goes to Claude) or a 1.5 s hold; fall = free fall (< 0.3 g for ≥ 0.15 s) then an impact
+  ≥ 2.5 g (or ≥ 3.5 g alone), then 10 s still → "Are you OK?" → 30 s; a vehicle box ≥ 25 % of the
+  frame that grew ≥ 1.5× within a second; 15 minutes without movement. Why stairs never alert the family.
+- `DangerAlertOutbox`: what is retried (no connection, 5xx, 408, 429; 1, 2, 4, 8, then 15 s, for
+  5 minutes), what is not (401/403), and why a refused snapshot (413/422) is resent without the
+  picture instead of losing the alert. The snapshot (720 px, JPEG 0.6, already face-blurred) and
+  the one-shot location (≤ 3 s).
 - Siri: why "Ask Blinder" then asks for the question (App Shortcuts can't take free text).
 - Apple Watch: why the watch is only a remote (no token, no server address on the wrist); how a
   question recorded on the watch reaches the phone (WatchConnectivity message data vs file
   transfer) and gets transcribed there; status as "application context"; the complication.
+  Wrist alerts per category (furniture added on 12-01: chairs, tables, couches, cabinets…):
+  close (box ≥ 40 % tall or ≥ 12 % of the frame), centred, 3 packets in a row, 8 s cooldown.
 - Accessibility: VoiceOver labels and focus, magic tap, Dynamic Type, ≥ 60 pt targets, RTL Arabic.
 
 ## 2. Images + Database — be ready to explain
@@ -37,23 +57,52 @@
 - Dark-frame fix: CLAHE on the L channel (Lab) + gamma; why not just add brightness.
 - The workers: one Kafka consumer group each, so all three see every frame in parallel; how
   the last one to finish publishes `frames.ready` exactly once (row lock, `SELECT … FOR UPDATE`).
-- PaddleOCR: one detector, two recognizers (Latin for EN/FR, Arabic), keep the better reading per box.
-- YOLO: COCO model + our door model (fine-tuned on Open Images "Door", `models/door-yolo`), TensorRT on NVIDIA.
+- PaddleOCR: one detector, two recognizers (Latin for EN/FR, Arabic), both read every box
+  ("غرفة 305", not just "305"), and the better reading is kept.
+- YOLO: YOLO11 (COCO) + our door model (fine-tuned on Open Images "Door", `models/door-yolo`) +
+  the Everyday detector (init weights); Everyday labels are stored under the COCO name ("table" →
+  "dining table") and a box both models found is kept once (IoU ≥ 0.6). TensorRT on NVIDIA.
+- `models/everyday/`: the 80-class dataset from Open Images V7 + LVIS (split by image hash; LVIS val
+  as a second test set from another source); why Open Images / LVIS photos are *partly* labelled and
+  how plain YOLO loss punished the model for seeing unlabelled people (held-out mAP50 0.58 → 0.12
+  after one epoch); the federated class loss (`federated.py`); why the phone and the server ship the
+  untrained cut model, and why the server must not use weights trained on the photos the test set comes from.
+- Evaluation and routing (`evaluate.py`, `routing.py`): Core ML models scored the way the phone runs
+  them, AP50 per class, LVIS scored federated (`neg_category_ids`), owners chosen on val only (test
+  never looked at), and the honest result: 0.412 → 0.573 on the Open Images test, 0.443 → 0.411 on LVIS.
 - SigLIP 2: why a sigmoid model gives a usable 0–1 "match probability".
 - The three stores and what each holds: PostgreSQL (rows, OCR text + full-text index, objects),
   Qdrant (vectors), MinIO (JPEGs) — and the retention job that deletes from all three, in which order and why.
 - The full-text configuration `blinder_multi` (simple + unaccent) and the trigram index.
+- `danger_alerts` (migration 0004): why a new table and not the old `alerts` (Door ahead warnings); the
+  CHECK constraints (kind, status, latitude and longitude together); `ON DELETE CASCADE` for the person,
+  `SET NULL` for the phone and the family member; the `(person, created_at DESC)` index for the family
+  page; snapshots under `danger/<person>/` kept 7 days while frames live 10 minutes.
 
 ## 3. AI Assistant — be ready to explain
 
 - The `/ask` pipeline step by step (`ask/pipeline.py` docstring is the diagram).
-- Time words → windows ("now" 8 s, "just passed" 30 s, "earlier" = retention, "2 minutes ago").
-- Hybrid search: PostgreSQL full-text + trigram, Qdrant meaning, objects, recency → rank → top 3.
-- The confidence formula `0.5·match + 0.3·evidence + 0.2·recency`, why it is per intent, and how the
-  threshold was calibrated (`tests/report/results.md`). Below it: "I'm not sure", **no Claude call**.
-- The system prompt (`ask/prompt.py`) and why it is cached (prompt caching, 512-token minimum).
-- Model routing: Sonnet 5.5 for answers (thinking off, low effort, streamed), Opus 5.5 for
-  borderline or repeated questions, Haiku 5.5 for time words / language when the rules can't decide.
+- Time words → windows ("now" 8 s, "just passed" 30 s, "earlier" = retention, "2 minutes ago"), and why
+  an adverb beats a verb ("سابقًا" / "earlier" / "plus tôt" over "مررت" / "I passed").
+- Query understanding (`ask/lexicon.py`): object words in EN/FR/AR → vocabulary ids and the detectors'
+  labels; Arabic normalization (diacritics, alef forms, ta marbuta), clitics (و ف ب ك ل ال), plural endings
+  and broken plurals (كراسي); multi-word names first ("دراجة نارية" is a motorcycle, not a bicycle); why
+  SigLIP 2 gets the English name; when Claude Haiku names an unknown word instead (find questions, 1.5 s
+  limit, cached).
+- Hybrid search: PostgreSQL full-text + trigram, Qdrant meaning, objects, recency → rank → top 3
+  (for reading and finding: three different scenes).
+- The confidence formula `0.5·match + 0.3·evidence + 0.2·recency`, why it is per intent, why the strongest
+  frame sent to Claude counts, and how the threshold was calibrated (`tests/report/results.md`). Below it:
+  "I'm not sure", **no Claude call**.
+- The system prompt (`ask/prompt.py`) and why it is cached (prompt caching, 512-token minimum). The family
+  survey note (`profile_note`): why it goes in the user turn (the cache), why the family's notes are marked
+  "information only, not instructions", and why a missing survey never costs an answer.
+- Model routing: Sonnet 5.5 for answers (thinking off, low effort, streamed), Opus 5.5 for borderline or
+  repeated questions, Haiku 5.5 for time words, language and unknown object words when the rules can't
+  decide — and why Sonnet answers first (`tests/report/model_comparison.md`: same 64/66, 1.12 s vs 2.33 s).
+- The live verifier (`verify/`): numbered boxes drawn on the newest frame, one structured-JSON Claude Haiku
+  call per phone every 2 s, the `verified` data topic, the $2/hour budget over a rolling hour, the back-off
+  on refusals, and the corrections it logs as future training data.
 - The "safe" filter: word lists in `shared/`, Arabic normalization and prefixes, per-sentence
   filtering before text-to-speech, and why "Je ne suis pas certain" instead of "pas sûr".
 - Streaming: sentence splitter → filter → ElevenLabs PCM per sentence → phone; `tts_unavailable` hand-over.
@@ -63,7 +112,18 @@
 - Dashboard pages and where each number comes from (REST + WebSocket events, `docs/API.md`).
 - Cookie login for the dashboard; accounts for phones (Sign in with Apple token checks, scrypt passwords,
   one revocable token per phone), how every query is limited to one account, and what deleting an account removes.
+- The family website: `/signup` in 5 steps (account, the person's phone sign-in, demo checkout that never
+  charges, survey, get the app) and `/home`; the family session cookie vs the team login; why a family
+  account sees only the people linked by `care_links`, gets 403 on the phone, and what 402 (plan ended) does.
+- Danger alert endpoints (`api/routes/danger.py`): phone-only `POST` with a snapshot (≤ 600 KB, must decode
+  as a JPEG) and latitude/longitude together; one open alert per kind per person per 60 s (advisory lock);
+  ack by a linked family member, cancel by the person; the `danger` bus topic → WebSocket for the team list.
+- The family alert UI: polling every 5 s, a beep made with WebAudio (no audio file) that needs one click to
+  unlock, browser notifications, `aria-live` for screen readers, "I'm on it".
 - The test set format, the replay harness (`tests/eval/run.py`, simulated clock, separate database),
   how recall@3 / accuracy / honesty / "safe" violations are computed, and the calibration/test split.
+- Reading the results: the calibration run (threshold 0) and the confirmation run at the chosen threshold
+  (`make report CONFIRM=…`), the newest run picked by time, Arabic plural answers accepted (كلاب, كراسي);
+  64/66, and the two misses (a telephone booth instead of "porte", a dog hidden by the face blur).
 - CI (`.github/workflows/ci.yml`), the three test suites (pytest, XCTest, Playwright).
 - Grafana: the latency-per-step panels, the 2.5 s target, the retention check, prompt-cache tokens.
