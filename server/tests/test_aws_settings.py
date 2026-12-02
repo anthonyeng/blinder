@@ -62,3 +62,33 @@ def test_kafka_talks_tls_to_msk() -> None:
     assert msk._connection["security_protocol"] == "SSL" and "ssl_context" in msk._connection
     local = KafkaBus("localhost:19092")
     assert local._connection == {"bootstrap_servers": "localhost:19092", "security_protocol": "PLAINTEXT"}
+
+
+def test_public_host_auto_and_stale_follow_the_current_address(monkeypatch: Any) -> None:
+    """The Mac's Wi-Fi address changes; `auto` or an address it no longer has becomes the
+    current one at start, so /api/config never hands the phone a dead LiveKit URL."""
+    from blinder import config
+
+    monkeypatch.setattr(config, "current_lan_ip", lambda: "192.168.7.42")
+    monkeypatch.setattr(config, "_in_container", lambda: False)
+    auto = _settings(public_host="auto")
+    assert auto.public_host == "192.168.7.42" and auto.public_host_note["how"] == "auto"
+    assert auto.livekit_url_for_clients == "ws://192.168.7.42:7880"
+    # 203.0.113.0/24 is a documentation range: never an address of this machine.
+    stale = _settings(public_host="203.0.113.9")
+    assert stale.public_host == "192.168.7.42"
+    assert stale.public_host_note == {
+        "public_host": "192.168.7.42",
+        "how": "stale",
+        "configured": "203.0.113.9",
+    }
+    for kept in ("127.0.0.1", "blinder.example.com"):
+        assert _settings(public_host=kept).public_host == kept
+
+
+def test_current_lan_ip_is_an_address() -> None:
+    import ipaddress
+
+    from blinder.config import current_lan_ip
+
+    ipaddress.IPv4Address(current_lan_ip())

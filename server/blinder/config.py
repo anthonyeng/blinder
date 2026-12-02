@@ -6,12 +6,16 @@ Secrets are `SecretStr` so they never appear in logs or reprs.
 
 from __future__ import annotations
 
+import ipaddress
+import platform
+import socket
+import subprocess
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 from urllib.parse import quote
 
-from pydantic import AliasChoices, Field, SecretStr, field_validator, model_validator
+from pydantic import AliasChoices, Field, PrivateAttr, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # server/blinder/config.py -> repo root is two levels above the package
@@ -20,6 +24,58 @@ SHARED_DIR = REPO_ROOT / "shared"
 
 Language = Literal["en", "fr", "ar"]
 LANGUAGES: tuple[Language, ...] = ("en", "fr", "ar")
+
+
+def current_lan_ip() -> str:
+    """This machine's current network address: the Mac's Wi-Fi (en0, then en1), else the address
+    of the default route, else 127.0.0.1."""
+    if platform.system() == "Darwin":
+        for interface in ("en0", "en1"):
+            try:
+                out = subprocess.run(  # noqa: S603 - fixed arguments
+                    ["/usr/sbin/ipconfig", "getifaddr", interface], capture_output=True, text=True, timeout=2
+                ).stdout.strip()
+            except (OSError, subprocess.SubprocessError):
+                out = ""
+            if out:
+                return out
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+            sock.connect(("192.0.2.1", 9))  # no packet is sent: this only picks the outgoing interface
+            address: str = sock.getsockname()[0]
+            return address
+    except OSError:
+        return "127.0.0.1"
+
+
+def _is_local_address(host: str) -> bool:
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+            sock.bind((host, 0))  # only succeeds for an address this machine has
+        return True
+    except OSError:
+        return False
+
+
+def _in_container() -> bool:
+    return Path("/.dockerenv").exists()
+
+
+def resolve_public_host(value: str) -> tuple[str, str]:
+    """(address, how): `auto`/empty -> the current address ("auto"); an IPv4 address this machine
+    no longer has -> the current address ("stale", the Mac changed Wi-Fi networks); anything else
+    as configured ("configured"). Inside a container the Mac's addresses are invisible, so there
+    only `auto` is resolved (`make up` passes the resolved address; scripts/public-host.sh)."""
+    value = value.strip()
+    if value.lower() in ("", "auto"):
+        return current_lan_ip(), "auto"
+    try:
+        ip = ipaddress.IPv4Address(value)
+    except ValueError:
+        return value, "configured"  # a host name, e.g. the AWS domain
+    if ip.is_loopback or ip.is_unspecified or _in_container() or _is_local_address(value):
+        return value, "configured"
+    return current_lan_ip(), "stale"
 
 
 class Settings(BaseSettings):
@@ -33,7 +89,11 @@ class Settings(BaseSettings):
 
     # ------------------------------------------------------------------ mode
     mode: Literal["full", "lite"] = Field("full", validation_alias=AliasChoices("BLINDER_MODE", "MODE"))
+    # The address phones reach this machine at (LiveKit URL in /api/config). `auto` = the current
+    # Wi-Fi address at start; a stale IPv4 address is replaced the same way (resolve_public_host).
     public_host: str = "127.0.0.1"
+    _public_host_how: str = PrivateAttr("configured")
+    _public_host_configured: str = PrivateAttr("")
     api_port: int = 8000
     metrics_port: int = 0  # 0 = no separate metrics server (the API serves /metrics itself)
 
@@ -157,6 +217,22 @@ class Settings(BaseSettings):
     def _empty_secret_to_none(cls, v: SecretStr | None) -> SecretStr | None:
         # An empty key (e.g. an unset field of the AWS secret) means "not configured".
         return v if v is not None and v.get_secret_value().strip() else None
+
+    @model_validator(mode="after")
+    def _resolve_public_host(self) -> Settings:
+        configured = self.public_host
+        self.public_host, self._public_host_how = resolve_public_host(configured)
+        self._public_host_configured = configured
+        return self
+
+    @property
+    def public_host_note(self) -> dict[str, str]:
+        """How PUBLIC_HOST was chosen, for the start-up log line."""
+        return {
+            "public_host": self.public_host,
+            "how": self._public_host_how,
+            "configured": self._public_host_configured,
+        }
 
     @model_validator(mode="after")
     def _database_from_parts(self) -> Settings:

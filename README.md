@@ -156,7 +156,7 @@ Requirements: Docker (Compose v2), [uv](https://docs.astral.sh/uv/), Node 22, Xc
 
 ```bash
 git clone <this repo> blinder && cd blinder
-make env            # creates .env with random secrets + your LAN IP — then add ANTHROPIC_API_KEY and ELEVENLABS_API_KEY
+make env            # creates .env with random secrets (PUBLIC_HOST=auto) — then add ANTHROPIC_API_KEY and ELEVENLABS_API_KEY
 make models         # downloads SigLIP 2, YOLO and PaddleOCR weights once (~2 GB)
 make up             # starts everything: infrastructure, API, ingest, workers, cleanup, dashboard, Grafana
 open http://localhost:3000    # dashboard (password printed by `make env`) → Dashboard, Live, Timeline; family sign-up at /signup
@@ -299,7 +299,7 @@ official release from source.
 ## Configuration
 
 Everything is an environment variable; see [`.env.example`](.env.example). The ones you will touch:
-`ANTHROPIC_API_KEY`, `ELEVENLABS_API_KEY`, `PUBLIC_HOST` (the Mac's LAN IP), `RETENTION_SECONDS`,
+`ANTHROPIC_API_KEY`, `ELEVENLABS_API_KEY`, `PUBLIC_HOST` (`auto` = the Mac's current LAN IP at every start), `RETENTION_SECONDS`,
 `CONFIDENCE_THRESHOLD` (0.20, calibrated in the report), `CLAUDE_MODEL_MAIN/FAST/HARD`, `BLINDER_MODE`
 (`full` / `lite`), and `VERIFY_MAX_USD_PER_HOUR` for the live verifier's budget.
 

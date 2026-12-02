@@ -113,7 +113,11 @@ call, the screen now stays on while live.
   Fixed (commit 0ebba57): `scripts/dev.sh` takes the Mac's current Wi-Fi address for LiveKit at
   every start and phones reach the Mac by its Bonjour name (`Ms-MacBook-Pro-2.local`), so an
   address change needs a restart, not a new app build; `dev.sh status` warns when the address
-  in `.env` is stale.
+  in `.env` is stale. Since 12-02 the same lookup covers every start: `PUBLIC_HOST=auto` (the
+  default in `.env.example`), or a fixed address the Mac no longer has, becomes the current one
+  in `dev.sh`, in the Makefile's Docker Compose and `make lite` commands (`scripts/public-host.sh`)
+  and in the server's own settings when it is started by hand; the API logs `api.public_host`
+  (a warning when the configured address was stale) with the LiveKit URL it hands to phones.
 - **A LiveKit restart could leave the server down.** `dev.sh stop-one livekit` sent one SIGTERM,
   on which LiveKit only *drains* (keeps its ports until every room is empty); the immediate
   `start-one` failed with "address already in use" and the phone could not rejoin the draining

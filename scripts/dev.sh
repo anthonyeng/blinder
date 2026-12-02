@@ -60,13 +60,13 @@ load_env() {
   export S3_SECRET_KEY="${S3_SECRET_KEY:-${MINIO_ROOT_PASSWORD:-}}"
   # Follow the Mac across Wi-Fi networks: the router hands it a new address now and then
   # (2026-11-30: .20.175 -> .10.36 -> .10.53 in one evening). PUBLIC_HOST (LiveKit's ICE address)
-  # is the Mac's CURRENT Wi-Fi address, and phones reach the Mac by its Bonjour name, so a new
-  # address needs a restart (and the phone's server address: Settings → Server address,
-  # or Local.xcconfig). PUBLIC_HOST_AUTO=0 keeps .env's value.
+  # is the Mac's CURRENT address: `auto`, or a value that is no longer an address of this Mac,
+  # becomes the current one at every start (scripts/public-host.sh prints what it decided, and the
+  # API logs `api.public_host`). Phones reach the Mac by its Bonjour name, so a new address needs a
+  # restart, not a new server address on the phone. PUBLIC_HOST_AUTO=0 keeps .env's value as is.
   if [[ "${PUBLIC_HOST_AUTO:-1}" == "1" ]]; then
-    local current
-    current="$(ipconfig getifaddr en0 2>/dev/null || true)"
-    [[ -n "$current" ]] && export PUBLIC_HOST="$current"
+    PUBLIC_HOST="$("$ROOT/scripts/public-host.sh" "${PUBLIC_HOST:-auto}")"
+    export PUBLIC_HOST
   fi
   # By address, not by Bonjour name: with the iPhone on a USB cable, <name>.local also resolves
   # to the cable's link-local address, and the phone kept using that route after the cable

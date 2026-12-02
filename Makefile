@@ -2,7 +2,9 @@
 SHELL := /bin/bash
 UNAME_S := $(shell uname -s)
 UNAME_M := $(shell uname -m)
-COMPOSE := docker compose
+# PUBLIC_HOST=auto (or a stale address) becomes this Mac's current address at every start
+# (scripts/public-host.sh); the shell's value wins over .env in Compose and in the server.
+COMPOSE := PUBLIC_HOST="$$(./scripts/public-host.sh)" docker compose
 INFRA := postgres qdrant minio redpanda redpanda-init livekit otel-collector tempo prometheus grafana
 RUN_DIR := .run
 
@@ -32,7 +34,7 @@ endif
 help:
 	@grep -E '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | sed 's/:.*## /\t/' | column -t -s $$'\t'
 
-env: ## Create .env with random secrets and this machine's LAN IP
+env: ## Create .env with random secrets (PUBLIC_HOST=auto follows the LAN IP)
 	@./scripts/make-env.sh
 
 infra: ## Start only the infrastructure containers
@@ -53,7 +55,7 @@ down: ## Stop everything (data volumes are kept)
 lite: ## Fallback mode: Postgres + ONE native API process (no Kafka/LiveKit/GPU, CPU models)
 	@test -f .env || ./scripts/make-env.sh
 	$(COMPOSE) up -d postgres
-	cd server && BLINDER_MODE=lite uv run $(UV_EXTRAS) blinder api --migrate
+	cd server && PUBLIC_HOST="$$(../scripts/public-host.sh)" BLINDER_MODE=lite uv run $(UV_EXTRAS) blinder api --migrate
 
 lite-docker: ## Fallback mode fully in Docker (x86 hosts: OCR included; ARM: no OCR)
 	@test -f .env || ./scripts/make-env.sh

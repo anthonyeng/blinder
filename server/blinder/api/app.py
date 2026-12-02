@@ -99,6 +99,11 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
             if settings.is_lite:
                 svc.background.append(asyncio.create_task(_start_lite_workers(svc)))
         log.info("api.started", mode=settings.mode, tts=svc.pipeline.tts_on, claude=svc.llm.available)
+        # Live video breaks silently when this address is stale (the Mac changed Wi-Fi networks).
+        note = settings.public_host_note
+        (log.warning if note["how"] == "stale" else log.info)(
+            "api.public_host", livekit_url=settings.livekit_url_for_clients, **note
+        )
         try:
             yield
         finally:

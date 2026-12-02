@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Creates .env from .env.example with random secrets and this machine's LAN IP.
+# Creates .env from .env.example with random secrets. PUBLIC_HOST stays `auto`: the Mac's Wi-Fi
+# address changes often, so every start looks it up (scripts/public-host.sh).
 # Never overwrites an existing .env.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -10,18 +11,10 @@ if [[ -f .env ]]; then
 fi
 
 rand() { openssl rand -hex "$1"; }
-lan_ip() {
-  if command -v ipconfig >/dev/null 2>&1; then
-    ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null || echo 127.0.0.1
-  else
-    hostname -I 2>/dev/null | awk '{print $1}' || echo 127.0.0.1
-  fi
-}
 
 cp .env.example .env
 password="$(rand 6)"
 sed -i.bak \
-  -e "s|^PUBLIC_HOST=.*|PUBLIC_HOST=$(lan_ip)|" \
   -e "s|^DASHBOARD_PASSWORD=.*|DASHBOARD_PASSWORD=${password}|" \
   -e "s|^SESSION_SECRET=.*|SESSION_SECRET=$(rand 32)|" \
   -e "s|^LIVEKIT_API_SECRET=.*|LIVEKIT_API_SECRET=$(rand 24)|" \
@@ -31,6 +24,6 @@ rm -f .env.bak
 chmod 600 .env
 
 echo "Created .env"
-echo "  PUBLIC_HOST        = $(grep '^PUBLIC_HOST=' .env | cut -d= -f2)"
+echo "  PUBLIC_HOST        = auto (now $(./scripts/public-host.sh auto 2>/dev/null))"
 echo "  DASHBOARD_PASSWORD = ${password}"
 echo "Add ANTHROPIC_API_KEY and ELEVENLABS_API_KEY to .env before asking questions."
