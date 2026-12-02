@@ -161,7 +161,6 @@ final class WatchLink: NSObject {
         session.sendMessage(WatchMessage.soundHeard(sound).dictionary, replyHandler: nil) { error in
             Log.warnings.error("Sound alert not sent to the watch: \(error.localizedDescription, privacy: .public)")
         }
-        }
     }
 
     // MARK: - Depth warnings (native-vision)
