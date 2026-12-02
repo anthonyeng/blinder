@@ -146,8 +146,8 @@ function PhoneCamera({
         title={accountId ? "Waiting for this account's phone" : "Waiting for a phone"}
         body={
           accountId
-            ? `Open Sighter on an iPhone signed in as ${ownerLabel}. Its camera appears here as soon as it starts streaming.`
-            : "Open Sighter on an iPhone signed in to an account. Its camera appears here as soon as it starts streaming."
+            ? `Open Blinder on an iPhone signed in as ${ownerLabel}. Its camera appears here as soon as it starts streaming.`
+            : "Open Blinder on an iPhone signed in to an account. Its camera appears here as soon as it starts streaming."
         }
       />
     );
@@ -351,7 +351,7 @@ export default function LiveVideo() {
         <Placeholder
           icon={SmartphoneIcon}
           title="Waiting for a phone"
-          body="Open Sighter on an iPhone signed in to an account. Its camera appears here as soon as it starts streaming."
+          body="Open Blinder on an iPhone signed in to an account. Its camera appears here as soon as it starts streaming."
         />
       ) : backup && hlsUser ? (
         // WebRTC can't connect: show the same camera from the HLS output (a few seconds behind)
@@ -364,7 +364,7 @@ export default function LiveVideo() {
         <Placeholder
           icon={VideoOffIcon}
           title="Live video unavailable"
-          body="Sighter can't reach the video server right now. It tries again on its own."
+          body="Blinder can't reach the video server right now. It tries again on its own."
           action={
             <Button size="sm" className="mt-2 rounded-full px-3.5" onClick={() => setAttempt((a) => a + 1)}>
               <RefreshCwIcon /> Retry now

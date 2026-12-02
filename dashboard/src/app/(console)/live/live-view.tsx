@@ -19,7 +19,7 @@ const LiveVideo = dynamic(() => import("@/components/live/live-video"), {
 });
 
 /**
- * Video first: the stage is the hero, right under the title. Below it, what Sighter makes of the
+ * Video first: the stage is the hero, right under the title. Below it, what Blinder makes of the
  * picture (detected now, what's around, alerts) beside the conversation (ask, latest answers).
  * On a phone the order is the one someone watching needs: video, ask, detected now, alerts.
  * The health numbers live on the Dashboard overview.
@@ -35,7 +35,7 @@ export function LiveView() {
   useWatchAccount(accountId, ready);
   return (
     <>
-      <PageHeader title="Live" description="What the phone sees right now, and what Sighter makes of it." />
+      <PageHeader title="Live" description="What the phone sees right now, and what Blinder makes of it." />
       <div className="mx-auto flex w-full max-w-[90rem] flex-col gap-4 px-3 pt-3 pb-10 sm:px-6">
         {config?.stream === "http" ? ready && <LatestFrame key={`latest-${key}`} /> : <LiveVideo />}
 

@@ -11,9 +11,9 @@ export function FamilyBar({ home = "/", children }: { home?: string; children?: 
   return (
     <header className="material sticky top-0 z-30 border-b border-sidebar-border">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
-        <Link href={home} className="flex items-center gap-2.5 rounded-lg" aria-label="Sighter home">
+        <Link href={home} className="flex items-center gap-2.5 rounded-lg" aria-label="Blinder home">
           <AppIcon className="size-7" />
-          <span className="text-[1.05rem] font-semibold tracking-[-0.01em]">Sighter</span>
+          <span className="text-[1.05rem] font-semibold tracking-[-0.01em]">Blinder</span>
         </Link>
         <div className="flex items-center gap-4 text-sm">{children}</div>
       </div>

@@ -76,7 +76,7 @@
 }
 
 /* Apple system colours (apple.com + iOS/macOS semantic colours). Grouped background, white
-   cards, system blue as the one tint; green / orange / red only for state. Sighter yellow
+   cards, system blue as the one tint; green / orange / red only for state. Blinder yellow
    appears only in the logo. Dark mode is true black with elevated greys, as on iOS. */
 :root {
   color-scheme: light;
@@ -102,7 +102,7 @@
   --input: #d2d2d7;
   --ring: #0071e3;
 
-  /* Accent fills (gauges, sparklines, detection boxes) follow the tint; Sighter yellow lives
+  /* Accent fills (gauges, sparklines, detection boxes) follow the tint; Blinder yellow lives
      only inside the logo (brand-mark.tsx). */
   --tactile: #0071e3;
   --tactile-foreground: #ffffff;

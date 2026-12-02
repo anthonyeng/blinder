@@ -158,7 +158,7 @@ function Device({ d, now }: { d: PhoneStatus; now: number }) {
         {d.app_version && (
           <Row
             icon={<SmartphoneIcon className="size-4" />}
-            label="Sighter"
+            label="Blinder"
             value={<span className="font-normal text-muted-foreground">{d.app_version}</span>}
           />
         )}
@@ -189,7 +189,7 @@ export function PhoneStatusCard({ personId, name }: { personId: string; name: st
         )
       ) : devices.length === 0 ? (
         <Quiet>
-          No report yet. While Sighter is open, {possessive(name)} iPhone sends its battery, camera and
+          No report yet. While Blinder is open, {possessive(name)} iPhone sends its battery, camera and
           connection every minute.
         </Quiet>
       ) : (

@@ -20,8 +20,8 @@ const notoArabic = localFont({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Sighter", template: "%s · Sighter" },
-  description: "Sighter dashboard: live stream, stored frames, questions and answers.",
+  title: { default: "Blinder", template: "%s · Blinder" },
+  description: "Blinder dashboard: live stream, stored frames, questions and answers.",
   robots: { index: false, follow: false },
 };
 

@@ -160,7 +160,7 @@ class Subscription(Base):
 
 
 class PersonProfile(Base):
-    """The setup survey about a blind person. Sighter reads it to personalise what it says."""
+    """The setup survey about a blind person. Blinder reads it to personalise what it says."""
 
     __tablename__ = "person_profiles"
 

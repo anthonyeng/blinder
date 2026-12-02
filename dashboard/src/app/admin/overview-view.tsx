@@ -17,7 +17,7 @@ export function OverviewView() {
     <>
       <AdminHeader
         title="Overview"
-        description="Families, the people they look after, their demo plans and how Sighter is being used."
+        description="Families, the people they look after, their demo plans and how Blinder is being used."
         onRefresh={reload}
       />
       <PageBody>

@@ -196,7 +196,7 @@ export function noticeText(n: FamilyNotice, names?: Record<string, string>): str
 
 /** A quiet second line, when there is something useful to add. */
 export function noticeDetail(n: FamilyNotice): string | null {
-  if (n.kind === "phone_offline") return "Sighter was in use and has not reported for 10 minutes.";
+  if (n.kind === "phone_offline") return "Blinder was in use and has not reported for 10 minutes.";
   if (n.kind === "phone_back") {
     const m = n.details.offline_minutes;
     return typeof m === "number" && m > 0 ? `After about ${Math.round(m)} min without news.` : null;
@@ -266,7 +266,7 @@ export function usePolled<T>(fetcher: () => Promise<T>, ms: number, enabled = tr
       setData(await latest.current());
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Cannot reach the Sighter server.");
+      setError(err instanceof Error ? err.message : "Cannot reach the Blinder server.");
     } finally {
       busy.current = false;
     }
@@ -324,7 +324,7 @@ export function useFamilyNotices(enabled: boolean, names?: Record<string, string
         setAnnouncement(noticeText(fresh[0], namesRef.current));
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Cannot reach the Sighter server.");
+      setError(err instanceof Error ? err.message : "Cannot reach the Blinder server.");
     } finally {
       busy.current = false;
     }

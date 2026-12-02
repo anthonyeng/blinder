@@ -107,8 +107,8 @@ export function HomeView() {
             </h1>
             <p className="mt-2 text-[1.125rem] text-muted-foreground">
               {me.people.length === 1
-                ? `Here's how Sighter is doing for ${displayName(me.people[0])}.`
-                : "Here's how Sighter is doing."}
+                ? `Here's how Blinder is doing for ${displayName(me.people[0])}.`
+                : "Here's how Blinder is doing."}
             </p>
             <div className="mt-10">
               <AlertHistory
@@ -162,7 +162,7 @@ function PersonSection({ person, onChange }: { person: CaredPerson; onChange: (m
           <Card icon={<SmartphoneIcon className="size-5" />} title="On the iPhone">
             <ol className="space-y-3 text-[0.9375rem]">
               <li className="flex gap-3">
-                <Step n={1} done={signedIn} /> Get Sighter from the App Store
+                <Step n={1} done={signedIn} /> Get Blinder from the App Store
               </li>
               <li className="flex gap-3">
                 <Step n={2} done={signedIn} />
@@ -179,7 +179,7 @@ function PersonSection({ person, onChange }: { person: CaredPerson; onChange: (m
 
         <Card
           icon={<SlidersHorizontalIcon className="size-5" />}
-          title={`How Sighter helps ${them}`}
+          title={`How Blinder helps ${them}`}
           action={
             !editing && (
               <SecondaryButton type="button" onClick={() => setEditing(true)}>
@@ -352,7 +352,7 @@ function PlanCard({ person, onChange }: { person: CaredPerson; onChange: (me: Fa
   }
 
   return (
-    <Card icon={<CreditCardIcon className="size-5" />} title="Sighter Plus">
+    <Card icon={<CreditCardIcon className="size-5" />} title="Blinder Plus">
       <p className="flex items-baseline gap-1">
         <span className="text-[2rem] leading-none font-semibold tracking-[-0.02em]">
           {money(sub.price_cents, sub.currency)}

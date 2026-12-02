@@ -20,7 +20,7 @@ function dayLabel(day: string, today: string): string {
 function Stats({ s }: { s: DaySummary["stats"] }) {
   const chips: string[] = [];
   if (typeof s.minutes_active === "number" && s.minutes_active > 0)
-    chips.push(`${Math.round(s.minutes_active)} min with Sighter`);
+    chips.push(`${Math.round(s.minutes_active)} min with Blinder`);
   if (typeof s.questions === "number" && s.questions > 0)
     chips.push(`${s.questions} question${s.questions === 1 ? "" : "s"}`);
   if (Array.isArray(s.places_visited) && s.places_visited.length) chips.push(s.places_visited.join(", "));
@@ -43,7 +43,7 @@ function Stats({ s }: { s: DaySummary["stats"] }) {
   );
 }
 
-/** "<Name>'s day": a short summary Claude writes from what Sighter kept (questions, alerts,
+/** "<Name>'s day": a short summary Claude writes from what Blinder kept (questions, alerts,
  * places, messages; never camera pictures), today's on demand and every evening, last 7 days. */
 export function DailySummaryCard({ personId, name }: { personId: string; name: string }) {
   const fetcher = useCallback(() => panel.summaries(personId), [personId]);
@@ -115,7 +115,7 @@ export function DailySummaryCard({ personId, name }: { personId: string; name: s
             ) : (
               <div className="space-y-4">
                 <Quiet>
-                  A few sentences about {possessive(name)} day, written every evening from what Sighter keeps:
+                  A few sentences about {possessive(name)} day, written every evening from what Blinder keeps:
                   questions, alerts, places and messages. Never from camera pictures.
                 </Quiet>
                 <PrimaryButton type="button" busy={busy} onClick={write}>
@@ -144,7 +144,7 @@ export function DailySummaryCard({ personId, name }: { personId: string; name: s
             </div>
           )}
           <p className="mt-5 text-xs text-muted-foreground">
-            Written by Claude from what Sighter kept that day, never from camera pictures.
+            Written by Claude from what Blinder kept that day, never from camera pictures.
           </p>
         </>
       )}

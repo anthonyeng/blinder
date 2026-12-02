@@ -91,7 +91,7 @@ export function FeedbackResultsView() {
                 <p className="tabular mt-5 font-mono text-[1.6rem] leading-none font-medium">
                   {items.length ? `${Math.round((yes / items.length) * 100)}%` : "—"}
                 </p>
-                <p className="mt-1 text-muted-foreground">would use Sighter again</p>
+                <p className="mt-1 text-muted-foreground">would use Blinder again</p>
               </section>
               <section
                 className="grid gap-4 rounded-2xl bg-card p-5 shadow-card sm:grid-cols-2"

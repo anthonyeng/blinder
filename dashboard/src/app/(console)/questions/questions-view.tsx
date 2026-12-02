@@ -54,8 +54,8 @@ function QuestionsList({ accountId }: { accountId: string | null }) {
         title="Questions"
         description={
           accountId
-            ? "Everything this account's phone asked, what Sighter answered, which frames it used, and how long each step took."
-            : "Everything the phones asked, what Sighter answered, which frames it used, and how long each step took."
+            ? "Everything this account's phone asked, what Blinder answered, which frames it used, and how long each step took."
+            : "Everything the phones asked, what Blinder answered, which frames it used, and how long each step took."
         }
         actions={
           list.items.length > 0 && (

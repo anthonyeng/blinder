@@ -41,7 +41,7 @@ export function UsersView() {
     <>
       <AdminHeader
         title="Users"
-        description="Every account: families on the website and the people who use Sighter on their iPhone."
+        description="Every account: families on the website and the people who use Blinder on their iPhone."
         onRefresh={reload}
       />
       <PageBody>

@@ -44,7 +44,7 @@ declare global {
 const SAME_ORIGIN = process.env.NEXT_PUBLIC_API_SAME_ORIGIN === "1";
 
 /**
- * Base URL of the Sighter API: this site's own origin in a same-origin build, else the runtime
+ * Base URL of the Blinder API: this site's own origin in a same-origin build, else the runtime
  * setting from /runtime-config.js, else NEXT_PUBLIC_API_URL from the build, else <same host>:8000.
  */
 export function apiBase(): string {
@@ -107,7 +107,7 @@ export async function apiFetch(path: string, options: FetchOptions = {}): Promis
       credentials: "include",
     });
   } catch {
-    throw new ApiError(0, "Cannot reach the Sighter server.");
+    throw new ApiError(0, "Cannot reach the Blinder server.");
   }
   if (res.status === 401 && !allowUnauthorized) {
     goToLogin();

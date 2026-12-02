@@ -51,7 +51,7 @@ const STEPS: { key: SignupStep; label: (name: string) => string }[] = [
 function message(err: unknown, fallback: string): string {
   if (err instanceof ApiError && err.status === 409) return "An account with this email already exists.";
   if (err instanceof ApiError && err.status === 0)
-    return "Cannot reach the Sighter server. Check your connection.";
+    return "Cannot reach the Blinder server. Check your connection.";
   return validationMessage(err) ?? (err instanceof Error ? err.message : fallback);
 }
 
@@ -144,7 +144,7 @@ export function SignupFlow() {
           ) : step === "about" ? (
             <Title
               title={`Tell us about ${name}`}
-              lead={`Two minutes. Sighter uses this to decide what to say first, how fast, and in which language. You can change it any time.`}
+              lead={`Two minutes. Blinder uses this to decide what to say first, how fast, and in which language. You can change it any time.`}
             >
               <Survey person={person!} submitLabel="Finish setup" onSaved={setMe} />
             </Title>
@@ -208,7 +208,7 @@ function AccountStep({ onDone }: { onDone: (me: FamilyMe) => void }) {
   return (
     <Title
       title="Help someone see the street."
-      lead="Sighter is a voice that tells a blind person what their iPhone camera sees: signs, doors, crossings, buses. Start by creating your account; you'll set it up for them next."
+      lead="Blinder is a voice that tells a blind person what their iPhone camera sees: signs, doors, crossings, buses. Start by creating your account; you'll set it up for them next."
     >
       <form onSubmit={submit} noValidate className="max-w-md">
         <Group>
@@ -283,8 +283,8 @@ function PersonStep({ me, onDone }: { me: FamilyMe; onDone: (me: FamilyMe) => vo
 
   return (
     <Title
-      title="Who will use Sighter?"
-      lead={`Hi ${firstName(me.user.name)}. Sighter runs on their iPhone. Create the sign-in they will use there; you stay in charge from this website.`}
+      title="Who will use Blinder?"
+      lead={`Hi ${firstName(me.user.name)}. Blinder runs on their iPhone. Create the sign-in they will use there; you stay in charge from this website.`}
     >
       <form onSubmit={submit} noValidate className="max-w-xl">
         <fieldset>
@@ -330,7 +330,7 @@ function PersonStep({ me, onDone }: { me: FamilyMe; onDone: (me: FamilyMe) => vo
         </Group>
         <p className="mt-3 flex gap-2 px-1 text-sm text-muted-foreground">
           <SmartphoneIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          {them === "them" ? "They sign" : `${them} signs`} in once on the Sighter iPhone app with this email
+          {them === "them" ? "They sign" : `${them} signs`} in once on the Blinder iPhone app with this email
           and password. Sign in with Apple works too, with the same email.
         </p>
         <FormError>{error}</FormError>
@@ -393,7 +393,7 @@ function PlanStep({ me, onDone }: { me: FamilyMe; onDone: (me: FamilyMe) => void
           <div className="flex items-center gap-3">
             <AppIcon className="size-11 ring-1 ring-white/25" />
             <div>
-              <p className="text-[1.25rem] font-semibold tracking-[-0.015em]">Sighter Plus</p>
+              <p className="text-[1.25rem] font-semibold tracking-[-0.015em]">Blinder Plus</p>
               <p className="text-sm text-white/75">For {person.name}</p>
             </div>
           </div>
@@ -499,7 +499,7 @@ function DoneStep({ me }: { me: FamilyMe }) {
   const person = me.people[0];
   const them = firstName(person.profile?.preferred_name ?? person.name);
   const steps = [
-    { title: `On ${possessive(them)} iPhone, get Sighter`, detail: "Search for Sighter in the App Store." },
+    { title: `On ${possessive(them)} iPhone, get Blinder`, detail: "Search for Blinder in the App Store." },
     {
       title: "Sign in once",
       detail: (
@@ -511,7 +511,7 @@ function DoneStep({ me }: { me: FamilyMe }) {
     },
     {
       title: "That's it",
-      detail: `Sighter already knows how ${them} likes it. ${them} asks a question out loud, Sighter answers.`,
+      detail: `Blinder already knows how ${them} likes it. ${them} asks a question out loud, Blinder answers.`,
     },
   ];
   return (
@@ -520,7 +520,7 @@ function DoneStep({ me }: { me: FamilyMe }) {
         <CheckIcon className="size-8" strokeWidth={3} aria-hidden="true" />
       </div>
       <h1 className="mt-6 text-[2.25rem] leading-[1.08] font-semibold tracking-[-0.03em] sm:text-[2.75rem]">
-        Sighter is ready for {them}.
+        Blinder is ready for {them}.
       </h1>
       <p className="mt-3 max-w-xl text-[1.125rem] leading-relaxed text-muted-foreground">
         Your free week has started. Here&apos;s how {them} gets going:

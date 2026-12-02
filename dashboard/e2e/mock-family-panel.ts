@@ -88,7 +88,7 @@ function seed(phone: "online" | "none" = "online", location = true): Panel {
       {
         day: localDay(86_400_000),
         summary:
-          "Maya used Sighter for about 35 minutes and asked 4 questions, mostly about signs. She left Home at 9:50 and came back at 12:15.",
+          "Maya used Blinder for about 35 minutes and asked 4 questions, mostly about signs. She left Home at 9:50 and came back at 12:15.",
         stats: { questions: 4, minutes_active: 35, places_visited: ["Home"], messages: 0, danger_alerts: 0 },
         language: "en",
         model: "claude-sonnet-5-5",
@@ -335,7 +335,7 @@ export async function familyPanelRoute(
       const summary = {
         day: localDay(),
         summary:
-          "Maya used Sighter for about 48 minutes today and asked 6 questions, mostly about signs and doors. She arrived Home at " +
+          "Maya used Blinder for about 48 minutes today and asked 6 questions, mostly about signs and doors. She arrived Home at " +
           new Date(Date.now() - 20 * 60_000).toLocaleTimeString("en-GB", {
             hour: "2-digit",
             minute: "2-digit",

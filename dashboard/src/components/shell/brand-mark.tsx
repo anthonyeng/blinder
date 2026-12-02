@@ -15,7 +15,7 @@ const WAVES = [arc(14.5, "left"), arc(19.5, "left"), arc(14.5, "right"), arc(19.
 const NAVY = "#17214a";
 const YELLOW = "#ffcc00";
 
-/** Sighter's mark: an eye inside a disc, with sound waves on both sides — it sees, then says. */
+/** Blinder's mark: an eye inside a disc, with sound waves on both sides — it sees, then says. */
 export function BrandMark({
   className = "h-7 w-10",
   waves = true,
@@ -72,7 +72,7 @@ export function Wordmark() {
   return (
     <span className="flex items-center gap-2.5">
       <AppIcon className="size-7" />
-      <span className="text-[1.05rem] leading-none font-semibold tracking-[-0.01em]">Sighter</span>
+      <span className="text-[1.05rem] leading-none font-semibold tracking-[-0.01em]">Blinder</span>
     </span>
   );
 }

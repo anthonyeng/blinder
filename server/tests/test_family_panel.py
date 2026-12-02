@@ -395,7 +395,7 @@ async def test_evening_summaries_once_for_people_with_activity(
     rita = new_client()
     await family_with_person(rita, RITA, SAMI)  # Sami did nothing today: no summary
     await nadia.post("/api/device/location", json={"points": [point(0, 1)]}, headers=phone)
-    fake_llm.answer = "Georges used Sighter briefly."
+    fake_llm.answer = "Georges used Blinder briefly."
 
     zone = family_zone()
     day = today(datetime.now(UTC))
@@ -408,7 +408,7 @@ async def test_evening_summaries_once_for_people_with_activity(
     async with services.db.session() as s:
         rows = (await s.execute(select(DailySummary))).scalars().all()
     assert [(str(r.person_user_id), r.summary) for r in rows] == [
-        (person_id, "Georges used Sighter briefly.")
+        (person_id, "Georges used Blinder briefly.")
     ]
 
 

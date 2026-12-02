@@ -80,7 +80,7 @@ export function FamilyLive({ person }: { person: CaredPerson }) {
           Live from {possessive(them)} iPhone
         </h3>
         <p className="text-sm text-muted-foreground">
-          Private: only {possessive(them)} family on Sighter and the Sighter team can watch.
+          Private: only {possessive(them)} family on Blinder and the Blinder team can watch.
         </p>
       </div>
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:items-start">

@@ -203,7 +203,7 @@ export function notify(a: DangerAlert): void {
   if (notificationPermission() !== "granted") return;
   try {
     const n = new Notification(headline(a), {
-      body: a.maps_url ? "Open Sighter to see the picture and the map." : "Open Sighter to see the picture.",
+      body: a.maps_url ? "Open Blinder to see the picture and the map." : "Open Blinder to see the picture.",
       tag: `danger-${a.id}`,
       requireInteraction: true,
       icon: "/app-icon.svg",
@@ -283,7 +283,7 @@ export function useFamilyAlerts(enabled: boolean): FamilyAlerts {
         setAnnouncement(`Alert: ${headline(newest)}.`);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Cannot reach the Sighter server.");
+      setError(err instanceof Error ? err.message : "Cannot reach the Blinder server.");
     } finally {
       busy.current = false;
     }

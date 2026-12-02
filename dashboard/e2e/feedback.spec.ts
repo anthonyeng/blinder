@@ -16,7 +16,7 @@ async function answerEverything(page: Page) {
 
 test("the form refuses to send without consent, then sends with it", async ({ page, request }) => {
   await page.goto("/feedback");
-  await expect(page.getByRole("heading", { name: "Tell us how Sighter worked for you" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Tell us how Blinder worked for you" })).toBeVisible();
   await answerEverything(page);
   const before = (await mockState(request)).feedbackPosts;
 

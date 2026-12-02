@@ -57,7 +57,7 @@ function Camera({
       <Placeholder
         icon={SmartphoneIcon}
         title={`Waiting for ${possessive(them)} iPhone`}
-        body={`The picture appears here as soon as Sighter is open on ${possessive(them)} iPhone.`}
+        body={`The picture appears here as soon as Blinder is open on ${possessive(them)} iPhone.`}
       />
     );
   }
@@ -160,13 +160,13 @@ export default function FamilyLiveStage({
         <Placeholder
           icon={VideoOffIcon}
           title="The plan has ended"
-          body={`Restart Sighter Plus below to see ${possessive(them)} camera again.`}
+          body={`Restart Blinder Plus below to see ${possessive(them)} camera again.`}
         />
       ) : problem?.kind === "lite" ? (
         <Placeholder
           icon={VideoOffIcon}
           title="No live video on this server"
-          body="This Sighter server runs without live video right now."
+          body="This Blinder server runs without live video right now."
         />
       ) : backup ? (
         // WebRTC can't connect: the same camera from the HLS output, a few seconds behind,
@@ -179,7 +179,7 @@ export default function FamilyLiveStage({
         <Placeholder
           icon={VideoOffIcon}
           title="Live video unavailable"
-          body="Sighter can't reach the video server right now. It tries again on its own."
+          body="Blinder can't reach the video server right now. It tries again on its own."
           action={
             <Button size="sm" className="mt-2 rounded-full px-3.5" onClick={() => setAttempt((a) => a + 1)}>
               <RefreshCwIcon /> Retry now

@@ -40,7 +40,7 @@ export function DetectedNow() {
       identity={phone?.identity ?? null}
       empty={
         phone
-          ? "Nothing detected right now. The phone names everyday objects and the items in Sighter's list as it sees them."
+          ? "Nothing detected right now. The phone names everyday objects and the items in Blinder's list as it sees them."
           : "No phone is streaming for this view."
       }
     />

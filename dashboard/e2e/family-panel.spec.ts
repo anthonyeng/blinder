@@ -135,8 +135,8 @@ test("today's summary is written on demand; earlier days stay listed", async ({ 
   const day = page.getByRole("region", { name: /^Maya.s day$/ });
   await expect(day).toContainText("Yesterday");
   await day.getByRole("button", { name: /Write today.s summary/ }).click();
-  await expect(day).toContainText("Maya used Sighter for about 48 minutes today");
-  await expect(day).toContainText("48 min with Sighter");
+  await expect(day).toContainText("Maya used Blinder for about 48 minutes today");
+  await expect(day).toContainText("48 min with Blinder");
   await expect(day).toContainText("6 questions");
   await expect(day.getByRole("button", { name: "Write again" })).toBeVisible();
   expect((await panelState(request)).summaryPosts).toBe(1);

@@ -82,7 +82,7 @@ export function NotificationsCard({
       ) : list.length === 0 ? (
         <Quiet>
           Nothing yet. You’ll see here when {personName} leaves or arrives at a place you saved on the map,
-          when the iPhone stops reporting while Sighter is in use, and when its battery runs low.
+          when the iPhone stops reporting while Blinder is in use, and when its battery runs low.
         </Quiet>
       ) : (
         <ul className="-mx-2 divide-y divide-border overflow-hidden rounded-2xl bg-background/60 sm:mx-0">

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { AdminShell } from "@/components/admin/admin-shell";
 
-export const metadata: Metadata = { title: { default: "Admin", template: "%s · Sighter admin" } };
+export const metadata: Metadata = { title: { default: "Admin", template: "%s · Blinder admin" } };
 
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return <AdminShell>{children}</AdminShell>;

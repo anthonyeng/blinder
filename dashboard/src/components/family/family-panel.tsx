@@ -17,7 +17,7 @@ function PersonPanel({ person }: { person: CaredPerson }) {
         id={`panel-${person.id}`}
         className="px-1 text-[1.75rem] leading-tight font-semibold tracking-[-0.02em]"
       >
-        {possessive(name)} day with Sighter
+        {possessive(name)} day with Blinder
       </h2>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
         <div className="space-y-6">

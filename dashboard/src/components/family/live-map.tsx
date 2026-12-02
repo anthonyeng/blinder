@@ -257,7 +257,7 @@ export function LiveMapCard({ personId, name }: { personId: string; name: string
 
       {!latest && loc.data !== null && (
         <p className="mt-4 text-[0.9375rem] text-muted-foreground">
-          No location yet. {possessive(name)} iPhone shares it while Sighter is open and “Share my location
+          No location yet. {possessive(name)} iPhone shares it while Blinder is open and “Share my location
           with my family” is on.
         </p>
       )}

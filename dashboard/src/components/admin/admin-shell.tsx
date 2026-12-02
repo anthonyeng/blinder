@@ -87,7 +87,7 @@ function AdminGate({ children }: { children: ReactNode }) {
       if (err instanceof ApiError && err.status === 401) return; // redirecting to /login
       setState({
         kind: "unreachable",
-        message: err instanceof Error ? err.message : "Cannot reach the Sighter server.",
+        message: err instanceof Error ? err.message : "Cannot reach the Blinder server.",
       });
     }
   }, []);
@@ -106,7 +106,7 @@ function AdminGate({ children }: { children: ReactNode }) {
       )}
       {state.kind === "unreachable" && (
         <div className="mx-auto max-w-lg px-6 py-24" role="alert">
-          <h1 className="text-2xl font-bold">The Sighter server is not answering</h1>
+          <h1 className="text-2xl font-bold">The Blinder server is not answering</h1>
           <p className="mt-3 text-muted-foreground">
             The admin panel tried <span className="text-foreground">{apiBase()}</span>. Check that the server
             is running, then try again.
@@ -157,7 +157,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
       <div className="min-h-dvh lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
         <aside className="material hidden border-e border-sidebar-border lg:block">
           <div className="sticky top-0 flex h-dvh flex-col gap-6 overflow-y-auto px-3 py-5">
-            <Link href="/admin" className="rounded-lg px-2 py-1" aria-label="Sighter admin — overview">
+            <Link href="/admin" className="rounded-lg px-2 py-1" aria-label="Blinder admin — overview">
               <Wordmark />
               <span className="mt-1 block text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">
                 Admin
@@ -175,7 +175,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         <div className="flex min-w-0 flex-col">
           <header className="material sticky top-0 z-30 border-b border-sidebar-border lg:hidden">
             <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-              <Link href="/admin" className="flex items-baseline gap-2 rounded-md" aria-label="Sighter admin">
+              <Link href="/admin" className="flex items-baseline gap-2 rounded-md" aria-label="Blinder admin">
                 <Wordmark />
                 <span className="text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">
                   Admin

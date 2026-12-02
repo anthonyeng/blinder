@@ -3,7 +3,7 @@ family's time) and whenever the family asks for it.
 
 Built ONLY from what the server keeps about the day: the questions (text and answers), the door and
 danger alerts, the family notifications, the places visited (the location trail against the
-family's places), how many messages went each way, and the minutes Sighter was in use (minutes with
+family's places), how many messages went each way, and the minutes Blinder was in use (minutes with
 a location fix, a question or a reply). Never from camera frames. The model is told not to guess,
 and any sentence that still says "safe" (in English, French or Arabic) is removed; if nothing is
 left, or Claude cannot be reached, a plain summary is written from the numbers instead.
@@ -257,7 +257,7 @@ def has_activity(facts: dict[str, Any]) -> bool:
 def system_prompt(name: str, language: str) -> str:
     lang = LANGUAGES.get(language, "English")
     return (
-        "You write a short daily note for the family of a blind person who uses Sighter, an iPhone app "
+        "You write a short daily note for the family of a blind person who uses Blinder, an iPhone app "
         "that describes the world out loud and answers questions about what its camera saw. "
         f"Write 3 to 5 sentences in {lang} about {name}'s day, using ONLY the facts in the JSON you are "
         "given. Rules:\n"
@@ -296,7 +296,7 @@ def template_summary(facts: dict[str, Any]) -> str:
             if st.get("first_active") and st["first_active"] != st["last_active"]
             else ""
         )
-        parts.append(f"{name} used Sighter for about {st['minutes_active']} minutes{span}.")
+        parts.append(f"{name} used Blinder for about {st['minutes_active']} minutes{span}.")
     if st["questions"]:
         n = st["questions"]
         parts.append(f"{name} asked {n} question{'' if n == 1 else 's'}.")

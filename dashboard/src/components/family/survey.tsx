@@ -32,7 +32,7 @@ function toggle<T>(list: T[], item: T): T[] {
   return list.includes(item) ? list.filter((x) => x !== item) : [...list, item];
 }
 
-/** The setup survey about the blind person. Sighter reads it to personalise what it says. */
+/** The setup survey about the blind person. Blinder reads it to personalise what it says. */
 export function Survey({
   person,
   submitLabel,
@@ -71,7 +71,7 @@ export function Survey({
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!vision || !aid) {
-      setError(`Answer the first two questions so Sighter knows how to help ${name}.`);
+      setError(`Answer the first two questions so Blinder knows how to help ${name}.`);
       return;
     }
     if (languages.length === 0) {
@@ -104,7 +104,7 @@ export function Survey({
   return (
     <form onSubmit={submit} className="space-y-10" noValidate>
       <section>
-        <SectionTitle detail="This sets how much Sighter describes on its own.">
+        <SectionTitle detail="This sets how much Blinder describes on its own.">
           How much does {name} see?
         </SectionTitle>
         <div className="grid gap-3 sm:grid-cols-3">
@@ -123,7 +123,7 @@ export function Survey({
       </section>
 
       <section>
-        <SectionTitle detail="Sighter stays quiet about what a cane or a dog already finds.">
+        <SectionTitle detail="Blinder stays quiet about what a cane or a dog already finds.">
           How does {name} get around?
         </SectionTitle>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -141,7 +141,7 @@ export function Survey({
       </section>
 
       <section>
-        <SectionTitle detail="Sighter answers in the language of the question.">
+        <SectionTitle detail="Blinder answers in the language of the question.">
           Which languages does {name} speak?
         </SectionTitle>
         <fieldset className="flex flex-wrap gap-2">
@@ -164,7 +164,7 @@ export function Survey({
       </section>
 
       <section>
-        <SectionTitle>How should Sighter speak?</SectionTitle>
+        <SectionTitle>How should Blinder speak?</SectionTitle>
         <Group>
           <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5">
             <span className="font-medium">Speaking speed</span>
@@ -206,7 +206,7 @@ export function Survey({
       </section>
 
       <section>
-        <SectionTitle detail="Sighter mentions these first, before anything else it sees.">
+        <SectionTitle detail="Blinder mentions these first, before anything else it sees.">
           What matters most to {name}?
         </SectionTitle>
         <fieldset className="flex flex-wrap gap-2">
@@ -224,7 +224,7 @@ export function Survey({
       </section>
 
       <section>
-        <SectionTitle detail="Optional. Sighter recognises them sooner, such as the pharmacy entrance or a bus stop.">
+        <SectionTitle detail="Optional. Blinder recognises them sooner, such as the pharmacy entrance or a bus stop.">
           Places {name} goes often
         </SectionTitle>
         <Group>
@@ -276,7 +276,7 @@ export function Survey({
 
       <section>
         <SectionTitle detail="Optional. For example: hard of hearing in the left ear, prefers 'left/right' to clock directions.">
-          Anything else Sighter should know?
+          Anything else Blinder should know?
         </SectionTitle>
         <Group>
           <label htmlFor="notes" className="sr-only">

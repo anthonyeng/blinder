@@ -74,5 +74,5 @@ test("the 404 page offers the family home and the team dashboard", async ({ page
   await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Family home" })).toHaveAttribute("href", "/home");
   await expect(page.getByRole("link", { name: "Team dashboard" })).toHaveAttribute("href", "/");
-  await expect(page.getByText("Sighter dashboard")).toHaveCount(0);
+  await expect(page.getByText("Blinder dashboard")).toHaveCount(0);
 });

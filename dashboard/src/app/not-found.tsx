@@ -7,7 +7,7 @@ export default function NotFound() {
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-6">
       <AppIcon className="mb-6 size-14" />
       <h1 className="text-2xl font-bold">Page not found</h1>
-      <p className="mt-2 text-muted-foreground">This page does not exist on Sighter.</p>
+      <p className="mt-2 text-muted-foreground">This page does not exist on Blinder.</p>
       <nav aria-label="Where to go" className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
         <Link href="/home" className="font-medium text-primary hover:underline">
           Family home

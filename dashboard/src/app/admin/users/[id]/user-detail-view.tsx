@@ -238,7 +238,7 @@ function PasswordBody({ detail }: { detail: AdminUserDetail }) {
       <DialogHeader>
         <DialogTitle>Reset the password?</DialogTitle>
         <DialogDescription>
-          Sighter makes a new random password and shows it once. Every phone on the account is signed out; its
+          Blinder makes a new random password and shows it once. Every phone on the account is signed out; its
           owner signs in again with {detail.user.email} and the new password.
         </DialogDescription>
       </DialogHeader>

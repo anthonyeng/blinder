@@ -34,9 +34,9 @@ function teamDestination(): string {
 function failure(err: unknown, wrong: string): string {
   if (err instanceof ApiError && err.status === 401) return wrong;
   if (err instanceof ApiError && err.status === 403)
-    return "This account signs in on the Sighter iPhone app.";
+    return "This account signs in on the Blinder iPhone app.";
   if (err instanceof ApiError && err.status === 429) return "Too many attempts. Wait a minute and try again.";
-  if (err instanceof ApiError && err.status === 0) return `Cannot reach the Sighter server at ${apiBase()}.`;
+  if (err instanceof ApiError && err.status === 0) return `Cannot reach the Blinder server at ${apiBase()}.`;
   const invalid = validationMessage(err);
   if (invalid) return invalid;
   return err instanceof Error ? err.message : "Sign-in failed.";
@@ -47,7 +47,7 @@ const FIELD =
 
 /**
  * Family members sign in with their email and password and land on /home (or back in the
- * sign-up flow). The Sighter team signs in with the team password and lands on the console.
+ * sign-up flow). The Blinder team signs in with the team password and lands on the console.
  */
 export function LoginForm() {
   const [team, setTeam] = useState(false);
@@ -188,7 +188,7 @@ export function LoginForm() {
       <div className="mt-6 space-y-3 text-center text-[0.9375rem]">
         {!team && (
           <p className="text-muted-foreground">
-            New to Sighter?{" "}
+            New to Blinder?{" "}
             <Link href="/signup" className="font-medium text-primary hover:underline">
               Get started
             </Link>
@@ -203,7 +203,7 @@ export function LoginForm() {
           }}
           className="text-sm text-muted-foreground hover:text-foreground hover:underline"
         >
-          {team ? "Sign in with your email instead" : "Sighter team sign-in"}
+          {team ? "Sign in with your email instead" : "Blinder team sign-in"}
         </button>
       </div>
     </form>

@@ -88,7 +88,7 @@ export function useFamily() {
       setError(null);
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) setMe(null);
-      else setError(err instanceof Error ? err.message : "Cannot reach the Sighter server.");
+      else setError(err instanceof Error ? err.message : "Cannot reach the Blinder server.");
     }
   }, []);
 
@@ -115,7 +115,7 @@ export const VISION: { value: Vision; label: string; detail: string }[] = [
   {
     value: "no_light",
     label: "No light at all",
-    detail: "Sighter describes everything, including light and dark.",
+    detail: "Blinder describes everything, including light and dark.",
   },
   {
     value: "light_only",
