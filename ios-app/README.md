@@ -45,7 +45,9 @@ camera 30 fps (AVFoundation, 1080x1920 portrait, BGRA, shutter ≤ 1/60 s)   Cam
   → render into a fresh buffer (the raw camera buffer never leaves)
   → LiveKit buffer track "camera": EVERY frame, 30 fps (15 when hot),
     one 1080p layer, H.264 4–8 Mbps                                Streaming/LiveKitPublisher.swift (D1)
-    or POST /api/frames once a second in lite mode
+    or POST /api/frames once a second in lite mode; with "livekit+http" (Render + LiveKit Cloud)
+    both: the video to LiveKit AND the kept frames to POST /api/frames at max_kept_fps,
+    independently (LiveKit down: uploads go on, LiveKit retries)    Pipeline/StreamController.swift
   → keep policy (blurry / repeated frames skip ANALYSIS only)      Filters/FrameScores.swift (D2)
   → walk recorder (VideoToolbox HEVC .mov, test mode)             Recording/WalkRecorder.swift
   → door detector (Core ML on the Neural Engine, 5 checks/s)       Warnings/
@@ -270,7 +272,7 @@ It runs only while Blinder is signed in and in the foreground (`AppModel.startSe
 
 | What | How |
 |---|---|
-| **Status** (`DeviceStatusReporter`) | `POST /api/device/status` every 60 s, and within a second when the camera or the live video starts/stops or the battery crosses 20 % / 10 % (either way). Battery (`UIDevice` monitoring, `null` when unknown), `ProcessInfo` thermal state, `NWPathMonitor` (wifi / cellular / wired / none; behind a VPN the interfaces it can use decide), app version `"1.0 (1)"`. `camera_on` = the stream runs; `streaming` = live video over LiveKit (false in lite mode). |
+| **Status** (`DeviceStatusReporter`) | `POST /api/device/status` every 60 s, and within a second when the camera or the live video starts/stops or the battery crosses 20 % / 10 % (either way). Battery (`UIDevice` monitoring, `null` when unknown), `ProcessInfo` thermal state, `NWPathMonitor` (wifi / cellular / wired / none; behind a VPN the interfaces it can use decide), app version `"1.0 (1)"`. `camera_on` = the stream runs; `streaming` = live video over LiveKit (false in lite mode, and with "livekit+http" until LiveKit connects). |
 | **Location** (`LocationSharer`, `LocationOutbox`) | Only with Settings → Family → "Share my location with my family" on (`feature.locationSharing`, default **off**). CoreLocation When In Use, never in the background; a fix every 60 s or after 50 m, whichever first (`LocationThrottle`; standing still, the updates are restarted once a minute for a fresh fix), fixes worse than 150 m dropped. `POST /api/device/location` with every point waiting, oldest first; up to 20 kept while offline (the oldest go first); turning the switch off forgets what was not sent. |
 | **Asked once** | At the first session after this update a full-screen question, "Share your location with your family?", top half = share, bottom half = not now, said aloud (VoiceOver reads it instead). It waits until the danger alerts' own permission question is done and Blinder has been quiet for 3 s. |
 | **Messages** (`FamilyMessenger`) | `GET /api/device/messages` every 5 s while `feature.familyMessages` is on (default **on**). Each message: a chime (a WAV made in code), "Message from Nadia:" in Blinder's language, the text in the voice of the language it was written in, then `POST …/{id}/spoken`; after the last one, "To answer, tap Ask and say: reply, then your message." |

@@ -19,7 +19,8 @@ import UIKit
 /// - Under a weak network WebRTC lowers the resolution, never the frame rate, so the live view
 ///   stays fluid.
 /// - If the connection drops (Wi-Fi blip, server restart), it reconnects on its own with a fresh
-///   token and republishes the same track; the first connect also retries before giving up.
+///   token and republishes the same track; the first connect also retries before giving up. With
+///   "livekit+http" it then keeps retrying in the background while the frames go over HTTP.
 /// - About once per second a small JSON packet on topic "stats" tells the server and the
 ///   dashboard how the phone-side filter is doing, and one on topic "stream" what the encoder and
 ///   the uplink are doing (resolution, fps, bitrate, why quality is limited, round-trip time).
@@ -42,6 +43,9 @@ final class LiveKitPublisher {
         self?.connectionLost(lostRoom, reason: reason)
     }
     private var uplink = UplinkStatsTracker()
+    /// Called with the room's name when a background retry connected ("livekit+http" uses it to
+    /// say "Live" once LiveKit got through after a failed first connect).
+    var onConnected: ((String) -> Void)?
 
     /// The frame size we publish: the pipeline delivers portrait 1080x1920 frames (Full HD).
     static let dimensions = Dimensions(width: 1080, height: 1920)
@@ -196,15 +200,34 @@ final class LiveKitPublisher {
         guard let current = room, ObjectIdentifier(current) == lostRoom, reconnectTask == nil, let api else { return }
         Log.stream.error("LiveKit connection lost (\(reason, privacy: .public)), reconnecting")
         room = nil
+        retry(api: api, firstDelay: 0.25)
+    }
+
+    /// "livekit+http": the first `connect` gave up while the frames go over HTTP anyway, so keep
+    /// trying in the background, the same way as after a lost connection (a fresh token each try),
+    /// until it works or the stream is stopped. The prepared track keeps receiving frames meanwhile.
+    func keepConnecting(api: APIClient) {
+        guard track != nil, room == nil, reconnectTask == nil else { return }
+        self.api = api
+        retry(api: api, firstDelay: 2)
+    }
+
+    private func retry(api: APIClient, firstDelay: Double) {
         state = .reconnecting
         reconnectTask = Task { [weak self] in
-            var delay = 0.25
+            var delay = firstDelay
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(delay))
                 guard let self, !Task.isCancelled else { return }
                 do {
                     try await self.connectOnce(api: api)
+                    guard !Task.isCancelled else { // stopped while connecting: leave, publish for nobody
+                        await self.disconnectRoom()
+                        if self.track == nil { UIApplication.shared.isIdleTimerDisabled = false }
+                        return
+                    }
                     self.reconnectTask = nil
+                    if case let .connected(room) = self.state { self.onConnected?(room) }
                     return
                 } catch {
                     Log.stream.error("LiveKit reconnect failed: \(error.localizedDescription, privacy: .public)")

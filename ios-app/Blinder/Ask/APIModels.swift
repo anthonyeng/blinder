@@ -5,9 +5,26 @@ import Foundation
 
 /// GET /api/config
 nonisolated struct ServerConfig: Codable, Sendable, Equatable {
+    /// What the phone does with its camera (docs/API.md, "`stream`, what the phone does with its camera").
     enum StreamMode: String, Codable, Sendable {
+        /// Live video to LiveKit; the server's ingest reads the video (full mode).
         case livekit
+        /// Kept frames to POST /api/frames only, no live video (lite mode, cloud mode without LiveKit Cloud).
         case http
+        /// Both at once, independently (cloud mode with LiveKit Cloud): the live video for the website
+        /// AND the kept frames, because the cloud server cannot read the video.
+        case livekitAndHTTP = "livekit+http"
+
+        /// The contract: a phone that does not know a value treats it as "http" (instead of failing
+        /// to read the whole config).
+        init(from decoder: any Decoder) throws {
+            self = Self(rawValue: try decoder.singleValueContainer().decode(String.self)) ?? .http
+        }
+
+        /// Publishes the camera (and the stats + detections packets) to LiveKit.
+        var publishesVideo: Bool { self != .http }
+        /// Uploads the kept frames to POST /api/frames.
+        var uploadsFrames: Bool { self != .livekit }
     }
 
     enum TTSMode: String, Codable, Sendable {

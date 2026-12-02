@@ -75,14 +75,14 @@ final class StreamController {
 
         // 1. The LiveKit track first (unless the server runs in lite mode): its frames must
         //    already be flowing when it is published, see LiveKitPublisher.prepareTrack().
-        let useLiveKit = config?.stream != .http
-        let uploadInterval = 1.0 / (config?.maxKeptFps ?? 1.0)
+        let plan = StreamPlan(config: config)
         let doorAlerts = doorWarnings && (config?.doorAlerts ?? true)
-        let capturer = useLiveKit ? await publisher.prepareTrack() : nil
+        let capturer = plan.liveKit ? await publisher.prepareTrack() : nil
+        publisher.onConnected = { [weak self] room in self?.liveKitConnected(room: room) }
         let callbacks = makeCallbacks()
         await pipeline.configure(
             capturer: capturer,
-            uploadInterval: useLiveKit ? nil : uploadInterval,
+            uploadInterval: plan.uploadInterval,
             doorWarnings: doorAlerts,
             callbacks: callbacks
         )
@@ -110,17 +110,25 @@ final class StreamController {
         // 3. Publish while frames flow. If LiveKit is unreachable, fall back to HTTP uploads so
         //    the demo still works end to end.
         var transport = Transport.httpUpload
-        if useLiveKit {
+        if plan.liveKit {
             do {
                 try await publisher.connect(api: api)
                 if case let .connected(room) = publisher.state {
                     transport = .liveKit(room: room)
                 }
             } catch {
-                Log.stream.error("LiveKit unavailable, using HTTP uploads: \(error.localizedDescription, privacy: .public)")
-                await pipeline.configure(
-                    capturer: nil, uploadInterval: uploadInterval, doorWarnings: doorAlerts, callbacks: callbacks
-                )
+                let fallback = plan.afterLiveKitFailed()
+                if fallback.retriesLiveKit {
+                    // "livekit+http": the uploads already carry the questions; the video track keeps
+                    // its frames and LiveKit keeps retrying until it connects (then "Live").
+                    Log.stream.error("LiveKit unavailable, frames still upload; retrying: \(error.localizedDescription, privacy: .public)")
+                    publisher.keepConnecting(api: api)
+                } else {
+                    Log.stream.error("LiveKit unavailable, using HTTP uploads: \(error.localizedDescription, privacy: .public)")
+                    await pipeline.configure(
+                        capturer: nil, uploadInterval: fallback.uploadInterval, doorWarnings: doorAlerts, callbacks: callbacks
+                    )
+                }
             }
         }
         state = .running(transport)
@@ -237,12 +245,19 @@ final class StreamController {
         depthStatus = String(format: "%.1f/s · %.0f ms", Double(depthLog.count) / span, ms)
     }
 
+    /// "livekit+http": LiveKit connected after the session started on uploads alone (see `start`).
+    private func liveKitConnected(room: String) {
+        guard state == .running(.httpUpload) else { return }
+        state = .running(.liveKit(room: room))
+    }
+
     private func handleStats(_ packet: StreamStatsPacket) {
         lastStats = packet
         Task { await publisher.send(packet) }
     }
 
-    /// Lite mode: at most one upload in flight; if the network is slow, frames are skipped.
+    /// "http" and "livekit+http": at most one upload in flight; if the network is slow, frames are
+    /// skipped. An upload error never touches the live video.
     private func handleUpload(_ upload: FrameUpload) {
         guard !uploadInFlight, let api else { return }
         uploadInFlight = true
@@ -257,6 +272,39 @@ final class StreamController {
                 Log.network.error("Frame upload failed: \(error.localizedDescription, privacy: .public)")
             }
         }
+    }
+}
+
+/// What the server's `stream` mode turns on (docs/API.md, /api/config), decided once per start.
+/// "livekit+http" (Render + LiveKit Cloud) runs both paths, independently.
+nonisolated struct StreamPlan: Equatable, Sendable {
+    /// Publish the camera to LiveKit (the video track, the stats and detections packets).
+    var liveKit: Bool
+    /// Seconds between two kept frames sent to POST /api/frames (1 / `max_kept_fps`); nil: none.
+    var uploadInterval: Double?
+    /// A failed first LiveKit connect is retried in the background (the uploads go on meanwhile)
+    /// instead of moving the session to uploads alone.
+    var retriesLiveKit: Bool
+    /// The server's upload pace, for the "livekit" fallback.
+    private var keptInterval: Double
+
+    init(config: ServerConfig?) {
+        // No config (server unreachable at start): try LiveKit, as before.
+        let mode = config?.stream ?? .livekit
+        keptInterval = 1.0 / (config?.maxKeptFps ?? 1.0)
+        liveKit = mode.publishesVideo
+        uploadInterval = mode.uploadsFrames ? keptInterval : nil
+        retriesLiveKit = mode == .livekitAndHTTP
+    }
+
+    /// After LiveKit could not connect: "livekit" falls back to uploads alone for this session (as
+    /// before); "livekit+http" already uploads, so nothing changes and LiveKit keeps retrying.
+    func afterLiveKitFailed() -> StreamPlan {
+        guard !retriesLiveKit else { return self }
+        var fallback = self
+        fallback.liveKit = false
+        fallback.uploadInterval = keptInterval
+        return fallback
     }
 }
 
