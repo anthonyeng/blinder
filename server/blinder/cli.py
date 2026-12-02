@@ -15,6 +15,7 @@ import argparse
 import asyncio
 import os
 import sys
+from collections.abc import Awaitable, Callable
 from pathlib import Path
 
 from blinder.config import get_settings
@@ -66,6 +67,19 @@ def run_api(args: argparse.Namespace) -> None:
     )
 
 
+async def tick_forever(tick: Callable[[], Awaitable[None]], every: float = 0.25) -> None:
+    """Call the ingest's `tick` every `every` seconds, for ever. An exception is logged and the
+    next tick still runs: it runs inside the ingest's asyncio.gather, so letting it escape
+    would stop the whole ingest (LiveKit subscriber and heartbeat too) over one failed save."""
+    log = get_logger("ingest")
+    while True:
+        await asyncio.sleep(every)
+        try:
+            await tick()
+        except Exception:
+            log.exception("ingest.tick_failed")
+
+
 async def run_ingest() -> None:
     from blinder.bus import create_bus
     from blinder.db.session import Database
@@ -83,11 +97,6 @@ async def run_ingest() -> None:
     ingest = IngestService(settings, db, images, bus, FaceBlurrer())
     source = LiveKitSource(settings, ingest, db)
 
-    async def ticker() -> None:
-        while True:
-            await asyncio.sleep(0.25)
-            await ingest.tick()
-
     async def heartbeat() -> None:
         while True:
             try:
@@ -97,7 +106,7 @@ async def run_ingest() -> None:
             await asyncio.sleep(2)
 
     try:
-        await asyncio.gather(source.run(), ticker(), heartbeat())
+        await asyncio.gather(source.run(), tick_forever(ingest.tick), heartbeat())
     finally:
         await bus.stop()
         await db.close()

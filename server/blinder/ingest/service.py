@@ -106,13 +106,25 @@ class IngestService:
         return verdict, stored
 
     async def tick(self, source: str = "livekit") -> None:
-        """Close picker slots whose time is up (called a few times per second)."""
+        """Close picker slots whose time is up (called a few times per second).
+
+        A frame that cannot be stored (storage, database or face guard down) is logged and
+        dropped, never half-stored; the other phones' frames are still stored on this tick."""
         now = datetime.now(UTC)
         for stream, picker in list(self._pickers.items()):
             async with self._lock:
                 kept = picker.flush(now)
             if kept:
-                await self._store(kept, stream, source)
+                try:
+                    await self._store(kept, stream, source)
+                except Exception:
+                    log.exception(
+                        "ingest.store_failed",
+                        user_id=str(stream[0]),
+                        session_id=stream[1],
+                        source=source,
+                        captured_at=kept.captured_at.isoformat(),
+                    )
 
     def uploading_phones(self, now: datetime) -> list[dict[str, Any]]:
         """Phones that sent a frame over HTTP in the last few seconds (lite mode status)."""
