@@ -20,7 +20,7 @@ nonisolated enum NativeVisionText {
         case trafficUnsure, trafficNotSeen, changedToGreen, changedToRed
         case cameraOff
         // Settings and the main-screen button
-        case settingsHeader, settingsFooter, colorsSwitch, lightSwitch, trafficSwitch, changeAlertSwitch
+        case settingsHeader, settingsFooter, colorsSwitch, lightSwitch, trafficSwitch, changeAlertSwitch, lightNow
         case detectorButton, detectorButtonHint, on, off
     }
 
@@ -63,6 +63,7 @@ nonisolated enum NativeVisionText {
         case .lightSwitch: "Light and light detector"
         case .trafficSwitch: "Traffic lights"
         case .changeAlertSwitch: "Say when the traffic light changes"
+        case .lightNow: "Light now"
         case .detectorButton: "Light detector"
         case .detectorButtonHint: "Plays a tone that gets higher as the light gets brighter."
         case .on: "On"
@@ -99,6 +100,7 @@ nonisolated enum NativeVisionText {
         case .lightSwitch: "Lumière et détecteur de lumière"
         case .trafficSwitch: "Feux de circulation"
         case .changeAlertSwitch: "Annoncer quand le feu change"
+        case .lightNow: "Lumière en ce moment"
         case .detectorButton: "Détecteur de lumière"
         case .detectorButtonHint: "Joue un son qui devient plus aigu quand la lumière est plus forte."
         case .on: "Activé"
@@ -135,6 +137,7 @@ nonisolated enum NativeVisionText {
         case .lightSwitch: "الضوء وكاشف الضوء"
         case .trafficSwitch: "إشارات المرور"
         case .changeAlertSwitch: "أخبرني عندما تتغيّر الإشارة"
+        case .lightNow: "الضوء الآن"
         case .detectorButton: "كاشف الضوء"
         case .detectorButtonHint: "يشغّل نغمة تصبح أعلى كلما زاد الضوء."
         case .on: "يعمل"

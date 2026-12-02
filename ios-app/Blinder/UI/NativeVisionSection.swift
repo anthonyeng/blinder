@@ -19,11 +19,30 @@ struct NativeVisionSection: View {
             toggle($pedestrianLight, .trafficSwitch, language, id: "settings.native.traffic")
             toggle($changeAlert, .changeAlertSwitch, language, id: "settings.native.changeAlert")
                 .disabled(!pedestrianLight)
+            if light {
+                // What "Are the lights on?" would use right now, to check the thresholds on the phone.
+                TimelineView(.periodic(from: .now, by: 1)) { _ in
+                    LabeledContent {
+                        Text(verbatim: Self.lightNow(model.nativeVision.tap.latestLight))
+                    } label: {
+                        Text(verbatim: NativeVisionText.text(.lightNow, language))
+                    }
+                }
+            }
         } header: {
             Text(verbatim: NativeVisionText.text(.settingsHeader, language))
         } footer: {
             Text(verbatim: NativeVisionText.text(.settingsFooter, language))
         }
+    }
+
+    /// "EV 6.2 · ISO 400 · 1/60 s" (numbers only: the same in every language); "—" without a fresh sample.
+    static func lightNow(_ sample: LightSample?) -> String {
+        guard let sample, NativeVisionTap.now - sample.at <= 2, let ev = LightMeter.sceneEV(sample),
+              let exposure = sample.exposure
+        else { return "—" }
+        let shutter = exposure.seconds > 0 ? Int((1 / exposure.seconds).rounded()) : 0
+        return String(format: "EV %.1f · ISO %.0f · 1/%d s", ev, exposure.iso, shutter)
     }
 
     private func toggle(_ isOn: Binding<Bool>, _ label: NativeVisionText.Key, _ language: AppLanguage,

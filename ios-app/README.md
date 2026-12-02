@@ -130,7 +130,8 @@ is taken, everything else ("What colour was the car I just passed?") still goes 
 Optional **"The light changed to green."** alert (red ⇄ green between two stable states of the same light,
 amber skipped) — **off by default**. Settings → *Answers on the phone*: one switch each, stored as
 UserDefaults Bools `feature.colors`, `feature.light`, `feature.pedestrianLight` (read when used, so a remote
-switch takes effect at once; missing = on) and `nativeVision.lightChangeAlert` (off). Every sentence is in
+switch takes effect at once; missing = on) and `nativeVision.lightChangeAlert` (off). The same section shows
+**Light now** (`EV 6.2 · ISO 400 · 1/60 s`, refreshed every second), to check the light thresholds on the phone. Every sentence is in
 `NativeVisionText` (EN/FR/AR) and is spoken through the phone's voice, which drops anything the "safe"
 filter catches; with VoiceOver on it is announced instead. The pipeline hooks are two lines in
 `FramePipeline` (`NativeVisionTap.shared.cameraFrame` / `.detections`).
