@@ -5,11 +5,13 @@ from __future__ import annotations
 
 import re
 import secrets
+import time
 import uuid
 from datetime import timedelta
 from typing import Any
 
 import httpx
+import jwt
 from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel
 from sqlalchemy import select
@@ -30,7 +32,8 @@ async def config(who: AnyAuth, services: ServicesDep) -> dict[str, Any]:
     s = services.settings
     return {
         "mode": s.mode,
-        "stream": "http" if s.is_lite else "livekit",
+        # "livekit" | "http" | "livekit+http" (cloud mode with LiveKit Cloud: video AND frames)
+        "stream": s.stream_mode,
         "livekit_url": s.livekit_url_for_clients,
         # A phone publishes into its own account's room (the token names it too); the dashboard
         # asks for one account's room when it watches it.
@@ -52,30 +55,50 @@ def livekit_token(
     publish: bool,
     hidden: bool = False,
     ttl: timedelta = VIEWER_TOKEN_TTL,
-) -> dict[str, str]:
+) -> dict[str, Any]:
     """A LiveKit token for ONE person room: a phone publishes (video + data, cannot subscribe), a
     viewer only subscribes (cannot publish anything). The room is in the signed token, so the
-    holder can join that room and no other."""
-    from livekit import api
+    holder can join that room and no other. Signed here with PyJWT (HS256, the claims LiveKit's
+    AccessToken writes), so the API never imports the LiveKit SDK to hand out a token: cloud
+    mode, on 512 MB, only signs tokens for LiveKit Cloud."""
+    now = int(time.time())
+    claims = {
+        "name": identity,
+        "video": {
+            "roomJoin": True,
+            "room": room,
+            "canPublish": publish,
+            "canSubscribe": not publish,
+            "canPublishData": publish,
+            "canUpdateOwnMetadata": False,
+            "hidden": hidden,
+        },
+        "sub": identity,
+        "iss": settings.livekit_api_key,
+        "nbf": now,
+        "exp": now + int(ttl.total_seconds()),
+    }
+    token = jwt.encode(claims, settings.livekit_api_secret.get_secret_value(), algorithm="HS256")
+    return {
+        "url": settings.livekit_url_for_clients,
+        "token": token,
+        "room": room,
+        "identity": identity,
+        # The LL-HLS backup/replay player exists only where the server reads the video (full mode).
+        "hls": settings.hls_available,
+    }
 
-    grants = api.VideoGrants(
-        room_join=True,
-        room=room,
-        can_publish=publish,
-        can_publish_data=publish,
-        can_subscribe=not publish,
-        can_update_own_metadata=False,
-        hidden=hidden,
-    )
-    token = (
-        api.AccessToken(settings.livekit_api_key, settings.livekit_api_secret.get_secret_value())
-        .with_identity(identity)
-        .with_name(identity)
-        .with_grants(grants)
-        .with_ttl(ttl)
-        .to_jwt()
-    )
-    return {"url": settings.livekit_url_for_clients, "token": token, "room": room, "identity": identity}
+
+def require_live_video(settings: Settings) -> None:
+    """409 when there is no LiveKit to join: cloud mode without LiveKit Cloud."""
+    if settings.mode == "cloud" and not settings.live_video:
+        raise HTTPException(409, "live video is off: no LiveKit Cloud is configured on this server")
+
+
+def require_hls(settings: Settings) -> None:
+    """404 where there is no LL-HLS output (lite and cloud mode: no server-side reader)."""
+    if not settings.hls_available:
+        raise HTTPException(404, "no replay on this server")
 
 
 class TokenBody(BaseModel):
@@ -88,10 +111,11 @@ async def phone_or_team_token(
     services: ServicesDep,
     user_id: uuid.UUID | None = None,
     body: TokenBody | None = None,
-) -> dict[str, str]:
+) -> dict[str, Any]:
     """A phone: publish into its own account's room. The dashboard (admin): watch the room of the
     account `user_id` (query or JSON body), which must exist."""
     s = services.settings
+    require_live_video(s)
     if who.kind == "device":
         assert who.user_id is not None
         return livekit_token(
@@ -139,9 +163,13 @@ async def _open_hls(user_id: uuid.UUID) -> httpx.Response:
 
 
 @router.get("/live/hls/{user_id}/{name}")
-async def live_hls(user_id: uuid.UUID, name: str, request: Request, _: Admin) -> Response:
+async def live_hls(
+    user_id: uuid.UUID, name: str, request: Request, _: Admin, services: ServicesDep
+) -> Response:
     """An account's LL-HLS playlist or media segment (60-second window), for replay and as the
-    fallback player when WebRTC can't connect. 404 while that account's phone is not streaming."""
+    fallback player when WebRTC can't connect. 404 while that account's phone is not streaming,
+    and always in lite and cloud mode (no HLS output there)."""
+    require_hls(services.settings)
     return await proxy_hls(user_id, name, request.url.query)
 
 
