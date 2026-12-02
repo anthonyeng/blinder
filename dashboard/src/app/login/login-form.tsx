@@ -5,12 +5,12 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ApiError, apiBase, apiFetch } from "@/lib/api";
 import { family, nextStep } from "@/lib/family";
+import { safeNextPath } from "@/lib/safe-next";
 import { cn } from "@/lib/utils";
 
-/** The ?next= path the browser came from (same site only), or null. */
+/** The ?next= path the browser came from (same site only, see safeNextPath), or null. */
 function requested(): string | null {
-  const raw = new URLSearchParams(window.location.search).get("next");
-  return raw && raw.startsWith("/") && !raw.startsWith("//") ? raw : null;
+  return safeNextPath(new URLSearchParams(window.location.search).get("next"), window.location.origin);
 }
 
 /** Family pages: /home and /signup. Everything else is the team console. */
