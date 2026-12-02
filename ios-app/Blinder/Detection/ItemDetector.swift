@@ -50,8 +50,10 @@ nonisolated struct DetectionFrame: @unchecked Sendable {
 ///   with real boxes.
 ///
 /// Runs on its own utility queue, so the camera pipeline never waits for it: the pipeline hands
-/// it a frame only when the previous one is done. The models load on the first frame; a model that
-/// is not bundled is simply left out.
+/// it a frame only when the previous one is done. In the app the models come from `ModelStore`, which
+/// loads them in the background at launch (YOLO11 first): each frame uses the models that are ready
+/// and skips the others, nothing waits. Without a store (the tests) they load on the first frame. A
+/// model that is not bundled is simply left out.
 actor ItemDetector { // swiftlint:disable:this type_body_length
     nonisolated let queue = DispatchSerialQueue(label: "edu.blinder.items", qos: .utility)
     nonisolated var unownedExecutor: UnownedSerialExecutor { queue.asUnownedSerialExecutor() }
@@ -71,6 +73,12 @@ actor ItemDetector { // swiftlint:disable:this type_body_length
     /// still called the demo supermarket an "exit sign".
     private let matcher = ClipMatcher(threshold: 0.7)
     private var loaded = false
+    /// The app's models, loaded in the background (nil: load them here on the first frame, as the tests do).
+    private let models: ModelStore?
+    /// With a store: the models already taken from it (or known to be missing).
+    private var adopted: Set<ModelStore.Name> = []
+    /// The models this detector uses, in the order the store loads them.
+    static let itemModels: [ModelStore.Name] = [.yolo11, .everyday, .yoloe, .clip]
     /// YOLO11, on every detection frame.
     private var yoloRequest: VNCoreMLRequest?
     /// Everyday and its labels → ids, on the slower frames (nil: not bundled, or `everyday: false`).
@@ -111,8 +119,11 @@ actor ItemDetector { // swiftlint:disable:this type_body_length
 
     /// `everyday: false` runs as if Everyday were not bundled (YOLO11 + YOLOE exactly as before it);
     /// `routing: nil` as if detector_routing.json were missing.
+    /// `models`: take the models from the app's store as they become ready (skipping the others
+    /// meanwhile); nil loads them synchronously on the first frame.
     init(vocabulary: Vocabulary = .bundled, embeddings: TextEmbeddings? = .bundled, bundle: Bundle = .main,
-         everyday: Bool = true, routing: DetectorRouting? = .bundled()) {
+         everyday: Bool = true, routing: DetectorRouting? = .bundled(), models: ModelStore? = nil) {
+        self.models = models
         self.vocabulary = vocabulary
         self.embeddings = embeddings
         self.bundle = bundle
@@ -450,17 +461,64 @@ actor ItemDetector { // swiftlint:disable:this type_body_length
     }
 
     private func loadIfNeeded() {
+        if let models {
+            adoptReadyModels(from: models)
+            return
+        }
         guard !loaded else { return }
         loaded = true
-        if let model = Self.loadModel(named: Self.yoloModelName, bundle: bundle) {
-            yoloRequest = Self.boxRequest(model)
+        for name in Self.itemModels where wants(name) {
+            if let model = Self.loadModel(named: name.rawValue, bundle: bundle) {
+                adopt(name, model)
+            }
         }
-        if useEveryday, let labels = Self.everydayLabels(in: bundle),
-           let model = Self.loadModel(named: Self.everydayModelName, bundle: bundle) {
+        logModels()
+    }
+
+    /// Takes the models that finished loading in the store since the last frame. Cheap: a lock and
+    /// a dictionary look-up per model still missing, nothing at all once all of them are in.
+    private func adoptReadyModels(from models: ModelStore) {
+        guard adopted.count < Self.itemModels.count else { return }
+        var changed = false
+        for name in Self.itemModels where !adopted.contains(name) {
+            switch models.status(name) {
+            case .ready:
+                adopted.insert(name)
+                guard wants(name), let loaded = models.model(name) else { continue }
+                do {
+                    adopt(name, try VNCoreMLModel(for: loaded.model))
+                    changed = true
+                } catch {
+                    Log.pipeline.error("\(name.rawValue, privacy: .public) could not be used: \(error.localizedDescription, privacy: .public)")
+                }
+            case .unavailable:
+                adopted.insert(name)
+            case .notLoaded, .loading:
+                continue
+            }
+        }
+        if changed { logModels() }
+    }
+
+    /// Everyday only with its labels (and unless left out), MobileCLIP only with the text embeddings.
+    private func wants(_ name: ModelStore.Name) -> Bool {
+        switch name {
+        case .everyday: useEveryday && Self.everydayLabels(in: bundle) != nil
+        case .clip: embeddings != nil
+        case .yolo11, .yoloe: true
+        case .door, .depth: false
+        }
+    }
+
+    private func adopt(_ name: ModelStore.Name, _ model: VNCoreMLModel) {
+        switch name {
+        case .yolo11:
+            yoloRequest = Self.boxRequest(model)
+        case .everyday:
+            guard let labels = Self.everydayLabels(in: bundle) else { return }
             everydayRequest = Self.boxRequest(model)
             everydayLabels = labels
-        }
-        if let model = Self.loadModel(named: Self.openModelName, bundle: bundle) {
+        case .yoloe:
             // Required inputs here too: IoU 0.45 like YOLO11, but confidence 0.3, so a specific
             // name can replace YOLO11's on the same object (combinedOpen).
             model.featureProvider = try? MLDictionaryFeatureProvider(dictionary: [
@@ -469,15 +527,19 @@ actor ItemDetector { // swiftlint:disable:this type_body_length
             let request = VNCoreMLRequest(model: model)
             request.imageCropAndScaleOption = .scaleFill
             openRequest = request
-        }
-        if embeddings != nil, let model = Self.loadModel(named: Self.clipModelName, bundle: bundle) {
+        case .clip:
             clipRequests = ClipRegions.all.map { box in
                 let request = VNCoreMLRequest(model: model)
                 request.imageCropAndScaleOption = .scaleFill // each region stretched to 256 x 256
                 request.regionOfInterest = ClipRegions.visionRegion(for: box)
                 return (box, request)
             }
+        case .door, .depth:
+            break
         }
+    }
+
+    private func logModels() {
         // swiftlint:disable:next line_length
         Log.pipeline.info("Item detection: YOLO11 \(self.yoloRequest != nil), Everyday \(self.everydayRequest != nil), YOLOE \(self.openRequest != nil), routing \(self.routing != nil), MobileCLIP \(!self.clipRequests.isEmpty)")
     }

@@ -39,7 +39,10 @@ final class NativeAudio {
 
         sound.language = language
         // A danger check-in listens for "I'm OK" in 8 s chunks: the microphone stays its own in between.
-        sound.sessionIsRunning = { [weak model] in (model?.stream.isRunning ?? false) && model?.danger.phase == .idle }
+        // Launch: not in the same instant as the camera (App/LaunchTimeline.swift).
+        sound.sessionIsRunning = { [weak model] in
+            (model?.stream.isRunning ?? false) && model?.danger.phase == .idle && LaunchTimeline.cameraSettled()
+        }
         // A question owns the microphone from Ask to the end of its answer (an SOS or "help" too):
         // listening pauses for all of it, so its engine never starts under the answer or a recording.
         sound.questionFlowBusy = { [weak model] in

@@ -5,8 +5,9 @@ import Vision
 /// running through Core ML on the Neural Engine.
 ///
 /// The model file (`DoorYOLO.mlpackage`, compiled by Xcode to `DoorYOLO.mlmodelc`) is
-/// produced by `models/door-yolo` and copied into Resources. It is loaded by name at runtime,
-/// so the app still builds and runs without it — door warnings are then simply off.
+/// produced by `models/door-yolo` and copied into Resources. The app loads it in the background
+/// (`ModelStore`, first in line); `init?(bundle:)` loads it synchronously, for the tests. Without
+/// it the app still builds and runs — door warnings are then simply off.
 nonisolated final class DoorDetector {
     static let modelName = "DoorYOLO"
     private let request: VNCoreMLRequest
@@ -27,6 +28,14 @@ nonisolated final class DoorDetector {
             Log.warnings.error("DoorYOLO failed to load: \(error.localizedDescription, privacy: .public)")
             return nil
         }
+    }
+
+    /// The door model the app loaded in the background (Detection/ModelStore.swift): the frame
+    /// pipeline makes its detector from it once it is ready, and checks no doors until then.
+    init(model: MLModel) throws {
+        let request = VNCoreMLRequest(model: try VNCoreMLModel(for: model))
+        request.imageCropAndScaleOption = .scaleFill
+        self.request = request
     }
 
     /// Runs the model synchronously (called about 5 times per second by the frame pipeline).

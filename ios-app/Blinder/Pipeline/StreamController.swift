@@ -36,11 +36,15 @@ final class StreamController {
     @ObservationIgnored private lazy var frameReceiver = FrameDelegate(pipeline: pipeline)
     @ObservationIgnored private var uploadInFlight = false
     /// YOLO + MobileCLIP (Detection/); its focus list comes from GET /api/vocabulary.
-    @ObservationIgnored private let itemDetector = ItemDetector()
+    @ObservationIgnored private let itemDetector = ItemDetector(models: .shared)
     @ObservationIgnored private var focusTask: Task<Void, Never>?
     @ObservationIgnored private var detectionLog: [DetectionTiming] = []
     @ObservationIgnored private var lastStatusUpdate = ContinuousClock.now
     @ObservationIgnored private var api: APIClient?
+    /// The camera runs for the current start (`startCamera` finished).
+    @ObservationIgnored private var cameraStarted = false
+    /// A `connect` is under way (a second session start meanwhile leaves it alone).
+    @ObservationIgnored private var connecting = false
 
     /// One id per app launch, sent with frames and questions.
     let sessionID = "s-" + UUID().uuidString.prefix(8).lowercased()
@@ -68,30 +72,25 @@ final class StreamController {
     /// this phone; what leaves it is the pipeline's output, with faces already blurred.
     var previewSession: AVCaptureSession { camera.previewSession }
 
+    /// The whole start: the camera first, then the server's stream mode (see `startCamera`, `connect`).
     func start(api: APIClient, config: ServerConfig?, doorWarnings: Bool, recordWalks: Bool, language: AppLanguage) async {
-        guard state != .starting, !isRunning else { return }
-        self.api = api
-        state = .starting
+        await startCamera(doorWarnings: doorWarnings, recordWalks: recordWalks, language: language)
+        await connect(api: api, config: config, doorWarnings: doorWarnings)
+    }
 
-        // 1. The LiveKit track first (unless the server runs in lite mode): its frames must
-        //    already be flowing when it is published, see LiveKitPublisher.prepareTrack().
-        let plan = StreamPlan(config: config)
-        let doorAlerts = doorWarnings && (config?.doorAlerts ?? true)
-        let capturer = plan.liveKit ? await publisher.prepareTrack() : nil
-        publisher.onConnected = { [weak self] room in self?.liveKitConnected(room: room) }
-        let callbacks = makeCallbacks()
-        await pipeline.configure(
-            capturer: capturer,
-            uploadInterval: plan.uploadInterval,
-            doorWarnings: doorAlerts,
-            callbacks: callbacks
-        )
+    /// 1. The camera and everything the phone does on its own (preview, door warnings, item
+    ///    detection, on-phone vision), without waiting for the server or for a model: the models
+    ///    load in the background (Detection/ModelStore.swift) and are used once ready. The state
+    ///    stays `.starting` (the preview shows) until `connect` knows where the frames go.
+    func startCamera(doorWarnings: Bool, recordWalks: Bool, language: AppLanguage) async {
+        guard state != .starting, !isRunning else { return }
+        state = .starting
+        cameraStarted = false
+        await pipeline.configure(capturer: nil, uploadInterval: nil, doorWarnings: doorWarnings, callbacks: makeCallbacks())
         await pipeline.setItemDetection(itemDetector, language: language)
         _ = await pipeline.setRecording(recordWalks)
         gpuAPI = await pipeline.gpuAPIName
         doorDetectionActive = await pipeline.doorDetectionAvailable
-
-        // 2. The camera: the preview shows at once and frames start flowing.
         do {
             #if DEBUG
             // The watch end-to-end test: the simulator has no camera (App/UITestHooks.swift).
@@ -103,14 +102,40 @@ final class StreamController {
             #endif
         } catch {
             state = .failed(error.localizedDescription)
-            await publisher.disconnect()
             return
         }
+        guard state == .starting else { // stopped while the camera was starting
+            await camera.stop()
+            return
+        }
+        cameraStarted = true
+        LaunchTimeline.cameraReady()
+    }
 
-        // 3. Publish while frames flow. If LiveKit is unreachable, fall back to HTTP uploads so
-        //    the demo still works end to end.
+    /// 2. Where the frames go, once the server config is known (nil: the server could not be reached).
+    ///    "http" and "livekit+http" are live at once (the uploads carry the questions); LiveKit then
+    ///    connects in the background ("livekit+http"), and the state says "Live" when it did. Only
+    ///    "livekit" alone (the local full server) waits for its first connect, as before, and falls
+    ///    back to uploads if LiveKit is unreachable.
+    func connect(api: APIClient, config: ServerConfig?, doorWarnings: Bool) async {
+        guard state == .starting, cameraStarted, !connecting else { return }
+        connecting = true
+        defer { connecting = false }
+        self.api = api
+        let plan = StreamPlan(config: config)
+        await pipeline.setDoorWarnings(doorWarnings && (config?.doorAlerts ?? true))
+        doorDetectionActive = await pipeline.doorDetectionAvailable
+        publisher.onConnected = { [weak self] room in self?.liveKitConnected(room: room) }
+        // The LiveKit track: the camera already runs, so its frames flow into the capturer before
+        // the track is published (LiveKitPublisher.prepareTrack()).
+        let capturer = plan.liveKit ? await publisher.prepareTrack() : nil
+        guard state == .starting else { return } // stopped meanwhile
+        await pipeline.setOutputs(capturer: capturer, uploadInterval: plan.uploadInterval)
+
         var transport = Transport.httpUpload
-        if plan.liveKit {
+        if plan.liveKit, plan.retriesLiveKit {
+            publisher.keepConnecting(api: api, firstDelay: 0)
+        } else if plan.liveKit {
             do {
                 try await publisher.connect(api: api)
                 if case let .connected(room) = publisher.state {
@@ -118,20 +143,13 @@ final class StreamController {
                 }
             } catch {
                 let fallback = plan.afterLiveKitFailed()
-                if fallback.retriesLiveKit {
-                    // "livekit+http": the uploads already carry the questions; the video track keeps
-                    // its frames and LiveKit keeps retrying until it connects (then "Live").
-                    Log.stream.error("LiveKit unavailable, frames still upload; retrying: \(error.localizedDescription, privacy: .public)")
-                    publisher.keepConnecting(api: api)
-                } else {
-                    Log.stream.error("LiveKit unavailable, using HTTP uploads: \(error.localizedDescription, privacy: .public)")
-                    await pipeline.configure(
-                        capturer: nil, uploadInterval: fallback.uploadInterval, doorWarnings: doorAlerts, callbacks: callbacks
-                    )
-                }
+                Log.stream.error("LiveKit unavailable, using HTTP uploads: \(error.localizedDescription, privacy: .public)")
+                await pipeline.setOutputs(capturer: nil, uploadInterval: fallback.uploadInterval)
             }
         }
+        guard state == .starting else { return } // stopped meanwhile
         state = .running(transport)
+        LaunchTimeline.mark("stream_ready", "transport=\(transport.logName)")
         startFocusUpdates(api: api)
     }
 
@@ -147,6 +165,7 @@ final class StreamController {
     func stop() async {
         focusTask?.cancel()
         focusTask = nil
+        cameraStarted = false
         await camera.stop()
         detections = nil
         lastDepth = nil
@@ -213,7 +232,8 @@ final class StreamController {
     /// A detection result: draw it on the camera card and send it to the dashboard (LiveKit
     /// data, topic "detections"; nothing is sent in lite mode, which has no LiveKit).
     private func handleDetections(_ result: DetectionResult) {
-        guard isRunning else { return }
+        // From the moment the camera runs (vehicles, the finder), not only once the server answered.
+        guard isRunning || cameraStarted else { return }
         detections = result
         onDetections?(result)
         Task { await publisher.send(result.packet) }
@@ -249,6 +269,12 @@ final class StreamController {
     private func liveKitConnected(room: String) {
         guard state == .running(.httpUpload) else { return }
         state = .running(.liveKit(room: room))
+        LaunchTimeline.mark("stream_ready", "transport=livekit")
+    }
+
+    /// A LiveKit token asked for in parallel with the server config (AppModel.startSession).
+    func prefetchLiveKitToken(api: APIClient) {
+        publisher.prefetchToken(api: api)
     }
 
     private func handleStats(_ packet: StreamStatsPacket) {
@@ -271,6 +297,16 @@ final class StreamController {
             } catch {
                 Log.network.error("Frame upload failed: \(error.localizedDescription, privacy: .public)")
             }
+        }
+    }
+}
+
+extension StreamController.Transport {
+    /// For the launch log: "livekit" or "http".
+    var logName: String {
+        switch self {
+        case .liveKit: "livekit"
+        case .httpUpload: "http"
         }
     }
 }

@@ -43,6 +43,11 @@ final class LiveKitPublisher {
         self?.connectionLost(lostRoom, reason: reason)
     }
     private var uplink = UplinkStatsTracker()
+    /// A token asked for while the server config was still on its way (`prefetchToken`), so the
+    /// first connect does not wait for one more round trip to the server.
+    private var prefetched: (task: Task<LiveKitTokenResponse, any Error>, at: ContinuousClock.Instant)?
+    /// A prefetched token older than this is not used (a fresh one is asked for instead).
+    nonisolated static let prefetchedTokenMaxAge: Duration = .seconds(60)
     /// Called with the room's name when a background retry connected ("livekit+http" uses it to
     /// say "Live" once LiveKit got through after a failed first connect).
     var onConnected: ((String) -> Void)?
@@ -72,6 +77,30 @@ final class LiveKitPublisher {
         self.track = track
         uplink = UplinkStatsTracker()
         return track.capturer as? BufferCapturer
+    }
+
+    /// Asks the server for a LiveKit token now, in parallel with GET /api/config, for the first
+    /// connect. In lite mode the server answers 409 and the token is simply not used.
+    func prefetchToken(api: APIClient) {
+        prefetched?.task.cancel()
+        prefetched = (Task { try await api.liveKitToken() }, ContinuousClock.now)
+    }
+
+    /// The prefetched token (once, while fresh), else a new one.
+    private func token(api: APIClient) async throws -> LiveKitTokenResponse {
+        if let prefetched {
+            self.prefetched = nil
+            if Self.usesPrefetchedToken(fetchedAt: prefetched.at, now: .now),
+               let grant = try? await prefetched.task.value {
+                return grant
+            }
+        }
+        return try await api.liveKitToken()
+    }
+
+    /// A prefetched token is used only while it is younger than `prefetchedTokenMaxAge`.
+    nonisolated static func usesPrefetchedToken(fetchedAt: ContinuousClock.Instant, now: ContinuousClock.Instant) -> Bool {
+        now - fetchedAt <= prefetchedTokenMaxAge
     }
 
     /// Connects and publishes the prepared "camera" track (the camera must already be running).
@@ -107,7 +136,7 @@ final class LiveKitPublisher {
         // audio, so LiveKit must not reconfigure it.
         AudioManager.shared.audioSession.isAutomaticConfigurationEnabled = false
 
-        let grant = try await api.liveKitToken()
+        let grant = try await token(api: api)
         let room = Room(delegate: watcher, roomOptions: RoomOptions(dynacast: true))
         do {
             try await room.connect(
@@ -206,10 +235,12 @@ final class LiveKitPublisher {
     /// "livekit+http": the first `connect` gave up while the frames go over HTTP anyway, so keep
     /// trying in the background, the same way as after a lost connection (a fresh token each try),
     /// until it works or the stream is stopped. The prepared track keeps receiving frames meanwhile.
-    func keepConnecting(api: APIClient) {
+    /// `firstDelay` 0: the first try at once ("livekit+http" now connects in the background from the
+    /// start, while the uploads already run).
+    func keepConnecting(api: APIClient, firstDelay: Double = 2) {
         guard track != nil, room == nil, reconnectTask == nil else { return }
         self.api = api
-        retry(api: api, firstDelay: 2)
+        retry(api: api, firstDelay: firstDelay)
     }
 
     private func retry(api: APIClient, firstDelay: Double) {
@@ -231,7 +262,7 @@ final class LiveKitPublisher {
                     return
                 } catch {
                     Log.stream.error("LiveKit reconnect failed: \(error.localizedDescription, privacy: .public)")
-                    delay = min(delay * 2, 5)
+                    delay = min(max(delay * 2, 0.5), 5)
                 }
             }
         }
@@ -259,6 +290,8 @@ final class LiveKitPublisher {
         UIApplication.shared.isIdleTimerDisabled = false
         reconnectTask?.cancel()
         reconnectTask = nil
+        prefetched?.task.cancel()
+        prefetched = nil
         api = nil
         await disconnectRoom()
         track = nil
