@@ -66,7 +66,10 @@
   shrunk to 1600 px and re-encoded on the phone (GPS/EXIF never leave it, ≤ 6 MB); why the route answers in
   `/api/ask`'s NDJSON (same parser, same `AnswerPlayback`, same offline fallback to FastVLM on
   `llm_unavailable` or an unreachable server); whole-utterance commands after the SOS words, so "describe my
-  last photo of the beach" still goes to Claude; `feature.photoDescribe`.
+  last photo of the beach" still goes to Claude; `feature.photoDescribe`. The stretch "Share → Blinder" extension
+  (`project-share.tmp.yml`, `BlinderShare/`): why it is a separate spec (a new App ID and Ad Hoc profile), how it
+  gets the account without signing in (token in a shared Keychain access group, server address and language in
+  the App Group), and why it has no offline model (~120 MB memory limit for extensions).
 
 ## 2. Images + Database — be ready to explain
 

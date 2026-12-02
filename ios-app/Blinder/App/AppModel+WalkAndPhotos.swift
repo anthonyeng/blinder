@@ -16,6 +16,9 @@ extension AppModel {
         photos.interruptOthers = { [weak self] in self?.ask.interrupt() }
         // A new question silences a photo being described.
         ask.onInterrupt = { [weak self] in self?.photos.cancel() }
+        #if BLINDER_SHARE_EXTENSION
+        startShareBridge() // "Share → Blinder", share build only (project-share.tmp.yml)
+        #endif
     }
 
     /// Whole-utterance commands, after the SOS words: "start narrating" / "commence à décrire" /

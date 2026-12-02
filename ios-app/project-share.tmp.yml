@@ -1,0 +1,87 @@
+# STRETCH (feat/native-narration): "Share → Blinder", a Share extension that describes a photo
+# shared from WhatsApp, Photos or any app, right in the share sheet (BlinderShare/).
+#
+# NOT part of the normal build: project.yml is untouched. To build with the extension:
+#     xcodegen generate --spec project-share.tmp.yml     (writes Blinder.xcodeproj WITH it)
+#     xcodegen generate                                  (back to the normal project)
+#
+# Needs, in the Apple Developer account, before it can be installed (Ad Hoc):
+#   1. A new App ID  $(BLINDER_BUNDLE_ID).share  (e.g. edu.blinder.app.yourname.share), with the
+#      App Groups capability, group  group.$(BLINDER_BUNDLE_ID)  (the group the watch app already uses).
+#   2. The phone app's App ID  $(BLINDER_BUNDLE_ID)  gets the App Groups capability too, same group.
+#   3. Keychain sharing needs no App ID capability: the access group
+#      $(AppIdentifierPrefix)$(BLINDER_BUNDLE_ID).shared  is in the team's prefix.
+#   4. Ad Hoc profiles: a NEW one for the extension's App ID, and the phone app's profile
+#      REGENERATED (its entitlements change: app group + keychain group); same devices.
+#
+# What it does: ShareViewController loads the first shared image, shrinks it and strips its
+# metadata (Photos/PhotoImage.swift), POSTs it to /api/describe with audio=false using the token
+# and server address the app shares (BlinderShare/ShareBridge.swift; the app keeps them up to date
+# in AppModel+ShareBridge.swift, compiled only here under BLINDER_SHARE_EXTENSION), shows each
+# sentence in large text and speaks it with the phone's voice after the "safe" filter.
+# No FastVLM offline path in the extension (about 120 MB of memory): it says to open Blinder.
+include:
+  - project.yml
+
+targets:
+  Blinder:
+    sources:
+      - path: BlinderShare/ShareBridge.swift
+        group: BlinderShare
+      - path: BlinderShare/AppModel+ShareBridge.swift
+        group: BlinderShare
+    dependencies:
+      - target: BlinderShare
+    settings:
+      base:
+        CODE_SIGN_ENTITLEMENTS: BlinderShare/Blinder-share-build.entitlements
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) BLINDER_SHARE_EXTENSION
+    info:
+      properties:
+        BlinderAppGroup: $(BLINDER_APP_GROUP)
+        BlinderKeychainGroup: $(AppIdentifierPrefix)$(BLINDER_BUNDLE_ID).shared
+
+  BlinderShare:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: BlinderShare
+        excludes:
+          - "Info.plist"
+          - "*.entitlements"
+          - "AppModel+ShareBridge.swift"
+      # The app's own code for the photo, the stream's events, the "safe" filter and languages
+      # (the same file references as the app's, in their own groups).
+      - path: Blinder/Photos/PhotoImage.swift
+      - path: Blinder/Ask/AskEvent.swift
+      - path: Blinder/Safety/SafetyFilter.swift
+      - path: Blinder/App/AppLanguage.swift
+      - path: ../shared/safety_terms.json
+        buildPhase: resources
+        group: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BLINDER_BUNDLE_ID).share
+        PRODUCT_NAME: BlinderShare
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_ENTITLEMENTS: BlinderShare/BlinderShare.entitlements
+        SKIP_INSTALL: YES
+    info:
+      path: BlinderShare/Info.plist
+      properties:
+        CFBundleDisplayName: Blinder
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        CFBundleLocalizations: [en, fr, ar]
+        BlinderAppGroup: $(BLINDER_APP_GROUP)
+        BlinderKeychainGroup: $(AppIdentifierPrefix)$(BLINDER_BUNDLE_ID).shared
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsImageWithMaxCount: 1

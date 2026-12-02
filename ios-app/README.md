@@ -164,8 +164,8 @@ Blind people get photos in WhatsApp. Three ways in, no extra app target:
 The photo is shrunk to ≤ 1600 px and re-encoded from its pixels (`PhotoImage`: EXIF and GPS never
 leave the phone), sent to `POST /api/describe` (docs/API.md), and the answer is played exactly like an
 answer to a question: the route speaks `/api/ask`'s NDJSON, so `AnswerPlayback` plays the server's
-voice first and the phone's voice as backup. Offline, server unreachable, or Claude unavailable
-(`llm_unavailable` before any text): FastVLM describes it on the phone (`OfflineDescriber.describePhoto`,
+voice first and the phone's voice as backup. Offline, server unreachable, a server without the
+route yet (404), or Claude unavailable (`llm_unavailable` before any text): FastVLM describes it on the phone (`OfflineDescriber.describePhoto`,
 the same `OfflineFallback` rules as questions). Nothing is stored on the server. On/off:
 `feature.photoDescribe` (Settings → Photo descriptions, and the remote switch). A new question stops a
 description being spoken (`AskCoordinator.onInterrupt`).
@@ -173,6 +173,18 @@ description being spoken (`AskCoordinator.onInterrupt`).
 Both features are whole-utterance commands, intercepted after the SOS words
 (`App/AppModel+WalkAndPhotos.swift`, `App/SpokenCommand.swift`): "describe my last photo of the beach"
 is still a question for the server.
+
+### Share → Blinder (stretch, NOT in the normal build)
+
+`project-share.tmp.yml` adds a Share extension (`BlinderShare/`) on top of `project.yml`
+(`xcodegen generate --spec project-share.tmp.yml`; plain `xcodegen generate` goes back). It describes
+a photo right in the share sheet: same `PhotoImage`, `POST /api/describe` with `audio=false`, large
+text plus the phone's voice after the "safe" filter, no FastVLM (an extension has ~120 MB). It uses the
+account the app shares with it (`ShareBridge`: the token in the Keychain group
+`$(AppIdentifierPrefix)$(BLINDER_BUNDLE_ID).shared`, the server address and language in the App Group
+`group.$(BLINDER_BUNDLE_ID)`). Before it can be installed: a new App ID `$(BLINDER_BUNDLE_ID).share` with
+the App Groups capability (that group), the same capability on the phone app's App ID, a new Ad Hoc
+profile for the extension and the phone app's profile regenerated (its entitlements change).
 
 ## Apple Watch (BlinderWatch/, BlinderWatchWidgets/, Shared/, Watch/)
 
