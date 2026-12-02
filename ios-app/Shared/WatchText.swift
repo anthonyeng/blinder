@@ -52,6 +52,8 @@ nonisolated enum WatchPhrase: String, CaseIterable, Sendable {
     case obstacles
     case furnitureSetting
     case settings
+    case start
+    case startHint
     case repeatLast
     case language
     case doorWarnings
@@ -207,6 +209,8 @@ nonisolated enum WatchText {
         .obstacles: Row("Obstacles", "Obstacles", "العوائق"),
         .furnitureSetting: Row("Furniture and things", "Meubles et objets", "الأثاث والأغراض"),
         .settings: Row("Settings", "Réglages", "الإعدادات"),
+        .start: Row("Start", "Démarrer", "ابدأ"),
+        .startHint: Row("Presses Continue on the iPhone: the camera and Ask start.", "Appuie sur Continuer sur l’iPhone : la caméra et Demander démarrent.", "يضغط متابعة على الآيفون: تبدأ الكاميرا والسؤال."),
         .repeatLast: Row("Repeat the last answer", "Répéter la dernière réponse", "أعد الإجابة الأخيرة"),
         .language: Row("Language", "Langue", "اللغة"),
         .doorWarnings: Row("Door warnings", "Alertes de porte", "تنبيهات الأبواب"),

@@ -34,6 +34,8 @@ nonisolated struct WatchStatus: Codable, Equatable, Sendable {
     /// The phone's battery in percent (nil: unknown, e.g. the simulator).
     var battery: Int?
     var charging: Bool?
+    /// The phone shows its start screen and waits for Continue: the watch can press it (`WatchMessage.start`).
+    var waitingToStart: Bool?
 
     static let signedOut = WatchStatus(signedIn: false, camera: .off, phase: .idle, language: "en",
                                        doorWarnings: false, updatedAt: .distantPast)
@@ -63,6 +65,8 @@ nonisolated enum WatchMessage: Codable, Equatable, Sendable {
     case cancel
     /// "Send me your status now" (the watch app just opened).
     case statusRequest
+    /// Watch → phone: press Continue on the phone's start screen (starts the camera and Ask).
+    case start
 
     // phone → watch
     /// The phone's status, sent right away while the watch app is open (the application

@@ -23,3 +23,13 @@ extension AppModel {
         }
     }
 }
+
+extension AppModel {
+    /// Continue on the start screen, from the phone's button or the watch's Start button.
+    func acceptDisclaimer() {
+        guard !disclaimerAccepted else { return }
+        voice.stop()
+        disclaimerAccepted = true
+        Task { await startSession() }
+    }
+}

@@ -50,8 +50,6 @@ struct DisclaimerView: View {
     }
 
     private func accept() {
-        model.voice.stop()
-        model.disclaimerAccepted = true
-        Task { await model.startSession() }
+        model.acceptDisclaimer()
     }
 }

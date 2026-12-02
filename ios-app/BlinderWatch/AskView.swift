@@ -11,6 +11,9 @@ struct AskView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 8) {
+                    if model.status?.waitingToStart == true {
+                        startButton
+                    }
                     StatusLine()
                     askButton
                     QuickQuestions()
@@ -45,6 +48,18 @@ struct AskView: View {
         }
         .accessibilityAction(.magicTap) { model.tap() }
         .environment(\.layoutDirection, WatchText.isRightToLeft(model.language) ? .rightToLeft : .leftToRight)
+    }
+
+    /// The phone waits on its start screen: one big button presses its Continue.
+    private var startButton: some View {
+        Button(action: model.startPhone) {
+            Text(verbatim: model.text(.start))
+                .font(.system(size: 30, weight: .bold))
+                .frame(maxWidth: .infinity, minHeight: 110)
+        }
+        .buttonStyle(.borderedProminent)
+        .tint(.blue)
+        .accessibilityHint(Text(verbatim: model.text(.startHint)))
     }
 
     private var askButton: some View {

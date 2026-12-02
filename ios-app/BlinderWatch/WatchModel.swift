@@ -297,7 +297,7 @@ final class WatchModel: NSObject {
             // The phone says it aloud (when it is not answering): the wrist taps and shows it.
             alert(Banner(text: sound.text, symbol: sound.warning ? "exclamationmark.triangle.fill" : "ear", at: Date()),
                   taps: queued ? [] : WatchHapticPattern.sound(warning: sound.warning), announce: false, kind: "sound.\(sound.kind)")
-        case .askText, .askQuick, .repeatLast, .setLanguage, .setDoorWarnings, .cancel, .statusRequest:
+        case .askText, .askQuick, .repeatLast, .setLanguage, .setDoorWarnings, .cancel, .statusRequest, .start:
             break // watch → phone only
         }
     }
@@ -367,6 +367,11 @@ final class WatchModel: NSObject {
         case .pole, .obstacle: "exclamationmark.triangle.fill"
         case .furniture: "chair.fill"
         }
+    }
+
+    /// Presses Continue on the phone's start screen (the phone starts the camera and Ask).
+    func startPhone() {
+        send(.start)
     }
 
     private func send(_ message: WatchMessage) {

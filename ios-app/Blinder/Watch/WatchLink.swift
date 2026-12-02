@@ -200,9 +200,10 @@ final class WatchLink: NSObject {
         // -1 when unknown (the simulator); rounded to 5 % so small changes don't resend.
         let battery = device.batteryLevel < 0 ? nil : Int((device.batteryLevel * 20).rounded()) * 5
         let charging = device.batteryState == .charging || device.batteryState == .full
-        let status = Self.status(signedIn: model.isSignedIn, stream: model.stream.state, phase: model.ask.phase,
+        var status = Self.status(signedIn: model.isSignedIn, stream: model.stream.state, phase: model.ask.phase,
                                  language: model.settings.language, doorWarnings: model.settings.doorWarnings,
                                  battery: battery, charging: battery == nil ? nil : charging)
+        status.waitingToStart = !model.disclaimerAccepted // the watch shows a big Start button
         if !force, let lastSent, lastSent.sameState(as: status),
            status.updatedAt.timeIntervalSince(lastSent.updatedAt) < Self.refreshEvery {
             return
@@ -269,13 +270,6 @@ final class WatchLink: NSObject {
         deliver(message, kind: .door, text: WatchText.string(.doorAhead, language))
     }
 
-    // MARK: - Sound alerts (native-audio)
-
-    /// A sound the phone recognised: the wrist taps at once, even while the phone is answering.
-    private func soundHeard(_ sound: WatchSoundAlert) {
-        deliver(.soundHeard(sound), kind: .sound(kind: sound.kind, warning: sound.warning), text: sound.text)
-    }
-
     // MARK: - Questions from the watch
 
     private func handle(_ message: WatchMessage) {
@@ -311,6 +305,9 @@ final class WatchLink: NSObject {
             stopQuestion()
         case .statusRequest:
             lastAround = nil // send the list again too
+            pushStatus(force: true)
+        case .start:
+            model.acceptDisclaimer() // as the phone's own Continue button
             pushStatus(force: true)
         case .status, .answer, .doorAhead, .around, .objectAhead, .soundHeard:
             break // phone → watch only
@@ -499,5 +496,14 @@ extension WatchLink {
     func depthAhead(_ warning: DepthWarning) {
         let object = DepthWarnings.watchObject(for: warning)
         deliver(.objectAhead(object), kind: .depth(object), text: WatchText.string(WatchText.alert(object), language))
+    }
+}
+
+// MARK: - Sound alerts (native-audio), outside the class body (its length limit)
+
+extension WatchLink {
+    /// A sound the phone recognised: the wrist taps at once, even while the phone is answering.
+    func soundHeard(_ sound: WatchSoundAlert) {
+        deliver(.soundHeard(sound), kind: .sound(kind: sound.kind, warning: sound.warning), text: sound.text)
     }
 }
