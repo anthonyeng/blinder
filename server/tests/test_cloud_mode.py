@@ -186,6 +186,8 @@ def test_cloud_start_path_imports_no_model_library(tmp_path: Path) -> None:
         "svc = build_services(s)\n"
         "create_app(s)\n"
         "assert svc.vectors is None and type(svc.retriever).__name__ == 'TimeRetriever'\n"
+        "from blinder.api.routes.streaming import livekit_token\n"  # signing a token needs no LiveKit SDK
+        "livekit_token(s, 'phone-x', 'person-x', publish=True)\n"
         "heavy = ('torch', 'transformers', 'ultralytics', 'paddle', 'paddleocr', 'qdrant_client',\n"
         "         'aiokafka', 'livekit', 'minio')\n"
         "print(','.join(m for m in heavy if m in sys.modules))\n"
