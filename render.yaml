@@ -37,7 +37,7 @@ services:
       - key: BLINDER_MODE
         value: cloud
       - key: PYTHON_VERSION
-        value: "3.13.16"
+        value: "3.13" # the newest 3.13 Render has (pyproject: >=3.13,<3.14)
       - key: UV_PYTHON_DOWNLOADS # use Render's Python 3.13 (a downloaded one would not survive the build)
         value: never
       - key: UV_LINK_MODE
