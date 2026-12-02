@@ -65,3 +65,10 @@ infra/aws/.build/
 
 # Everyday detector: training pid file
 models/everyday/train.pid
+
+# Local build specs and their generated projects (phone-only, Ad Hoc/TestFlight, watch signing workarounds)
+ios-app/Blinder*.xcodeproj/
+ios-app/*.tmp.yml
+ios-app/*.tmp.entitlements
+# Claude Code agent worktrees
+.claude/worktrees/
