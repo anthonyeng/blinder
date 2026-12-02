@@ -397,6 +397,6 @@ final class DangerMonitor { // swiftlint:disable:this type_body_length
     }
 
     private func speak(_ text: String) async {
-        await voice.speak(text, language: language)
+        await voice.speak(text, language: language, priority: .alert) // cuts live narration off (feat/native-narration)
     }
 }

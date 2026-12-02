@@ -15,6 +15,9 @@ final class AppModel {
     let danger: DangerMonitor
     /// FastVLM on the phone, for questions when the server can't be reached (Ask/Offline/).
     let offline = OfflineDescriber()
+    // feat/native-narration: live narration (Narration/) and "Describe a photo" (Photos/).
+    let narrator: Narrator
+    let photos: PhotoDescriber
 
     /// The disclaimer is shown once at every app start (rule 7).
     var disclaimerAccepted = false
@@ -72,6 +75,10 @@ final class AppModel {
         }
         #endif
         voice.rateMultiplier = settings.speechRate
+        // feat/native-narration: live narration (Narration/) and "Describe a photo" (Photos/).
+        narrator = Narrator(settings: NarrationSettings(), voice: voice) { [settings] in settings.language }
+        photos = PhotoDescriber(language: { [settings] in settings.language }, phrases: phrases, voice: voice,
+                                audio: PCMStreamPlayer())
 
         danger = DangerMonitor(settings: settings, voice: voice, feedback: feedback)
         ask = AskCoordinator(settings: settings, phrases: phrases, voice: voice, feedback: feedback,
@@ -79,14 +86,22 @@ final class AppModel {
         // The coordinator asks for the API client each time, so a new sign-in applies at once.
         ask.apiProvider = { [weak self] in self?.api }
         ask.offline = offline
+        wireWalkAndPhotos() // feat/native-narration (App/AppModel+WalkAndPhotos.swift)
         offline.frameProvider = { [pipeline = stream.pipeline] in await pipeline.latestFrameImage() }
         danger.apiProvider = { [weak self] in self?.api }
         danger.snapshotProvider = { [pipeline = stream.pipeline] in await pipeline.latestFrameImage(maxAge: 30) }
         danger.isCameraRunning = { [weak stream] in stream?.isRunning ?? false }
         danger.interruptAsk = { [weak self] in self?.ask.interrupt() }
         // "Help me" goes to the family instead of Claude; "I'm OK" answers an alert.
-        ask.intercept = { [weak self] question in self?.danger.handleSpokenQuestion(question) ?? false }
-        stream.onDetections = { [weak self] result in self?.danger.handle(detections: result) }
+        // feat/native-narration: then "start narrating", "stop", "describe my last photo"… (whole utterance).
+        ask.intercept = { [weak self] question in
+            guard let self else { return false }
+            return danger.handleSpokenQuestion(question) || handleWalkAndPhotoCommand(question)
+        }
+        stream.onDetections = { [weak self] result in
+            self?.danger.handle(detections: result)
+            self?.narrator.handle(result) // feat/native-narration
+        }
         stream.onDoorAlert = { [weak self] alert in self?.handleDoorAlert(alert) }
         stream.onLensDirty = { [weak self] in
             guard let self else { return }
@@ -350,7 +365,7 @@ final class AppModel {
         feedback.doorAhead()
         // "Door, 2 meters ahead.": the estimated distance, to the nearest metre.
         let warning = phrases.text(.door(metres: alert.metres), settings.language)
-        Task { await voice.speak(warning, language: settings.language) }
+        Task { await voice.speak(warning, language: settings.language, priority: .alert) } // cuts narration off
         guard let api else { return }
         let box = alert.detection.box
         let request = AlertRequest(

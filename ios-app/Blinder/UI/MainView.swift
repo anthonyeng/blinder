@@ -38,6 +38,7 @@ struct MainView: View {
                 }
                 Spacer(minLength: 0)
                 ConversationCard()
+                WalkAndPhotoRow() // feat/native-narration: Narrate + Describe a photo
                 AskButton()
                     .frame(height: typeSize.isAccessibilitySize ? 220 : 148)
             }
@@ -46,7 +47,7 @@ struct MainView: View {
         }
         // Light text and glass on top of a camera picture, whatever the phone's appearance.
         .environment(\.colorScheme, .dark)
-        .accessibilityAction(.magicTap) { model.ask.toggle() }
+        .accessibilityAction(.magicTap) { model.magicTap() } // ends live narration first (feat/native-narration)
         .overlay { DangerOverlay() } // "Are you OK?" / "Family alerted" (Safety/DangerMonitor)
         .sheet(isPresented: $showSettings) {
             SettingsView()

@@ -328,6 +328,37 @@ nonisolated struct APIClient: Sendable {
     }
 }
 
+// MARK: - Describing a photo (feat/native-narration, Photos/PhotoDescriber.swift)
+
+nonisolated extension APIClient {
+    /// POST /api/describe: a photo someone sent (multipart: the JPEG, the language, audio on or
+    /// off, where it came from). The answer streams back in /api/ask's NDJSON format, so it is
+    /// parsed and played like any answer. Retried like `ask` while nothing has arrived.
+    func describePhoto(jpeg: Data, language: AppLanguage, audio: Bool, source: String)
+        -> AsyncThrowingStream<AskEvent, any Error> {
+        AsyncThrowingStream { continuation in
+            let task = Task {
+                do {
+                    var request = try request("POST", "/api/describe")
+                    var form = MultipartForm()
+                    form.addFile(name: "image", filename: "photo.jpg", mimeType: "image/jpeg", data: jpeg)
+                    form.addField(name: "language", value: language.rawValue)
+                    form.addField(name: "audio", value: audio ? "true" : "false")
+                    form.addField(name: "source", value: source)
+                    form.apply(to: &request)
+                    request.setValue("application/x-ndjson", forHTTPHeaderField: "Accept")
+                    request.timeoutInterval = 45 // the upload, then Claude looking at a full photo
+                    try await streamWithRetry(request, into: continuation)
+                    continuation.finish()
+                } catch {
+                    continuation.finish(throwing: error)
+                }
+            }
+            continuation.onTermination = { _ in task.cancel() }
+        }
+    }
+}
+
 /// A minimal multipart/form-data body builder.
 nonisolated struct MultipartForm: Sendable {
     let boundary = "blinder-\(UUID().uuidString)"

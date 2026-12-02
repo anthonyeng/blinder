@@ -50,6 +50,9 @@ struct SettingsView: View {
                     }
                 }
 
+                NarrationSection() // feat/native-narration
+                PhotoSection() // feat/native-narration
+
                 Section {
                     Toggle(isOn: $settings.recordWalks) {
                         Text("Record walks for the test set")

@@ -116,6 +116,29 @@
         }
       }
     },
+    "NSPhotoLibraryUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يقرأ بليندر فقط الصورة التي تطلب منه وصفها، مثل آخر صورة وصلتك. لا يتم الاحتفاظ بالصورة."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blinder reads only the photo you ask it to describe, such as the last photo you received. The photo is not kept."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blinder lit seulement la photo que vous lui demandez de décrire, comme la dernière photo reçue. La photo n'est pas gardée."
+          }
+        }
+      }
+    },
     "NSSpeechRecognitionUsageDescription": {
       "extractionState": "manual",
       "localizations": {

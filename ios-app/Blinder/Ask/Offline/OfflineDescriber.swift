@@ -194,3 +194,24 @@ final class OfflineDescriber {
         #endif
     }
 }
+
+// MARK: - A photo someone sent (feat/native-narration, Photos/PhotoDescriber.swift)
+
+extension OfflineDescriber {
+    static let photoPrompt = "In one or two short sentences, tell a blind person what this photo shows. "
+        + "Read any text. Do not guess who people are."
+
+    /// The spoken description of a still photo, made on the phone (translated like `answer`).
+    func describePhoto(_ image: CGImage, language: AppLanguage) async -> String {
+        guard isReady else { return L10n.string("Offline descriptions are not downloaded.", language) }
+        do {
+            let result = try await makeEngine().describe(CIImage(cgImage: image), prompt: Self.photoPrompt,
+                                                         maxTokens: Self.maxTokens)
+            lastTiming = String(format: "%.1f s / %.1f s", result.firstToken / .seconds(1), result.total / .seconds(1))
+            return await localized(Self.spoken(result.text), language: language)
+        } catch {
+            Log.network.error("Offline photo description failed: \(String(describing: error), privacy: .public)")
+            return L10n.string("I couldn't describe the scene on the phone.", language)
+        }
+    }
+}

@@ -43,6 +43,8 @@
 	<string>Blinder sends your location to your family only when it alerts them that you may need help.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Blinder listens to your question after you press the Ask button.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Blinder reads only the photo you ask it to describe, such as the last photo you received. The photo is not kept.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Blinder turns your spoken question into text on your phone.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
