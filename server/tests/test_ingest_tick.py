@@ -9,13 +9,26 @@ from datetime import UTC, datetime
 from typing import Any
 
 import pytest
-from structlog.testing import capture_logs
 
+from blinder import cli
 from blinder.cli import tick_forever
+from blinder.ingest import service as ingest_module
 from blinder.ingest.service import IngestService
 
 
-async def test_the_ticker_survives_a_failing_tick() -> None:
+class _Log:
+    """Records log calls (structlog's capture_logs misses loggers cached by earlier tests)."""
+
+    def __init__(self) -> None:
+        self.events: list[tuple[str, str, dict[str, Any]]] = []
+
+    def __getattr__(self, level: str) -> Any:
+        return lambda event, **kw: self.events.append((level, event, kw))
+
+
+async def test_the_ticker_survives_a_failing_tick(monkeypatch: pytest.MonkeyPatch) -> None:
+    log = _Log()
+    monkeypatch.setattr(cli, "get_logger", lambda _name: log)
     calls = 0
     enough = asyncio.Event()
 
@@ -27,14 +40,13 @@ async def test_the_ticker_survives_a_failing_tick() -> None:
         if calls >= 4:
             enough.set()
 
-    with capture_logs() as logs:
-        task = asyncio.create_task(tick_forever(tick, every=0))
-        await asyncio.wait_for(enough.wait(), timeout=5)
-        task.cancel()
-        with pytest.raises(asyncio.CancelledError):
-            await task
+    task = asyncio.create_task(tick_forever(tick, every=0))
+    await asyncio.wait_for(enough.wait(), timeout=5)
+    task.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await task
     assert calls >= 4
-    assert [e["event"] for e in logs if e["log_level"] == "error"] == ["ingest.tick_failed"] * 2
+    assert [(level, event) for level, event, _ in log.events] == [("exception", "ingest.tick_failed")] * 2
 
 
 class _Picker:
@@ -46,7 +58,11 @@ class _Picker:
         return kept
 
 
-async def test_one_phone_failing_to_store_does_not_stop_the_others(settings: Any) -> None:
+async def test_one_phone_failing_to_store_does_not_stop_the_others(
+    settings: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    log = _Log()
+    monkeypatch.setattr(ingest_module, "log", log)
     ingest = IngestService(settings, None, None, None, None)  # type: ignore[arg-type]
     broken, fine = (uuid.uuid4(), "s-1"), (uuid.uuid4(), "s-2")
     now = datetime.now(UTC)
@@ -60,9 +76,9 @@ async def test_one_phone_failing_to_store_does_not_stop_the_others(settings: Any
         return uuid.uuid4()
 
     ingest._store = store  # type: ignore[method-assign]
-    with capture_logs() as logs:
-        await ingest.tick()  # does not raise
+    await ingest.tick()  # does not raise
     assert stored == [fine]
-    failure = next(e for e in logs if e["event"] == "ingest.store_failed")
+    [(level, event, failure)] = log.events
+    assert (level, event) == ("exception", "ingest.store_failed")
     assert failure["user_id"] == str(broken[0]) and failure["session_id"] == "s-1"
     assert failure["source"] == "livekit"
