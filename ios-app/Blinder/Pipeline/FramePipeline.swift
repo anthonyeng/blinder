@@ -56,8 +56,10 @@ actor FramePipeline {
     nonisolated let queue = DispatchSerialQueue(label: "edu.blinder.frames", qos: .userInitiated)
     nonisolated var unownedExecutor: UnownedSerialExecutor { queue.asUnownedSerialExecutor() }
 
-    private let filter: MetalQuickFilter?
-    private let context: CIContext
+    /// Made on the pipeline's queue the first time it is needed (the first `configure`), not on the
+    /// main thread while the app opens: compiling its Metal pipelines takes a moment.
+    private lazy var filter: MetalQuickFilter? = MetalQuickFilter()
+    private lazy var context: CIContext = filter.map { CIContext(mtlDevice: $0.device) } ?? CIContext()
     private let enhancer = ImageEnhancer()
     private let blurrer = FaceBlurrer()
     private var policy = KeepPolicy()
@@ -84,7 +86,10 @@ actor FramePipeline {
     private var lastUploadAt = -Double.infinity
 
     private var doorWarnings = false
+    /// Made from the store's door model once it has loaded in the background; until then no door
+    /// checks (the frames go on as usual).
     private var doorDetector: DoorDetector?
+    private let models: ModelStore
     private var doorPolicy = DoorAlertPolicy()
     /// The same rules for the item detectors' "door" boxes (a door warns whichever model saw it).
     private var itemDoorPolicy = DoorAlertPolicy()
@@ -115,20 +120,17 @@ actor FramePipeline {
     private let depth = DepthEstimator()
     private var lastDepthAt = -Double.infinity
 
-    init() {
-        let filter = MetalQuickFilter()
-        self.filter = filter
-        if let device = filter?.device {
-            context = CIContext(mtlDevice: device)
-        } else {
-            context = CIContext()
-        }
+    init(models: ModelStore = .shared) {
+        self.models = models
     }
 
     /// "Metal 4", "Metal 3" or "none" — shown on the status screen.
     var gpuAPIName: String { filter?.apiName ?? "none" }
 
-    var doorDetectionAvailable: Bool { doorDetector != nil }
+    /// Door warnings are on and the door model is bundled (loaded, or still loading).
+    var doorDetectionAvailable: Bool {
+        doorWarnings && (doorDetector != nil || models.status(.door) != .unavailable)
+    }
 
     /// The last analysed frame as an image, if the camera took it in the last `maxAge` seconds
     /// (Ask/Offline/OfflineDescriber). Converted only when asked, not for every frame.
@@ -145,9 +147,7 @@ actor FramePipeline {
         self.uploadInterval = uploadInterval
         self.callbacks = callbacks
         self.doorWarnings = doorWarnings
-        if doorWarnings, doorDetector == nil {
-            doorDetector = DoorDetector()
-        } else if !doorWarnings {
+        if !doorWarnings {
             doorDetector = nil
         }
         doorPolicy = DoorAlertPolicy()
@@ -157,6 +157,32 @@ actor FramePipeline {
         lastAnalysedAt = -.infinity
         lastScores = nil
         filter?.reset()
+    }
+
+    /// Where the frames go once the server's stream mode is known (StreamController.connect): the
+    /// camera already runs, so the LiveKit capturer gets frames before its track is published.
+    func setOutputs(capturer: BufferCapturer?, uploadInterval: Double?) {
+        self.capturer = capturer
+        self.uploadInterval = uploadInterval
+        lastUploadAt = -.infinity
+    }
+
+    /// The server's config can turn door alerts off after the camera started.
+    func setDoorWarnings(_ enabled: Bool) {
+        doorWarnings = enabled
+        if !enabled { doorDetector = nil }
+    }
+
+    /// The door detector, made from the store's model the first time it is ready.
+    private func readyDoorDetector() -> DoorDetector? {
+        if let doorDetector { return doorDetector }
+        guard doorWarnings, let loaded = models.model(.door) else { return nil }
+        do {
+            doorDetector = try DoorDetector(model: loaded.model)
+        } catch {
+            Log.warnings.error("DoorYOLO could not be used: \(error.localizedDescription, privacy: .public)")
+        }
+        return doorDetector
     }
 
     /// Item detection on (with the language its packets say) or off.
@@ -355,6 +381,45 @@ actor FramePipeline {
         }
     }
 
+    private func reportStatsIfDue(at time: Double) {
+        let thermal = ProcessInfo.processInfo.thermalState
+        // The heat ladder: the analysis gives way (see detectItems and the face step); the live
+        // video is always 30 fps, and only "critical" lowers it to 720p (measured 2026-12-01:
+        // dropping to 15 fps at "serious" made the family's view stutter for 7 of 10 minutes).
+        let newHeat = Heat(thermal)
+        if newHeat != heat {
+            heat = newHeat
+            PipelineTimings.shared.setHeat(thermal.apiName)
+        }
+        liveFPS = 30 // always: the user's rule (docs/STREAMING.md, "Heat ladder")
+        policy.configuration.maxFPS = heat >= .serious ? 8 : 15
+        if let packet = stats.snapshotIfDue(at: time, thermal: thermal.apiName) {
+            callbacks.onStats(packet)
+        }
+    }
+
+    private static func ms(since start: ContinuousClock.Instant) -> Double {
+        Double((ContinuousClock.now - start) / .microseconds(1)) / 1000
+    }
+
+    private static func makePool(width: Int, height: Int) -> CVPixelBufferPool? {
+        let attributes: [String: Any] = [
+            kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
+            kCVPixelBufferWidthKey as String: width,
+            kCVPixelBufferHeightKey as String: height,
+            kCVPixelBufferIOSurfacePropertiesKey as String: [String: Any](),
+            kCVPixelBufferMetalCompatibilityKey as String: true,
+        ]
+        var pool: CVPixelBufferPool?
+        CVPixelBufferPoolCreate(kCFAllocatorDefault, [kCVPixelBufferPoolMinimumBufferCountKey: 6] as CFDictionary,
+                                attributes as CFDictionary, &pool)
+        return pool
+    }
+}
+
+// MARK: - Pure rules (the heat ladder, timestamps, face boxes), tested on their own
+
+nonisolated extension FramePipeline {
     /// Which slow detectors run on the `slowFrame`-th slow frame (about 2 per second when cool):
     /// both when nominal (Everyday adds about 2 runs per second to the Neural Engine); when the
     /// phone warms up Everyday goes first (fair: YOLOE alone, on every 2nd slow frame, as before
@@ -380,45 +445,10 @@ actor FramePipeline {
         return Date().addingTimeInterval(-max(0, now - hostTime))
     }
 
-    private func reportStatsIfDue(at time: Double) {
-        let thermal = ProcessInfo.processInfo.thermalState
-        // The heat ladder: the analysis gives way (see detectItems and the face step); the live
-        // video is always 30 fps, and only "critical" lowers it to 720p (measured 2026-12-01:
-        // dropping to 15 fps at "serious" made the family's view stutter for 7 of 10 minutes).
-        let newHeat = Heat(thermal)
-        if newHeat != heat {
-            heat = newHeat
-            PipelineTimings.shared.setHeat(thermal.apiName)
-        }
-        liveFPS = 30 // always: the user's rule (docs/STREAMING.md, "Heat ladder")
-        policy.configuration.maxFPS = heat >= .serious ? 8 : 15
-        if let packet = stats.snapshotIfDue(at: time, thermal: thermal.apiName) {
-            callbacks.onStats(packet)
-        }
-    }
-
     /// A face box widened on every side (clamped to the frame), for the frame that reuses it.
     static func widened(_ rect: CGRect, by fraction: CGFloat, within size: CGSize) -> CGRect {
         rect.insetBy(dx: -rect.width * fraction, dy: -rect.height * fraction)
             .intersection(CGRect(origin: .zero, size: size))
-    }
-
-    private static func ms(since start: ContinuousClock.Instant) -> Double {
-        Double((ContinuousClock.now - start) / .microseconds(1)) / 1000
-    }
-
-    private static func makePool(width: Int, height: Int) -> CVPixelBufferPool? {
-        let attributes: [String: Any] = [
-            kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
-            kCVPixelBufferWidthKey as String: width,
-            kCVPixelBufferHeightKey as String: height,
-            kCVPixelBufferIOSurfacePropertiesKey as String: [String: Any](),
-            kCVPixelBufferMetalCompatibilityKey as String: true,
-        ]
-        var pool: CVPixelBufferPool?
-        CVPixelBufferPoolCreate(kCFAllocatorDefault, [kCVPixelBufferPoolMinimumBufferCountKey: 6] as CFDictionary,
-                                attributes as CFDictionary, &pool)
-        return pool
     }
 }
 
@@ -447,7 +477,8 @@ nonisolated final class FrameDelegate: NSObject, AVCaptureVideoDataOutputSampleB
 
 extension FramePipeline {
     private func checkForDoors(in output: CVPixelBuffer, sharpness: Double, at time: Double) {
-        guard let doorDetector, callbacks.onDoorAlert != nil, time - lastDoorCheckAt >= doorCheckInterval
+        guard callbacks.onDoorAlert != nil, time - lastDoorCheckAt >= doorCheckInterval,
+              let doorDetector = readyDoorDetector() // loaded in the background at launch (ModelStore)
         else { return }
         lastDoorCheckAt = time
         doorPolicy.optics = CameraOptics.current

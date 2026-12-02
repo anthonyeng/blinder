@@ -1,3 +1,4 @@
+// swiftlint:disable file_length
 import AVFoundation
 import Observation
 import UIKit
@@ -30,7 +31,11 @@ final class AppModel {
     let onPhoneVision: NativeVisionAnswers
 
     /// The disclaimer is shown once at every app start (rule 7).
-    var disclaimerAccepted = false
+    var disclaimerAccepted = false {
+        didSet { if disclaimerAccepted { LaunchTimeline.continued() } }
+    }
+    /// "Blinder is ready." was said at this launch (once the camera started, or by the Siri opening).
+    @ObservationIgnored private var readyAnnounced = false
     /// The phone's voice has read the disclaimer to the end at this launch (DisclaimerView): what a
     /// Siri request that opened the app waits for (`openedWithSiri`, `askedWithSiri`).
     @ObservationIgnored var disclaimerReadAloud = false
@@ -148,41 +153,6 @@ final class AppModel {
 
     // MARK: - Lifecycle
 
-    /// After the disclaimer (and signing in): fetch the server config and start the camera stream.
-    func startSession() async {
-        #if DEBUG
-        if DemoMode.isOn {
-            DemoMode.apply(to: self)
-            return
-        }
-        #endif
-        guard disclaimerAccepted, isSignedIn, let api else { return }
-        do {
-            serverConfig = try await api.config()
-            prefetchVoice()
-            notice = nil
-            planEnded = false // the family member restarted it
-            if let fresh = try? await api.account() {
-                account = fresh
-            }
-        } catch let error as APIError where error.isAuthFailure {
-            return // `tokenRefused` already signed this phone out and said why
-        } catch let error as APIError where error.isPlanEnded {
-            planHasEnded()
-            return
-        } catch {
-            notice = L10n.string("Server unreachable. Check that the phone and the server are on the same Wi-Fi.", settings.language)
-        }
-        // No camera behind the plan screen when the check above could not reach the server.
-        guard isSignedIn, !planEnded else { return }
-        family.start() // feat/native-family: status, location, messages, remote switches
-        await stream.start(api: api, config: serverConfig, doorWarnings: settings.doorWarnings,
-                           recordWalks: settings.recordWalks, language: settings.language)
-        if stream.isRunning {
-            danger.sessionStarted() // motion on; the location permission is asked the first time
-        }
-    }
-
     func stopSession() async {
         family.stop() // feat/native-family: nothing for the family in the background
         ask.interrupt()
@@ -197,6 +167,7 @@ final class AppModel {
     func openedWithSiri() async {
         await letDisclaimerFinish()
         guard disclaimerAccepted, isSignedIn, !planEnded else { return }
+        readyAnnounced = true // said below, once the camera runs, not twice
         if !stream.isRunning {
             await startSession()
             // Coming to the front starts the camera too: wait for whichever start is under way.
@@ -413,6 +384,89 @@ final class AppModel {
             try session.setActive(true)
         } catch {
             Log.speech.error("Audio session setup failed: \(error.localizedDescription, privacy: .public)")
+        }
+    }
+}
+
+// MARK: - Starting a session (launch: the camera first, the network in parallel)
+
+extension AppModel {
+    /// After the disclaimer (and signing in): the camera at once, and in parallel the server config
+    /// and a LiveKit token; then the stream to the server (the account is refreshed on the side). Nothing waits for the network
+    /// before the camera: the preview, the door warnings and the Ask button work while the server
+    /// answers (Render can take a while), and nothing leaves the phone before the config came back
+    /// (a refused token or an ended plan stops the camera again, as before).
+    func startSession() async {
+        #if DEBUG
+        if DemoMode.isOn {
+            DemoMode.apply(to: self)
+            return
+        }
+        #endif
+        guard disclaimerAccepted, isSignedIn, let api else { return }
+        // Behind the plan screen the camera waits for the server to say the plan is active again.
+        let cameraFirst = !stream.isRunning && stream.state != .starting && !planEnded
+        if cameraFirst { stream.prefetchLiveKitToken(api: api) }
+        async let configResult = Self.fetchConfig(api)
+        if cameraFirst {
+            await startCamera()
+        }
+        switch await configResult {
+        case let .success(config):
+            serverConfig = config
+            prefetchVoice() // the ElevenLabs clips of the fixed lines (Speech/ServerVoice)
+            notice = nil
+            planEnded = false // the family member restarted it
+            refreshAccount(api) // the name and plan for Settings: the stream does not wait for it
+        case let .failure(error as APIError) where error.isAuthFailure:
+            await stream.stop() // `tokenRefused` already signed this phone out and said why
+            return
+        case let .failure(error as APIError) where error.isPlanEnded:
+            planHasEnded()
+            await stream.stop()
+            return
+        case .failure:
+            notice = L10n.string("Server unreachable. Check that the phone and the server are on the same Wi-Fi.", settings.language)
+        }
+        // No camera behind the plan screen when the check above could not reach the server.
+        guard isSignedIn, !planEnded else {
+            await stream.stop()
+            return
+        }
+        family.start() // feat/native-family: status, location, messages, remote switches
+        if !cameraFirst {
+            await startCamera()
+        }
+        await stream.connect(api: api, config: serverConfig, doorWarnings: settings.doorWarnings)
+        if stream.isRunning {
+            danger.sessionStarted() // motion on; the location permission is asked the first time
+        }
+    }
+
+    /// The camera and the phone's own processing (StreamController.startCamera), then "Blinder is
+    /// ready." once per launch, as soon as the preview runs.
+    private func startCamera() async {
+        await stream.startCamera(doorWarnings: settings.doorWarnings, recordWalks: settings.recordWalks,
+                                 language: settings.language)
+        guard stream.state == .starting || stream.isRunning, !readyAnnounced else { return }
+        readyAnnounced = true
+        Task { await ask.sayPhrase(.ready) }
+    }
+
+    private func refreshAccount(_ api: APIClient) {
+        Task {
+            if let fresh = try? await api.account(), isSignedIn {
+                account = fresh
+            }
+        }
+    }
+
+    /// GET /api/config as a result, so it can run next to the camera start (`async let`).
+    nonisolated private static func fetchConfig(_ api: APIClient) async -> Result<ServerConfig, any Error> {
+        do {
+            return try await .success(api.config())
+        } catch {
+            return .failure(error)
         }
     }
 }

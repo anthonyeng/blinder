@@ -44,6 +44,9 @@ final class OfflineDescriber {
     @ObservationIgnored private var downloadTask: Task<Void, Never>?
     @ObservationIgnored private let pathMonitor = NWPathMonitor()
     @ObservationIgnored private static let offlineOnlyKey = "offlineOnly"
+    /// FastVLM is never warmed up while the app opens: it would take about 0.8 GB and the GPU from
+    /// the camera and the detectors. True once the launch models are in (and a few seconds more).
+    @ObservationIgnored private var launchSettled = false
 
     /// Measured on the Mac with the same code: the longer "one or two short sentences" wording
     /// made FastVLM-0.5B run past 60 tokens on every test photo; this one answers in 30-50.
@@ -86,7 +89,13 @@ final class OfflineDescriber {
         ) { [weak self] _ in
             Task { @MainActor in await self?.freeMemory() }
         }
-        prepareIfLikely()
+        // Not now: after the launch (a question asked meanwhile still loads it when it needs it).
+        Task { [weak self] in
+            await ModelStore.shared.waitForLaunchModels()
+            try? await Task.sleep(for: .seconds(5))
+            self?.launchSettled = true
+            self?.prepareIfLikely()
+        }
     }
 
     var isReady: Bool { status == .ready }
@@ -145,7 +154,7 @@ final class OfflineDescriber {
     /// that question doesn't wait for it. The model then stays in memory (about 0.8 GB) until a
     /// memory warning or until the model is deleted.
     private func prepareIfLikely() {
-        guard skipsServer else { return }
+        guard launchSettled, skipsServer else { return }
         let engine = makeEngine()
         Task { await engine.warmUp() }
     }

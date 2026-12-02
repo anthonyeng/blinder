@@ -6,6 +6,10 @@ struct RootView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.scenePhase) private var scenePhase
 
+    private var firstScreen: String {
+        !model.disclaimerAccepted ? "disclaimer" : !model.isSignedIn ? "account" : model.planEnded ? "plan" : "main"
+    }
+
     var body: some View {
         Group {
             if !model.disclaimerAccepted {
@@ -16,8 +20,11 @@ struct RootView: View {
                 PlanEndedView()
             } else {
                 MainView()
+                    .onAppear { LaunchTimeline.mark("main_ui") }
             }
         }
+        // The first screen is up (launch timing, App/LaunchTimeline.swift).
+        .onAppear { LaunchTimeline.mark("ui_ready", "screen=\(firstScreen)") }
         // Dark everywhere: yellow on black is the highest-contrast pairing for people with low
         // vision, and the camera screen is dark anyway, so the app reads as one thing.
         .preferredColorScheme(.dark)

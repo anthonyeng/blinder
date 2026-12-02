@@ -80,6 +80,7 @@ actor DepthEstimator {
             model = try MLModel(contentsOf: url, configuration: configuration)
             state.withLock { $0 = .ready }
             Log.pipeline.info("DepthAnything loaded in \((ContinuousClock.now - started) / .milliseconds(1)) ms")
+            LaunchTimeline.modelReady(Self.modelName, loadMilliseconds: Int((ContinuousClock.now - started) / .milliseconds(1)))
         } catch {
             state.withLock { $0 = .failed }
             Log.pipeline.error("DepthAnything failed to load: \(error.localizedDescription, privacy: .public)")
