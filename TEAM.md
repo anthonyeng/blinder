@@ -6,7 +6,7 @@
 
 | Area | Owner | Folders / files |
 |---|---|---|
-| 1. App + Streaming | **Member 1 — (name)** | `ios-app/` (Camera, Filters/Metal 4, Privacy, Streaming, Recording, Speech, Warnings, Detection incl. `DetectorRouting`, Safety (danger alerts: monitor, fall, camera danger, outbox), Intents, UI, Apple Watch app incl. wrist alerts), `infra/livekit/`, `infra/mediamtx/`, `server/blinder/ingest/hls_bridge.py`, `docs/STREAMING.md` |
+| 1. App + Streaming | **Member 1 — (name)** | `ios-app/` (Camera, Filters/Metal 4, Privacy, Streaming, Recording, Speech, Warnings, Detection incl. `DetectorRouting`, NativeVision (colours, light, traffic lights on the phone), Safety (danger alerts: monitor, fall, camera danger, outbox), Intents, UI, Apple Watch app incl. wrist alerts), `infra/livekit/`, `infra/mediamtx/`, `server/blinder/ingest/hls_bridge.py`, `docs/STREAMING.md` |
 | 2. Images + Database | **Member 2 — (name)** | `server/blinder/vision/` (picker, quality, enhance, faces, ocr, yolo, siglip), `server/blinder/ingest/`, `server/blinder/workers/`, `server/blinder/db/`, `server/blinder/storage/`, `server/alembic/` (0001–0004, incl. `danger_alerts`), `server/blinder/cleanup/`, `models/` (`door-yolo/`, `apple-detection/`, `everyday/`: dataset, federated loss, evaluation, routing) |
 | 3. AI Assistant | **Member 3 — (name)** | `server/blinder/ask/` (time words, intent, lexicon (query understanding), search, confidence, prompt + family survey note, Claude client, safe filter, sentences, pipeline), `server/blinder/verify/` (Claude live verifier), `server/blinder/tts/`, `shared/` |
 | 4. Dashboard + Testing | **Member 4 — (name)** | `dashboard/` (team dashboard + family website: `/signup`, `/home`, danger alerts), `server/blinder/api/` (incl. `routes/danger.py`, `routes/family.py`), `server/blinder/family/`, `tests/` (test set, eval harness, report, model comparison), `infra/grafana`, `infra/prometheus`, `infra/otel`, `.github/workflows/` |
@@ -48,6 +48,18 @@
   transfer) and gets transcribed there; status as "application context"; the complication.
   Wrist alerts per category (furniture added on 12-01: chairs, tables, couches, cabinets…):
   close (box ≥ 40 % tall or ≥ 12 % of the frame), centred, 3 packets in a row, 8 s cooldown.
+- Answers from the phone's own camera (`NativeVision/`, pure image processing): why "What colour is this?"
+  reads the **raw** frame (the Core Image brightening would make colours lighter) and drops it after; the
+  region (detection box at the centre, a person's torso, else a centred square); CIELAB and why (distances
+  match what people see), k-means k = 3 with k-means++ and a fixed seed, leaving out clipped highlights and
+  shadows; the 25-name table, the hue-weighted nearest name and "light"/"dark" at ±14 L*; the white-patch
+  cast correction and why only warm/green tints (the sky); EV₁₀₀ = log₂(N²/t) − log₂(ISO/100) from the
+  frame's EXIF, the luminance correction, the bright/dim/dark thresholds (lux ≈ 2.5 × 2^EV) and the bright
+  light's side; the light detector's pitch mapping and why it goes quiet while listening; the traffic light:
+  HSV lit pixels, the red halo of an over-exposed lamp, one compact patch, position in the housing, figure
+  vs round lamp from the patch's aspect and fill, **3 frames in a row**, and why every green answer ends
+  "Listen to the traffic before you cross." (rule 1); whole-utterance intents after the SOS check; the
+  `feature.*` switches (the light-change alert is off by default).
 - Accessibility: VoiceOver labels and focus, magic tap, Dynamic Type, ≥ 60 pt targets, RTL Arabic.
 
 ## 2. Images + Database — be ready to explain

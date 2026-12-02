@@ -113,6 +113,28 @@ first word 0.26–0.30 s, whole answer (30–50 tokens) 0.47–0.57 s, loading 0
 run compiles the GPU kernels (about 6 s), so the phone warms the model up as soon as it goes
 offline. An iPhone 15 (A16) should be several times slower.
 
+## Answers from the phone's own camera: colours, light, traffic lights (NativeVision/)
+
+Four questions are answered on the phone by image processing alone (no model, no server), the way the
+SOS phrases are caught: `AskCoordinator.intercept` gives every transcribed question to `DangerMonitor`
+first, then to `NativeVision`; only a **whole-utterance** match (`NativeIntents`, EN/FR/AR incl. Levantine)
+is taken, everything else ("What colour was the car I just passed?") still goes to the server.
+
+| Question (examples) | How | Says |
+|---|---|---|
+| "What colour is this?" / "C'est de quelle couleur ?" / "ما لون هذا؟" (also "what colour is this shirt") | The **next raw camera frame** (before brightening; copied, analysed, dropped). Region: the detection box nearest the centre that covers it (a person's torso, not the face), else a centred square. White balance: if the brightest near-white surfaces share a warm/greenish tint (chroma 6–20, little spread), linear-light von Kries gains (80 %, 0.7–1.4) neutralise it; a blue tint is the sky, not a cast. ≤ 6,000 pixels → CIELAB, clipped highlights and near-black shadows left out (unless most of the region), **k-means k = 3** (k-means++, fixed seed). Names: a 25-entry table in EN/FR/AR (`ColorNames`): chroma < 9 → black/grey/white by L*, otherwise nearest reference with hue weighted fully and L*/C* by half; "light"/"dark" at ±14 L*. Under EV 3 (≈ 20 lux) → "I'm not sure". | "Dark blue, with some white." · "Bleu foncé, avec un peu de blanc." · "اللون أزرق داكن، مع قليل من الأبيض." |
+| "Are the lights on?" / "Est-ce que la lumière est allumée ?" / "هل الضوء مضاء؟" | `LightMeter`: the frame's EXIF (ISO, shutter, f-number) → EV₁₀₀ = log₂(N²/t) − log₂(ISO/100), corrected by the picture's mean luminance (EV + log₂(linear/0.18), for when the 1/60 s cap and max ISO leave the picture dark). ≥ 5.5 bright, 2.5–5.5 dim, < 2.5 dark, < 0.5 with a black picture "very dark, or the camera is covered". ≥ 2 % clipped pixels in one third of the frame (and twice the others) → where the bright light is. Measured twice a second from the raw frame. | "The room is dim. There is some light, but not much. There is a bright light on your left." |
+| "Light detector" / "Détecteur de lumière" / "كاشف الضوء", "stop" | A sine tone (`LightTone`, `AVAudioSourceNode`) from 160 Hz (EV ≤ 0) to 2,000 Hz (EV ≥ 14), exponential, following the middle of the frame 10 times a second; quiet while Blinder listens or speaks. The lightbulb button under Settings on the main screen starts/stops it too. | "Light detector on. The tone gets higher as the light gets brighter. Say stop to end." |
+| "What does the light show?" / "Le feu est de quelle couleur ?" / "ما لون الإشارة؟" | YOLO11's COCO "traffic light" boxes (≈ 5/s): the biggest box is cropped from the very frame it was found on (`TrafficLightReader`): HSV lit pixels (bright, saturated or a white-hot core), hue votes red/amber/green (an over-exposed red lamp's deep-red halo votes red), one compact patch (sunlit leaves are not a lamp), red in the upper and green in the lower part of an upright housing, and the patch's shape: tall and gappy = a pedestrian **figure**, square and full = a round lamp. `TrafficLightTracker`: an answer only when **3 frames in a row** (within 2 s) agree; otherwise up to 1.5 s more, then "I'm not sure". | "The pedestrian light shows the green walking figure. Listen to the traffic before you cross." Never "safe", never "you can cross". |
+
+Optional **"The light changed to green."** alert (red ⇄ green between two stable states of the same light,
+amber skipped) — **off by default**. Settings → *Answers on the phone*: one switch each, stored as
+UserDefaults Bools `feature.colors`, `feature.light`, `feature.pedestrianLight` (read when used, so a remote
+switch takes effect at once; missing = on) and `nativeVision.lightChangeAlert` (off). Every sentence is in
+`NativeVisionText` (EN/FR/AR) and is spoken through the phone's voice, which drops anything the "safe"
+filter catches; with VoiceOver on it is announced instead. The pipeline hooks are two lines in
+`FramePipeline` (`NativeVisionTap.shared.cameraFrame` / `.detections`).
+
 ## Apple Watch (BlinderWatch/, BlinderWatchWidgets/, Shared/, Watch/)
 
 The watch is a remote for the phone, not a second client: it has no camera, no account and
@@ -158,6 +180,7 @@ iPhone paired with a watch (Developer Mode on) installs it on the watch too.
 | `Warnings/` | `DoorDetector` (Core ML), `DoorAlertPolicy` (within 2 m by the box against a door's real size, centred, 3 frames in a row, 10 s cooldown), haptics |
 | `Detection/` | Item detection: `ItemDetector` (YOLO11 + Everyday + YOLOE with `DetectorRouting`, Apple Vision, MobileCLIP), vocabulary, text embeddings, `ClipMatcher`, the `detections` packet |
 | `Safety/` | Danger alerts to the family (`DangerMonitor`: SOS, fall, vehicle closing in, not moving; outbox with retries), spoken car / stairs warnings |
+| `NativeVision/` | Colours (k-means in CIELAB, 25 names EN/FR/AR), light level and the light detector tone, traffic lights (lamp colour, position, figure shape, 3 frames in a row), the whole-utterance intents and their Settings switches |
 | `Watch/` | `WatchLink`: the phone's side of the Apple Watch app (status, questions from the wrist, door warnings) |
 | `Intents/` | Siri: "Open Blinder", "Ask Blinder" (Siri then asks "What's your question?" — D6) |
 | `Account/` | Sign in with Apple (nonce + SHA-256), the email form's checks and messages, the phone's model name |
@@ -204,6 +227,16 @@ copied into the app: `project.yml` bundles `../shared/phrases.json` and
   packet's exact JSON (`box: null` kept), grid and Vision-region math, the aspect-fill overlay,
   MobileCLIP matching and selection, and the real models on a real room photo (chairs + a door).
 - `CameraCardTests`: the camera card's badge and its translations.
+- `NativeVisionTests`: sRGB → Lab against reference values, 27 colour patches → names, modifiers and the
+  Arabic article, k-means on synthetic images ("Dark blue, with some white." in EN/FR/AR), reflections and
+  shadows left out, poor light → "I'm not sure", a warm cast corrected (the sky is not a cast), real photo
+  crops (sky, leaves), the region choice, the intents in EN/FR/AR (and the questions that must still go to
+  the server), the `feature.*` switches, every sentence in three languages and never caught by the "safe" filter.
+- `LightAndTrafficTests`: EV from ISO/shutter/f-number and from EXIF, the luminance correction, bright / dim /
+  dark / very dark, the bright light's side, a BGRA camera buffer, the tone's pitch; synthetic lamps (red top,
+  green bottom, amber, a green lamp in the red's place rejected, stick figures) and 5 real crops (LED red
+  figure, Vienna's green figures, an over-exposed red figure, a 41 x 79 px green figure, an unlit housing),
+  leaves and sky never read as a lamp, 3 frames in a row, disagreeing or slow frames → unsure, the change alert.
 - UI tests: the notice is the first screen, mentions the white cane, has a ≥ 60 pt button, and
   follows the language setting; then a signed-out phone gets Sign in with Apple and the email
   form, and a bad email is caught on the phone.
