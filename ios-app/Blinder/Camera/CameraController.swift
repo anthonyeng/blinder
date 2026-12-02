@@ -27,6 +27,8 @@ actor CameraController {
     private let session: AVCaptureSession
     private let output = AVCaptureVideoDataOutput()
     private var isConfigured = false
+    /// Key-value observations of the lens (Warnings/ObstacleAhead.swift: LensReading).
+    private var lensObservations: [NSKeyValueObservation] = []
 
     /// The same capture session, for the on-screen preview only (UI/CameraPreview.swift).
     ///
@@ -106,6 +108,15 @@ actor CameraController {
         try camera.lockForConfiguration()
         camera.activeVideoMinFrameDuration = CMTime(value: 1, timescale: 30)
         camera.activeVideoMaxFrameDuration = CMTime(value: 1, timescale: 30)
+        // Focus on the centre of the picture (what is straight ahead), not on faces: the obstacle
+        // warning reads the lens position as a distance (Warnings/ObstacleAhead.swift).
+        if camera.isFocusPointOfInterestSupported {
+            camera.focusPointOfInterest = CGPoint(x: 0.5, y: 0.5)
+        }
+        if camera.isFaceDrivenAutoFocusEnabled {
+            camera.automaticallyAdjustsFaceDrivenAutoFocusEnabled = false
+            camera.isFaceDrivenAutoFocusEnabled = false
+        }
         if camera.isFocusModeSupported(.continuousAutoFocus) {
             camera.focusMode = .continuousAutoFocus
         }
@@ -121,5 +132,31 @@ actor CameraController {
             cap, range: CMTimeRange(start: format.minExposureDuration, end: format.maxExposureDuration)
         )
         camera.unlockForConfiguration()
+        lensObservations = Self.observeLens(camera)
+    }
+
+    /// Publishes the lens position and whether it is moving (LensReading) as the camera reports them.
+    /// Nonisolated: the handlers run on the camera's own threads.
+    nonisolated private static func observeLens(_ camera: AVCaptureDevice) -> [NSKeyValueObservation] {
+        let closest = camera.minimumFocusDistance > 0
+            ? Double(camera.minimumFocusDistance) / 1000 : LensDistance.defaultClosestMetres
+        let initial = LensReading(position: camera.lensPosition, adjusting: camera.isAdjustingFocus,
+                                  lastAdjustEndedAt: nil, closestMetres: closest)
+        LensReading.publish({ _ in }, initial: initial)
+        Log.camera.info("Lens: closest focus \(closest, privacy: .public) m, position \(camera.lensPosition, privacy: .public)")
+        return [
+            camera.observe(\.lensPosition, options: [.new]) { @Sendable device, _ in
+                let position = device.lensPosition
+                LensReading.publish({ $0.position = position }, initial: initial)
+            },
+            camera.observe(\.isAdjustingFocus, options: [.new]) { @Sendable device, _ in
+                let adjusting = device.isAdjustingFocus
+                let now = LensReading.hostNow
+                LensReading.publish({ reading in
+                    if reading.adjusting, !adjusting { reading.lastAdjustEndedAt = now }
+                    reading.adjusting = adjusting
+                }, initial: initial)
+            },
+        ]
     }
 }

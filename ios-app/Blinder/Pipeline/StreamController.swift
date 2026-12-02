@@ -57,6 +57,8 @@ final class StreamController {
     @ObservationIgnored var onLensDirty: (() -> Void)?
     /// Depth (Depth/): a head-height or step-down warning; `lastDepth` keeps the latest distances.
     @ObservationIgnored var onDepthWarning: ((DepthWarning) -> Void)?
+    /// "Something right in front of you" (Warnings/ObstacleAhead.swift), with the lens's distance in metres.
+    @ObservationIgnored var onObstacleAhead: ((Double) -> Void)?
     @ObservationIgnored private(set) var lastDepth: DepthReading?
     /// "2.1/s · 48 ms" while depth runs, for Settings → On-phone vision.
     private(set) var depthStatus = ""
@@ -225,6 +227,9 @@ final class StreamController {
             },
             onDepth: { [weak self] reading in
                 Task { @MainActor in self?.handleDepth(reading) }
+            },
+            onObstacle: { [weak self] metres in
+                Task { @MainActor in self?.onObstacleAhead?(metres) }
             }
         )
     }

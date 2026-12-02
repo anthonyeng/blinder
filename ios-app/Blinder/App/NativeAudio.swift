@@ -82,6 +82,11 @@ final class NativeAudio {
             if alert.speaks { self?.finder.giveWay() } // the 2 m heads-up only taps the wrist
             door?(alert)
         }
+        let obstacle = model.stream.onObstacleAhead // "something right in front of you" silences it too
+        model.stream.onObstacleAhead = { [weak self] metres in
+            self?.finder.giveWay()
+            obstacle?(metres)
+        }
 
         loop?.cancel()
         loop = Task { [weak self] in

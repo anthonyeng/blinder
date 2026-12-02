@@ -55,6 +55,7 @@ final class WatchLink: NSObject {
             previousDepth?(warning)
             self?.depthAhead(warning)
         }
+        wireObstacleTaps() // "something right in front of you" (Warnings/ObstacleAhead.swift)
     }
 
     func activate() {
@@ -496,6 +497,25 @@ extension WatchLink {
     func depthAhead(_ warning: DepthWarning) {
         let object = DepthWarnings.watchObject(for: warning)
         deliver(.objectAhead(object), kind: .depth(object), text: WatchText.string(WatchText.alert(object), language))
+    }
+}
+
+// MARK: - Something right in front of you (Warnings/ObstacleAhead.swift)
+
+extension WatchLink {
+    /// Taps the wrist at once, as an obstacle, after the phone's own handler.
+    func wireObstacleTaps() {
+        let previous = model.stream.onObstacleAhead
+        model.stream.onObstacleAhead = { [weak self] metres in
+            previous?(metres)
+            self?.obstacleAhead()
+        }
+    }
+
+    /// The wrist taps as for an obstacle ahead; never during an SOS or "Are you OK?".
+    func obstacleAhead() {
+        guard model.danger.phase == .idle else { return }
+        deliver(.objectAhead(.obstacle), kind: .object(.obstacle), text: WatchText.string(WatchText.alert(.obstacle), language))
     }
 }
 

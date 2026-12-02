@@ -1505,6 +1505,22 @@
         }
       }
     },
+    "Obstacle warnings": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنبيهات العوائق"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alertes d'obstacle"
+          }
+        }
+      }
+    },
     "Offline description, in English:": {
       "localizations": {
         "ar": {
@@ -2813,6 +2829,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Voix"
+          }
+        }
+      }
+    },
+    "Warns when something is right in front of you, about one step away.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ينبّهك عندما يكون شيء أمامك مباشرة، على بعد خطوة تقريبًا."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prévient quand quelque chose est juste devant vous, à environ un pas."
           }
         }
       }

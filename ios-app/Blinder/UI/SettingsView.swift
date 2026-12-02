@@ -48,6 +48,7 @@ struct SettingsView: View {
                     }
                     .frame(minHeight: 44)
                     .onChange(of: settings.doorWarnings) { model.restartStream() }
+                    ObstacleToggle() // Warnings/ObstacleAhead.swift, read live at every check
                 } footer: {
                     if !model.stream.doorDetectionActive, settings.doorWarnings {
                         Text("The door model is not installed in this build.")
@@ -257,5 +258,18 @@ private struct NaturalVoiceToggle: View {
         }
         .frame(minHeight: 44)
         .accessibilityIdentifier("settings.naturalVoice")
+    }
+}
+
+/// "Obstacle warnings": "Careful, something right in front of you, about one step." (`feature.obstacleAhead`).
+private struct ObstacleToggle: View {
+    @AppStorage(ObstacleSwitch.key) private var obstacleAhead = ObstacleSwitch.defaultValue
+
+    var body: some View {
+        Toggle(isOn: $obstacleAhead) {
+            Text("Obstacle warnings")
+        }
+        .frame(minHeight: 44)
+        .accessibilityHint(Text("Warns when something is right in front of you, about one step away."))
     }
 }

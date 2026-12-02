@@ -267,12 +267,13 @@ final class ServerVoice {
     @discardableResult
     func prefetchIfNeeded(language: AppLanguage) async -> Int {
         guard canFetch, !prefetching else { return 0 }
-        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "0"
+        // The build number stays "1": the list's fingerprint makes a build with new fixed lines record them.
+        let lines = Self.prefetchLines(language, phrases: phrases)
+        let version = (Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "0") + "|" + Self.fingerprint(lines)
         let marker = "\(version)|\(language.rawValue)|\(voiceTag)"
         guard defaults.string(forKey: Self.prefetchedKey) != marker else { return 0 }
         prefetching = true
         defer { prefetching = false }
-        let lines = Self.prefetchLines(language, phrases: phrases)
         let total = lines.reduce(0) { $0 + $1.count }
         var sent = 0
         var missing = 0
@@ -310,6 +311,7 @@ final class ServerVoice {
             }
         }
         lines.append(L10n.string("Stairs ahead.", language))
+        lines.append(ObstacleWarningText.sentence(language)) // "something right in front of you" (Warnings/ObstacleAhead.swift)
         // The door warning in steps (feat/phone-door-watch): one, two, three, four, a few steps, and no distance.
         for metres in [nil, 0.7, 1.4, 2.1, 2.8, 4.0] as [Double?] {
             lines.append(DoorWarningText.close(metres: metres, language, phrases: phrases))
@@ -323,6 +325,15 @@ final class ServerVoice {
         lines += DangerMonitor.fixedLines(language)
         var seen = Set<String>()
         return lines.filter { !$0.isEmpty && seen.insert($0).inserted }
+    }
+
+    /// A stable fingerprint of the fixed lines (FNV-1a), part of the prefetch marker.
+    nonisolated static func fingerprint(_ lines: [String]) -> String {
+        var hash: UInt32 = 2_166_136_261
+        for byte in lines.joined(separator: "\n").utf8 {
+            hash = (hash ^ UInt32(byte)) &* 16_777_619
+        }
+        return String(hash, radix: 16)
     }
 
     // MARK: - Cutting long texts

@@ -34,6 +34,8 @@ nonisolated struct PipelineCallbacks: Sendable {
     var onDetections: (@Sendable (DetectionResult) -> Void)?
     /// Depth warnings and distances (Depth/), about twice a second while `feature.depth` is on.
     var onDepth: (@Sendable (DepthReading) -> Void)?
+    /// "Something right in front of you" (Warnings/ObstacleAhead.swift), the lens's distance in metres.
+    var onObstacle: (@Sendable (Double) -> Void)?
 }
 
 /// Everything that happens to a camera frame on the phone, in order:
@@ -119,6 +121,9 @@ actor FramePipeline {
     /// Depth Anything on the slow frames (Depth/): loaded the first time `feature.depth` is on.
     private let depth = DepthEstimator()
     private var lastDepthAt = -Double.infinity
+    /// "Something right in front of you": the autofocus lens + a steady frame, about 5 checks a second.
+    private var obstaclePolicy = ObstaclePolicy()
+    private var lastObstacleCheckAt = -Double.infinity
 
     init(models: ModelStore = .shared) {
         self.models = models
@@ -152,6 +157,7 @@ actor FramePipeline {
         }
         doorPolicy = DoorAlertPolicy()
         itemDoorPolicy = DoorAlertPolicy()
+        obstaclePolicy = ObstaclePolicy()
         policy = KeepPolicy()
         lastLiveAt = -.infinity
         lastAnalysedAt = -.infinity
@@ -230,6 +236,7 @@ actor FramePipeline {
             decision = policy.decide(scores, at: time)
             lastAnalysedAt = time
             lastScores = scores
+            checkObstacle(scores, at: time) // every frame the filter scored, kept or not (a wall is a "repeat")
         } else {
             scores = lastScores ?? FrameScores(sharpness: 1000, brightness: 0.5, novelty: 1)
             decision = .drop(.tooSoon)
@@ -516,7 +523,27 @@ extension FramePipeline {
         Log.warnings.notice("door.alert stage=\(stage, privacy: .public) source=\(source, privacy: .public) dist_steps=\(steps)")
         doorPolicy.rest(alert.stage, from: time)
         itemDoorPolicy.rest(alert.stage, from: time)
+        if alert.stage == .close { obstaclePolicy.noteDoorWarning(at: time) } // the door has its own sentence
         callbacks.onDoorAlert?(DoorAlert(detection: alert.detection, at: Date(), metres: alert.metres, stage: alert.stage))
+    }
+}
+
+// MARK: - Something right in front of you (Warnings/ObstacleAhead.swift)
+
+extension FramePipeline {
+    /// About 5 checks a second, on every frame the quick filter scored (before the keep policy: facing
+    /// a wall, most frames are dropped as repeats). Each check is logged as `obstacle.check …`.
+    private func checkObstacle(_ scores: FrameScores, at time: Double) {
+        guard let onObstacle = callbacks.onObstacle, time - lastObstacleCheckAt >= 0.2 else { return }
+        lastObstacleCheckAt = time
+        let enabled = ObstacleSwitch.isOn()
+        let check = ObstaclePolicy.Check(lens: LensReading.current, novelty: scores.novelty, depthAgrees: nil,
+                                         enabled: enabled, time: time)
+        let outcome = obstaclePolicy.check(check)
+        guard enabled else { return }
+        let line = ObstaclePolicy.logLine(check, outcome, depthCentreNearest: nil)
+        Log.warnings.notice("\(line, privacy: .public)")
+        if outcome.fire { onObstacle(outcome.metres ?? obstaclePolicy.configuration.nearMetres) }
     }
 }
 

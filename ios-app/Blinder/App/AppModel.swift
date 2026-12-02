@@ -125,6 +125,7 @@ final class AppModel {
         wireOnPhoneAnswers() // native-color + native-vision, and the detections hand-off (AppModel+OnPhoneAnswers.swift)
         stream.onDoorAlert = { [weak self] alert in self?.handleDoorAlert(alert) }
         stream.onDepthWarning = { [weak self] warning in self?.handleDepthWarning(warning) } // Depth/DepthWarnings.swift
+        stream.onObstacleAhead = { [weak self] metres in self?.handleObstacleAhead(metres) } // Warnings/ObstacleAhead.swift
         stream.onLensDirty = { [weak self] in
             guard let self else { return }
             say(L10n.string("Your camera lens looks smudged. Wipe it gently for better answers.", settings.language))
