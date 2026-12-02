@@ -254,14 +254,17 @@ export function usePolled<T>(fetcher: () => Promise<T>, ms: number, enabled = tr
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
   const busy = useRef(false);
+  const busySince = useRef(0);
   const latest = useRef(fetcher);
   useEffect(() => {
     latest.current = fetcher;
   }, [fetcher]);
 
   const reload = useCallback(async () => {
-    if (busy.current) return;
+    // A request that never comes back must not stop the polling: after 10 s, ask again.
+    if (busy.current && Date.now() - busySince.current < 10_000) return;
     busy.current = true;
+    busySince.current = Date.now();
     try {
       setData(await latest.current());
       setError(null);
@@ -278,6 +281,20 @@ export function usePolled<T>(fetcher: () => Promise<T>, ms: number, enabled = tr
     const timer = setInterval(() => void reload(), ms);
     return () => clearInterval(timer);
   }, [enabled, ms, reload]);
+
+  // Reload as soon as the window is back in view (Chrome slows timers in a hidden or covered window).
+  useEffect(() => {
+    if (!enabled) return;
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void reload();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", onVisible);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", onVisible);
+    };
+  }, [enabled, reload]);
 
   return { data, error, reload, setData };
 }
@@ -302,14 +319,17 @@ export function useFamilyNotices(enabled: boolean, names?: Record<string, string
   const [announcement, setAnnouncement] = useState("");
   const seen = useRef<Set<string> | null>(null);
   const busy = useRef(false);
+  const busySince = useRef(0);
   const namesRef = useRef(names);
   useEffect(() => {
     namesRef.current = names;
   }, [names]);
 
   const load = useCallback(async () => {
-    if (busy.current) return;
+    // A request that never comes back must not stop the polling: after 10 s, ask again.
+    if (busy.current && Date.now() - busySince.current < 10_000) return;
     busy.current = true;
+    busySince.current = Date.now();
     try {
       const list = await panel.notifications(30);
       setNotices(list);
@@ -336,6 +356,20 @@ export function useFamilyNotices(enabled: boolean, names?: Record<string, string
     void load();
     const timer = setInterval(() => void load(), NOTICE_POLL_MS);
     return () => clearInterval(timer);
+  }, [enabled, load]);
+
+  // Reload as soon as the window is back in view (Chrome slows timers in a hidden or covered window).
+  useEffect(() => {
+    if (!enabled) return;
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void load();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", onVisible);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", onVisible);
+    };
   }, [enabled, load]);
 
   // Browsers keep sound off until the page is touched: the first click or key unlocks the chime.

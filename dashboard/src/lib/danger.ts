@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { apiJson } from "@/lib/api";
 import { firstName } from "@/lib/family";
+import { listenFamilySocket } from "@/lib/family-ws";
 
 export type DangerKind = "sos" | "fall" | "camera_danger" | "not_moving";
 export type DangerStatus = "open" | "acknowledged" | "cancelled";
@@ -262,10 +263,13 @@ export function useFamilyAlerts(enabled: boolean): FamilyAlerts {
   const [announcement, setAnnouncement] = useState("");
   const seen = useRef<Set<string> | null>(null);
   const busy = useRef(false);
+  const busySince = useRef(0);
 
   const load = useCallback(async () => {
-    if (busy.current) return;
+    // A request that never comes back must not stop the polling: after 10 s, ask again.
+    if (busy.current && Date.now() - busySince.current < 10_000) return;
     busy.current = true;
+    busySince.current = Date.now();
     try {
       const list = await danger.familyList(20);
       setAlerts(list);
@@ -295,6 +299,26 @@ export function useFamilyAlerts(enabled: boolean): FamilyAlerts {
     void load();
     const timer = setInterval(() => void load(), POLL_MS);
     return () => clearInterval(timer);
+  }, [enabled, load]);
+
+  // Live: the server pushes `danger_alert` on the family WebSocket the moment an alert is created,
+  // acknowledged or cancelled, so reload at once. Also reload when the window comes back into view
+  // (Chrome slows timers in a hidden or covered window).
+  useEffect(() => {
+    if (!enabled) return;
+    const stop = listenFamilySocket((msg) => {
+      if (msg.type === "danger_alert") void load();
+    });
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void load();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", onVisible);
+    return () => {
+      stop();
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", onVisible);
+    };
   }, [enabled, load]);
 
   // Coming back to the tab (or clicking/typing on it) stops the flashing title, and the first

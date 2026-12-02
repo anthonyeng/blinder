@@ -57,3 +57,51 @@ export function useFamilyScene(personId: string): Scene | null {
   }, [personId]);
   return scene;
 }
+
+/**
+ * Listen to the family WebSocket for any message (e.g. `danger_alert`, pushed the moment an alert
+ * is created, acknowledged or cancelled). Reconnects with backoff; returns a function that stops it.
+ * Used so the family page shows a new alert at once instead of on its next poll.
+ */
+export function listenFamilySocket(onMessage: (msg: { type?: string }) => void): () => void {
+  let socket: WebSocket | null = null;
+  let stopped = false;
+  let attempt = 0;
+  let retry: ReturnType<typeof setTimeout> | undefined;
+  let ping: ReturnType<typeof setInterval> | undefined;
+  const connect = () => {
+    if (stopped) return;
+    try {
+      socket = new WebSocket(wsUrl("/api/family/ws"));
+    } catch {
+      return;
+    }
+    const s = socket;
+    s.onopen = () => {
+      attempt = 0;
+      ping = setInterval(() => {
+        if (s.readyState === WebSocket.OPEN) s.send(JSON.stringify({ type: "ping" }));
+      }, 20_000);
+    };
+    s.onmessage = (event) => {
+      try {
+        onMessage(JSON.parse(String(event.data)) as { type?: string });
+      } catch {
+        // not JSON: ignore
+      }
+    };
+    s.onclose = (event) => {
+      clearInterval(ping);
+      if (stopped || event.code === 4401) return;
+      attempt += 1;
+      retry = setTimeout(connect, Math.min(30_000, 1000 * 2 ** Math.min(attempt, 5)));
+    };
+  };
+  connect();
+  return () => {
+    stopped = true;
+    clearTimeout(retry);
+    clearInterval(ping);
+    socket?.close();
+  };
+}
