@@ -175,7 +175,7 @@ enum SoundEval {
         let negatives = results.filter { $0.kind.hasPrefix("negative") }
         let negativeAlerts = negatives.filter { !$0.alerts.isEmpty }
         let minutes = Double(negatives.reduce(0) { $0 + $1.windows }) * 0.75 / 60
-        lines.append("| negatives (speech, music, street…) | \(negatives.count) | — | — | — | \(negatives.reduce(0) { $0 + $1.alerts.count }) alerts in \(negativeAlerts.count) files (\(String(format: "%.1f", minutes)) min) | — |")
+        lines.append("| negatives (speech, music, street…) | \(negatives.count) | — | \(negatives.filter { !$0.hints.isEmpty }.count) files with a hint | — | \(negatives.reduce(0) { $0 + $1.alerts.count }) alerts in \(negativeAlerts.count) files (\(String(format: "%.1f", minutes)) min) | — |")
         lines.append("")
         lines.append("Per file:")
         lines.append("")

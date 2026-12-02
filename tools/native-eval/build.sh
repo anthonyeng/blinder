@@ -3,7 +3,9 @@
 # plus the thin macOS adapters in Sources/. Output: .build/native-eval
 set -e
 here=${0:A:h}
-app=$here/../../ios-app/Blinder
+# APP_DIR: another checkout of ios-app/Blinder (e.g. the code before a fix, for before/after numbers).
+app=${APP_DIR:-$here/../../ios-app/Blinder}
+out=${OUT:-$here/.build/native-eval}
 mkdir -p $here/.build
 # The app's pure logic (no UIKit / AVCapture): what is measured.
 appFiles=(
@@ -26,5 +28,5 @@ xcrun swiftc -O -swift-version 6 -default-isolation MainActor \
   -enable-upcoming-feature InferSendableFromCaptures -enable-upcoming-feature GlobalActorIsolatedTypesUsability \
   -enable-upcoming-feature DisableOutwardActorInference \
   -target arm64-apple-macosx26.0 -module-name NativeEval \
-  $sources -o $here/.build/native-eval
-echo "built $here/.build/native-eval"
+  $sources -o $out
+echo "built $out"

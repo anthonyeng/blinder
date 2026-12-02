@@ -37,6 +37,32 @@ do {
         let language = option("--app-language").flatMap(AppLanguage.init(rawValue:))
         let rows = await DocumentEval.run(media: media, appLanguage: language)
         emit(DocumentEval.report(rows), rows)
+    case "dump":
+        // native-eval dump <image> <language>: the raw document reading and the units the app would say.
+        let url = media
+        let language = AppLanguage(rawValue: arguments.count > 3 ? arguments[3] : "en") ?? .english
+        guard let image = Images.load(url), let buffer = Images.pixelBuffer(image) else { print("cannot load"); exit(1) }
+        let reading = try await DocumentRecognizer.read(buffer, language: language)
+        print("title:", reading.content.title ?? "-")
+        for placed in reading.content.blocks { print("block:", placed.block, placed.box) }
+        print("data:", reading.content.data)
+        print("barcodes:", reading.barcodes)
+        for unit in DocumentScript.units(reading.content, language: language) { print("unit:", unit) }
+    case "colors":
+        let rows = ColorEval.run(media: media)
+        emit(ColorEval.report(rows), rows)
+    case "light":
+        let rows = LightEval.run(media: media)
+        emit(LightEval.report(rows), rows)
+    case "traffic":
+        let rows = TrafficEval.run(media: media)
+        emit(TrafficEval.report(rows), rows)
+    case "barcodes":
+        let rows = await BarcodeEval.run(media: media, lookups: Int(option("--lookups") ?? "0") ?? 0)
+        emit(BarcodeEval.report(rows), rows)
+    case "pointing":
+        let rows = await PointingEval.run(media: media)
+        emit(PointingEval.report(rows), rows)
     default:
         print("unknown feature \(feature)")
         exit(2)
