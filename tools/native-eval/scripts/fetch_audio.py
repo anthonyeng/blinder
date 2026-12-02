@@ -11,7 +11,7 @@ manifest = json.load(open(manifest_path)) if os.path.exists(manifest_path) else 
 done = {m["title"] for m in manifest}
 
 def get(url, binary=False):
-    for attempt in range(4):
+    for attempt in range(3):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA})
             with urllib.request.urlopen(req, timeout=60) as r:
@@ -19,7 +19,7 @@ def get(url, binary=False):
                 return data if binary else json.loads(data)
         except Exception as error:  # rate limits: back off
             print("  retry", attempt, error, file=sys.stderr)
-            time.sleep(25 * (attempt + 1))
+            time.sleep(40 * (attempt + 1))
     return None
 
 for line in open(os.path.join(root, "audio-list.tsv"), encoding="utf-8"):

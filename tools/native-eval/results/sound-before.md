@@ -1,12 +1,16 @@
 | kind | n | alerted (hit) | weak hint only | missed | wrong-kind alerts | median time to alert |
 |---|---|---|---|---|---|---|
-| siren | 24 | 23 | 0 | 1 | 3 | 2.5 s |
+| siren | 26 | 25 | 0 | 1 | 4 | 2.5 s |
 | carHorn | 20 | 16 | 2 | 2 | 0 | 1.8 s |
+| smokeAlarm | 6 | 6 | 0 | 0 | 0 | 2.5 s |
+| reversing | 6 | 5 | 0 | 1 | 0 | 4.0 s |
 | glassBreaking | 20 | 13 | 2 | 5 | 0 | 1.8 s |
+| bicycleBell | 11 | 7 | 3 | 1 | 0 | 1.8 s |
 | knocking | 20 | 20 | 0 | 0 | 0 | 1.8 s |
+| doorbell | 12 | 6 | 0 | 6 | 2 | 1.8 s |
 | dogBarking | 20 | 20 | 0 | 0 | 0 | 1.8 s |
 | babyCrying | 20 | 15 | 4 | 1 | 0 | 2.5 s |
-| negatives (speech, music, street…) | 96 | — | — | — | 1 alerts in 1 files (13.2 min) | — |
+| negatives (speech, music, street…) | 107 | — | 6 files with a hint | — | 1 alerts in 1 files (20.6 min) | — |
 
 Per file:
 
@@ -228,7 +232,55 @@ Per file:
 | esc50_negative_clock_tick__1-21935-A-38.wav | negative:clock_tick |  |  |  |  | insect 0.79, fly_buzz 0.77, mosquito_buzz 0.74 |
 | esc50_negative_clock_tick__1-35687-A-38.wav | negative:clock_tick |  |  |  | knocking 0.28 | hammer 0.72, tick 0.70, tick_tock 0.67 |
 | esc50_negative_clock_tick__1-42139-A-38.wav | negative:clock_tick |  |  |  |  | pig_oink 0.62, mosquito_buzz 0.51, insect 0.36 |
+| fs_doorbell__81072.wav | doorbell | doorbell |  | 1.8 s | doorbell 1.0 | door_bell 1.00, door 0.99, church_bell 0.86 |
+| fs_doorbell__177875.wav | doorbell |  | bicycleBell |  | bicycleBell 0.38, carHorn 0.25 | telephone 0.82, telephone_bell_ringing 0.66, rail_transport 0.45 |
+| fs_doorbell__275629.wav | doorbell | bicycleBell | bicycleBell |  | bicycleBell 0.9 | telephone_bell_ringing 1.00, telephone 0.98, bicycle_bell 0.90 |
+| fs_doorbell__106270.wav | doorbell |  |  |  | bicycleBell 0.97, carHorn 0.51, smokeAlarm 0.3, reversing 0.24 | telephone_bell_ringing 1.00, telephone 1.00, bicycle_bell 0.97 |
+| fs_doorbell__168029.wav | doorbell | doorbell | doorbell | 3.2 s | doorbell 1.0 | door_bell 1.00, door 0.99, music 0.88 |
+| fs_doorbell__440870.wav | doorbell | bicycleBell | bicycleBell |  | bicycleBell 0.99, carHorn 0.29 | telephone_bell_ringing 1.00, telephone 0.99, bicycle_bell 0.99 |
+| fs_doorbell__410384.wav | doorbell | doorbell |  | 1.8 s | doorbell 1.0 | door_bell 1.00, door 1.00, bell 0.62 |
+| fs_doorbell__330400.wav | doorbell |  |  |  |  | drill 0.79, power_tool 0.75, blender 0.75 |
+| fs_doorbell__455760.wav | doorbell | doorbell | doorbell, carHorn | 1.8 s | doorbell 1.0, carHorn 0.4, siren 0.22 | door_bell 1.00, door 1.00, tuning_fork 0.74 |
+| fs_smokeAlarm__557484.wav | smokeAlarm | smokeAlarm |  | 2.5 s | smokeAlarm 1.0, siren 0.3 | smoke_detector 1.00, synthesizer 0.78, cricket_chirp 0.76 |
+| fs_smokeAlarm__666761.wav | smokeAlarm | smokeAlarm |  | 2.5 s | smokeAlarm 1.0 | smoke_detector 1.00, wind_chime 0.93, chime 0.90 |
+| fs_smokeAlarm__369848.wav | smokeAlarm | smokeAlarm |  | 1.8 s | smokeAlarm 1.0 | smoke_detector 1.00, beep 0.60, music 0.16 |
+| fs_smokeAlarm__155006.wav | smokeAlarm | smokeAlarm | reversing | 1.8 s | smokeAlarm 1.0, reversing 0.42 | smoke_detector 1.00, beep 0.78, truck 0.44 |
+| fs_smokeAlarm__345497.wav | smokeAlarm | smokeAlarm |  | 1.8 s | smokeAlarm 1.0 | smoke_detector 1.00, beep 0.63, mosquito_buzz 0.19 |
+| fs_smokeAlarm__530094.wav | smokeAlarm | smokeAlarm |  | 3.2 s | smokeAlarm 0.99 | smoke_detector 0.99, beep 0.62, music 0.19 |
+| fs_reversing__449081.wav | reversing | reversing |  | 4.0 s | reversing 0.96, smokeAlarm 0.21 | truck 0.98, reverse_beeps 0.96, beep 0.60 |
+| fs_reversing__459993.wav | reversing | reversing | reversing, smokeAlarm | 3.2 s | reversing 1.0, knocking 0.95, smokeAlarm 0.45, carHorn 0.24 | reverse_beeps 1.00, truck 1.00, door 0.98 |
+| fs_reversing__162731.wav | reversing | reversing | siren, reversing, carHorn | 4.8 s | reversing 1.0, siren 0.65, carHorn 0.37 | reverse_beeps 1.00, truck 1.00, emergency_vehicle 0.65 |
+| fs_reversing__177190.wav | reversing | reversing | reversing | 2.5 s | reversing 1.0 | reverse_beeps 1.00, truck 1.00, door 0.74 |
+| fs_reversing__772804.wav | reversing |  |  |  |  | engine 0.54, microwave_oven 0.51, music 0.36 |
+| fs_reversing__155421.wav | reversing | reversing | reversing | 22.8 s | reversing 0.97, smokeAlarm 0.25 | reverse_beeps 0.97, truck 0.93, rail_transport 0.68 |
+| fs_bicycleBell__131990.wav | bicycleBell | bicycleBell | bicycleBell, carHorn | 17.5 s | bicycleBell 1.0, carHorn 0.38, reversing 0.23 | bicycle_bell 1.00, bell 0.99, zipper 0.85 |
+| fs_bicycleBell__173000.wav | bicycleBell |  | bicycleBell |  | bicycleBell 0.62 | tuning_fork 0.96, bell 0.91, bicycle_bell 0.62 |
+| fs_bicycleBell__173001.wav | bicycleBell | bicycleBell | carHorn, bicycleBell | 1.0 s | bicycleBell 1.0, carHorn 0.39 | bicycle_bell 1.00, bell 1.00, telephone 0.47 |
+| fs_bicycleBell__186096.wav | bicycleBell | bicycleBell | bicycleBell, smokeAlarm | 1.8 s | bicycleBell 0.98, smokeAlarm 0.39 | bell 0.99, bicycle_bell 0.98, tuning_fork 0.73 |
+| fs_bicycleBell__131989.wav | bicycleBell | bicycleBell | smokeAlarm, bicycleBell, carHorn | 2.5 s | bicycleBell 0.86, carHorn 0.55, smokeAlarm 0.43, doorbell 0.26, reversing 0.23 | bell 1.00, tuning_fork 0.99, chime 0.99 |
+| fs_bicycleBell__152953.wav | bicycleBell |  | bicycleBell |  | bicycleBell 0.73 | bell 0.95, tuning_fork 0.88, bicycle_bell 0.73 |
+| fs_bicycleBell__431320.wav | bicycleBell |  | smokeAlarm |  | smokeAlarm 0.55 | tuning_fork 0.93, bell 0.68, smoke_detector 0.55 |
+| fs_bicycleBell__383339.wav | bicycleBell | bicycleBell | bicycleBell | 1.8 s | bicycleBell 1.0 | bicycle_bell 1.00, bell 1.00, telephone 0.92 |
+| fs_bicycleBell__643932.wav | bicycleBell | bicycleBell | bicycleBell | 1.8 s | bicycleBell 1.0 | bicycle_bell 1.00, bell 0.99, telephone 0.68 |
+| fs_bicycleBell__387884.wav | bicycleBell |  | bicycleBell, doorbell |  | bicycleBell 0.77, doorbell 0.52 | bell 0.99, tuning_fork 0.99, insect 0.94 |
+| fs_bicycleBell__536554.wav | bicycleBell | bicycleBell |  | 1.8 s | bicycleBell 0.85, carHorn 0.21 | bell 0.99, tuning_fork 0.99, bicycle_bell 0.85 |
+| librosa_negative_speech__198-209-0000.wav | negative:speech |  |  |  |  | speech 0.99, shout 0.37, music 0.36 |
+| librosa_negative_speech__3436-172162-0000.wav | negative:speech |  |  |  |  | speech 1.00, mosquito_buzz 0.70, click 0.70 |
+| librosa_negative_speech__5703-47212-0000.wav | negative:speech |  |  |  |  | speech 0.99, insect 0.52, mosquito_buzz 0.50 |
+| librosa_negative_music__147793__setuniman__sweet-waltz-0i-22mi.wav | negative:music |  |  |  |  | music 0.93, keyboard_musical 0.85, ringtone 0.84 |
+| librosa_negative_music__442789__lena-orsa__happy-music-pistachio.wav | negative:music |  |  |  |  | music 0.92, piano 0.91, keyboard_musical 0.91 |
+| librosa_negative_music__Hungarian_Dance_number_5_-_Allegro_in_F_.wav | negative:music |  |  |  |  | music 0.96, applause 0.95, orchestra 0.95 |
+| librosa_negative_music__Karissa_Hobbs_-_Lets_Go_Fishin.wav | negative:music |  |  |  |  | music 0.96, plucked_string_instrument 0.93, humming 0.84 |
+| librosa_negative_music__Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of.wav | negative:music |  |  |  |  | music 0.96, saxophone 0.94, foghorn 0.94 |
+| librosa_negative_music__Kevin_MacLeod_-_Vibe_Ace.wav | negative:music |  |  |  |  | music 0.96, double_bass 0.94, keyboard_musical 0.92 |
+| librosa_negative_music__admiralbob77_-_Choice_-_Drum-bass.wav | negative:music |  |  |  |  | music 0.98, percussion 0.96, bass_guitar 0.95 |
+| librosa_negative_music__sorohanro_-_solo-trumpet-06.wav | negative:music |  | carHorn |  | carHorn 0.37 | trumpet 0.99, brass_instrument 0.97, music 0.94 |
 | siren__American_police_siren_i.wav | siren | siren | siren | 4.0 s | siren 0.98, carHorn 0.25 | emergency_vehicle 0.98, ambulance_siren 0.90, police_siren 0.89 |
 | siren__Siren.wav | siren |  |  |  |  | insect 0.81, whistling 0.70, mosquito_buzz 0.58 |
 | siren__Ambulance_Sounds2.wav | siren | siren | siren | 2.5 s | siren 0.96 | emergency_vehicle 0.96, police_siren 0.90, ambulance_siren 0.70 |
 | siren__Het_voorbijrijden_van_een_ambulance_met_sirene_SoundCloud_Be.wav | siren | carHorn, siren | carHorn, siren | 3.2 s | carHorn 0.9, siren 0.9 | emergency_vehicle 0.90, air_horn 0.90, truck 0.87 |
+| siren__Het_aankomen_en_stoppen_van_een_ambulance_met_sirene_SoundCl.wav | siren | carHorn, siren | carHorn | 3.2 s | carHorn 0.98, siren 0.86 | air_horn 0.98, car_horn 0.96, truck 0.95 |
+| siren__Whelen.wav | siren | siren |  | 2.5 s | siren 0.98 | coyote_howl 0.98, emergency_vehicle 0.98, police_siren 0.97 |
+| doorbell__Doorbell_cheap_dingdong.wav | doorbell | doorbell | doorbell | 1.8 s | doorbell 1.0 | door_bell 1.00, door 0.99, glass_clink 0.81 |
+| doorbell__Doorbell_classic_dingdong.wav | doorbell |  |  |  | doorbell 1.0 | door_bell 1.00, door 0.99, bell 0.98 |
+| doorbell__Doorbell.wav | doorbell | doorbell |  | 1.0 s | doorbell 0.99 | door_bell 0.99, door 0.96, mosquito_buzz 0.73 |

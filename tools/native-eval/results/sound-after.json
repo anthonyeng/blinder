@@ -1,0 +1,5357 @@
+[
+  {
+    "alerts" : [
+      "siren"
+    ],
+    "file" : "esc50_siren__1-31482-A-42.wav",
+    "firstAlert" : 5.5,
+    "hints" : [
+
+    ],
+    "kind" : "siren",
+    "peaks" : {
+      "siren" : 0.95
+    },
+    "top" : [
+      "emergency_vehicle 0.95",
+      "owl_hoot 0.68",
+      "police_siren 0.68"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "siren"
+    ],
+    "file" : "esc50_siren__1-31482-B-42.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+
+    ],
+    "kind" : "siren",
+    "peaks" : {
+      "carHorn" : 0.23,
+      "siren" : 0.99
+    },
+    "top" : [
+      "emergency_vehicle 0.99",
+      "police_siren 0.95",
+      "siren 0.81"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "siren"
+    ],
+    "file" : "esc50_siren__1-54084-A-42.wav",
+    "firstAlert" : 2.5,
+    "hints" : [
+      "siren",
+      "carHorn"
+    ],
+    "kind" : "siren",
+    "peaks" : {
+      "carHorn" : 0.38,
+      "siren" : 0.98
+    },
+    "top" : [
+      "civil_defense_siren 0.98",
+      "foghorn 0.88",
+      "siren 0.83"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "siren"
+    ],
+    "file" : "esc50_siren__1-76831-A-42.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+
+    ],
+    "kind" : "siren",
+    "peaks" : {
+      "siren" : 0.99
+    },
+    "top" : [
+      "emergency_vehicle 0.99",
+      "police_siren 0.98",
+      "ambulance_siren 0.87"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "siren"
+    ],
+    "file" : "esc50_siren__1-76831-B-42.wav",
+    "firstAlert" : 2.5,
+    "hints" : [
+
+    ],
+    "kind" : "siren",
+    "peaks" : {
+      "carHorn" : 0.26,
+      "siren" : 0.99
+    },
+    "top" : [
+      "emergency_vehicle 0.99",
+      "ambulance_siren 0.97",
+      "police_siren 0.95"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "siren"
+    ],
+    "file" : "esc50_siren__1-76831-C-42.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+      "carHorn",
+      "siren"
+    ],
+    "kind" : "siren",
+    "peaks" : {
+      "carHorn" : 0.4,
+      "siren" : 0.98
+    },
+    "top" : [
+      "emergency_vehicle 0.98",
+      "police_siren 0.94",
+      "ambulance_siren 0.88"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "siren"
+    ],
+    "file" : "esc50_siren__1-76831-D-42.wav",
+    "firstAlert" : 2.5,
+    "hints" : [
+      "carHorn"
+    ],
+    "kind" : "siren",
+    "peaks" : {
+      "carHorn" : 0.89,
+      "siren" : 0.99
+    },
+    "top" : [
+      "emergency_vehicle 0.99",
+      "police_siren 0.93",
+      "car_horn 0.89"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "siren"
+    ],
+    "file" : "esc50_siren__1-76831-E-42.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+      "siren"
+    ],
+    "kind" : "siren",
+    "peaks" : {
+      "carHorn" : 0.26,
+      "siren" : 0.99
+    },
+    "top" : [
+      "emergency_vehicle 0.99",
+      "police_siren 0.97",
+      "ambulance_siren 0.91"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "carHorn",
+      "siren"
+    ],
+    "file" : "esc50_siren__2-43802-A-42.wav",
+    "firstAlert" : 2.5,
+    "hints" : [
+      "carHorn",
+      "siren"
+    ],
+    "kind" : "siren",
+    "peaks" : {
+      "carHorn" : 0.71,
+      "siren" : 0.84
+    },
+    "top" : [
+      "fire_engine_siren 0.84",
+      "emergency_vehicle 0.82",
+      "mosquito_buzz 0.75"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "siren"
+    ],
+    "file" : "esc50_siren__2-43806-A-42.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+
+    ],
+    "kind" : "siren",
+    "peaks" : {
+      "siren" : 0.96
+    },
+    "top" : [
+      "emergency_vehicle 0.96",
+      "police_siren 0.91",
+      "siren 0.59"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "siren"
+    ],
+    "file" : "esc50_siren__2-70052-A-42.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+      "carHorn"
+    ],
+    "kind" : "siren",
+    "peaks" : {
+      "carHorn" : 0.37,
+      "siren" : 0.98
+    },
+    "top" : [
+      "emergency_vehicle 0.98",
+      "police_siren 0.97",
+      "telephone 0.86"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "siren"
+    ],
+    "file" : "esc50_siren__2-70052-B-42.wav",
+    "firstAlert" : 2.5,
+    "hints" : [
+
+    ],
+    "kind" : "siren",
+    "peaks" : {
+      "siren" : 0.98
+    },
+    "top" : [
+      "emergency_vehicle 0.98",
+      "police_siren 0.90",
+      "ambulance_siren 0.83"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "siren"
+    ],
+    "file" : "esc50_siren__2-70936-A-42.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+
+    ],
+    "kind" : "siren",
+    "peaks" : {
+      "siren" : 0.98
+    },
+    "top" : [
+      "emergency_vehicle 0.98",
+      "police_siren 0.95",
+      "ambulance_siren 0.80"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "siren"
+    ],
+    "file" : "esc50_siren__2-70938-A-42.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+
+    ],
+    "kind" : "siren",
+    "peaks" : {
+      "siren" : 0.95
+    },
+    "top" : [
+      "emergency_vehicle 0.95",
+      "police_siren 0.92",
+      "siren 0.84"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "siren"
+    ],
+    "file" : "esc50_siren__2-70939-A-42.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+
+    ],
+    "kind" : "siren",
+    "peaks" : {
+      "siren" : 0.99
+    },
+    "top" : [
+      "emergency_vehicle 0.99",
+      "police_siren 0.92",
+      "ambulance_siren 0.91"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "siren"
+    ],
+    "file" : "esc50_siren__2-72688-A-42.wav",
+    "firstAlert" : 2.5,
+    "hints" : [
+
+    ],
+    "kind" : "siren",
+    "peaks" : {
+      "siren" : 1
+    },
+    "top" : [
+      "civil_defense_siren 1.00",
+      "siren 0.79",
+      "church_bell 0.62"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "siren"
+    ],
+    "file" : "esc50_siren__3-51376-A-42.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+
+    ],
+    "kind" : "siren",
+    "peaks" : {
+      "carHorn" : 0.33,
+      "siren" : 1
+    },
+    "top" : [
+      "civil_defense_siren 1.00",
+      "siren 0.87",
+      "foghorn 0.68"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "siren"
+    ],
+    "file" : "esc50_siren__3-51731-A-42.wav",
+    "firstAlert" : 2.5,
+    "hints" : [
+
+    ],
+    "kind" : "siren",
+    "peaks" : {
+      "carHorn" : 0.21,
+      "siren" : 0.96
+    },
+    "top" : [
+      "emergency_vehicle 0.96",
+      "ambulance_siren 0.89",
+      "fire_engine_siren 0.79"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "carHorn",
+      "siren"
+    ],
+    "file" : "esc50_siren__3-51731-B-42.wav",
+    "firstAlert" : 2.5,
+    "hints" : [
+      "carHorn",
+      "siren"
+    ],
+    "kind" : "siren",
+    "peaks" : {
+      "carHorn" : 0.97,
+      "siren" : 0.96
+    },
+    "top" : [
+      "air_horn 0.97",
+      "car_horn 0.97",
+      "emergency_vehicle 0.96"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "siren"
+    ],
+    "file" : "esc50_siren__3-51909-A-42.wav",
+    "firstAlert" : 2.5,
+    "hints" : [
+
+    ],
+    "kind" : "siren",
+    "peaks" : {
+      "carHorn" : 0.26,
+      "siren" : 0.99
+    },
+    "top" : [
+      "civil_defense_siren 0.99",
+      "foghorn 0.69",
+      "siren 0.67"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_carHorn__1-17124-A-43.wav",
+    "hints" : [
+      "carHorn"
+    ],
+    "kind" : "carHorn",
+    "peaks" : {
+      "carHorn" : 0.57
+    },
+    "top" : [
+      "car_horn 0.57",
+      "music 0.30",
+      "telephone 0.24"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "carHorn"
+    ],
+    "file" : "esc50_carHorn__1-19026-A-43.wav",
+    "firstAlert" : 1,
+    "hints" : [
+
+    ],
+    "kind" : "carHorn",
+    "peaks" : {
+      "carHorn" : 0.99
+    },
+    "top" : [
+      "car_horn 0.99",
+      "air_horn 0.71",
+      "music 0.59"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "carHorn"
+    ],
+    "file" : "esc50_carHorn__1-24074-A-43.wav",
+    "firstAlert" : 2.5,
+    "hints" : [
+      "siren"
+    ],
+    "kind" : "carHorn",
+    "peaks" : {
+      "carHorn" : 0.95,
+      "siren" : 0.36
+    },
+    "top" : [
+      "car_horn 0.95",
+      "air_horn 0.81",
+      "truck 0.51"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "carHorn"
+    ],
+    "file" : "esc50_carHorn__1-24076-A-43.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+      "siren",
+      "carHorn"
+    ],
+    "kind" : "carHorn",
+    "peaks" : {
+      "carHorn" : 0.99,
+      "siren" : 0.39
+    },
+    "top" : [
+      "car_horn 0.99",
+      "air_horn 0.99",
+      "truck 0.99"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_carHorn__1-254507-A-43.wav",
+    "hints" : [
+
+    ],
+    "kind" : "carHorn",
+    "peaks" : {
+
+    },
+    "top" : [
+      "cat_meow 0.92",
+      "insect 0.91",
+      "mosquito_buzz 0.87"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "carHorn"
+    ],
+    "file" : "esc50_carHorn__1-26176-A-43.wav",
+    "firstAlert" : 1,
+    "hints" : [
+
+    ],
+    "kind" : "carHorn",
+    "peaks" : {
+      "carHorn" : 0.96
+    },
+    "top" : [
+      "car_horn 0.96",
+      "telephone 0.44",
+      "air_horn 0.43"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_carHorn__1-26177-A-43.wav",
+    "hints" : [
+
+    ],
+    "kind" : "carHorn",
+    "peaks" : {
+      "carHorn" : 0.22
+    },
+    "top" : [
+      "music 0.70",
+      "mosquito_buzz 0.66",
+      "insect 0.58"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "carHorn"
+    ],
+    "file" : "esc50_carHorn__1-28808-A-43.wav",
+    "firstAlert" : 1,
+    "hints" : [
+      "siren",
+      "carHorn"
+    ],
+    "kind" : "carHorn",
+    "peaks" : {
+      "carHorn" : 0.99,
+      "siren" : 0.81
+    },
+    "top" : [
+      "car_horn 0.99",
+      "air_horn 0.94",
+      "truck 0.84"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "carHorn"
+    ],
+    "file" : "esc50_carHorn__2-100648-A-43.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+      "carHorn"
+    ],
+    "kind" : "carHorn",
+    "peaks" : {
+      "carHorn" : 1,
+      "smokeAlarm" : 0.2
+    },
+    "top" : [
+      "car_horn 1.00",
+      "truck 0.85",
+      "helicopter 0.72"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "carHorn"
+    ],
+    "file" : "esc50_carHorn__2-125520-A-43.wav",
+    "firstAlert" : 1,
+    "hints" : [
+      "carHorn"
+    ],
+    "kind" : "carHorn",
+    "peaks" : {
+      "carHorn" : 1
+    },
+    "top" : [
+      "car_horn 1.00",
+      "air_horn 0.88",
+      "truck 0.79"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "carHorn"
+    ],
+    "file" : "esc50_carHorn__2-128465-A-43.wav",
+    "firstAlert" : 4,
+    "hints" : [
+      "carHorn"
+    ],
+    "kind" : "carHorn",
+    "peaks" : {
+      "carHorn" : 0.91
+    },
+    "top" : [
+      "car_horn 0.91",
+      "bus 0.62",
+      "traffic_noise 0.51"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "carHorn"
+    ],
+    "file" : "esc50_carHorn__2-128465-B-43.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+      "smokeAlarm",
+      "carHorn"
+    ],
+    "kind" : "carHorn",
+    "peaks" : {
+      "carHorn" : 0.96,
+      "smokeAlarm" : 0.37
+    },
+    "top" : [
+      "car_horn 0.96",
+      "traffic_noise 0.68",
+      "truck 0.66"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_carHorn__2-138465-A-43.wav",
+    "hints" : [
+      "carHorn"
+    ],
+    "kind" : "carHorn",
+    "peaks" : {
+      "carHorn" : 0.35
+    },
+    "top" : [
+      "music 0.51",
+      "mosquito_buzz 0.38",
+      "car_horn 0.35"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "carHorn"
+    ],
+    "file" : "esc50_carHorn__2-144137-A-43.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+
+    ],
+    "kind" : "carHorn",
+    "peaks" : {
+      "carHorn" : 0.98
+    },
+    "top" : [
+      "car_horn 0.98",
+      "air_horn 0.88",
+      "truck 0.74"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "carHorn"
+    ],
+    "file" : "esc50_carHorn__2-42101-A-43.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+
+    ],
+    "kind" : "carHorn",
+    "peaks" : {
+      "carHorn" : 0.79
+    },
+    "top" : [
+      "foghorn 0.95",
+      "truck 0.83",
+      "car_horn 0.79"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "carHorn"
+    ],
+    "file" : "esc50_carHorn__2-54086-A-43.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+      "smokeAlarm"
+    ],
+    "kind" : "carHorn",
+    "peaks" : {
+      "carHorn" : 1,
+      "smokeAlarm" : 0.99
+    },
+    "top" : [
+      "car_horn 1.00",
+      "smoke_detector 0.99",
+      "air_horn 0.97"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "carHorn"
+    ],
+    "file" : "esc50_carHorn__3-145577-A-43.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+
+    ],
+    "kind" : "carHorn",
+    "peaks" : {
+      "carHorn" : 0.99
+    },
+    "top" : [
+      "car_horn 0.99",
+      "air_horn 0.58",
+      "truck 0.48"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "carHorn"
+    ],
+    "file" : "esc50_carHorn__3-146697-A-43.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+
+    ],
+    "kind" : "carHorn",
+    "peaks" : {
+      "carHorn" : 0.81
+    },
+    "top" : [
+      "car_horn 0.81",
+      "traffic_noise 0.74",
+      "bus 0.52"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "carHorn"
+    ],
+    "file" : "esc50_carHorn__3-153057-A-43.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+
+    ],
+    "kind" : "carHorn",
+    "peaks" : {
+      "carHorn" : 0.68
+    },
+    "top" : [
+      "car_horn 0.68",
+      "air_horn 0.67",
+      "music 0.44"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "carHorn"
+    ],
+    "file" : "esc50_carHorn__3-155130-A-43.wav",
+    "firstAlert" : 2.5,
+    "hints" : [
+
+    ],
+    "kind" : "carHorn",
+    "peaks" : {
+      "carHorn" : 1
+    },
+    "top" : [
+      "car_horn 1.00",
+      "air_horn 0.79",
+      "truck 0.63"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_glassBreaking__1-20133-A-39.wav",
+    "hints" : [
+      "glassBreaking"
+    ],
+    "kind" : "glassBreaking",
+    "peaks" : {
+      "glassBreaking" : 0.99
+    },
+    "top" : [
+      "glass_breaking 0.99",
+      "coin_dropping 0.99",
+      "engine_starting 0.93"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "glassBreaking"
+    ],
+    "file" : "esc50_glassBreaking__1-84536-A-39.wav",
+    "firstAlert" : 2.5,
+    "hints" : [
+
+    ],
+    "kind" : "glassBreaking",
+    "peaks" : {
+      "glassBreaking" : 1
+    },
+    "top" : [
+      "glass_breaking 1.00",
+      "glass_clink 0.61",
+      "insect 0.48"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "glassBreaking"
+    ],
+    "file" : "esc50_glassBreaking__1-84704-A-39.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+
+    ],
+    "kind" : "glassBreaking",
+    "peaks" : {
+      "glassBreaking" : 0.96
+    },
+    "top" : [
+      "glass_clink 0.97",
+      "glass_breaking 0.96",
+      "whoosh_swoosh_swish 0.64"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_glassBreaking__1-84705-A-39.wav",
+    "hints" : [
+      "knocking"
+    ],
+    "kind" : "glassBreaking",
+    "peaks" : {
+      "knocking" : 0.78
+    },
+    "top" : [
+      "hammer 0.98",
+      "knock 0.78",
+      "door 0.57"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "glassBreaking"
+    ],
+    "file" : "esc50_glassBreaking__1-85168-A-39.wav",
+    "firstAlert" : 1,
+    "hints" : [
+
+    ],
+    "kind" : "glassBreaking",
+    "peaks" : {
+      "glassBreaking" : 0.99
+    },
+    "top" : [
+      "glass_breaking 0.99",
+      "wood_cracking 0.98",
+      "glass_clink 0.98"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_glassBreaking__1-85184-A-39.wav",
+    "hints" : [
+      "glassBreaking"
+    ],
+    "kind" : "glassBreaking",
+    "peaks" : {
+      "glassBreaking" : 0.88
+    },
+    "top" : [
+      "mosquito_buzz 0.91",
+      "glass_breaking 0.88",
+      "glass_clink 0.86"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_glassBreaking__1-88807-A-39.wav",
+    "hints" : [
+
+    ],
+    "kind" : "glassBreaking",
+    "peaks" : {
+      "glassBreaking" : 0.32
+    },
+    "top" : [
+      "coin_dropping 0.84",
+      "glass_clink 0.84",
+      "click 0.39"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "glassBreaking"
+    ],
+    "file" : "esc50_glassBreaking__1-977-A-39.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+      "glassBreaking"
+    ],
+    "kind" : "glassBreaking",
+    "peaks" : {
+      "glassBreaking" : 1
+    },
+    "top" : [
+      "glass_breaking 1.00",
+      "glass_clink 0.99",
+      "wood_cracking 0.96"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_glassBreaking__2-106881-A-39.wav",
+    "hints" : [
+
+    ],
+    "kind" : "glassBreaking",
+    "peaks" : {
+
+    },
+    "top" : [
+      "wood_cracking 0.65",
+      "crumpling_crinkling 0.52",
+      "crushing 0.50"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "glassBreaking"
+    ],
+    "file" : "esc50_glassBreaking__2-112213-A-39.wav",
+    "firstAlert" : 1,
+    "hints" : [
+
+    ],
+    "kind" : "glassBreaking",
+    "peaks" : {
+      "glassBreaking" : 1
+    },
+    "top" : [
+      "glass_breaking 1.00",
+      "wood_cracking 1.00",
+      "glass_clink 0.97"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "glassBreaking"
+    ],
+    "file" : "esc50_glassBreaking__2-112213-B-39.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+
+    ],
+    "kind" : "glassBreaking",
+    "peaks" : {
+      "glassBreaking" : 1
+    },
+    "top" : [
+      "glass_breaking 1.00",
+      "wood_cracking 1.00",
+      "glass_clink 0.89"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "glassBreaking"
+    ],
+    "file" : "esc50_glassBreaking__2-141563-A-39.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+      "glassBreaking"
+    ],
+    "kind" : "glassBreaking",
+    "peaks" : {
+      "glassBreaking" : 1
+    },
+    "top" : [
+      "glass_breaking 1.00",
+      "music 0.90",
+      "glass_clink 0.66"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "glassBreaking"
+    ],
+    "file" : "esc50_glassBreaking__2-173559-A-39.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+
+    ],
+    "kind" : "glassBreaking",
+    "peaks" : {
+      "glassBreaking" : 1
+    },
+    "top" : [
+      "glass_breaking 1.00",
+      "glass_clink 0.97",
+      "wood_cracking 0.87"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "glassBreaking"
+    ],
+    "file" : "esc50_glassBreaking__2-173607-A-39.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+      "glassBreaking"
+    ],
+    "kind" : "glassBreaking",
+    "peaks" : {
+      "glassBreaking" : 0.97
+    },
+    "top" : [
+      "glass_breaking 0.97",
+      "glass_clink 0.91",
+      "coin_dropping 0.85"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "glassBreaking"
+    ],
+    "file" : "esc50_glassBreaking__2-173618-A-39.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+
+    ],
+    "kind" : "glassBreaking",
+    "peaks" : {
+      "glassBreaking" : 1
+    },
+    "top" : [
+      "glass_breaking 1.00",
+      "glass_clink 0.90",
+      "music 0.76"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_glassBreaking__2-250710-A-39.wav",
+    "hints" : [
+
+    ],
+    "kind" : "glassBreaking",
+    "peaks" : {
+
+    },
+    "top" : [
+      "glass_clink 0.97",
+      "hammer 0.77",
+      "tambourine 0.70"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_glassBreaking__3-203371-A-39.wav",
+    "hints" : [
+
+    ],
+    "kind" : "glassBreaking",
+    "peaks" : {
+      "glassBreaking" : 0.33
+    },
+    "top" : [
+      "insect 0.84",
+      "mosquito_buzz 0.79",
+      "fly_buzz 0.72"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "glassBreaking"
+    ],
+    "file" : "esc50_glassBreaking__3-203373-A-39.wav",
+    "firstAlert" : 1,
+    "hints" : [
+
+    ],
+    "kind" : "glassBreaking",
+    "peaks" : {
+      "glassBreaking" : 0.99
+    },
+    "top" : [
+      "glass_breaking 0.99",
+      "glass_clink 0.99",
+      "coin_dropping 0.80"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "glassBreaking"
+    ],
+    "file" : "esc50_glassBreaking__3-203374-A-39.wav",
+    "firstAlert" : 1,
+    "hints" : [
+
+    ],
+    "kind" : "glassBreaking",
+    "peaks" : {
+      "glassBreaking" : 0.99
+    },
+    "top" : [
+      "glass_breaking 0.99",
+      "glass_clink 0.99",
+      "wood_cracking 0.44"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "glassBreaking"
+    ],
+    "file" : "esc50_glassBreaking__3-203375-A-39.wav",
+    "firstAlert" : 1,
+    "hints" : [
+
+    ],
+    "kind" : "glassBreaking",
+    "peaks" : {
+      "glassBreaking" : 1
+    },
+    "top" : [
+      "glass_breaking 1.00",
+      "glass_clink 0.98",
+      "coin_dropping 0.41"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "knocking"
+    ],
+    "file" : "esc50_knocking__1-101336-A-30.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+      "knocking"
+    ],
+    "kind" : "knocking",
+    "peaks" : {
+      "knocking" : 1
+    },
+    "top" : [
+      "knock 1.00",
+      "door 0.99",
+      "hammer 0.62"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "knocking"
+    ],
+    "file" : "esc50_knocking__1-103995-A-30.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+      "knocking"
+    ],
+    "kind" : "knocking",
+    "peaks" : {
+      "knocking" : 1
+    },
+    "top" : [
+      "knock 1.00",
+      "door 1.00",
+      "mosquito_buzz 0.47"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "knocking"
+    ],
+    "file" : "esc50_knocking__1-103999-A-30.wav",
+    "firstAlert" : 1,
+    "hints" : [
+
+    ],
+    "kind" : "knocking",
+    "peaks" : {
+      "knocking" : 1
+    },
+    "top" : [
+      "knock 1.00",
+      "door 1.00",
+      "mosquito_buzz 0.40"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "knocking"
+    ],
+    "file" : "esc50_knocking__1-26188-A-30.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+      "knocking"
+    ],
+    "kind" : "knocking",
+    "peaks" : {
+      "knocking" : 1
+    },
+    "top" : [
+      "knock 1.00",
+      "door 1.00",
+      "music 0.67"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "knocking"
+    ],
+    "file" : "esc50_knocking__1-52290-A-30.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+      "knocking"
+    ],
+    "kind" : "knocking",
+    "peaks" : {
+      "knocking" : 1
+    },
+    "top" : [
+      "knock 1.00",
+      "door 0.98",
+      "fly_buzz 0.30"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "knocking"
+    ],
+    "file" : "esc50_knocking__1-81001-A-30.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+      "knocking"
+    ],
+    "kind" : "knocking",
+    "peaks" : {
+      "knocking" : 1
+    },
+    "top" : [
+      "knock 1.00",
+      "door 0.98",
+      "hammer 0.87"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "knocking"
+    ],
+    "file" : "esc50_knocking__1-81001-B-30.wav",
+    "firstAlert" : 3.25,
+    "hints" : [
+
+    ],
+    "kind" : "knocking",
+    "peaks" : {
+      "knocking" : 1
+    },
+    "top" : [
+      "knock 1.00",
+      "door 0.97",
+      "hammer 0.83"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "knocking"
+    ],
+    "file" : "esc50_knocking__1-82817-A-30.wav",
+    "firstAlert" : 1,
+    "hints" : [
+
+    ],
+    "kind" : "knocking",
+    "peaks" : {
+      "knocking" : 1
+    },
+    "top" : [
+      "knock 1.00",
+      "door 1.00",
+      "hammer 0.17"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "knocking"
+    ],
+    "file" : "esc50_knocking__2-114254-A-30.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+
+    ],
+    "kind" : "knocking",
+    "peaks" : {
+      "knocking" : 1
+    },
+    "top" : [
+      "knock 1.00",
+      "door 1.00",
+      "music 0.67"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "knocking"
+    ],
+    "file" : "esc50_knocking__2-118624-A-30.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+
+    ],
+    "kind" : "knocking",
+    "peaks" : {
+      "knocking" : 1
+    },
+    "top" : [
+      "knock 1.00",
+      "door 0.95",
+      "music 0.73"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "knocking"
+    ],
+    "file" : "esc50_knocking__2-118625-A-30.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+
+    ],
+    "kind" : "knocking",
+    "peaks" : {
+      "knocking" : 1
+    },
+    "top" : [
+      "knock 1.00",
+      "door 0.99",
+      "insect 0.45"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "knocking"
+    ],
+    "file" : "esc50_knocking__2-120218-A-30.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+
+    ],
+    "kind" : "knocking",
+    "peaks" : {
+      "knocking" : 1
+    },
+    "top" : [
+      "knock 1.00",
+      "door 0.95",
+      "mosquito_buzz 0.32"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "knocking"
+    ],
+    "file" : "esc50_knocking__2-120218-B-30.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+
+    ],
+    "kind" : "knocking",
+    "peaks" : {
+      "knocking" : 1
+    },
+    "top" : [
+      "knock 1.00",
+      "door 1.00",
+      "hammer 0.83"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "knocking"
+    ],
+    "file" : "esc50_knocking__2-133889-A-30.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+
+    ],
+    "kind" : "knocking",
+    "peaks" : {
+      "knocking" : 1
+    },
+    "top" : [
+      "knock 1.00",
+      "door 1.00",
+      "music 0.41"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "knocking"
+    ],
+    "file" : "esc50_knocking__2-134915-A-30.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+
+    ],
+    "kind" : "knocking",
+    "peaks" : {
+      "knocking" : 1
+    },
+    "top" : [
+      "knock 1.00",
+      "door 1.00",
+      "music 0.53"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "knocking"
+    ],
+    "file" : "esc50_knocking__2-140841-A-30.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+
+    ],
+    "kind" : "knocking",
+    "peaks" : {
+      "knocking" : 1
+    },
+    "top" : [
+      "knock 1.00",
+      "door 1.00",
+      "hammer 0.38"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "knocking"
+    ],
+    "file" : "esc50_knocking__3-144510-A-30.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+      "knocking"
+    ],
+    "kind" : "knocking",
+    "peaks" : {
+      "knocking" : 1
+    },
+    "top" : [
+      "knock 1.00",
+      "door 1.00",
+      "music 0.31"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "knocking"
+    ],
+    "file" : "esc50_knocking__3-151089-A-30.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+
+    ],
+    "kind" : "knocking",
+    "peaks" : {
+      "knocking" : 1
+    },
+    "top" : [
+      "knock 1.00",
+      "door 1.00",
+      "music 0.32"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "knocking"
+    ],
+    "file" : "esc50_knocking__3-152594-A-30.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+
+    ],
+    "kind" : "knocking",
+    "peaks" : {
+      "knocking" : 1
+    },
+    "top" : [
+      "knock 1.00",
+      "door 1.00",
+      "music 0.45"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "knocking"
+    ],
+    "file" : "esc50_knocking__3-154378-A-30.wav",
+    "firstAlert" : 1,
+    "hints" : [
+
+    ],
+    "kind" : "knocking",
+    "peaks" : {
+      "knocking" : 1
+    },
+    "top" : [
+      "knock 1.00",
+      "door 1.00",
+      "insect 0.52"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "dogBarking"
+    ],
+    "file" : "esc50_dogBarking__1-100032-A-0.wav",
+    "firstAlert" : 3.25,
+    "hints" : [
+
+    ],
+    "kind" : "dogBarking",
+    "peaks" : {
+      "dogBarking" : 0.85
+    },
+    "top" : [
+      "dog_bark 0.85",
+      "dog 0.82",
+      "coyote_howl 0.62"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "dogBarking"
+    ],
+    "file" : "esc50_dogBarking__1-110389-A-0.wav",
+    "firstAlert" : 1,
+    "hints" : [
+
+    ],
+    "kind" : "dogBarking",
+    "peaks" : {
+      "dogBarking" : 0.92
+    },
+    "top" : [
+      "dog 0.94",
+      "dog_bark 0.92",
+      "dog_bow_wow 0.70"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "dogBarking"
+    ],
+    "file" : "esc50_dogBarking__1-30226-A-0.wav",
+    "firstAlert" : 3.25,
+    "hints" : [
+
+    ],
+    "kind" : "dogBarking",
+    "peaks" : {
+      "dogBarking" : 0.93
+    },
+    "top" : [
+      "dog 0.96",
+      "dog_bark 0.93",
+      "dog_bow_wow 0.89"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "dogBarking"
+    ],
+    "file" : "esc50_dogBarking__1-30344-A-0.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+      "dogBarking"
+    ],
+    "kind" : "dogBarking",
+    "peaks" : {
+      "dogBarking" : 0.94
+    },
+    "top" : [
+      "dog 0.96",
+      "dog_bark 0.94",
+      "dog_bow_wow 0.81"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "dogBarking"
+    ],
+    "file" : "esc50_dogBarking__1-32318-A-0.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+      "dogBarking",
+      "carHorn"
+    ],
+    "kind" : "dogBarking",
+    "peaks" : {
+      "carHorn" : 0.43,
+      "dogBarking" : 0.96
+    },
+    "top" : [
+      "dog 0.98",
+      "dog_bark 0.96",
+      "dog_bow_wow 0.85"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "dogBarking"
+    ],
+    "file" : "esc50_dogBarking__1-59513-A-0.wav",
+    "firstAlert" : 1,
+    "hints" : [
+      "dogBarking"
+    ],
+    "kind" : "dogBarking",
+    "peaks" : {
+      "dogBarking" : 0.99
+    },
+    "top" : [
+      "dog 1.00",
+      "dog_bark 0.99",
+      "dog_growl 0.96"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "dogBarking"
+    ],
+    "file" : "esc50_dogBarking__1-85362-A-0.wav",
+    "firstAlert" : 1,
+    "hints" : [
+
+    ],
+    "kind" : "dogBarking",
+    "peaks" : {
+      "dogBarking" : 0.94
+    },
+    "top" : [
+      "dog 0.98",
+      "dog_bark 0.94",
+      "dog_bow_wow 0.89"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "dogBarking"
+    ],
+    "file" : "esc50_dogBarking__1-97392-A-0.wav",
+    "firstAlert" : 1,
+    "hints" : [
+
+    ],
+    "kind" : "dogBarking",
+    "peaks" : {
+      "dogBarking" : 0.97
+    },
+    "top" : [
+      "dog 0.98",
+      "dog_bark 0.97",
+      "dog_bow_wow 0.91"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "dogBarking"
+    ],
+    "file" : "esc50_dogBarking__2-114280-A-0.wav",
+    "firstAlert" : 1,
+    "hints" : [
+
+    ],
+    "kind" : "dogBarking",
+    "peaks" : {
+      "dogBarking" : 0.97
+    },
+    "top" : [
+      "dog 0.98",
+      "dog_bark 0.97",
+      "dog_bow_wow 0.84"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "dogBarking"
+    ],
+    "file" : "esc50_dogBarking__2-114587-A-0.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+
+    ],
+    "kind" : "dogBarking",
+    "peaks" : {
+      "dogBarking" : 0.97
+    },
+    "top" : [
+      "dog 0.98",
+      "dog_bark 0.97",
+      "dog_growl 0.90"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "dogBarking"
+    ],
+    "file" : "esc50_dogBarking__2-116400-A-0.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+      "dogBarking"
+    ],
+    "kind" : "dogBarking",
+    "peaks" : {
+      "dogBarking" : 0.97
+    },
+    "top" : [
+      "dog_bark 0.97",
+      "dog 0.97",
+      "dog_bow_wow 0.89"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "dogBarking"
+    ],
+    "file" : "esc50_dogBarking__2-117271-A-0.wav",
+    "firstAlert" : 1,
+    "hints" : [
+
+    ],
+    "kind" : "dogBarking",
+    "peaks" : {
+      "dogBarking" : 0.99
+    },
+    "top" : [
+      "dog 0.99",
+      "dog_bark 0.99",
+      "dog_bow_wow 0.96"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "dogBarking"
+    ],
+    "file" : "esc50_dogBarking__2-118072-A-0.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+
+    ],
+    "kind" : "dogBarking",
+    "peaks" : {
+      "dogBarking" : 0.96
+    },
+    "top" : [
+      "dog 0.99",
+      "dog_bark 0.96",
+      "dog_bow_wow 0.95"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "dogBarking"
+    ],
+    "file" : "esc50_dogBarking__2-118964-A-0.wav",
+    "firstAlert" : 1,
+    "hints" : [
+
+    ],
+    "kind" : "dogBarking",
+    "peaks" : {
+      "dogBarking" : 0.99
+    },
+    "top" : [
+      "dog 0.99",
+      "dog_bark 0.99",
+      "dog_bow_wow 0.98"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "dogBarking"
+    ],
+    "file" : "esc50_dogBarking__2-122104-A-0.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+
+    ],
+    "kind" : "dogBarking",
+    "peaks" : {
+      "dogBarking" : 0.98
+    },
+    "top" : [
+      "dog 0.99",
+      "dog_bark 0.98",
+      "dog_bow_wow 0.97"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "dogBarking"
+    ],
+    "file" : "esc50_dogBarking__2-122104-B-0.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+      "dogBarking"
+    ],
+    "kind" : "dogBarking",
+    "peaks" : {
+      "carHorn" : 0.34,
+      "dogBarking" : 0.98
+    },
+    "top" : [
+      "dog 0.99",
+      "dog_bark 0.98",
+      "dog_bow_wow 0.94"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "dogBarking"
+    ],
+    "file" : "esc50_dogBarking__3-136288-A-0.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+      "dogBarking",
+      "siren"
+    ],
+    "kind" : "dogBarking",
+    "peaks" : {
+      "dogBarking" : 0.95,
+      "siren" : 0.69
+    },
+    "top" : [
+      "dog 0.99",
+      "dog_bark 0.95",
+      "dog_bow_wow 0.95"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "dogBarking"
+    ],
+    "file" : "esc50_dogBarking__3-144028-A-0.wav",
+    "firstAlert" : 1,
+    "hints" : [
+      "dogBarking"
+    ],
+    "kind" : "dogBarking",
+    "peaks" : {
+      "dogBarking" : 0.96
+    },
+    "top" : [
+      "dog 0.97",
+      "dog_bark 0.96",
+      "dog_bow_wow 0.90"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "dogBarking"
+    ],
+    "file" : "esc50_dogBarking__3-155312-A-0.wav",
+    "firstAlert" : 1,
+    "hints" : [
+
+    ],
+    "kind" : "dogBarking",
+    "peaks" : {
+      "dogBarking" : 0.99
+    },
+    "top" : [
+      "dog 1.00",
+      "dog_bark 0.99",
+      "dog_bow_wow 0.94"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "dogBarking"
+    ],
+    "file" : "esc50_dogBarking__3-157695-A-0.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+      "dogBarking"
+    ],
+    "kind" : "dogBarking",
+    "peaks" : {
+      "dogBarking" : 0.95
+    },
+    "top" : [
+      "dog 0.98",
+      "dog_bark 0.95",
+      "dog_bow_wow 0.87"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_babyCrying__1-187207-A-20.wav",
+    "hints" : [
+      "babyCrying"
+    ],
+    "kind" : "babyCrying",
+    "peaks" : {
+      "babyCrying" : 0.64,
+      "knocking" : 0.34
+    },
+    "top" : [
+      "baby_laughter 0.80",
+      "crying_sobbing 0.67",
+      "baby_crying 0.64"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "babyCrying"
+    ],
+    "file" : "esc50_babyCrying__1-211527-A-20.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+
+    ],
+    "kind" : "babyCrying",
+    "peaks" : {
+      "babyCrying" : 0.99
+    },
+    "top" : [
+      "baby_crying 0.99",
+      "crying_sobbing 0.99",
+      "children_shouting 0.84"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "babyCrying"
+    ],
+    "file" : "esc50_babyCrying__1-211527-B-20.wav",
+    "firstAlert" : 4,
+    "hints" : [
+      "babyCrying"
+    ],
+    "kind" : "babyCrying",
+    "peaks" : {
+      "babyCrying" : 0.95
+    },
+    "top" : [
+      "baby_crying 0.95",
+      "crying_sobbing 0.95",
+      "laughter 0.80"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "babyCrying"
+    ],
+    "file" : "esc50_babyCrying__1-211527-C-20.wav",
+    "firstAlert" : 2.5,
+    "hints" : [
+      "babyCrying"
+    ],
+    "kind" : "babyCrying",
+    "peaks" : {
+      "babyCrying" : 1
+    },
+    "top" : [
+      "baby_crying 1.00",
+      "crying_sobbing 1.00",
+      "sheep_bleat 0.90"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "babyCrying"
+    ],
+    "file" : "esc50_babyCrying__1-22694-A-20.wav",
+    "firstAlert" : 2.5,
+    "hints" : [
+
+    ],
+    "kind" : "babyCrying",
+    "peaks" : {
+      "babyCrying" : 0.99
+    },
+    "top" : [
+      "baby_crying 0.99",
+      "crying_sobbing 0.99",
+      "laughter 0.71"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "babyCrying"
+    ],
+    "file" : "esc50_babyCrying__1-22694-B-20.wav",
+    "firstAlert" : 5.5,
+    "hints" : [
+      "babyCrying"
+    ],
+    "kind" : "babyCrying",
+    "peaks" : {
+      "babyCrying" : 0.98
+    },
+    "top" : [
+      "baby_crying 0.98",
+      "crying_sobbing 0.98",
+      "baby_laughter 0.75"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "babyCrying"
+    ],
+    "file" : "esc50_babyCrying__1-60997-A-20.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+
+    ],
+    "kind" : "babyCrying",
+    "peaks" : {
+      "babyCrying" : 1
+    },
+    "top" : [
+      "baby_crying 1.00",
+      "crying_sobbing 1.00",
+      "cough 0.90"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "babyCrying"
+    ],
+    "file" : "esc50_babyCrying__1-60997-B-20.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+      "babyCrying"
+    ],
+    "kind" : "babyCrying",
+    "peaks" : {
+      "babyCrying" : 1
+    },
+    "top" : [
+      "baby_crying 1.00",
+      "crying_sobbing 1.00",
+      "babble 0.68"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "babyCrying"
+    ],
+    "file" : "esc50_babyCrying__2-107351-A-20.wav",
+    "firstAlert" : 2.5,
+    "hints" : [
+      "babyCrying"
+    ],
+    "kind" : "babyCrying",
+    "peaks" : {
+      "babyCrying" : 0.97
+    },
+    "top" : [
+      "cat_meow 0.99",
+      "cat 0.99",
+      "cough 0.98"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "babyCrying"
+    ],
+    "file" : "esc50_babyCrying__2-107351-B-20.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+      "babyCrying"
+    ],
+    "kind" : "babyCrying",
+    "peaks" : {
+      "babyCrying" : 1
+    },
+    "top" : [
+      "baby_crying 1.00",
+      "crying_sobbing 1.00",
+      "rooster_crow 0.97"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "babyCrying"
+    ],
+    "file" : "esc50_babyCrying__2-151079-A-20.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+
+    ],
+    "kind" : "babyCrying",
+    "peaks" : {
+      "babyCrying" : 0.97
+    },
+    "top" : [
+      "baby_crying 0.97",
+      "crying_sobbing 0.97",
+      "sheep_bleat 0.79"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "babyCrying"
+    ],
+    "file" : "esc50_babyCrying__2-50665-A-20.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+      "babyCrying"
+    ],
+    "kind" : "babyCrying",
+    "peaks" : {
+      "babyCrying" : 0.98
+    },
+    "top" : [
+      "baby_crying 0.98",
+      "crying_sobbing 0.98",
+      "chicken 0.50"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "babyCrying"
+    ],
+    "file" : "esc50_babyCrying__2-50666-A-20.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+
+    ],
+    "kind" : "babyCrying",
+    "peaks" : {
+      "babyCrying" : 0.99
+    },
+    "top" : [
+      "baby_crying 0.99",
+      "crying_sobbing 0.99",
+      "burp 0.88"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "babyCrying"
+    ],
+    "file" : "esc50_babyCrying__2-66637-A-20.wav",
+    "firstAlert" : 2.5,
+    "hints" : [
+      "babyCrying"
+    ],
+    "kind" : "babyCrying",
+    "peaks" : {
+      "babyCrying" : 0.95
+    },
+    "top" : [
+      "sheep_bleat 1.00",
+      "baby_laughter 0.98",
+      "laughter 0.96"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_babyCrying__2-66637-B-20.wav",
+    "hints" : [
+      "babyCrying",
+      "dogBarking"
+    ],
+    "kind" : "babyCrying",
+    "peaks" : {
+      "babyCrying" : 0.81,
+      "dogBarking" : 0.7
+    },
+    "top" : [
+      "dog 0.95",
+      "baby_laughter 0.89",
+      "laughter 0.87"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "babyCrying"
+    ],
+    "file" : "esc50_babyCrying__2-80482-A-20.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+
+    ],
+    "kind" : "babyCrying",
+    "peaks" : {
+      "babyCrying" : 1,
+      "carHorn" : 0.26
+    },
+    "top" : [
+      "baby_crying 1.00",
+      "crying_sobbing 1.00",
+      "cough 0.72"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "babyCrying"
+    ],
+    "file" : "esc50_babyCrying__3-151080-A-20.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+
+    ],
+    "kind" : "babyCrying",
+    "peaks" : {
+      "babyCrying" : 0.99
+    },
+    "top" : [
+      "baby_crying 0.99",
+      "crying_sobbing 0.99",
+      "baby_laughter 0.89"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "babyCrying"
+    ],
+    "file" : "esc50_babyCrying__3-151081-A-20.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+
+    ],
+    "kind" : "babyCrying",
+    "peaks" : {
+      "babyCrying" : 1
+    },
+    "top" : [
+      "crying_sobbing 1.00",
+      "baby_crying 1.00",
+      "sigh 0.94"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "babyCrying"
+    ],
+    "file" : "esc50_babyCrying__3-151081-B-20.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+      "babyCrying"
+    ],
+    "kind" : "babyCrying",
+    "peaks" : {
+      "babyCrying" : 0.97
+    },
+    "top" : [
+      "crying_sobbing 0.97",
+      "baby_crying 0.97",
+      "laughter 0.70"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "babyCrying"
+    ],
+    "file" : "esc50_babyCrying__3-152007-A-20.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+
+    ],
+    "kind" : "babyCrying",
+    "peaks" : {
+      "babyCrying" : 1
+    },
+    "top" : [
+      "baby_crying 1.00",
+      "crying_sobbing 1.00",
+      "humming 0.59"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "smokeAlarm"
+    ],
+    "file" : "esc50_negative_clock_alarm__1-13613-A-37.wav",
+    "hints" : [
+      "smokeAlarm"
+    ],
+    "kind" : "negative:clock_alarm",
+    "peaks" : {
+      "siren" : 0.24,
+      "smokeAlarm" : 0.77
+    },
+    "top" : [
+      "telephone_bell_ringing 0.99",
+      "telephone 0.99",
+      "alarm_clock 0.95"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_clock_alarm__1-14262-A-37.wav",
+    "hints" : [
+      "bicycleBell"
+    ],
+    "kind" : "negative:clock_alarm",
+    "peaks" : {
+      "bicycleBell" : 0.41
+    },
+    "top" : [
+      "alarm_clock 1.00",
+      "telephone 0.90",
+      "clock 0.88"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_clock_alarm__1-34853-A-37.wav",
+    "hints" : [
+      "carHorn",
+      "smokeAlarm"
+    ],
+    "kind" : "negative:clock_alarm",
+    "peaks" : {
+      "carHorn" : 0.48,
+      "smokeAlarm" : 0.72
+    },
+    "top" : [
+      "telephone 0.91",
+      "telephone_bell_ringing 0.77",
+      "alarm_clock 0.77"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_clock_alarm__1-67033-A-37.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:clock_alarm",
+    "peaks" : {
+
+    },
+    "top" : [
+      "alarm_clock 0.89",
+      "telephone 0.71",
+      "telephone_bell_ringing 0.64"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_church_bells__1-13571-A-46.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:church_bells",
+    "peaks" : {
+      "carHorn" : 0.2
+    },
+    "top" : [
+      "church_bell 1.00",
+      "bell 0.99",
+      "insect 0.89"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_church_bells__1-13572-A-46.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:church_bells",
+    "peaks" : {
+
+    },
+    "top" : [
+      "church_bell 0.99",
+      "bell 0.97",
+      "music 0.78"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_church_bells__1-21421-A-46.wav",
+    "hints" : [
+      "carHorn"
+    ],
+    "kind" : "negative:church_bells",
+    "peaks" : {
+      "carHorn" : 0.6
+    },
+    "top" : [
+      "church_bell 1.00",
+      "bell 0.99",
+      "insect 0.62"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_church_bells__1-22804-A-46.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:church_bells",
+    "peaks" : {
+
+    },
+    "top" : [
+      "bell 0.98",
+      "church_bell 0.98",
+      "bird 0.42"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_engine__1-18527-A-44.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:engine",
+    "peaks" : {
+
+    },
+    "top" : [
+      "engine 0.69",
+      "gunshot_gunfire 0.66",
+      "artillery_fire 0.59"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_engine__1-18527-B-44.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:engine",
+    "peaks" : {
+
+    },
+    "top" : [
+      "bus 0.54",
+      "mosquito_buzz 0.53",
+      "artillery_fire 0.45"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_engine__1-22882-A-44.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:engine",
+    "peaks" : {
+      "knocking" : 0.35
+    },
+    "top" : [
+      "door 0.80",
+      "fly_buzz 0.64",
+      "mosquito_buzz 0.62"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_engine__1-50454-A-44.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:engine",
+    "peaks" : {
+
+    },
+    "top" : [
+      "helicopter 0.82",
+      "mosquito_buzz 0.77",
+      "insect 0.74"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_train__1-119125-A-45.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:train",
+    "peaks" : {
+
+    },
+    "top" : [
+      "rail_transport 0.85",
+      "train 0.79",
+      "train_wheels_squealing 0.76"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_train__1-54065-A-45.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:train",
+    "peaks" : {
+
+    },
+    "top" : [
+      "rail_transport 0.83",
+      "train 0.73",
+      "railroad_car 0.69"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_train__1-54065-B-45.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:train",
+    "peaks" : {
+
+    },
+    "top" : [
+      "thunder 0.80",
+      "thunderstorm 0.79",
+      "door_sliding 0.69"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_train__1-62509-A-45.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:train",
+    "peaks" : {
+
+    },
+    "top" : [
+      "rail_transport 0.92",
+      "train 0.90",
+      "railroad_car 0.86"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_rain__1-17367-A-10.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:rain",
+    "peaks" : {
+
+    },
+    "top" : [
+      "water 0.83",
+      "rain 0.64",
+      "raindrop 0.53"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_rain__1-21189-A-10.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:rain",
+    "peaks" : {
+
+    },
+    "top" : [
+      "rain 0.90",
+      "water 0.84",
+      "insect 0.53"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_rain__1-26222-A-10.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:rain",
+    "peaks" : {
+
+    },
+    "top" : [
+      "water 0.81",
+      "rain 0.79",
+      "gunshot_gunfire 0.48"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_rain__1-29561-A-10.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:rain",
+    "peaks" : {
+
+    },
+    "top" : [
+      "water 0.44",
+      "mosquito_buzz 0.40",
+      "blender 0.35"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_wind__1-137296-A-16.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:wind",
+    "peaks" : {
+
+    },
+    "top" : [
+      "thunder 0.83",
+      "thunderstorm 0.83",
+      "mosquito_buzz 0.72"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_wind__1-29532-A-16.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:wind",
+    "peaks" : {
+
+    },
+    "top" : [
+      "aircraft 0.86",
+      "train_wheels_squealing 0.80",
+      "rail_transport 0.75"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_wind__1-47709-A-16.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:wind",
+    "peaks" : {
+
+    },
+    "top" : [
+      "thunderstorm 0.86",
+      "thunder 0.85",
+      "eruption 0.71"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_wind__1-47714-A-16.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:wind",
+    "peaks" : {
+
+    },
+    "top" : [
+      "eruption 0.91",
+      "boom 0.76",
+      "whoosh_swoosh_swish 0.54"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_footsteps__1-155858-A-25.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:footsteps",
+    "peaks" : {
+
+    },
+    "top" : [
+      "person_walking 0.63",
+      "playing_tennis 0.56",
+      "gunshot_gunfire 0.52"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_footsteps__1-155858-B-25.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:footsteps",
+    "peaks" : {
+      "knocking" : 0.24
+    },
+    "top" : [
+      "person_walking 0.77",
+      "playing_tennis 0.36",
+      "firecracker 0.30"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_footsteps__1-155858-C-25.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:footsteps",
+    "peaks" : {
+
+    },
+    "top" : [
+      "person_walking 0.62",
+      "playing_tennis 0.43",
+      "insect 0.38"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_footsteps__1-155858-D-25.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:footsteps",
+    "peaks" : {
+
+    },
+    "top" : [
+      "person_walking 0.42",
+      "fireworks 0.33",
+      "mosquito_buzz 0.22"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_vacuum_cleaner__1-100210-A-36.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:vacuum_cleaner",
+    "peaks" : {
+
+    },
+    "top" : [
+      "vacuum_cleaner 1.00",
+      "mosquito_buzz 0.56",
+      "insect 0.44"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_vacuum_cleaner__1-100210-B-36.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:vacuum_cleaner",
+    "peaks" : {
+      "smokeAlarm" : 0.23
+    },
+    "top" : [
+      "vacuum_cleaner 0.88",
+      "bell 0.41",
+      "tuning_fork 0.35"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_vacuum_cleaner__1-19840-A-36.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:vacuum_cleaner",
+    "peaks" : {
+
+    },
+    "top" : [
+      "vacuum_cleaner 0.47",
+      "fly_buzz 0.46",
+      "mosquito_buzz 0.40"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_vacuum_cleaner__1-19872-A-36.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:vacuum_cleaner",
+    "peaks" : {
+
+    },
+    "top" : [
+      "vacuum_cleaner 0.87",
+      "mosquito_buzz 0.39",
+      "blender 0.35"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_laughing__1-1791-A-26.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:laughing",
+    "peaks" : {
+
+    },
+    "top" : [
+      "laughter 0.94",
+      "mosquito_buzz 0.90",
+      "chuckle_chortle 0.76"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_laughing__1-30039-A-26.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:laughing",
+    "peaks" : {
+
+    },
+    "top" : [
+      "laughter 0.87",
+      "chuckle_chortle 0.75",
+      "speech 0.58"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_laughing__1-30043-A-26.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:laughing",
+    "peaks" : {
+
+    },
+    "top" : [
+      "laughter 0.97",
+      "chuckle_chortle 0.91",
+      "snicker 0.65"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_laughing__1-33658-A-26.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:laughing",
+    "peaks" : {
+
+    },
+    "top" : [
+      "sneeze 1.00",
+      "laughter 0.97",
+      "giggling 0.79"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_keyboard_typing__1-137-A-32.wav",
+    "hints" : [
+      "knocking"
+    ],
+    "kind" : "negative:keyboard_typing",
+    "peaks" : {
+      "knocking" : 0.38
+    },
+    "top" : [
+      "typing 0.98",
+      "insect 0.97",
+      "typing_computer_keyboard 0.95"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_keyboard_typing__1-53501-A-32.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:keyboard_typing",
+    "peaks" : {
+
+    },
+    "top" : [
+      "typing_computer_keyboard 0.98",
+      "typing 0.97",
+      "wood_cracking 0.72"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_keyboard_typing__1-61212-A-32.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:keyboard_typing",
+    "peaks" : {
+
+    },
+    "top" : [
+      "typing 0.97",
+      "typing_computer_keyboard 0.83",
+      "typewriter 0.77"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_keyboard_typing__1-62594-A-32.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:keyboard_typing",
+    "peaks" : {
+
+    },
+    "top" : [
+      "typing 0.85",
+      "typing_computer_keyboard 0.69",
+      "typewriter 0.59"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_helicopter__1-172649-A-40.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:helicopter",
+    "peaks" : {
+
+    },
+    "top" : [
+      "aircraft 0.78",
+      "insect 0.62",
+      "mosquito_buzz 0.52"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_helicopter__1-172649-B-40.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:helicopter",
+    "peaks" : {
+
+    },
+    "top" : [
+      "helicopter 0.88",
+      "aircraft 0.84",
+      "airplane 0.60"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_helicopter__1-172649-C-40.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:helicopter",
+    "peaks" : {
+
+    },
+    "top" : [
+      "helicopter 0.95",
+      "aircraft 0.90",
+      "insect 0.43"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_helicopter__1-172649-D-40.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:helicopter",
+    "peaks" : {
+
+    },
+    "top" : [
+      "gunshot_gunfire 0.98",
+      "helicopter 0.96",
+      "aircraft 0.87"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_airplane__1-11687-A-47.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:airplane",
+    "peaks" : {
+
+    },
+    "top" : [
+      "airplane 0.94",
+      "aircraft 0.84",
+      "vacuum_cleaner 0.66"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_airplane__1-24796-A-47.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:airplane",
+    "peaks" : {
+
+    },
+    "top" : [
+      "aircraft 0.98",
+      "airplane 0.98",
+      "insect 0.55"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_airplane__1-36929-A-47.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:airplane",
+    "peaks" : {
+
+    },
+    "top" : [
+      "foghorn 0.81",
+      "music 0.71",
+      "keyboard_musical 0.60"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_airplane__1-43807-A-47.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:airplane",
+    "peaks" : {
+
+    },
+    "top" : [
+      "foghorn 0.82",
+      "aircraft 0.80",
+      "airplane 0.52"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_washing_machine__1-21896-A-35.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:washing_machine",
+    "peaks" : {
+      "reversing" : 0.29
+    },
+    "top" : [
+      "telephone 0.77",
+      "alarm_clock 0.74",
+      "telephone_bell_ringing 0.61"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_washing_machine__1-23996-A-35.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:washing_machine",
+    "peaks" : {
+
+    },
+    "top" : [
+      "mosquito_buzz 0.74",
+      "rail_transport 0.71",
+      "blender 0.70"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_washing_machine__1-23996-B-35.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:washing_machine",
+    "peaks" : {
+
+    },
+    "top" : [
+      "aircraft 0.93",
+      "airplane 0.93",
+      "engine 0.61"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_washing_machine__1-27165-A-35.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:washing_machine",
+    "peaks" : {
+
+    },
+    "top" : [
+      "blender 0.78",
+      "water 0.60",
+      "music 0.56"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_coughing__1-19111-A-24.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:coughing",
+    "peaks" : {
+
+    },
+    "top" : [
+      "cough 0.99",
+      "burp 0.34",
+      "music 0.18"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_coughing__1-19118-A-24.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:coughing",
+    "peaks" : {
+
+    },
+    "top" : [
+      "hiccup 0.44",
+      "burp 0.38",
+      "cough 0.22"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_coughing__1-30830-A-24.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:coughing",
+    "peaks" : {
+
+    },
+    "top" : [
+      "cough 1.00",
+      "music 0.30",
+      "burp 0.29"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_coughing__1-52266-A-24.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:coughing",
+    "peaks" : {
+
+    },
+    "top" : [
+      "cough 1.00",
+      "hiccup 0.95",
+      "burp 0.85"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_clapping__1-104089-A-22.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:clapping",
+    "peaks" : {
+
+    },
+    "top" : [
+      "clapping 0.99",
+      "applause 0.87",
+      "mosquito_buzz 0.61"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_clapping__1-104089-B-22.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:clapping",
+    "peaks" : {
+
+    },
+    "top" : [
+      "clapping 0.94",
+      "applause 0.88",
+      "crowd 0.60"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_clapping__1-105224-A-22.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:clapping",
+    "peaks" : {
+
+    },
+    "top" : [
+      "clapping 0.94",
+      "applause 0.90",
+      "insect 0.70"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_clapping__1-110537-A-22.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:clapping",
+    "peaks" : {
+
+    },
+    "top" : [
+      "clapping 0.76",
+      "applause 0.69",
+      "gunshot_gunfire 0.50"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_door_wood_creaks__1-51805-A-33.wav",
+    "hints" : [
+      "babyCrying"
+    ],
+    "kind" : "negative:door_wood_creaks",
+    "peaks" : {
+      "babyCrying" : 0.99,
+      "carHorn" : 0.29,
+      "knocking" : 0.3
+    },
+    "top" : [
+      "elk_bugle 1.00",
+      "horse_neigh 1.00",
+      "baby_crying 0.99"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_door_wood_creaks__1-51805-B-33.wav",
+    "hints" : [
+      "carHorn"
+    ],
+    "kind" : "negative:door_wood_creaks",
+    "peaks" : {
+      "carHorn" : 0.9
+    },
+    "top" : [
+      "elk_bugle 0.99",
+      "squeak 0.98",
+      "air_horn 0.90"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_door_wood_creaks__1-51805-C-33.wav",
+    "hints" : [
+      "carHorn"
+    ],
+    "kind" : "negative:door_wood_creaks",
+    "peaks" : {
+      "carHorn" : 0.95
+    },
+    "top" : [
+      "bird_squawk 0.99",
+      "elk_bugle 0.98",
+      "air_horn 0.95"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_door_wood_creaks__1-51805-D-33.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:door_wood_creaks",
+    "peaks" : {
+      "carHorn" : 0.24
+    },
+    "top" : [
+      "elk_bugle 1.00",
+      "squeak 0.73",
+      "cat_meow 0.72"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_can_opening__1-101404-A-34.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:can_opening",
+    "peaks" : {
+
+    },
+    "top" : [
+      "finger_snapping 1.00",
+      "click 0.60",
+      "mosquito_buzz 0.33"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_can_opening__1-41615-A-34.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:can_opening",
+    "peaks" : {
+
+    },
+    "top" : [
+      "finger_snapping 1.00",
+      "click 0.56",
+      "glass_clink 0.50"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_can_opening__1-43764-A-34.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:can_opening",
+    "peaks" : {
+
+    },
+    "top" : [
+      "camera 0.77",
+      "wood_cracking 0.66",
+      "finger_snapping 0.57"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_can_opening__1-58846-A-34.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:can_opening",
+    "peaks" : {
+
+    },
+    "top" : [
+      "slurp 0.75",
+      "wood_cracking 0.55",
+      "slap_smack 0.53"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_rooster__1-26806-A-1.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:rooster",
+    "peaks" : {
+
+    },
+    "top" : [
+      "rooster_crow 1.00",
+      "chicken 1.00",
+      "fowl 1.00"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_rooster__1-27724-A-1.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:rooster",
+    "peaks" : {
+
+    },
+    "top" : [
+      "rooster_crow 1.00",
+      "chicken 0.99",
+      "fowl 0.99"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_rooster__1-34119-A-1.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:rooster",
+    "peaks" : {
+
+    },
+    "top" : [
+      "rooster_crow 1.00",
+      "chicken 0.99",
+      "fowl 0.98"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_rooster__1-34119-B-1.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:rooster",
+    "peaks" : {
+
+    },
+    "top" : [
+      "rooster_crow 1.00",
+      "chicken 1.00",
+      "fowl 1.00"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_cat__1-34094-A-5.wav",
+    "hints" : [
+      "siren"
+    ],
+    "kind" : "negative:cat",
+    "peaks" : {
+      "babyCrying" : 0.29,
+      "carHorn" : 0.26,
+      "siren" : 0.77
+    },
+    "top" : [
+      "cat_meow 1.00",
+      "cat 1.00",
+      "emergency_vehicle 0.77"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_cat__1-34094-B-5.wav",
+    "hints" : [
+      "babyCrying"
+    ],
+    "kind" : "negative:cat",
+    "peaks" : {
+      "babyCrying" : 0.75
+    },
+    "top" : [
+      "cat_meow 1.00",
+      "cat 1.00",
+      "baby_crying 0.75"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_cat__1-47819-A-5.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:cat",
+    "peaks" : {
+
+    },
+    "top" : [
+      "cat_meow 0.99",
+      "cat 0.99",
+      "water 0.33"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_cat__1-47819-B-5.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:cat",
+    "peaks" : {
+
+    },
+    "top" : [
+      "cat_meow 1.00",
+      "cat 0.99",
+      "mosquito_buzz 0.65"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_chainsaw__1-116765-A-41.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:chainsaw",
+    "peaks" : {
+
+    },
+    "top" : [
+      "engine 0.94",
+      "chainsaw 0.93",
+      "engine_accelerating_revving 0.88"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_chainsaw__1-19898-A-41.wav",
+    "hints" : [
+      "glassBreaking"
+    ],
+    "kind" : "negative:chainsaw",
+    "peaks" : {
+      "glassBreaking" : 0.39
+    },
+    "top" : [
+      "chainsaw 0.94",
+      "engine 0.92",
+      "hedge_trimmer 0.74"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_chainsaw__1-19898-B-41.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:chainsaw",
+    "peaks" : {
+
+    },
+    "top" : [
+      "chainsaw 0.99",
+      "engine 0.98",
+      "hedge_trimmer 0.58"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_chainsaw__1-19898-C-41.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:chainsaw",
+    "peaks" : {
+
+    },
+    "top" : [
+      "chainsaw 1.00",
+      "engine 0.98",
+      "hedge_trimmer 0.83"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_fireworks__1-115545-A-48.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:fireworks",
+    "peaks" : {
+
+    },
+    "top" : [
+      "thunder 0.99",
+      "thunderstorm 0.99",
+      "rain 0.64"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_fireworks__1-115545-B-48.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:fireworks",
+    "peaks" : {
+
+    },
+    "top" : [
+      "firecracker 0.75",
+      "gunshot_gunfire 0.59",
+      "fireworks 0.58"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_fireworks__1-115545-C-48.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:fireworks",
+    "peaks" : {
+
+    },
+    "top" : [
+      "artillery_fire 0.92",
+      "gunshot_gunfire 0.89",
+      "firecracker 0.83"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_fireworks__1-115546-A-48.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:fireworks",
+    "peaks" : {
+
+    },
+    "top" : [
+      "thunder 0.97",
+      "thunderstorm 0.97",
+      "fireworks 0.91"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_water_drops__1-12653-A-15.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:water_drops",
+    "peaks" : {
+
+    },
+    "top" : [
+      "liquid_dripping 0.90",
+      "liquid_filling_container 0.65",
+      "liquid_squishing 0.65"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_water_drops__1-12654-A-15.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:water_drops",
+    "peaks" : {
+
+    },
+    "top" : [
+      "liquid_dripping 0.54",
+      "mosquito_buzz 0.45",
+      "click 0.40"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_water_drops__1-12654-B-15.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:water_drops",
+    "peaks" : {
+
+    },
+    "top" : [
+      "mosquito_buzz 0.37",
+      "tick 0.22",
+      "chopping_food 0.21"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_water_drops__1-16746-A-15.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:water_drops",
+    "peaks" : {
+
+    },
+    "top" : [
+      "liquid_dripping 0.51",
+      "tick 0.46",
+      "whoosh_swoosh_swish 0.44"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_toilet_flush__1-20736-A-18.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:toilet_flush",
+    "peaks" : {
+
+    },
+    "top" : [
+      "toilet_flush 1.00",
+      "water 0.77",
+      "stream_burbling 0.63"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_toilet_flush__1-28005-A-18.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:toilet_flush",
+    "peaks" : {
+
+    },
+    "top" : [
+      "toilet_flush 1.00",
+      "water 0.54",
+      "liquid_filling_container 0.33"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_toilet_flush__1-30214-A-18.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:toilet_flush",
+    "peaks" : {
+
+    },
+    "top" : [
+      "toilet_flush 1.00",
+      "drawer_open_close 0.34",
+      "whoosh_swoosh_swish 0.32"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_toilet_flush__1-46274-A-18.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:toilet_flush",
+    "peaks" : {
+
+    },
+    "top" : [
+      "toilet_flush 1.00",
+      "music 0.71",
+      "percussion 0.58"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_clock_tick__1-21934-A-38.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:clock_tick",
+    "peaks" : {
+
+    },
+    "top" : [
+      "clock 0.78",
+      "insect 0.50",
+      "music 0.44"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_clock_tick__1-21935-A-38.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:clock_tick",
+    "peaks" : {
+
+    },
+    "top" : [
+      "insect 0.79",
+      "fly_buzz 0.77",
+      "mosquito_buzz 0.74"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_clock_tick__1-35687-A-38.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:clock_tick",
+    "peaks" : {
+      "knocking" : 0.28
+    },
+    "top" : [
+      "hammer 0.72",
+      "tick 0.70",
+      "tick_tock 0.67"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "esc50_negative_clock_tick__1-42139-A-38.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:clock_tick",
+    "peaks" : {
+
+    },
+    "top" : [
+      "pig_oink 0.62",
+      "mosquito_buzz 0.51",
+      "insect 0.36"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "doorbell"
+    ],
+    "file" : "fs_doorbell__81072.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+
+    ],
+    "kind" : "doorbell",
+    "peaks" : {
+      "doorbell" : 1
+    },
+    "top" : [
+      "door_bell 1.00",
+      "door 0.99",
+      "church_bell 0.86"
+    ],
+    "windows" : 12
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "fs_doorbell__177875.wav",
+    "hints" : [
+      "bicycleBell"
+    ],
+    "kind" : "doorbell",
+    "peaks" : {
+      "bicycleBell" : 0.38,
+      "carHorn" : 0.25
+    },
+    "top" : [
+      "telephone 0.82",
+      "telephone_bell_ringing 0.66",
+      "rail_transport 0.45"
+    ],
+    "windows" : 6
+  },
+  {
+    "alerts" : [
+      "bicycleBell"
+    ],
+    "file" : "fs_doorbell__275629.wav",
+    "hints" : [
+      "bicycleBell"
+    ],
+    "kind" : "doorbell",
+    "peaks" : {
+      "bicycleBell" : 0.9
+    },
+    "top" : [
+      "telephone_bell_ringing 1.00",
+      "telephone 0.98",
+      "bicycle_bell 0.90"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "fs_doorbell__106270.wav",
+    "hints" : [
+      "bicycleBell",
+      "carHorn"
+    ],
+    "kind" : "doorbell",
+    "peaks" : {
+      "bicycleBell" : 0.97,
+      "carHorn" : 0.51,
+      "reversing" : 0.24,
+      "smokeAlarm" : 0.3
+    },
+    "top" : [
+      "telephone_bell_ringing 1.00",
+      "telephone 1.00",
+      "bicycle_bell 0.97"
+    ],
+    "windows" : 21
+  },
+  {
+    "alerts" : [
+      "doorbell"
+    ],
+    "file" : "fs_doorbell__168029.wav",
+    "firstAlert" : 3.25,
+    "hints" : [
+      "doorbell"
+    ],
+    "kind" : "doorbell",
+    "peaks" : {
+      "doorbell" : 1
+    },
+    "top" : [
+      "door_bell 1.00",
+      "door 0.99",
+      "music 0.88"
+    ],
+    "windows" : 13
+  },
+  {
+    "alerts" : [
+      "bicycleBell"
+    ],
+    "file" : "fs_doorbell__440870.wav",
+    "hints" : [
+      "bicycleBell"
+    ],
+    "kind" : "doorbell",
+    "peaks" : {
+      "bicycleBell" : 0.99,
+      "carHorn" : 0.29
+    },
+    "top" : [
+      "telephone_bell_ringing 1.00",
+      "telephone 0.99",
+      "bicycle_bell 0.99"
+    ],
+    "windows" : 18
+  },
+  {
+    "alerts" : [
+      "doorbell"
+    ],
+    "file" : "fs_doorbell__410384.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+
+    ],
+    "kind" : "doorbell",
+    "peaks" : {
+      "doorbell" : 1
+    },
+    "top" : [
+      "door_bell 1.00",
+      "door 1.00",
+      "bell 0.62"
+    ],
+    "windows" : 8
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "fs_doorbell__330400.wav",
+    "hints" : [
+
+    ],
+    "kind" : "doorbell",
+    "peaks" : {
+
+    },
+    "top" : [
+      "drill 0.79",
+      "power_tool 0.75",
+      "blender 0.75"
+    ],
+    "windows" : 43
+  },
+  {
+    "alerts" : [
+      "doorbell"
+    ],
+    "file" : "fs_doorbell__455760.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+      "doorbell",
+      "carHorn"
+    ],
+    "kind" : "doorbell",
+    "peaks" : {
+      "carHorn" : 0.4,
+      "doorbell" : 1,
+      "siren" : 0.22
+    },
+    "top" : [
+      "door_bell 1.00",
+      "door 1.00",
+      "tuning_fork 0.74"
+    ],
+    "windows" : 29
+  },
+  {
+    "alerts" : [
+      "smokeAlarm"
+    ],
+    "file" : "fs_smokeAlarm__557484.wav",
+    "firstAlert" : 2.5,
+    "hints" : [
+      "smokeAlarm"
+    ],
+    "kind" : "smokeAlarm",
+    "peaks" : {
+      "siren" : 0.3,
+      "smokeAlarm" : 1
+    },
+    "top" : [
+      "smoke_detector 1.00",
+      "synthesizer 0.78",
+      "cricket_chirp 0.76"
+    ],
+    "windows" : 28
+  },
+  {
+    "alerts" : [
+      "smokeAlarm"
+    ],
+    "file" : "fs_smokeAlarm__666761.wav",
+    "firstAlert" : 2.5,
+    "hints" : [
+
+    ],
+    "kind" : "smokeAlarm",
+    "peaks" : {
+      "smokeAlarm" : 1
+    },
+    "top" : [
+      "smoke_detector 1.00",
+      "wind_chime 0.93",
+      "chime 0.90"
+    ],
+    "windows" : 37
+  },
+  {
+    "alerts" : [
+      "smokeAlarm"
+    ],
+    "file" : "fs_smokeAlarm__369848.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+
+    ],
+    "kind" : "smokeAlarm",
+    "peaks" : {
+      "smokeAlarm" : 1
+    },
+    "top" : [
+      "smoke_detector 1.00",
+      "beep 0.60",
+      "music 0.16"
+    ],
+    "windows" : 25
+  },
+  {
+    "alerts" : [
+      "smokeAlarm"
+    ],
+    "file" : "fs_smokeAlarm__155006.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+      "reversing"
+    ],
+    "kind" : "smokeAlarm",
+    "peaks" : {
+      "reversing" : 0.42,
+      "smokeAlarm" : 1
+    },
+    "top" : [
+      "smoke_detector 1.00",
+      "beep 0.78",
+      "truck 0.44"
+    ],
+    "windows" : 27
+  },
+  {
+    "alerts" : [
+      "smokeAlarm"
+    ],
+    "file" : "fs_smokeAlarm__345497.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+
+    ],
+    "kind" : "smokeAlarm",
+    "peaks" : {
+      "smokeAlarm" : 1
+    },
+    "top" : [
+      "smoke_detector 1.00",
+      "beep 0.63",
+      "mosquito_buzz 0.19"
+    ],
+    "windows" : 22
+  },
+  {
+    "alerts" : [
+      "smokeAlarm"
+    ],
+    "file" : "fs_smokeAlarm__530094.wav",
+    "firstAlert" : 3.25,
+    "hints" : [
+
+    ],
+    "kind" : "smokeAlarm",
+    "peaks" : {
+      "smokeAlarm" : 0.99
+    },
+    "top" : [
+      "smoke_detector 0.99",
+      "beep 0.62",
+      "music 0.19"
+    ],
+    "windows" : 30
+  },
+  {
+    "alerts" : [
+      "reversing"
+    ],
+    "file" : "fs_reversing__449081.wav",
+    "firstAlert" : 4,
+    "hints" : [
+
+    ],
+    "kind" : "reversing",
+    "peaks" : {
+      "reversing" : 0.96,
+      "smokeAlarm" : 0.21
+    },
+    "top" : [
+      "truck 0.98",
+      "reverse_beeps 0.96",
+      "beep 0.60"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "reversing"
+    ],
+    "file" : "fs_reversing__459993.wav",
+    "firstAlert" : 3.25,
+    "hints" : [
+      "reversing",
+      "smokeAlarm",
+      "knocking"
+    ],
+    "kind" : "reversing",
+    "peaks" : {
+      "carHorn" : 0.24,
+      "knocking" : 0.95,
+      "reversing" : 1,
+      "smokeAlarm" : 0.45
+    },
+    "top" : [
+      "reverse_beeps 1.00",
+      "truck 1.00",
+      "door 0.98"
+    ],
+    "windows" : 44
+  },
+  {
+    "alerts" : [
+      "reversing"
+    ],
+    "file" : "fs_reversing__162731.wav",
+    "firstAlert" : 4.75,
+    "hints" : [
+      "reversing",
+      "siren",
+      "carHorn"
+    ],
+    "kind" : "reversing",
+    "peaks" : {
+      "carHorn" : 0.37,
+      "reversing" : 1,
+      "siren" : 0.65
+    },
+    "top" : [
+      "reverse_beeps 1.00",
+      "truck 1.00",
+      "emergency_vehicle 0.65"
+    ],
+    "windows" : 29
+  },
+  {
+    "alerts" : [
+      "reversing"
+    ],
+    "file" : "fs_reversing__177190.wav",
+    "firstAlert" : 2.5,
+    "hints" : [
+      "reversing"
+    ],
+    "kind" : "reversing",
+    "peaks" : {
+      "reversing" : 1
+    },
+    "top" : [
+      "reverse_beeps 1.00",
+      "truck 1.00",
+      "door 0.74"
+    ],
+    "windows" : 44
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "fs_reversing__772804.wav",
+    "hints" : [
+
+    ],
+    "kind" : "reversing",
+    "peaks" : {
+
+    },
+    "top" : [
+      "engine 0.54",
+      "microwave_oven 0.51",
+      "music 0.36"
+    ],
+    "windows" : 44
+  },
+  {
+    "alerts" : [
+      "reversing"
+    ],
+    "file" : "fs_reversing__155421.wav",
+    "firstAlert" : 22.75,
+    "hints" : [
+      "reversing"
+    ],
+    "kind" : "reversing",
+    "peaks" : {
+      "reversing" : 0.97,
+      "smokeAlarm" : 0.25
+    },
+    "top" : [
+      "reverse_beeps 0.97",
+      "truck 0.93",
+      "rail_transport 0.68"
+    ],
+    "windows" : 44
+  },
+  {
+    "alerts" : [
+      "bicycleBell"
+    ],
+    "file" : "fs_bicycleBell__131990.wav",
+    "firstAlert" : 17.5,
+    "hints" : [
+      "bicycleBell",
+      "carHorn"
+    ],
+    "kind" : "bicycleBell",
+    "peaks" : {
+      "bicycleBell" : 1,
+      "carHorn" : 0.38,
+      "reversing" : 0.23
+    },
+    "top" : [
+      "bicycle_bell 1.00",
+      "bell 0.99",
+      "zipper 0.85"
+    ],
+    "windows" : 44
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "fs_bicycleBell__173000.wav",
+    "hints" : [
+      "bicycleBell"
+    ],
+    "kind" : "bicycleBell",
+    "peaks" : {
+      "bicycleBell" : 0.62
+    },
+    "top" : [
+      "tuning_fork 0.96",
+      "bell 0.91",
+      "bicycle_bell 0.62"
+    ],
+    "windows" : 6
+  },
+  {
+    "alerts" : [
+      "bicycleBell"
+    ],
+    "file" : "fs_bicycleBell__173001.wav",
+    "firstAlert" : 1,
+    "hints" : [
+      "carHorn",
+      "bicycleBell"
+    ],
+    "kind" : "bicycleBell",
+    "peaks" : {
+      "bicycleBell" : 1,
+      "carHorn" : 0.39
+    },
+    "top" : [
+      "bicycle_bell 1.00",
+      "bell 1.00",
+      "telephone 0.47"
+    ],
+    "windows" : 6
+  },
+  {
+    "alerts" : [
+      "bicycleBell"
+    ],
+    "file" : "fs_bicycleBell__186096.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+      "bicycleBell",
+      "smokeAlarm"
+    ],
+    "kind" : "bicycleBell",
+    "peaks" : {
+      "bicycleBell" : 0.98,
+      "smokeAlarm" : 0.39
+    },
+    "top" : [
+      "bell 0.99",
+      "bicycle_bell 0.98",
+      "tuning_fork 0.73"
+    ],
+    "windows" : 8
+  },
+  {
+    "alerts" : [
+      "bicycleBell"
+    ],
+    "file" : "fs_bicycleBell__131989.wav",
+    "firstAlert" : 2.5,
+    "hints" : [
+      "smokeAlarm",
+      "bicycleBell",
+      "carHorn"
+    ],
+    "kind" : "bicycleBell",
+    "peaks" : {
+      "bicycleBell" : 0.86,
+      "carHorn" : 0.55,
+      "doorbell" : 0.26,
+      "reversing" : 0.23,
+      "smokeAlarm" : 0.43
+    },
+    "top" : [
+      "bell 1.00",
+      "tuning_fork 0.99",
+      "chime 0.99"
+    ],
+    "windows" : 35
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "fs_bicycleBell__152953.wav",
+    "hints" : [
+      "bicycleBell"
+    ],
+    "kind" : "bicycleBell",
+    "peaks" : {
+      "bicycleBell" : 0.73
+    },
+    "top" : [
+      "bell 0.95",
+      "tuning_fork 0.88",
+      "bicycle_bell 0.73"
+    ],
+    "windows" : 9
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "fs_bicycleBell__431320.wav",
+    "hints" : [
+      "smokeAlarm"
+    ],
+    "kind" : "bicycleBell",
+    "peaks" : {
+      "smokeAlarm" : 0.55
+    },
+    "top" : [
+      "tuning_fork 0.93",
+      "bell 0.68",
+      "smoke_detector 0.55"
+    ],
+    "windows" : 10
+  },
+  {
+    "alerts" : [
+      "bicycleBell"
+    ],
+    "file" : "fs_bicycleBell__383339.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+      "bicycleBell"
+    ],
+    "kind" : "bicycleBell",
+    "peaks" : {
+      "bicycleBell" : 1
+    },
+    "top" : [
+      "bicycle_bell 1.00",
+      "bell 1.00",
+      "telephone 0.92"
+    ],
+    "windows" : 28
+  },
+  {
+    "alerts" : [
+      "bicycleBell"
+    ],
+    "file" : "fs_bicycleBell__643932.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+      "bicycleBell"
+    ],
+    "kind" : "bicycleBell",
+    "peaks" : {
+      "bicycleBell" : 1
+    },
+    "top" : [
+      "bicycle_bell 1.00",
+      "bell 0.99",
+      "telephone 0.68"
+    ],
+    "windows" : 5
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "fs_bicycleBell__387884.wav",
+    "hints" : [
+      "bicycleBell",
+      "doorbell"
+    ],
+    "kind" : "bicycleBell",
+    "peaks" : {
+      "bicycleBell" : 0.77,
+      "doorbell" : 0.52
+    },
+    "top" : [
+      "bell 0.99",
+      "tuning_fork 0.99",
+      "insect 0.94"
+    ],
+    "windows" : 44
+  },
+  {
+    "alerts" : [
+      "bicycleBell"
+    ],
+    "file" : "fs_bicycleBell__536554.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+
+    ],
+    "kind" : "bicycleBell",
+    "peaks" : {
+      "bicycleBell" : 0.85,
+      "carHorn" : 0.21
+    },
+    "top" : [
+      "bell 0.99",
+      "tuning_fork 0.99",
+      "bicycle_bell 0.85"
+    ],
+    "windows" : 6
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "librosa_negative_speech__198-209-0000.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:speech",
+    "peaks" : {
+
+    },
+    "top" : [
+      "speech 0.99",
+      "shout 0.37",
+      "music 0.36"
+    ],
+    "windows" : 22
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "librosa_negative_speech__3436-172162-0000.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:speech",
+    "peaks" : {
+
+    },
+    "top" : [
+      "speech 1.00",
+      "mosquito_buzz 0.70",
+      "click 0.70"
+    ],
+    "windows" : 26
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "librosa_negative_speech__5703-47212-0000.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:speech",
+    "peaks" : {
+
+    },
+    "top" : [
+      "speech 0.99",
+      "insect 0.52",
+      "mosquito_buzz 0.50"
+    ],
+    "windows" : 24
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "librosa_negative_music__147793__setuniman__sweet-waltz-0i-22mi.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:music",
+    "peaks" : {
+
+    },
+    "top" : [
+      "music 0.93",
+      "keyboard_musical 0.85",
+      "ringtone 0.84"
+    ],
+    "windows" : 69
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "librosa_negative_music__442789__lena-orsa__happy-music-pistachio.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:music",
+    "peaks" : {
+
+    },
+    "top" : [
+      "music 0.92",
+      "piano 0.91",
+      "keyboard_musical 0.91"
+    ],
+    "windows" : 84
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "librosa_negative_music__Hungarian_Dance_number_5_-_Allegro_in_F_.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:music",
+    "peaks" : {
+
+    },
+    "top" : [
+      "music 0.96",
+      "applause 0.95",
+      "orchestra 0.95"
+    ],
+    "windows" : 65
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "librosa_negative_music__Karissa_Hobbs_-_Lets_Go_Fishin.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:music",
+    "peaks" : {
+
+    },
+    "top" : [
+      "music 0.96",
+      "plucked_string_instrument 0.93",
+      "humming 0.84"
+    ],
+    "windows" : 84
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "librosa_negative_music__Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:music",
+    "peaks" : {
+
+    },
+    "top" : [
+      "music 0.96",
+      "saxophone 0.94",
+      "foghorn 0.94"
+    ],
+    "windows" : 84
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "librosa_negative_music__Kevin_MacLeod_-_Vibe_Ace.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:music",
+    "peaks" : {
+
+    },
+    "top" : [
+      "music 0.96",
+      "double_bass 0.94",
+      "keyboard_musical 0.92"
+    ],
+    "windows" : 84
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "librosa_negative_music__admiralbob77_-_Choice_-_Drum-bass.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:music",
+    "peaks" : {
+
+    },
+    "top" : [
+      "music 0.98",
+      "percussion 0.96",
+      "bass_guitar 0.95"
+    ],
+    "windows" : 37
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "librosa_negative_music__sorohanro_-_solo-trumpet-06.wav",
+    "hints" : [
+      "carHorn"
+    ],
+    "kind" : "negative:music",
+    "peaks" : {
+      "carHorn" : 0.37
+    },
+    "top" : [
+      "trumpet 0.99",
+      "brass_instrument 0.97",
+      "music 0.94"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "siren"
+    ],
+    "file" : "siren__American_police_siren_i.wav",
+    "firstAlert" : 4,
+    "hints" : [
+      "siren"
+    ],
+    "kind" : "siren",
+    "peaks" : {
+      "carHorn" : 0.25,
+      "siren" : 0.98
+    },
+    "top" : [
+      "emergency_vehicle 0.98",
+      "ambulance_siren 0.90",
+      "police_siren 0.89"
+    ],
+    "windows" : 43
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "siren__Siren.wav",
+    "hints" : [
+
+    ],
+    "kind" : "siren",
+    "peaks" : {
+
+    },
+    "top" : [
+      "insect 0.81",
+      "whistling 0.70",
+      "mosquito_buzz 0.58"
+    ],
+    "windows" : 13
+  },
+  {
+    "alerts" : [
+      "siren"
+    ],
+    "file" : "siren__Ambulance_Sounds2.wav",
+    "firstAlert" : 2.5,
+    "hints" : [
+      "siren"
+    ],
+    "kind" : "siren",
+    "peaks" : {
+      "siren" : 0.96
+    },
+    "top" : [
+      "emergency_vehicle 0.96",
+      "police_siren 0.90",
+      "ambulance_siren 0.70"
+    ],
+    "windows" : 12
+  },
+  {
+    "alerts" : [
+      "carHorn",
+      "siren"
+    ],
+    "file" : "siren__Het_voorbijrijden_van_een_ambulance_met_sirene_SoundCloud_Be.wav",
+    "firstAlert" : 3.25,
+    "hints" : [
+      "carHorn",
+      "siren"
+    ],
+    "kind" : "siren",
+    "peaks" : {
+      "carHorn" : 0.9,
+      "siren" : 0.9
+    },
+    "top" : [
+      "emergency_vehicle 0.90",
+      "air_horn 0.90",
+      "truck 0.87"
+    ],
+    "windows" : 44
+  },
+  {
+    "alerts" : [
+      "carHorn",
+      "siren"
+    ],
+    "file" : "siren__Het_aankomen_en_stoppen_van_een_ambulance_met_sirene_SoundCl.wav",
+    "firstAlert" : 3.25,
+    "hints" : [
+      "carHorn"
+    ],
+    "kind" : "siren",
+    "peaks" : {
+      "carHorn" : 0.98,
+      "siren" : 0.86
+    },
+    "top" : [
+      "air_horn 0.98",
+      "car_horn 0.96",
+      "truck 0.95"
+    ],
+    "windows" : 40
+  },
+  {
+    "alerts" : [
+      "siren"
+    ],
+    "file" : "siren__Whelen.wav",
+    "firstAlert" : 2.5,
+    "hints" : [
+
+    ],
+    "kind" : "siren",
+    "peaks" : {
+      "siren" : 0.98
+    },
+    "top" : [
+      "coyote_howl 0.98",
+      "emergency_vehicle 0.98",
+      "police_siren 0.97"
+    ],
+    "windows" : 23
+  },
+  {
+    "alerts" : [
+      "doorbell"
+    ],
+    "file" : "doorbell__Doorbell_cheap_dingdong.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+      "doorbell"
+    ],
+    "kind" : "doorbell",
+    "peaks" : {
+      "doorbell" : 1
+    },
+    "top" : [
+      "door_bell 1.00",
+      "door 0.99",
+      "glass_clink 0.81"
+    ],
+    "windows" : 7
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "doorbell__Doorbell_classic_dingdong.wav",
+    "hints" : [
+      "doorbell"
+    ],
+    "kind" : "doorbell",
+    "peaks" : {
+      "doorbell" : 1
+    },
+    "top" : [
+      "door_bell 1.00",
+      "door 0.99",
+      "bell 0.98"
+    ],
+    "windows" : 18
+  },
+  {
+    "alerts" : [
+      "doorbell"
+    ],
+    "file" : "doorbell__Doorbell.wav",
+    "firstAlert" : 1,
+    "hints" : [
+
+    ],
+    "kind" : "doorbell",
+    "peaks" : {
+      "doorbell" : 0.99
+    },
+    "top" : [
+      "door_bell 0.99",
+      "door 0.96",
+      "mosquito_buzz 0.73"
+    ],
+    "windows" : 9
+  },
+  {
+    "alerts" : [
+      "doorbell"
+    ],
+    "file" : "doorbell__Mechanical_doorbel.wav",
+    "firstAlert" : 3.25,
+    "hints" : [
+      "doorbell"
+    ],
+    "kind" : "doorbell",
+    "peaks" : {
+      "doorbell" : 1
+    },
+    "top" : [
+      "door_bell 1.00",
+      "door 1.00",
+      "bell 0.79"
+    ],
+    "windows" : 17
+  },
+  {
+    "alerts" : [
+      "bicycleBell"
+    ],
+    "file" : "doorbell__Ladenklingel.wav",
+    "hints" : [
+
+    ],
+    "kind" : "doorbell",
+    "peaks" : {
+      "bicycleBell" : 1,
+      "carHorn" : 0.3
+    },
+    "top" : [
+      "bicycle_bell 1.00",
+      "bell 1.00",
+      "music 0.55"
+    ],
+    "windows" : 9
+  }
+]

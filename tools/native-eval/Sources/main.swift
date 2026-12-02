@@ -26,6 +26,7 @@ do {
     switch feature {
     case "selftest":
         selftest()
+        documentSelfTest()
     case "classes":
         print(SoundEval.knownClasses().joined(separator: "\n"))
     case "sweep":

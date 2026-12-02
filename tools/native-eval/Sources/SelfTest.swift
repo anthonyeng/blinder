@@ -16,3 +16,14 @@ func selftest() {
     print("red 255,40,30:", TrafficLightReader.read(housing(RGB8(255, 40, 30), top: true)))
     print("amber 255,170,0:", TrafficLightReader.read(housing(RGB8(255, 170, 0), top: false)))
 }
+
+/// The new document unit test (OnPhoneVisionTests.testATitleThatStartsAParagraphIsSaidOnce), checked here.
+func documentSelfTest() {
+    let content = DocumentContent.assemble(
+        title: ("TOUTE LA MODE POUR", CGRect(x: 0.2, y: 0.06, width: 0.5, height: 0.03)),
+        paragraphs: [("TOUTE LA MODE POUR\nFEMMES HOMMES ET ENFANTS", CGRect(x: 0.17, y: 0.06, width: 0.62, height: 0.06)),
+                     ("TOUTE LA MODE POUR", CGRect(x: 0.2, y: 0.9, width: 0.5, height: 0.03))],
+        lists: [], tables: [], data: [], lineBoxes: []
+    )
+    print("title once:", DocumentScript.units(content, language: .french))
+}

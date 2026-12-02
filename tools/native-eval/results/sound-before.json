@@ -4249,6 +4249,881 @@
   },
   {
     "alerts" : [
+      "doorbell"
+    ],
+    "file" : "fs_doorbell__81072.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+
+    ],
+    "kind" : "doorbell",
+    "peaks" : {
+      "doorbell" : 1
+    },
+    "top" : [
+      "door_bell 1.00",
+      "door 0.99",
+      "church_bell 0.86"
+    ],
+    "windows" : 12
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "fs_doorbell__177875.wav",
+    "hints" : [
+      "bicycleBell"
+    ],
+    "kind" : "doorbell",
+    "peaks" : {
+      "bicycleBell" : 0.38,
+      "carHorn" : 0.25
+    },
+    "top" : [
+      "telephone 0.82",
+      "telephone_bell_ringing 0.66",
+      "rail_transport 0.45"
+    ],
+    "windows" : 6
+  },
+  {
+    "alerts" : [
+      "bicycleBell"
+    ],
+    "file" : "fs_doorbell__275629.wav",
+    "hints" : [
+      "bicycleBell"
+    ],
+    "kind" : "doorbell",
+    "peaks" : {
+      "bicycleBell" : 0.9
+    },
+    "top" : [
+      "telephone_bell_ringing 1.00",
+      "telephone 0.98",
+      "bicycle_bell 0.90"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "fs_doorbell__106270.wav",
+    "hints" : [
+
+    ],
+    "kind" : "doorbell",
+    "peaks" : {
+      "bicycleBell" : 0.97,
+      "carHorn" : 0.51,
+      "reversing" : 0.24,
+      "smokeAlarm" : 0.3
+    },
+    "top" : [
+      "telephone_bell_ringing 1.00",
+      "telephone 1.00",
+      "bicycle_bell 0.97"
+    ],
+    "windows" : 21
+  },
+  {
+    "alerts" : [
+      "doorbell"
+    ],
+    "file" : "fs_doorbell__168029.wav",
+    "firstAlert" : 3.25,
+    "hints" : [
+      "doorbell"
+    ],
+    "kind" : "doorbell",
+    "peaks" : {
+      "doorbell" : 1
+    },
+    "top" : [
+      "door_bell 1.00",
+      "door 0.99",
+      "music 0.88"
+    ],
+    "windows" : 13
+  },
+  {
+    "alerts" : [
+      "bicycleBell"
+    ],
+    "file" : "fs_doorbell__440870.wav",
+    "hints" : [
+      "bicycleBell"
+    ],
+    "kind" : "doorbell",
+    "peaks" : {
+      "bicycleBell" : 0.99,
+      "carHorn" : 0.29
+    },
+    "top" : [
+      "telephone_bell_ringing 1.00",
+      "telephone 0.99",
+      "bicycle_bell 0.99"
+    ],
+    "windows" : 18
+  },
+  {
+    "alerts" : [
+      "doorbell"
+    ],
+    "file" : "fs_doorbell__410384.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+
+    ],
+    "kind" : "doorbell",
+    "peaks" : {
+      "doorbell" : 1
+    },
+    "top" : [
+      "door_bell 1.00",
+      "door 1.00",
+      "bell 0.62"
+    ],
+    "windows" : 8
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "fs_doorbell__330400.wav",
+    "hints" : [
+
+    ],
+    "kind" : "doorbell",
+    "peaks" : {
+
+    },
+    "top" : [
+      "drill 0.79",
+      "power_tool 0.75",
+      "blender 0.75"
+    ],
+    "windows" : 43
+  },
+  {
+    "alerts" : [
+      "doorbell"
+    ],
+    "file" : "fs_doorbell__455760.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+      "doorbell",
+      "carHorn"
+    ],
+    "kind" : "doorbell",
+    "peaks" : {
+      "carHorn" : 0.4,
+      "doorbell" : 1,
+      "siren" : 0.22
+    },
+    "top" : [
+      "door_bell 1.00",
+      "door 1.00",
+      "tuning_fork 0.74"
+    ],
+    "windows" : 29
+  },
+  {
+    "alerts" : [
+      "smokeAlarm"
+    ],
+    "file" : "fs_smokeAlarm__557484.wav",
+    "firstAlert" : 2.5,
+    "hints" : [
+
+    ],
+    "kind" : "smokeAlarm",
+    "peaks" : {
+      "siren" : 0.3,
+      "smokeAlarm" : 1
+    },
+    "top" : [
+      "smoke_detector 1.00",
+      "synthesizer 0.78",
+      "cricket_chirp 0.76"
+    ],
+    "windows" : 28
+  },
+  {
+    "alerts" : [
+      "smokeAlarm"
+    ],
+    "file" : "fs_smokeAlarm__666761.wav",
+    "firstAlert" : 2.5,
+    "hints" : [
+
+    ],
+    "kind" : "smokeAlarm",
+    "peaks" : {
+      "smokeAlarm" : 1
+    },
+    "top" : [
+      "smoke_detector 1.00",
+      "wind_chime 0.93",
+      "chime 0.90"
+    ],
+    "windows" : 37
+  },
+  {
+    "alerts" : [
+      "smokeAlarm"
+    ],
+    "file" : "fs_smokeAlarm__369848.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+
+    ],
+    "kind" : "smokeAlarm",
+    "peaks" : {
+      "smokeAlarm" : 1
+    },
+    "top" : [
+      "smoke_detector 1.00",
+      "beep 0.60",
+      "music 0.16"
+    ],
+    "windows" : 25
+  },
+  {
+    "alerts" : [
+      "smokeAlarm"
+    ],
+    "file" : "fs_smokeAlarm__155006.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+      "reversing"
+    ],
+    "kind" : "smokeAlarm",
+    "peaks" : {
+      "reversing" : 0.42,
+      "smokeAlarm" : 1
+    },
+    "top" : [
+      "smoke_detector 1.00",
+      "beep 0.78",
+      "truck 0.44"
+    ],
+    "windows" : 27
+  },
+  {
+    "alerts" : [
+      "smokeAlarm"
+    ],
+    "file" : "fs_smokeAlarm__345497.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+
+    ],
+    "kind" : "smokeAlarm",
+    "peaks" : {
+      "smokeAlarm" : 1
+    },
+    "top" : [
+      "smoke_detector 1.00",
+      "beep 0.63",
+      "mosquito_buzz 0.19"
+    ],
+    "windows" : 22
+  },
+  {
+    "alerts" : [
+      "smokeAlarm"
+    ],
+    "file" : "fs_smokeAlarm__530094.wav",
+    "firstAlert" : 3.25,
+    "hints" : [
+
+    ],
+    "kind" : "smokeAlarm",
+    "peaks" : {
+      "smokeAlarm" : 0.99
+    },
+    "top" : [
+      "smoke_detector 0.99",
+      "beep 0.62",
+      "music 0.19"
+    ],
+    "windows" : 30
+  },
+  {
+    "alerts" : [
+      "reversing"
+    ],
+    "file" : "fs_reversing__449081.wav",
+    "firstAlert" : 4,
+    "hints" : [
+
+    ],
+    "kind" : "reversing",
+    "peaks" : {
+      "reversing" : 0.96,
+      "smokeAlarm" : 0.21
+    },
+    "top" : [
+      "truck 0.98",
+      "reverse_beeps 0.96",
+      "beep 0.60"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
+      "reversing"
+    ],
+    "file" : "fs_reversing__459993.wav",
+    "firstAlert" : 3.25,
+    "hints" : [
+      "reversing",
+      "smokeAlarm"
+    ],
+    "kind" : "reversing",
+    "peaks" : {
+      "carHorn" : 0.24,
+      "knocking" : 0.95,
+      "reversing" : 1,
+      "smokeAlarm" : 0.45
+    },
+    "top" : [
+      "reverse_beeps 1.00",
+      "truck 1.00",
+      "door 0.98"
+    ],
+    "windows" : 44
+  },
+  {
+    "alerts" : [
+      "reversing"
+    ],
+    "file" : "fs_reversing__162731.wav",
+    "firstAlert" : 4.75,
+    "hints" : [
+      "siren",
+      "reversing",
+      "carHorn"
+    ],
+    "kind" : "reversing",
+    "peaks" : {
+      "carHorn" : 0.37,
+      "reversing" : 1,
+      "siren" : 0.65
+    },
+    "top" : [
+      "reverse_beeps 1.00",
+      "truck 1.00",
+      "emergency_vehicle 0.65"
+    ],
+    "windows" : 29
+  },
+  {
+    "alerts" : [
+      "reversing"
+    ],
+    "file" : "fs_reversing__177190.wav",
+    "firstAlert" : 2.5,
+    "hints" : [
+      "reversing"
+    ],
+    "kind" : "reversing",
+    "peaks" : {
+      "reversing" : 1
+    },
+    "top" : [
+      "reverse_beeps 1.00",
+      "truck 1.00",
+      "door 0.74"
+    ],
+    "windows" : 44
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "fs_reversing__772804.wav",
+    "hints" : [
+
+    ],
+    "kind" : "reversing",
+    "peaks" : {
+
+    },
+    "top" : [
+      "engine 0.54",
+      "microwave_oven 0.51",
+      "music 0.36"
+    ],
+    "windows" : 44
+  },
+  {
+    "alerts" : [
+      "reversing"
+    ],
+    "file" : "fs_reversing__155421.wav",
+    "firstAlert" : 22.75,
+    "hints" : [
+      "reversing"
+    ],
+    "kind" : "reversing",
+    "peaks" : {
+      "reversing" : 0.97,
+      "smokeAlarm" : 0.25
+    },
+    "top" : [
+      "reverse_beeps 0.97",
+      "truck 0.93",
+      "rail_transport 0.68"
+    ],
+    "windows" : 44
+  },
+  {
+    "alerts" : [
+      "bicycleBell"
+    ],
+    "file" : "fs_bicycleBell__131990.wav",
+    "firstAlert" : 17.5,
+    "hints" : [
+      "bicycleBell",
+      "carHorn"
+    ],
+    "kind" : "bicycleBell",
+    "peaks" : {
+      "bicycleBell" : 1,
+      "carHorn" : 0.38,
+      "reversing" : 0.23
+    },
+    "top" : [
+      "bicycle_bell 1.00",
+      "bell 0.99",
+      "zipper 0.85"
+    ],
+    "windows" : 44
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "fs_bicycleBell__173000.wav",
+    "hints" : [
+      "bicycleBell"
+    ],
+    "kind" : "bicycleBell",
+    "peaks" : {
+      "bicycleBell" : 0.62
+    },
+    "top" : [
+      "tuning_fork 0.96",
+      "bell 0.91",
+      "bicycle_bell 0.62"
+    ],
+    "windows" : 6
+  },
+  {
+    "alerts" : [
+      "bicycleBell"
+    ],
+    "file" : "fs_bicycleBell__173001.wav",
+    "firstAlert" : 1,
+    "hints" : [
+      "carHorn",
+      "bicycleBell"
+    ],
+    "kind" : "bicycleBell",
+    "peaks" : {
+      "bicycleBell" : 1,
+      "carHorn" : 0.39
+    },
+    "top" : [
+      "bicycle_bell 1.00",
+      "bell 1.00",
+      "telephone 0.47"
+    ],
+    "windows" : 6
+  },
+  {
+    "alerts" : [
+      "bicycleBell"
+    ],
+    "file" : "fs_bicycleBell__186096.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+      "bicycleBell",
+      "smokeAlarm"
+    ],
+    "kind" : "bicycleBell",
+    "peaks" : {
+      "bicycleBell" : 0.98,
+      "smokeAlarm" : 0.39
+    },
+    "top" : [
+      "bell 0.99",
+      "bicycle_bell 0.98",
+      "tuning_fork 0.73"
+    ],
+    "windows" : 8
+  },
+  {
+    "alerts" : [
+      "bicycleBell"
+    ],
+    "file" : "fs_bicycleBell__131989.wav",
+    "firstAlert" : 2.5,
+    "hints" : [
+      "smokeAlarm",
+      "bicycleBell",
+      "carHorn"
+    ],
+    "kind" : "bicycleBell",
+    "peaks" : {
+      "bicycleBell" : 0.86,
+      "carHorn" : 0.55,
+      "doorbell" : 0.26,
+      "reversing" : 0.23,
+      "smokeAlarm" : 0.43
+    },
+    "top" : [
+      "bell 1.00",
+      "tuning_fork 0.99",
+      "chime 0.99"
+    ],
+    "windows" : 35
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "fs_bicycleBell__152953.wav",
+    "hints" : [
+      "bicycleBell"
+    ],
+    "kind" : "bicycleBell",
+    "peaks" : {
+      "bicycleBell" : 0.73
+    },
+    "top" : [
+      "bell 0.95",
+      "tuning_fork 0.88",
+      "bicycle_bell 0.73"
+    ],
+    "windows" : 9
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "fs_bicycleBell__431320.wav",
+    "hints" : [
+      "smokeAlarm"
+    ],
+    "kind" : "bicycleBell",
+    "peaks" : {
+      "smokeAlarm" : 0.55
+    },
+    "top" : [
+      "tuning_fork 0.93",
+      "bell 0.68",
+      "smoke_detector 0.55"
+    ],
+    "windows" : 10
+  },
+  {
+    "alerts" : [
+      "bicycleBell"
+    ],
+    "file" : "fs_bicycleBell__383339.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+      "bicycleBell"
+    ],
+    "kind" : "bicycleBell",
+    "peaks" : {
+      "bicycleBell" : 1
+    },
+    "top" : [
+      "bicycle_bell 1.00",
+      "bell 1.00",
+      "telephone 0.92"
+    ],
+    "windows" : 28
+  },
+  {
+    "alerts" : [
+      "bicycleBell"
+    ],
+    "file" : "fs_bicycleBell__643932.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+      "bicycleBell"
+    ],
+    "kind" : "bicycleBell",
+    "peaks" : {
+      "bicycleBell" : 1
+    },
+    "top" : [
+      "bicycle_bell 1.00",
+      "bell 0.99",
+      "telephone 0.68"
+    ],
+    "windows" : 5
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "fs_bicycleBell__387884.wav",
+    "hints" : [
+      "bicycleBell",
+      "doorbell"
+    ],
+    "kind" : "bicycleBell",
+    "peaks" : {
+      "bicycleBell" : 0.77,
+      "doorbell" : 0.52
+    },
+    "top" : [
+      "bell 0.99",
+      "tuning_fork 0.99",
+      "insect 0.94"
+    ],
+    "windows" : 44
+  },
+  {
+    "alerts" : [
+      "bicycleBell"
+    ],
+    "file" : "fs_bicycleBell__536554.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+
+    ],
+    "kind" : "bicycleBell",
+    "peaks" : {
+      "bicycleBell" : 0.85,
+      "carHorn" : 0.21
+    },
+    "top" : [
+      "bell 0.99",
+      "tuning_fork 0.99",
+      "bicycle_bell 0.85"
+    ],
+    "windows" : 6
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "librosa_negative_speech__198-209-0000.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:speech",
+    "peaks" : {
+
+    },
+    "top" : [
+      "speech 0.99",
+      "shout 0.37",
+      "music 0.36"
+    ],
+    "windows" : 22
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "librosa_negative_speech__3436-172162-0000.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:speech",
+    "peaks" : {
+
+    },
+    "top" : [
+      "speech 1.00",
+      "mosquito_buzz 0.70",
+      "click 0.70"
+    ],
+    "windows" : 26
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "librosa_negative_speech__5703-47212-0000.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:speech",
+    "peaks" : {
+
+    },
+    "top" : [
+      "speech 0.99",
+      "insect 0.52",
+      "mosquito_buzz 0.50"
+    ],
+    "windows" : 24
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "librosa_negative_music__147793__setuniman__sweet-waltz-0i-22mi.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:music",
+    "peaks" : {
+
+    },
+    "top" : [
+      "music 0.93",
+      "keyboard_musical 0.85",
+      "ringtone 0.84"
+    ],
+    "windows" : 69
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "librosa_negative_music__442789__lena-orsa__happy-music-pistachio.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:music",
+    "peaks" : {
+
+    },
+    "top" : [
+      "music 0.92",
+      "piano 0.91",
+      "keyboard_musical 0.91"
+    ],
+    "windows" : 84
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "librosa_negative_music__Hungarian_Dance_number_5_-_Allegro_in_F_.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:music",
+    "peaks" : {
+
+    },
+    "top" : [
+      "music 0.96",
+      "applause 0.95",
+      "orchestra 0.95"
+    ],
+    "windows" : 65
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "librosa_negative_music__Karissa_Hobbs_-_Lets_Go_Fishin.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:music",
+    "peaks" : {
+
+    },
+    "top" : [
+      "music 0.96",
+      "plucked_string_instrument 0.93",
+      "humming 0.84"
+    ],
+    "windows" : 84
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "librosa_negative_music__Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:music",
+    "peaks" : {
+
+    },
+    "top" : [
+      "music 0.96",
+      "saxophone 0.94",
+      "foghorn 0.94"
+    ],
+    "windows" : 84
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "librosa_negative_music__Kevin_MacLeod_-_Vibe_Ace.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:music",
+    "peaks" : {
+
+    },
+    "top" : [
+      "music 0.96",
+      "double_bass 0.94",
+      "keyboard_musical 0.92"
+    ],
+    "windows" : 84
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "librosa_negative_music__admiralbob77_-_Choice_-_Drum-bass.wav",
+    "hints" : [
+
+    ],
+    "kind" : "negative:music",
+    "peaks" : {
+
+    },
+    "top" : [
+      "music 0.98",
+      "percussion 0.96",
+      "bass_guitar 0.95"
+    ],
+    "windows" : 37
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "librosa_negative_music__sorohanro_-_solo-trumpet-06.wav",
+    "hints" : [
+      "carHorn"
+    ],
+    "kind" : "negative:music",
+    "peaks" : {
+      "carHorn" : 0.37
+    },
+    "top" : [
+      "trumpet 0.99",
+      "brass_instrument 0.97",
+      "music 0.94"
+    ],
+    "windows" : 11
+  },
+  {
+    "alerts" : [
       "siren"
     ],
     "file" : "siren__American_police_siren_i.wav",
@@ -4329,5 +5204,106 @@
       "truck 0.87"
     ],
     "windows" : 44
+  },
+  {
+    "alerts" : [
+      "carHorn",
+      "siren"
+    ],
+    "file" : "siren__Het_aankomen_en_stoppen_van_een_ambulance_met_sirene_SoundCl.wav",
+    "firstAlert" : 3.25,
+    "hints" : [
+      "carHorn"
+    ],
+    "kind" : "siren",
+    "peaks" : {
+      "carHorn" : 0.98,
+      "siren" : 0.86
+    },
+    "top" : [
+      "air_horn 0.98",
+      "car_horn 0.96",
+      "truck 0.95"
+    ],
+    "windows" : 40
+  },
+  {
+    "alerts" : [
+      "siren"
+    ],
+    "file" : "siren__Whelen.wav",
+    "firstAlert" : 2.5,
+    "hints" : [
+
+    ],
+    "kind" : "siren",
+    "peaks" : {
+      "siren" : 0.98
+    },
+    "top" : [
+      "coyote_howl 0.98",
+      "emergency_vehicle 0.98",
+      "police_siren 0.97"
+    ],
+    "windows" : 23
+  },
+  {
+    "alerts" : [
+      "doorbell"
+    ],
+    "file" : "doorbell__Doorbell_cheap_dingdong.wav",
+    "firstAlert" : 1.75,
+    "hints" : [
+      "doorbell"
+    ],
+    "kind" : "doorbell",
+    "peaks" : {
+      "doorbell" : 1
+    },
+    "top" : [
+      "door_bell 1.00",
+      "door 0.99",
+      "glass_clink 0.81"
+    ],
+    "windows" : 7
+  },
+  {
+    "alerts" : [
+
+    ],
+    "file" : "doorbell__Doorbell_classic_dingdong.wav",
+    "hints" : [
+
+    ],
+    "kind" : "doorbell",
+    "peaks" : {
+      "doorbell" : 1
+    },
+    "top" : [
+      "door_bell 1.00",
+      "door 0.99",
+      "bell 0.98"
+    ],
+    "windows" : 18
+  },
+  {
+    "alerts" : [
+      "doorbell"
+    ],
+    "file" : "doorbell__Doorbell.wav",
+    "firstAlert" : 1,
+    "hints" : [
+
+    ],
+    "kind" : "doorbell",
+    "peaks" : {
+      "doorbell" : 0.99
+    },
+    "top" : [
+      "door_bell 0.99",
+      "door 0.96",
+      "mosquito_buzz 0.73"
+    ],
+    "windows" : 9
   }
 ]
