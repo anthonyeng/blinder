@@ -1,3 +1,4 @@
+// swiftlint:disable file_length
 import AVFoundation
 import CoreImage
 import LiveKit
@@ -167,6 +168,7 @@ actor FramePipeline {
         guard let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
         let pts = CMSampleBufferGetPresentationTimeStamp(sampleBuffer)
         let time = pts.seconds
+        NativeVisionTap.shared.cameraFrame(sampleBuffer, pixelBuffer: pixelBuffer, at: time) // native-color: light, colours
         stats.cameraFrame(at: time)
         defer { reportStatsIfDue(at: time) }
 
@@ -346,6 +348,7 @@ actor FramePipeline {
             PipelineTimings.shared.record(.detect, milliseconds: result.milliseconds)
             itemsInFlight = false
             onDetections(result)
+            NativeVisionTap.shared.detections(result, frame: frame.buffer, at: time) // native-color: traffic lights
             checkItemDoors(in: result.packet, sharpness: sharpness, at: time)
         }
     }

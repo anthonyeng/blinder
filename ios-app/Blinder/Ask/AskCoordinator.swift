@@ -71,6 +71,15 @@ final class AskCoordinator {
 
     var language: AppLanguage { settings.language }
 
+    // native-color: on-phone answers (NativeVision/) appear in the conversation card like the server's,
+    // and the light detector's tone goes quiet while Blinder listens or speaks.
+    func showLocalAnswer(_ text: String, for question: String) {
+        heard = question
+        answer = text
+    }
+
+    var isBusy: Bool { [.preparing, .listening, .speaking].contains(phase) }
+
     // MARK: - The big button
 
     /// Tap: start listening, or stop listening and ask. Also bound to the VoiceOver magic tap.

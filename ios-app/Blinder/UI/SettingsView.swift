@@ -50,6 +50,8 @@ struct SettingsView: View {
                     }
                 }
 
+                NativeVisionSection() // native-color: colours, light, traffic lights on the phone
+
                 Section {
                     Toggle(isOn: $settings.recordWalks) {
                         Text("Record walks for the test set")

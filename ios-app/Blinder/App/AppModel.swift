@@ -15,6 +15,8 @@ final class AppModel {
     let danger: DangerMonitor
     /// FastVLM on the phone, for questions when the server can't be reached (Ask/Offline/).
     let offline = OfflineDescriber()
+    // native-color: colours, light and traffic lights answered from the camera on the phone (NativeVision/).
+    let nativeVision: NativeVision
 
     /// The disclaimer is shown once at every app start (rule 7).
     var disclaimerAccepted = false
@@ -76,6 +78,7 @@ final class AppModel {
         danger = DangerMonitor(settings: settings, voice: voice, feedback: feedback)
         ask = AskCoordinator(settings: settings, phrases: phrases, voice: voice, feedback: feedback,
                              sessionID: stream.sessionID)
+        nativeVision = NativeVision(settings: settings, phrases: phrases, voice: voice) // native-color
         // The coordinator asks for the API client each time, so a new sign-in applies at once.
         ask.apiProvider = { [weak self] in self?.api }
         ask.offline = offline
@@ -85,7 +88,16 @@ final class AppModel {
         danger.isCameraRunning = { [weak stream] in stream?.isRunning ?? false }
         danger.interruptAsk = { [weak self] in self?.ask.interrupt() }
         // "Help me" goes to the family instead of Claude; "I'm OK" answers an alert.
-        ask.intercept = { [weak self] question in self?.danger.handleSpokenQuestion(question) ?? false }
+        // native-color: then "What colour is this?", "Are the lights on?", "Light detector", "What does the
+        // light show?" are answered on the phone (whole utterance only; NativeVision/NativeIntents.swift).
+        ask.intercept = { [weak self] question in
+            guard let self else { return false }
+            return danger.handleSpokenQuestion(question) || nativeVision.handleSpokenQuestion(question)
+        }
+        // native-color: wiring for the on-phone answers.
+        nativeVision.isCameraRunning = { [weak stream] in stream?.isRunning ?? false }
+        nativeVision.isAskBusy = { [weak self] in self?.ask.isBusy ?? false }
+        nativeVision.showAnswer = { [weak self] question, answer in self?.ask.showLocalAnswer(answer, for: question) }
         stream.onDetections = { [weak self] result in self?.danger.handle(detections: result) }
         stream.onDoorAlert = { [weak self] alert in self?.handleDoorAlert(alert) }
         stream.onLensDirty = { [weak self] in
