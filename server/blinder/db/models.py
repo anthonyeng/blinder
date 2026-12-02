@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 from typing import Any
 
@@ -14,6 +14,7 @@ from sqlalchemy import (
     Boolean,
     CheckConstraint,
     Computed,
+    Date,
     DateTime,
     Float,
     ForeignKey,
@@ -382,3 +383,141 @@ class AdminAudit(Base):
 
 
 # --------------------------------------------------------------------------- end of admin panel
+
+
+# ---- Family panel (migration 0005) --------------------------------------------------------------
+# The family website's panel for one blind person: the phone's latest status, the location trail,
+# the family's places (left / arrived alerts), the notifications those make, messages both ways and
+# one Claude-written summary per day. Routes: api/routes/device.py (the phone) and
+# api/routes/family_panel.py (the website); logic in blinder/familypanel/.
+
+
+class DeviceStatus(Base):
+    """The latest status a phone reported (one row per device, replaced on every report)."""
+
+    __tablename__ = "device_status"
+
+    device_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("devices.id", ondelete="CASCADE"), primary_key=True
+    )
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    battery_level: Mapped[float | None] = mapped_column(REAL)  # 0..1
+    battery_state: Mapped[str | None] = mapped_column(String(16))  # unplugged | charging | full | unknown
+    camera_on: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    streaming: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    thermal: Mapped[str | None] = mapped_column(String(16))  # nominal | fair | serious | critical
+    network: Mapped[str | None] = mapped_column(String(16))  # wifi | cellular | wired | none
+    app_version: Mapped[str | None] = mapped_column(String(32))
+    reported_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # Set when the "phone offline" notification was written; cleared (and "phone back" written)
+    # when the phone reports again.
+    offline_alerted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class PersonLocation(Base):
+    """One location fix from the person's phone (kept 48 hours)."""
+
+    __tablename__ = "person_locations"
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    person_user_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE")
+    )
+    device_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("devices.id", ondelete="SET NULL"), index=True
+    )
+    latitude: Mapped[float] = mapped_column(Float)
+    longitude: Mapped[float] = mapped_column(Float)
+    accuracy_m: Mapped[float | None] = mapped_column(REAL)
+    recorded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class FamilyPlace(Base):
+    """A place the family marked on the map (home, work, ...), with optional left / arrived alerts.
+
+    `is_inside` is the geofence state (None until the first clear fix), `state_changed_at` the fix
+    that last changed it."""
+
+    __tablename__ = "family_places"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    person_user_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    created_by: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), index=True
+    )
+    name: Mapped[str] = mapped_column(String(80))
+    kind: Mapped[str] = mapped_column(String(16), default="other", server_default="other")
+    latitude: Mapped[float] = mapped_column(Float)
+    longitude: Mapped[float] = mapped_column(Float)
+    radius_m: Mapped[float] = mapped_column(REAL, default=150.0, server_default="150")
+    notify_leave: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
+    notify_arrive: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
+    is_inside: Mapped[bool | None] = mapped_column(Boolean)
+    state_changed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class FamilyNotification(Base):
+    """A calm notice for the family: left_place | arrived_place | phone_offline | phone_back |
+    low_battery (kept 30 days). Danger alerts are their own table."""
+
+    __tablename__ = "family_notifications"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    person_user_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE")
+    )
+    kind: Mapped[str] = mapped_column(String(24))
+    place_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("family_places.id", ondelete="SET NULL"), index=True
+    )
+    place_name: Mapped[str | None] = mapped_column(String(80))
+    details: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict, server_default="{}")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class FamilyMessage(Base):
+    """A message between the family and the person: `to_person` (typed on the website, spoken by
+    the phone) or `from_person` (the person's voice reply). Kept 30 days."""
+
+    __tablename__ = "family_messages"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    person_user_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE")
+    )
+    sender_user_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), index=True
+    )
+    direction: Mapped[str] = mapped_column(String(12))  # to_person | from_person
+    text: Mapped[str] = mapped_column(Text)  # 1..500 characters
+    language: Mapped[str | None] = mapped_column(String(8))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    delivered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    spoken_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class DailySummary(Base):
+    """One Claude-written summary of a person's day (from questions, alerts, notifications, places
+    and messages, never frames), kept 30 days."""
+
+    __tablename__ = "daily_summaries"
+
+    person_user_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    day: Mapped[date] = mapped_column(Date, primary_key=True)
+    summary: Mapped[str] = mapped_column(Text)
+    stats: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict, server_default="{}")
+    language: Mapped[str] = mapped_column(String(8), default="en", server_default="en")
+    model: Mapped[str | None] = mapped_column(String(64))
+    generated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+# ---- end of the family panel block ---------------------------------------------------------------
