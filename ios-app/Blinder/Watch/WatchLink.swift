@@ -276,13 +276,6 @@ final class WatchLink: NSObject {
         deliver(.soundHeard(sound), kind: .sound(kind: sound.kind, warning: sound.warning), text: sound.text)
     }
 
-    // MARK: - Depth warnings (native-vision)
-
-    private func depthAhead(_ warning: DepthWarning) {
-        let object = DepthWarnings.watchObject(for: warning)
-        deliver(.objectAhead(object), kind: .depth(object), text: WatchText.string(WatchText.alert(object), language))
-    }
-
     // MARK: - Questions from the watch
 
     private func handle(_ message: WatchMessage) {
@@ -497,5 +490,14 @@ extension WatchLink: UNUserNotificationCenterDelegate {
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter,
                                             willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
         notification.request.identifier.hasPrefix(WatchAlertKind.notificationPrefix) ? [] : [.banner, .list, .sound]
+    }
+}
+
+// MARK: - Depth warnings (native-vision), outside the class body (its length limit)
+
+extension WatchLink {
+    func depthAhead(_ warning: DepthWarning) {
+        let object = DepthWarnings.watchObject(for: warning)
+        deliver(.objectAhead(object), kind: .depth(object), text: WatchText.string(WatchText.alert(object), language))
     }
 }
