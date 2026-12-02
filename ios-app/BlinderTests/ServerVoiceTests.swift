@@ -90,32 +90,30 @@ final class ServerVoiceTests: XCTestCase {
 
     // MARK: Urgent lines never wait
 
-    func testAnUrgentLineNotCachedIsSaidAtOnceAndFetchedForNextTime() async throws {
+    func testAnUrgentLineNotCachedWaitsBrieflyForItsClip() async throws {
+        // 12-02: never the iOS voice when ElevenLabs answers within the short urgent wait (2.5 s).
         let source = FakeSpeechSource(delay: .milliseconds(400))
+        let voice = makeVoice(source: source)
+        let heard = await say(voice, "Something in the way.", urgent: true)
+        XCTAssertEqual(heard.clips.played.count, 1)
+        XCTAssertEqual(heard.device, [])
+        XCTAssertNotNil(voice.cachedClip("Something in the way.", .english)) // next time at once
+    }
+
+    func testAnUrgentLineWithoutAClipInTheUrgentWaitUsesThePhoneVoice() async {
+        let source = FakeSpeechSource(delay: .seconds(4))
         let voice = makeVoice(source: source)
         let started = ContinuousClock.now
         let heard = await say(voice, "Something in the way.", urgent: true)
-        XCTAssertLessThan(ContinuousClock.now - started, .milliseconds(200)) // no network wait
+        XCTAssertLessThan(ContinuousClock.now - started, .milliseconds(3500)) // 2.5 s, not the 8 s of normal lines
         XCTAssertEqual(heard.device, ["Something in the way."])
-        XCTAssertEqual(heard.clips.played, [])
-        XCTAssertNil(voice.cachedClip("Something in the way.", .english)) // still on its way
-        let task = try XCTUnwrap(voice.fetch("Something in the way.", language: .english)) // the same request
-        _ = await task.value
-        XCTAssertEqual(source.calls, ["Something in the way."])
-        let next = await say(voice, "Something in the way.", urgent: true)
-        XCTAssertEqual(next.clips.played.count, 1)
-        XCTAssertEqual(next.device, [])
     }
 
-    func testFixedWarningLinesAreUrgentWithoutBeingMarked() async {
-        let source = FakeSpeechSource(delay: .seconds(2))
-        let voice = makeVoice(source: source)
-        let door = Phrases.bundled.text(.doorClose, .english)
-        XCTAssertTrue(voice.isUrgent(door, .english))
-        let started = ContinuousClock.now
-        let heard = await say(voice, door) // .normal priority, like the depth warnings
-        XCTAssertLessThan(ContinuousClock.now - started, .milliseconds(500))
-        XCTAssertEqual(heard.device, [door])
+    func testFixedWarningLinesAreUrgentWithoutBeingMarked() {
+        let voice = makeVoice(source: FakeSpeechSource(delay: .seconds(2)))
+        XCTAssertTrue(voice.isUrgent(Phrases.bundled.text(.doorClose, .english), .english))
+        // The door warning in steps is recorded ahead too (one to four steps, a few steps).
+        XCTAssertTrue(voice.isUrgent(DoorWarningText.close(metres: 1.4, .english), .english))
     }
 
     // MARK: Other lines wait for the server's voice

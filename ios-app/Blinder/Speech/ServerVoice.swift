@@ -1,3 +1,4 @@
+// swiftlint:disable file_length
 import CryptoKit
 import Foundation
 
@@ -53,6 +54,8 @@ final class ServerVoice {
     let defaults: UserDefaults
     let phrases: Phrases
     let waitLimit: Duration
+    /// How long an urgent line that is not cached waits for its ElevenLabs clip (12-02).
+    let urgentWait: Duration = .milliseconds(2500)
     /// No /api/tts/say call before this (the server said its voice is paused, off or over budget,
     /// or the phone is offline).
     private(set) var pausedUntil: Date = .distantPast
@@ -127,9 +130,7 @@ final class ServerVoice {
                 continue
             }
             if urgentLine {
-                fetch(part, language: language) // next time in the server's voice
-                Self.logFallback("urgent_not_cached", part)
-                await device(part)
+                await sayUrgentNotCached(part, language: language, clips: clips, device: device, stillWanted: stillWanted)
                 continue
             }
             fetchNext(parts, after: index, language: language)
@@ -142,6 +143,20 @@ final class ServerVoice {
             phoneFromHere = true
             await device(part)
         }
+    }
+
+    /// 12-02 (user: "never the iOS voice"): a warning that is not recorded yet waits a short moment for
+    /// its ElevenLabs clip (the haptic and the watch tap already went out at once); only without a clip
+    /// by then does the phone's own voice say it.
+    private func sayUrgentNotCached(_ part: String, language: AppLanguage, clips: any ClipOutput,
+                                    device: (String) async -> Void, stillWanted: () -> Bool) async {
+        if let clip = await clip(part, language: language, within: urgentWait) {
+            guard stillWanted() else { return }
+            if await clips.play(clip) { return }
+        }
+        guard stillWanted() else { return }
+        Self.logFallback("urgent_no_clip_in_time", part)
+        await device(part)
     }
 
     private var reasonNoFetch: String {
@@ -295,6 +310,10 @@ final class ServerVoice {
             }
         }
         lines.append(L10n.string("Stairs ahead.", language))
+        // The door warning in steps (feat/phone-door-watch): one, two, three, four, a few steps, and no distance.
+        for metres in [nil, 0.7, 1.4, 2.1, 2.8, 4.0] as [Double?] {
+            lines.append(DoorWarningText.close(metres: metres, language, phrases: phrases))
+        }
         let depth: [DepthWarning] = [
             .headHeight(metres: nil), .headHeight(metres: 1), .headHeight(metres: 2),
             .stepDown(metres: nil), .stepDown(metres: 1), .stepDown(metres: 2), .stepDown(metres: 3),
