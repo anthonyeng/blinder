@@ -32,6 +32,24 @@ Roles: **Presenter** speaks, **Walker** holds the iPhone (screen curtain on, Voi
 | 9 | Operator opens *Questions* | Each answer with confidence, frames used, latency per step | Everything is logged for the report |
 | 10 | Operator opens *Timeline*, waits | Frames older than 10 minutes disappear live | Rule 5: one job deletes from PostgreSQL + Qdrant + MinIO |
 
+### Added 12-02 — pick 3–4 if there is time (each has an on/off switch in the app's Settings and in `/admin` → Feature switches)
+
+| # | Walker does / asks | What the room should see / hear | Point to make |
+|---|---|---|---|
+| 11 | Operator plays a siren (or a knock) from a laptop | The phone says "Siren." and the watch taps — never over an answer | Apple SoundAnalysis on the phone; the microphone is analysed, never recorded |
+| 12 | "What did I just hear?" (also FR/AR) | "I heard a siren, just now." | 10-minute sound log in memory, labels only |
+| 13 | "Find my cup" (with AirPods) | A beep from the cup's direction, faster when closer; "Cup, in front of you, close." | 3D audio (HRTF) from the detector boxes, head tracking |
+| 14 | "What colour is this?" / "Are the lights on?" | "Dark blue, with some white." / "The room is bright." | Pure image processing: CIELAB k-means, exposure (EV) |
+| 15 | "Read this" on a menu or letter, then "Continue" | The title, then paragraphs and table rows in order | Vision `RecognizeDocumentsRequest` on the phone |
+| 16 | "Start narrating", walk a few steps, "stop" | "Chair on your left, 2 meters." only when something changes | Reuses the detections; yields to warnings and answers |
+| 17 | Operator, on the family site (`/home` as Nadia): sends "I'm downstairs" | The phone chimes and says "Message from Nadia: I'm downstairs." | Family panel; the person answers "Reply …" by voice |
+| 18 | Operator shows `/home`: live video with boxes, map, phone card, notifications | Only Georges' video and data — never another family's | One LiveKit room per person; every family route checks the care link |
+| 19 | Operator shows `/admin`: overview, AI cost, switches off "narration" for Georges | Within 60 s the phone's Narration switch is greyed "Turned off by Blinder support" | Remote feature switches, audit log |
+
+Before the session: on the room's Wi-Fi run `make dev-stop && make dev` once (`PUBLIC_HOST=auto` picks the
+new address), then `cd dashboard && npm run dev` (if it stops once after a Next.js notice, start it again).
+Depth ("Step down ahead") stays OFF unless the on-phone benchmark was fine.
+
 ## If something fails
 
 | Problem | Fix (≤ 30 s) |
