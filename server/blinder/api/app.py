@@ -12,9 +12,22 @@ from fastapi.middleware.cors import CORSMiddleware
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
 from blinder.api.events import EventHub, start_bridges
-from blinder.api.routes import accounts, ask, auth, danger, family, frames, live, streaming, tts
+from blinder.api.routes import (
+    accounts,
+    ask,
+    auth,
+    danger,
+    device,
+    family,
+    family_panel,
+    frames,
+    live,
+    streaming,
+    tts,
+)
 from blinder.api.services import Services, build_services
 from blinder.config import Settings, get_settings
+from blinder.familypanel.jobs import family_panel_loop
 from blinder.logs import get_logger, setup_logging
 from blinder.telemetry import setup_tracing
 
@@ -94,6 +107,10 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
         svc.background.append(asyncio.create_task(_tick_ingest(svc)))
         if services is None:  # real run (tests inject their own services)
             svc.background.append(asyncio.create_task(_load_embedder(svc)))
+            # Family panel: "phone offline" notices and the evening summaries (blinder/familypanel/jobs.py)
+            svc.background.append(
+                asyncio.create_task(family_panel_loop(svc.db, svc.llm, settings.claude_model_main))
+            )
             if svc.pipeline.tts_on:
                 svc.background.append(asyncio.create_task(svc.tts.warm_cache()))
             if settings.is_lite:
@@ -138,7 +155,7 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
         response.headers.setdefault("Referrer-Policy", "no-referrer")
         return response
 
-    for module in (auth, accounts, family, danger, streaming, frames, ask, live, tts):
+    for module in (auth, accounts, family, danger, streaming, frames, ask, live, tts, device, family_panel):
         app.include_router(module.router)
 
     @app.get("/healthz", include_in_schema=False)
