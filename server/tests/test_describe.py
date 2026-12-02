@@ -293,6 +293,17 @@ def test_prepare_image_accepts_png_and_rejects_junk() -> None:
             prepare_image(junk)
 
 
+def test_prepare_image_refuses_a_huge_picture_before_decoding_it() -> None:
+    """A 6 MB upload can be a PNG of tens of millions of pixels (flat colour compresses to almost
+    nothing); decoding, turning and converting it costs ~3 bytes x pixels several times over, per
+    request. The phone sends <= 1600 px JPEGs: refuse anything past MAX_IMAGE_PIXELS unread."""
+    buffer = io.BytesIO()
+    Image.new("L", (9000, 6000)).save(buffer, format="PNG")  # 54 Mpx in well under 1 MB
+    assert len(buffer.getvalue()) < MAX_IMAGE_BYTES
+    with pytest.raises(NotAnImage):
+        prepare_image(buffer.getvalue())
+
+
 def test_describe_prompt_rules() -> None:
     prompt = DESCRIBE_SYSTEM_PROMPT
     assert "Never identify people" in prompt and "Never name a person" in prompt
