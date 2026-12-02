@@ -176,6 +176,14 @@ export function firstName(name: string | null | undefined): string {
   return (name ?? "").trim().split(/\s+/)[0] || "them";
 }
 
+/** What the family page calls a person everywhere: the survey's preferred name, else the account's first name. */
+export function displayName(p: {
+  name: string | null;
+  profile?: { preferred_name: string | null } | null;
+}): string {
+  return firstName(p.profile?.preferred_name ?? p.name);
+}
+
 /** Where the sign-up flow should resume for this family member. */
 export type SignupStep = "account" | "person" | "plan" | "about" | "done";
 

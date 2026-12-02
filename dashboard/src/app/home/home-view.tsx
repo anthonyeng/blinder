@@ -16,6 +16,7 @@ import {
   PRIORITIES,
   RELATIONSHIPS,
   VISION,
+  displayName,
   family,
   firstName,
   longDate,
@@ -104,13 +105,13 @@ export function HomeView() {
             </h1>
             <p className="mt-2 text-[1.125rem] text-muted-foreground">
               {me.people.length === 1
-                ? `Here's how Sighter is doing for ${firstName(me.people[0].name)}.`
+                ? `Here's how Sighter is doing for ${displayName(me.people[0])}.`
                 : "Here's how Sighter is doing."}
             </p>
             <div className="mt-10">
               <AlertHistory
                 danger={alerts}
-                personName={me.people.length === 1 ? firstName(me.people[0].name) : "someone you look after"}
+                personName={me.people.length === 1 ? displayName(me.people[0]) : "someone you look after"}
               />
             </div>
             <div className="mt-10 space-y-12">

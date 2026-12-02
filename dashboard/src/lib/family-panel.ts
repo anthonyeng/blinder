@@ -170,8 +170,9 @@ export function possessive(name: string): string {
 }
 
 /** A notice in plain words: "Georges left Home". */
-export function noticeText(n: FamilyNotice): string {
-  const name = firstName(n.person.name);
+export function noticeText(n: FamilyNotice, names?: Record<string, string>): string {
+  // The preferred name the rest of the page uses (`displayName`), when the page knows the person.
+  const name = names?.[n.person.id] ?? firstName(n.person.name);
   const place = n.place_name ?? "a place";
   switch (n.kind) {
     case "left_place":
@@ -295,12 +296,16 @@ export interface FamilyNotices {
  * GET /api/family/notifications every 5 s. Notices already there when the page opens stay quiet;
  * a new "left", "arrived" or "phone offline" plays the gentle chime.
  */
-export function useFamilyNotices(enabled: boolean): FamilyNotices {
+export function useFamilyNotices(enabled: boolean, names?: Record<string, string>): FamilyNotices {
   const [notices, setNotices] = useState<FamilyNotice[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState("");
   const seen = useRef<Set<string> | null>(null);
   const busy = useRef(false);
+  const namesRef = useRef(names);
+  useEffect(() => {
+    namesRef.current = names;
+  }, [names]);
 
   const load = useCallback(async () => {
     if (busy.current) return;
@@ -316,7 +321,7 @@ export function useFamilyNotices(enabled: boolean): FamilyNotices {
       seen.current = known;
       if (!first && fresh.length) {
         if (fresh.some((n) => CHIME_KINDS.includes(n.kind))) playGentleChime();
-        setAnnouncement(noticeText(fresh[0]));
+        setAnnouncement(noticeText(fresh[0], namesRef.current));
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Cannot reach the Sighter server.");

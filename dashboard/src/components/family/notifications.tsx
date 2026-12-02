@@ -18,7 +18,7 @@ const LOOK: Record<string, { Icon: typeof BellIcon; tint: string }> = {
   low_battery: { Icon: BatteryLowIcon, tint: "bg-[#ff9500]/12 text-[#c93400] dark:text-[#ff9f0a]" },
 };
 
-function Notice({ n, now }: { n: FamilyNotice; now: number }) {
+function Notice({ n, now, names }: { n: FamilyNotice; now: number; names?: Record<string, string> }) {
   const look = LOOK[n.kind] ?? { Icon: BellIcon, tint: "bg-secondary text-muted-foreground" };
   const detail = noticeDetail(n);
   return (
@@ -27,7 +27,7 @@ function Notice({ n, now }: { n: FamilyNotice; now: number }) {
         <look.Icon className="size-[1.1rem]" aria-hidden="true" />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="font-medium">{noticeText(n)}</p>
+        <p className="font-medium">{noticeText(n, names)}</p>
         {detail && <p className="text-sm text-muted-foreground">{detail}</p>}
       </div>
       <time dateTime={n.created_at} className="shrink-0 pt-0.5 text-sm text-muted-foreground tabular-nums">
@@ -39,7 +39,15 @@ function Notice({ n, now }: { n: FamilyNotice; now: number }) {
 
 /** Calm news about the people this family member looks after: left / arrived, phone offline / back,
  * low battery. New ones play a gentle chime (lib/family-panel.ts); danger alerts stay separate. */
-export function NotificationsCard({ notices, personName }: { notices: FamilyNotices; personName: string }) {
+export function NotificationsCard({
+  notices,
+  personName,
+  names,
+}: {
+  notices: FamilyNotices;
+  personName: string;
+  names?: Record<string, string>;
+}) {
   const now = useNow();
   const [all, setAll] = useState(false);
   const list = notices.notices;
@@ -79,7 +87,7 @@ export function NotificationsCard({ notices, personName }: { notices: FamilyNoti
       ) : (
         <ul className="-mx-2 divide-y divide-border overflow-hidden rounded-2xl bg-background/60 sm:mx-0">
           {shown.map((n) => (
-            <Notice key={n.id} n={n} now={now} />
+            <Notice key={n.id} n={n} now={now} names={names} />
           ))}
         </ul>
       )}
