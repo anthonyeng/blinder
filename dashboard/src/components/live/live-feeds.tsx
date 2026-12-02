@@ -173,36 +173,52 @@ export function AlertsList() {
 
 type StripItem = { kind: "ready"; frame: Frame } | { kind: "kept"; frame: KeptFrame };
 
+const STRIP_SIZE = 12;
+
+/**
+ * The strip: frames from live events and from the first page, each once (a "ready" frame wins
+ * over the same frame still "processing"), newest first. Live events may arrive before the page
+ * does; neither side is dropped.
+ */
+export function mergeStrip(live: StripItem[], fetched: Frame[]): StripItem[] {
+  const byId = new Map<string, StripItem>();
+  for (const item of [...live, ...fetched.map((frame) => ({ kind: "ready" as const, frame }))]) {
+    const seen = byId.get(item.frame.id);
+    if (!seen || (seen.kind === "kept" && item.kind === "ready")) byId.set(item.frame.id, item);
+  }
+  return [...byId.values()]
+    .sort((a, b) => Date.parse(b.frame.captured_at) - Date.parse(a.frame.captured_at))
+    .slice(0, STRIP_SIZE);
+}
+
 /** The newest frames the server kept, as a horizontal strip. */
 export function RecentFrames() {
   const { accountId } = useAccounts();
-  const [page, , error] = useInitial<Page<Frame>>(withAccount("/api/frames?limit=12", accountId));
-  const [live, setLive] = useState<StripItem[] | null>(null);
+  const [page, setPage, error] = useInitial<Page<Frame>>(
+    withAccount(`/api/frames?limit=${STRIP_SIZE}`, accountId),
+  );
+  const [live, setLive] = useState<StripItem[]>([]);
   const [selected, setSelected] = useState<Frame | null>(null);
-  const items: StripItem[] = live ?? (page?.items ?? []).map((frame) => ({ kind: "ready" as const, frame }));
+  const items = mergeStrip(live, page?.items ?? []);
 
   useWsEvent("frame.kept", ({ frame }) => {
     if (!belongsTo(frame.user_id, accountId)) return;
-    setLive((cur) => {
-      const base = cur ?? items;
-      if (base.some((i) => i.frame.id === frame.id)) return base;
-      return [{ kind: "kept" as const, frame }, ...base].slice(0, 12);
-    });
+    setLive((cur) =>
+      cur.some((i) => i.frame.id === frame.id)
+        ? cur
+        : [{ kind: "kept" as const, frame }, ...cur].slice(0, STRIP_SIZE),
+    );
   });
   useWsEvent("frame.ready", ({ frame }) => {
     if (!belongsTo(frame.user_id, accountId)) return;
-    setLive((cur) => {
-      const base = cur ?? items;
-      const i = base.findIndex((x) => x.frame.id === frame.id);
-      if (i === -1) return [{ kind: "ready" as const, frame }, ...base].slice(0, 12);
-      const next = [...base];
-      next[i] = { kind: "ready", frame };
-      return next;
-    });
+    setLive((cur) =>
+      [{ kind: "ready" as const, frame }, ...cur.filter((x) => x.frame.id !== frame.id)].slice(0, STRIP_SIZE),
+    );
   });
   useWsEvent("frames.deleted", ({ ids }) => {
     const gone = new Set(ids);
-    setLive((cur) => (cur ?? items).filter((x) => !gone.has(x.frame.id)));
+    setLive((cur) => cur.filter((x) => !gone.has(x.frame.id)));
+    setPage((p) => (p ? { ...p, items: p.items.filter((f) => !gone.has(f.id)) } : p));
   });
 
   return (
