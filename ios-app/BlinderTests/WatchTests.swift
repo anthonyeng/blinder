@@ -23,6 +23,7 @@ final class WatchTests: XCTestCase {
             .around([WatchItem(id: "person", name: "شخص", position: .ahead, close: true),
                      WatchItem(id: "supermarket", name: "supermarket", position: .around, close: false)]),
             .objectAhead(.car),
+            .soundHeard(WatchSoundAlert(kind: "siren", text: "صفارة إنذار.", warning: true)), // native-audio
         ]
         for message in messages {
             XCTAssertEqual(WatchMessage(dictionary: message.dictionary), message)

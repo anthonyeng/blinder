@@ -15,11 +15,17 @@ final class MicrophoneCapture {
 
     func start(handler: @escaping BufferHandler) throws {
         guard !isRunning else { return }
+        MicrophoneSharing.captureWillStart(self) // native-audio: sound awareness lets go of the microphone first
         let input = engine.inputNode
         input.removeTap(onBus: 0)
         input.installTap(onBus: 0, bufferSize: 2048, format: input.outputFormat(forBus: 0), block: handler)
         engine.prepare()
-        try engine.start()
+        do {
+            try engine.start()
+        } catch {
+            MicrophoneSharing.captureDidStop(self) // native-audio
+            throw error
+        }
         isRunning = true
     }
 
@@ -28,6 +34,7 @@ final class MicrophoneCapture {
         engine.inputNode.removeTap(onBus: 0)
         engine.stop()
         isRunning = false
+        MicrophoneSharing.captureDidStop(self) // native-audio: sound awareness may listen again
     }
 
     /// Asks for microphone permission once; returns whether it is granted.

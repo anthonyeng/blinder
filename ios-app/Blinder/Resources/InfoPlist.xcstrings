@@ -99,19 +99,42 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يستمع بليندر إلى سؤالك بعد الضغط على زر «اسأل»."
+            "value": "يستمع بليندر إلى سؤالك بعد الضغط على «اسأل». وأثناء عمل الكاميرا، يتعرّف أيضًا على أصوات مثل صفارات الإنذار وأبواق السيارات على هاتفك؛ ولا يُسجَّل هذا الصوت ولا يُرسل أبدًا."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Blinder listens to your question after you press the Ask button."
+            "value": "Blinder listens to your question after you press Ask. While the camera runs, it also recognises sounds such as sirens and car horns on your phone; that audio is never recorded or sent."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Blinder écoute votre question après que vous avez appuyé sur le bouton Demander."
+            "value": "Blinder écoute votre question après que vous avez appuyé sur Demander. Pendant que la caméra tourne, il reconnaît aussi sur votre téléphone des sons comme les sirènes et les klaxons ; ce son n'est jamais enregistré ni envoyé."
+          }
+        }
+      }
+    },
+    "NSMotionUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مع سماعات AirPods التي تتبّع حركة رأسك، يُبقي بليندر صوت البحث عن الأغراض في مكانه عندما تدير رأسك."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With AirPods that follow your head, Blinder keeps the object finder's sound in place when you turn your head."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avec des AirPods qui suivent votre tête, Blinder garde le son de la recherche d'objet en place quand vous tournez la tête."
           }
         }
       }

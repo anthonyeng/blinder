@@ -141,7 +141,10 @@ targets:
         LSSupportsOpeningDocumentsInPlace: true
         # English values; fr/ar translations live in Resources/InfoPlist.xcstrings
         NSCameraUsageDescription: Blinder uses the camera to see what is in front of you and describe it out loud. Faces are blurred on your phone before anything is sent.
-        NSMicrophoneUsageDescription: Blinder listens to your question after you press the Ask button.
+        # native-audio: sound alerts (Blinder/Sound/) also listen while the camera runs.
+        NSMicrophoneUsageDescription: Blinder listens to your question after you press Ask. While the camera runs, it also recognises sounds such as sirens and car horns on your phone; that audio is never recorded or sent.
+        # native-audio: head-tracking AirPods keep the object finder's sound in place (Blinder/Finder/HeadTracker.swift).
+        NSMotionUsageDescription: With AirPods that follow your head, Blinder keeps the object finder's sound in place when you turn your head.
         NSSpeechRecognitionUsageDescription: Blinder turns your spoken question into text on your phone.
         NSLocalNetworkUsageDescription: Blinder connects to your Blinder server on this Wi-Fi network.
         # Danger alerts (Safety/DangerMonitor): one fix per alert, asked when the camera first starts.

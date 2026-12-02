@@ -113,6 +113,56 @@ first word 0.26–0.30 s, whole answer (30–50 tokens) 0.47–0.57 s, loading 0
 run compiles the GPU kernels (about 6 s), so the phone warms the model up as soon as it goes
 offline. An iPhone 15 (A16) should be several times slower.
 
+## Sound alerts (Sound/) and finding things by sound (Finder/)
+
+Two on-device audio features, wired in one place (`App/NativeAudio.swift`). Each has its own switch in
+Settings, stored as the UserDefaults Bools **`feature.soundAlerts`** and **`feature.objectFinder`** (the remote
+feature switches' names) and read at every use, so turning one off applies within a quarter of a second.
+
+**Sound alerts.** While the camera runs, Apple's built-in sound classifier (SoundAnalysis,
+`SNClassifySoundRequest(classifierIdentifier: .version1)`, 303 classes, on the phone, nothing downloaded) listens
+through its own AVAudioEngine tap (`SoundListener`: 1.5 s windows, half overlapping; not overlapping when the phone
+is hot). `SoundCatalog` maps the classes that matter to ten kinds: **warning sounds** (siren, car horn, smoke alarm,
+vehicle reversing, glass breaking, bicycle bell) and **everyday sounds** (someone knocking, doorbell, dog barking, baby
+crying), each switchable; speech, singing and music are never told. `SoundAlertPolicy` alerts when a kind's
+confidence reaches its threshold in 2–3 windows in a row, with a cooldown per kind (15–60 s). An alert taps the
+phone and the Apple Watch at once (`WatchMessage.soundHeard`), but its words ("Siren.") wait until Blinder is not
+listening, thinking, answering, in a danger check-in or saying another warning — never over an answer (a warning
+sound waits up to 20 s, an everyday one 8 s). Windows heard while the phone talks or beeps on its own speaker are
+thrown away, so its own voice triggers nothing.
+
+- **The microphone**: questions always win. Every `MicrophoneCapture` (the Ask button, "I'm OK" after a fall) tells
+  `MicrophoneSharing` right before its engine starts, and the listener stops synchronously; it starts again once no
+  question is recorded. Siri or a route change stops the listening engine, the next check (4 per second) starts a
+  fresh one. LiveKit publishes no audio and does not touch the session (`LiveKitPublisher`).
+- **"What did I just hear?"** (EN/FR/AR, whole utterance like the SOS phrases, `SoundQuestion`) is answered on the
+  phone from `SoundLog`: the last 10 minutes of labels, times and confidences, in memory only — never audio.
+  "I heard a siren, just now. Before that, someone knocking, about 4 minutes ago." Only weak hints: "I'm not sure.
+  It may have been…". Nothing: "I didn't hear anything I recognise."
+
+**Finding a thing with 3D sound.** "Find my cup", "Trouve ma tasse", "أين الكوب" (a request word, then only fillers
+and a thing's name, `FinderIntent`) start the finder for anything a box detector can name (`FinderLexicon`: the
+vocabulary's EN/FR/AR names plus the server lexicon's other words, Arabic article, clitics and possessives, plurals;
+detector aliases such as YOLOE's `mug` count as `cup`). Memory questions in the past tense ("Where did I leave my
+keys?", "أين تركت مفاتيحي؟") don't match and still go to the server.
+
+- **Bearing** (`FinderGeometry`): azimuth `atan((x − 0.5) · 2 · tan(hFOV/2))` from the box centre and the camera's
+  field of view (`CameraOptics`), elevation the same vertically. **Distance**: the watch alerts' pinhole estimate
+  (`Distance.metres`) with a real size when known (cup, bottle, phone, door…), else the box's size.
+- **Sound** (`SpatialTone`): a 70 ms beep on an `AVAudioEnvironmentNode` (HRTF on headphones, `.auto` rendering),
+  placed at the bearing on a 1 m sphere, every 1.2 s far away down to 0.15 s right there, a fifth higher when the thing
+  is straight ahead (a cue that also works on the phone's speaker), and a haptic tick when it comes to the centre.
+  AirPods in hands-free mode only play mono, so the finder asks for stereo Bluetooth (A2DP) while it runs and gives
+  the session's options back once Blinder is quiet.
+- **Head tracking** (`HeadTracker`): with AirPods that track the head (`CMHeadphoneMotionManager`), the phone's and
+  the AirPods' rotation rates about "up" (−gravity) are integrated from the start; their difference turns the sound,
+  so it stays on the thing when only the head turns. Without them: plain HRTF / stereo.
+- **Rules** (`FinderStateMachine`): not seen after 3 s → "I don't see a cup yet. Turn slowly."; not seen for 10 s →
+  the server's memory search ("Have you seen the cup earlier? Where was it?") and its answer is spoken; close and
+  centred in 3 sightings in a row → "Cup, in front of you, close." and it stops. "Stop" / "Arrête" / "توقف", the magic
+  tap or the Stop button on the main screen end it; warnings (door, car, stairs, sounds), questions and answers
+  silence the tone first.
+
 ## Apple Watch (BlinderWatch/, BlinderWatchWidgets/, Shared/, Watch/)
 
 The watch is a remote for the phone, not a second client: it has no camera, no account and
@@ -126,6 +176,7 @@ compiled into both).
 | Door ahead | The phone forwards its door warning (a centred door estimated within 2 m, from the door model or the item detectors' "door" boxes; the phone says "Door, 2 meters ahead."): three strong taps on the wrist and a yellow "Door ahead" screen. An extended runtime session keeps this working for up to an hour with the wrist down. |
 | Quick questions | Three buttons under Ask: "What's in front of me?", "What does the sign say?", "What have I just passed?" (worded so the server's time words read them right in EN/FR/AR). One tap, no speaking; the phone speaks the answer. |
 | What's around | Turn the Digital Crown through what the camera detects right now ("person, ahead, close"), a tick per item; VoiceOver reads each one (swipe up/down with VoiceOver on). The phone sends the list from its detection packets (`Watch/ObjectAlertPolicy.swift` → `AroundList`), names already through the "safe" filter. |
+| Sound alerts | A siren, a horn, a knock… the phone heard (`Sound/`): its own taps (stronger for warning sounds) and a banner with the name, at once, even while the phone is still answering. |
 | Wrist alerts | Besides doors: people, vehicles, bikes and scooters, steps and stairs, poles, obstacles, near and centred in 3 packets in a row (8 s cooldown each). Near is the estimated distance where the real size is known (`Detection/Distance.swift`, pinhole: vehicles 4 m, bikes and scooters 2.5 m, people 2 m) and the box size for the rest, each with its own tap pattern and a banner. Chosen in the watch's Settings; people are off at first (a busy street would tap all the time). The phone doesn't speak these, the watch announces them to VoiceOver. |
 | Settings | Repeat the last answer (on the phone), language and door warnings (changed on the phone), wrist alerts, the iPhone's battery. |
 | Complication | Camera live / starting / off / stopped, or "No news from your iPhone" after 2 minutes of silence. Tapping it opens the Ask button. |
@@ -145,7 +196,7 @@ iPhone paired with a watch (Developer Mode on) installs it on the watch too.
 
 | Folder | What it does |
 |---|---|
-| `App/` | Entry point, `AppModel` (composition root, sign-in state), settings (UserDefaults), account token (Keychain), languages, fixed phrases |
+| `App/` | Entry point, `AppModel` (composition root, sign-in state), settings (UserDefaults), account token (Keychain), languages, fixed phrases, `NativeAudio` (wires Sound/ and Finder/) |
 | `Camera/` | `CameraController`: the capture session, on its own queue |
 | `Filters/` | `QuickFilter.metal` kernels, `MetalQuickFilter` (Metal 4 encoder + Metal 3 fallback), `KeepPolicy`, `ImageEnhancer` |
 | `Privacy/` | `FaceBlurrer`: Vision face **rectangles** only → pixellate + blur; fail closed |
@@ -153,6 +204,8 @@ iPhone paired with a watch (Developer Mode on) installs it on the watch too.
 | `Streaming/` | LiveKit publishing and the once-per-second `stats` packet |
 | `Recording/` | Test-set recorder: VideoToolbox HEVC + sidecar JSON with per-frame timestamps and scores |
 | `Speech/` | Microphone, the three speech-to-text engines, PCM player, the offline voice |
+| `Sound/` | Sound alerts: `SoundListener` (SoundAnalysis on the microphone), `SoundCatalog`, `SoundAlertPolicy`, `SoundLog` + "What did I just hear?", `MicrophoneSharing`, `SoundText` (EN/FR/AR) |
+| `Finder/` | The 3D-audio object finder: `FinderIntent` + `FinderLexicon` (EN/FR/AR), `FinderGeometry`, `FinderStateMachine`, `SpatialTone`, `HeadTracker`, `ObjectFinder`, `FinderText` |
 | `Ask/` | API client and contract types, NDJSON parsing, `AskCoordinator`, `AnswerPlayback`; `Offline/`: FastVLM on the phone when the server is unreachable |
 | `Safety/` | `SafetyFilter` — same word lists and test cases as the server (`shared/`) |
 | `Warnings/` | `DoorDetector` (Core ML), `DoorAlertPolicy` (within 2 m by the box against a door's real size, centred, 3 frames in a row, 10 s cooldown), haptics |
@@ -204,6 +257,13 @@ copied into the app: `project.yml` bundles `../shared/phrases.json` and
   packet's exact JSON (`box: null` kept), grid and Vision-region math, the aspect-fill overlay,
   MobileCLIP matching and selection, and the real models on a real room photo (chairs + a door).
 - `CameraCardTests`: the camera card's badge and its translations.
+- `SoundAwarenessTests`: every class name exists in Apple's classifier, windows in a row, cooldowns per sound,
+  switched-off sounds, the phone's own sound ignored, weak hints, the hot-phone rule, the 10-minute log (labels only),
+  "What did I just hear?" in EN/FR/AR (and what it must not catch), the answers, the feature switch read live,
+  microphone sharing, nothing says "safe".
+- `ObjectFinderTests`: "find my cup" in EN/FR/AR vs memory questions, stop words, Arabic and plural forms, detector
+  aliases, bearing and distance maths, the beat, the state machine (not seen → server, lost, found, stop, time-out),
+  the head-turn integration, the fallback questions, nothing says "safe".
 - UI tests: the notice is the first screen, mentions the white cane, has a ≥ 60 pt button, and
   follows the language setting; then a signed-out phone gets Sign in with Apple and the email
   form, and a bad email is caught on the phone.
@@ -215,5 +275,5 @@ Lint: `swiftlint --strict` from this folder.
 Camera capture, the Metal 4 code path, Vision face detection on real faces, LiveKit/WebRTC
 streaming, on-device speech recognition per language (Arabic availability included), the
 door model on the Neural Engine, haptics, Siri, Sign in with Apple (needs an Apple ID on the
-phone), the Apple Watch link (watch recording, wrist haptics, the complication), and the
-latency numbers.
+phone), the Apple Watch link (watch recording, wrist haptics, the complication), sound alerts on
+the live microphone, the finder's 3D sound and AirPods head tracking, and the latency numbers.
