@@ -65,10 +65,14 @@ nonisolated struct DocumentContent: Sendable, Equatable {
         var blocks: [Placed] = []
         let titleText = title.map { normalised($0.text) }
         for paragraph in paragraphs {
-            let text = paragraph.text.trimmingCharacters(in: .whitespacesAndNewlines)
+            var text = paragraph.text.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !text.isEmpty else { continue }
             if let titleText, normalised(text) == titleText, title.map({ contains($0.box, paragraph.box) }) ?? false {
                 continue
+            }
+            // The title can also be the first line of a longer paragraph (measured on a real receipt): said once.
+            if let title, contains(paragraph.box, title.box), let rest = withoutTitle(text, title: title.text) {
+                text = rest
             }
             if let index = containers.indices.first(where: { contains(containers[$0].box, paragraph.box) }) {
                 if emitted.insert(index).inserted { blocks.append(containers[index]) }
@@ -81,6 +85,15 @@ nonisolated struct DocumentContent: Sendable, Equatable {
         let cleanTitle = title?.text.trimmingCharacters(in: .whitespacesAndNewlines)
         return DocumentContent(title: cleanTitle?.isEmpty == false ? cleanTitle : nil, blocks: blocks + rest,
                                data: data, lineBoxes: lineBoxes)
+    }
+
+    /// The paragraph without the title at its start, or nil when it does not start with it (or is only the title).
+    static func withoutTitle(_ text: String, title: String) -> String? {
+        let words = text.split(whereSeparator: \.isWhitespace)
+        let titleWords = title.split(whereSeparator: \.isWhitespace).count
+        guard titleWords > 0, words.count > titleWords,
+              normalised(words.prefix(titleWords).joined(separator: " ")) == normalised(title) else { return nil }
+        return words.dropFirst(titleWords).joined(separator: " ")
     }
 
     /// Whether the centre of `inner` lies in `outer` (grown by 1 % for rounding).

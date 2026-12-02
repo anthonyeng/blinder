@@ -120,6 +120,19 @@ final class DocumentScriptTests: XCTestCase {
         ])
     }
 
+    func testATitleThatStartsAParagraphIsSaidOnce() {
+        // Measured on a real receipt (tools/native-eval): Vision's title was also the first line of the first paragraph.
+        let content = DocumentContent.assemble(
+            title: ("TOUTE LA MODE POUR", CGRect(x: 0.2, y: 0.06, width: 0.5, height: 0.03)),
+            paragraphs: [("TOUTE LA MODE POUR\nFEMMES HOMMES ET ENFANTS", CGRect(x: 0.17, y: 0.06, width: 0.62, height: 0.06)),
+                         ("TOUTE LA MODE POUR", CGRect(x: 0.2, y: 0.9, width: 0.5, height: 0.03))],
+            lists: [], tables: [], data: [], lineBoxes: []
+        )
+        XCTAssertEqual(DocumentScript.units(content, language: .french),
+                       ["TOUTE LA MODE POUR.", "FEMMES HOMMES ET ENFANTS.", "TOUTE LA MODE POUR."],
+                       "a paragraph elsewhere on the page that repeats the title is still read")
+    }
+
     func testTableWithoutHeaderIsReadRowByRow() {
         XCTAssertEqual(DocumentScript.tableUnits([["Mon", "9-17"], ["Tue", "9-12"]], language: .english),
                        ["A table with 2 rows.", "Row 1: Mon, 9-17.", "Row 2: Tue, 9-12."])
