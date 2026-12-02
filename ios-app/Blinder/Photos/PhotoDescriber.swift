@@ -176,10 +176,12 @@ final class PhotoDescriber {
 
     private func fallBack(after error: any Error, photo: PhotoImage, run: AnswerPlayback, language: AppLanguage) async {
         guard run.sentences.isEmpty, !run.isCancelled else { return }
+        // An older server without POST /api/describe (404) counts as unreachable for photos.
+        let serverCannot = OfflineFallback.isUnreachable(error) || Self.routeMissing(error)
         let text: String
-        if let offline, OfflineFallback.afterFailure(error, modelReady: offline.isReady) {
+        if let offline, offline.isReady, serverCannot {
             text = await offline.describePhoto(photo.image, language: language)
-        } else if OfflineFallback.isUnreachable(error) {
+        } else if serverCannot {
             text = PhotoText.text(.offlineNotReady, language)
         } else {
             text = phrases.text(.error, language)
@@ -187,6 +189,11 @@ final class PhotoDescriber {
         guard !run.isCancelled else { return }
         lastDescription = text
         run.receivedText(text, isTextEvent: false, forceLocal: true)
+    }
+
+    static func routeMissing(_ error: any Error) -> Bool {
+        if case .http(404, _)? = error as? APIError { return true }
+        return false
     }
 
     private func handle(_ event: AskEvent, run: AnswerPlayback) {

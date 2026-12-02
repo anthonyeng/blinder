@@ -139,6 +139,15 @@ final class PhotoDescribeTests: XCTestCase {
         XCTAssertFalse(fakes.voice.spoken.contains("Sorry, try again."))
     }
 
+    func testAServerWithoutTheRouteFallsBackToThePhone() async throws {
+        let (describer, fakes) = try makeDescriber()
+        fakes.transport.error = APIError.http(status: 404, detail: "Not Found") // not merged on that server yet
+        let photo = try Self.jpegWithGPS(width: 800, height: 600)
+        await describer.describe(imageData: photo, source: .picker)
+        XCTAssertEqual(fakes.offline.described, 1)
+        XCTAssertTrue(fakes.voice.spoken.contains(Fakes.offlineText))
+    }
+
     func testUnreachableWithoutTheOfflineModelSaysSo() async throws {
         let (describer, fakes) = try makeDescriber()
         fakes.offline.isReady = false
