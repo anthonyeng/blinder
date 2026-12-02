@@ -59,4 +59,9 @@ nonisolated enum DoorWarningText {
         case .arabic: return "انتبه، باب \(distance)."
         }
     }
+
+    /// The door with no distance (Apple Vision's scene label, SceneDoorPolicy): "Take care, door ahead."
+    static func ahead(_ language: AppLanguage, phrases: Phrases = .bundled) -> String {
+        phrases.text(.doorTakeCare, language)
+    }
 }

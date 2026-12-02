@@ -35,6 +35,11 @@
     "fr": "Attention, porte à environ deux pas.",
     "ar": "انتبه، باب على بعد خطوتين تقريبًا."
   },
+  "door_take_care": {
+    "en": "Take care, door ahead.",
+    "fr": "Attention, porte devant vous.",
+    "ar": "انتبه، باب أمامك."
+  },
   "listening": {
     "en": "Listening.",
     "fr": "Je vous écoute.",

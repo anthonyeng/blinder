@@ -19,6 +19,8 @@ nonisolated struct DoorAlert: Sendable {
     /// `.headsUp` (within 2 m): the watch taps, the phone stays quiet. `.close` (within 1.3 m):
     /// "Take care, door about one meter ahead.", the phone vibrates, the watch taps.
     var stage: DoorAlertPolicy.Stage = .close
+    /// From Apple Vision's scene label alone (no box, no distance): "Take care, door ahead."
+    var sceneOnly = false
 
     /// The phone speaks and vibrates for this one (the heads-up is the watch's alone).
     var speaks: Bool { stage == .close }
@@ -95,6 +97,8 @@ actor FramePipeline {
     private var doorPolicy = DoorAlertPolicy()
     /// The same rules for the item detectors' "door" boxes (a door warns whichever model saw it).
     private var itemDoorPolicy = DoorAlertPolicy()
+    /// Apple Vision's "door" scene label when no model has a box (an open doorway): no distance.
+    private var sceneDoorPolicy = SceneDoorPolicy()
     private var lastDoorCheckAt = -Double.infinity
     /// Door detection rate: about 5 times per second is plenty at walking speed (3 when hot).
     private var doorCheckInterval: Double { heat >= .serious ? 0.33 : 0.2 }
@@ -157,6 +161,7 @@ actor FramePipeline {
         }
         doorPolicy = DoorAlertPolicy()
         itemDoorPolicy = DoorAlertPolicy()
+        sceneDoorPolicy = SceneDoorPolicy()
         obstaclePolicy = ObstaclePolicy()
         policy = KeepPolicy()
         lastLiveAt = -.infinity
@@ -379,7 +384,8 @@ actor FramePipeline {
             PipelineTimings.shared.record(.detect, milliseconds: result.milliseconds)
             onDetections(result)
             NativeVisionTap.shared.detections(result, frame: frame.buffer, at: time) // native-color: traffic lights
-            checkItemDoors(in: result.packet, sharpness: sharpness, at: time)
+            checkItemDoors(in: result.packet, sharpness: sharpness, at: time,
+                           freshScene: frame.runClip && frame.runAppleVision) // Apple's scene labels ran on this frame
             if runDepth, let reading = await depth.analyse(frame, items: result.packet.items, packetTime: result.packet.t,
                                                            attitude: CameraAttitude.current, optics: CameraOptics.current, at: time) {
                 callbacks.onDepth?(reading)
@@ -496,7 +502,7 @@ extension FramePipeline {
     }
 
     /// The item detectors' "door" boxes, one packet at a time, through the same door rules.
-    private func checkItemDoors(in packet: DetectionPacket, sharpness: Double, at time: Double) {
+    private func checkItemDoors(in packet: DetectionPacket, sharpness: Double, at time: Double, freshScene: Bool) {
         guard doorWarnings, callbacks.onDoorAlert != nil else { return }
         itemDoorPolicy.optics = CameraOptics.current
         let doors = DoorAlertPolicy.detections(in: packet)
@@ -504,6 +510,27 @@ extension FramePipeline {
         let source = packet.items.contains { $0.id == "door" && $0.src == .open } ? "yoloe" : "everyday"
         logDoorCandidates(doors, source: source, policy: itemDoorPolicy, sharpness: sharpness)
         announce(itemDoorPolicy.update(detections: doors, sharpness: sharpness, at: time), source: source, at: time)
+        if freshScene { checkSceneDoor(in: packet, boxes: doors, at: time) }
+    }
+
+    /// Apple Vision's "door" scene label (no box) when no door box exists: an open doorway (12-02 walk test).
+    /// Only the packets whose scene labels were classified on this frame count (the others reuse them).
+    private func checkSceneDoor(in packet: DetectionPacket, boxes: [DoorAlertPolicy.Detection], at time: Double) {
+        let confidence = SceneDoorPolicy.confidence(in: packet)
+        let modelBox = doorPolicy.lastSeenAt.map { time - $0 < 1 } ?? false // the door model saw one within 1 s
+        let hasBox = !boxes.isEmpty || modelBox
+        let fire = sceneDoorPolicy.update(sceneConfidence: confidence, doorBox: hasBox, at: time)
+        if confidence != nil {
+            let line = sceneDoorPolicy.logLine(confidence: confidence, doorBox: hasBox, fired: fire)
+            Log.warnings.notice("\(line, privacy: .public)")
+        }
+        guard fire else { return }
+        Log.warnings.notice("door.alert stage=close source=vision_scene dist_steps=none")
+        doorPolicy.rest(.close, from: time)
+        itemDoorPolicy.rest(.close, from: time)
+        obstaclePolicy.noteDoorWarning(at: time)
+        let detection = DoorAlertPolicy.Detection(confidence: confidence ?? 0, box: CGRect(x: 0, y: 0, width: 1, height: 1))
+        callbacks.onDoorAlert?(DoorAlert(detection: detection, at: Date(), metres: nil, stage: .close, sceneOnly: true))
     }
 
     /// `door.candidate` for every door box (12-02: the next device test shows why a door did or didn't warn).
@@ -523,7 +550,10 @@ extension FramePipeline {
         Log.warnings.notice("door.alert stage=\(stage, privacy: .public) source=\(source, privacy: .public) dist_steps=\(steps)")
         doorPolicy.rest(alert.stage, from: time)
         itemDoorPolicy.rest(alert.stage, from: time)
-        if alert.stage == .close { obstaclePolicy.noteDoorWarning(at: time) } // the door has its own sentence
+        if alert.stage == .close {
+            obstaclePolicy.noteDoorWarning(at: time) // the door has its own sentence
+            sceneDoorPolicy.rest(from: time) // and the scene label does not say it again
+        }
         callbacks.onDoorAlert?(DoorAlert(detection: alert.detection, at: Date(), metres: alert.metres, stage: alert.stage))
     }
 }
@@ -537,13 +567,17 @@ extension FramePipeline {
         guard let onObstacle = callbacks.onObstacle, time - lastObstacleCheckAt >= 0.2 else { return }
         lastObstacleCheckAt = time
         let enabled = ObstacleSwitch.isOn()
+        // The blank-surface rule reads the same scores: these run on the frames the keep policy then
+        // drops as blurry too (a plain wall up close is exactly such a frame).
         let check = ObstaclePolicy.Check(lens: LensReading.current, novelty: scores.novelty, depthAgrees: nil,
-                                         enabled: enabled, time: time)
+                                         enabled: enabled, time: time, sharpness: scores.sharpness,
+                                         brightness: scores.brightness, pitchDown: CameraAttitude.current?.pitchDown)
         let outcome = obstaclePolicy.check(check)
         guard enabled else { return }
         let line = ObstaclePolicy.logLine(check, outcome, depthCentreNearest: nil)
         Log.warnings.notice("\(line, privacy: .public)")
-        if outcome.fire { onObstacle(outcome.metres ?? obstaclePolicy.configuration.nearMetres) }
+        // Both rules, one path: the phone's sentence and three taps (AppModel), the watch's obstacle alert (WatchLink).
+        if let metres = outcome.alertMetres(near: obstaclePolicy.configuration.nearMetres) { onObstacle(metres) }
     }
 }
 

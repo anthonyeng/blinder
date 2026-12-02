@@ -515,7 +515,14 @@ extension WatchLink {
     /// The wrist taps as for an obstacle ahead; never during an SOS or "Are you OK?".
     func obstacleAhead() {
         guard model.danger.phase == .idle else { return }
-        deliver(.objectAhead(.obstacle), kind: .object(.obstacle), text: WatchText.string(WatchText.alert(.obstacle), language))
+        let alert = Self.obstacleAlert()
+        deliver(alert.message, kind: alert.kind, text: WatchText.string(WatchText.alert(.obstacle), language))
+    }
+
+    /// The wrist alert for both obstacle rules (the lens and the close blank surface): the obstacle
+    /// kind, so the watch taps strongly and shows "Obstacle ahead." (`watch.alert_sent kind=object.obstacle`).
+    nonisolated static func obstacleAlert() -> (message: WatchMessage, kind: WatchAlertKind) {
+        (.objectAhead(.obstacle), .object(.obstacle))
     }
 }
 

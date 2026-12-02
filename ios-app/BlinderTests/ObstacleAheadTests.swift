@@ -148,7 +148,7 @@ final class ObstacleAheadTests: XCTestCase {
         let check = ObstaclePolicy.Check(lens: reading(0.75), novelty: 0.02, depthAgrees: nil, enabled: true, time: 0)
         let line = ObstaclePolicy.logLine(check, policy.check(check), depthCentreNearest: nil)
         XCTAssertEqual(line, "obstacle.check lens=0.750 est_m=0.80 adjusting=false depth_centre_nearest=none steady=false "
-            + "novelty=0.020 verdict=not_steady")
+            + "novelty=0.020 sharp=1000.0 bright=0.50 pitch=none uniform=false gravity_ok=false blank=no verdict=not_steady")
     }
 
     // MARK: The sentence

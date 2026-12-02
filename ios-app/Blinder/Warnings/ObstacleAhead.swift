@@ -79,6 +79,13 @@ nonisolated struct LensReading: Sendable, Equatable {
 /// novelty) for 0.6 s, i.e. you are facing something. It fires on 2 hits in the last 3 checks, once per
 /// approach (it re-arms only after the lens has said farther than `farMetres` for 1.5 s), never within
 /// 6 s of its last warning, and not within 3 s of a door warning (the door has its own sentence).
+///
+/// The close blank surface (12-02 walk test): a plain wall up close gives the autofocus nothing to
+/// lock onto, so the lens rule never fires there. A second trigger needs no lens: the frame nearly
+/// uniform (sharpness under `blankSharpness`), lit (`blankMinBrightness`), not changing, and the camera
+/// within `blankMaxPitch` of the horizon (not the floor or ceiling), for `blankFor` (2 of the last 3
+/// checks). Verdict `fire_blank`, the same sentence, once per approach (re-arms after texture is back
+/// for 1.5 s), sharing the 6 s gap and the door's quiet time with the lens rule.
 nonisolated struct ObstaclePolicy: Sendable {
     struct Configuration: Sendable, Equatable {
         /// "Near": about one step (Warnings/StepWords.swift, 0.7 m a step).
@@ -99,6 +106,25 @@ nonisolated struct ObstaclePolicy: Sendable {
         var cooldown = 6.0
         /// No warning this soon after a door warning.
         var doorQuiet = 3.0
+
+        // The close blank surface (12-02 walk test, iPhone 15: a plain white or grey wall up close is a
+        // nearly uniform frame: the quick filter's sharpness fell to about 5 (normal scenes 200–650),
+        // the brightness stayed 0.35–0.5, the autofocus never locked, so the lens rule never fired).
+        /// Sharpness (Laplacian variance, the keep filter's scale) under this is a uniform frame. The
+        /// walls scored about 5; the keep filter's "blurry" line is 40.
+        var blankSharpness = 15.0
+        /// … lit: brighter than this (0…1), so a pocket, a covered lens or a dark room never counts.
+        var blankMinBrightness = 0.12
+        /// … the camera looking roughly ahead: within this many degrees of the horizon (CoreMotion's
+        /// gravity, `CameraAttitude.pitchDown`), so a plain floor or ceiling never counts.
+        var blankMaxPitch = 35.0
+        /// … the picture not changing (a swung phone blurs too, but its frames differ): novelty under this.
+        var blankMaxNovelty = 0.1
+        /// … for this long (one odd check allowed: 2 of the last 3 checks must be blank).
+        var blankFor = 0.6
+        /// Re-arming the blank rule: texture back (sharpness at or above the keep filter's blurry line)
+        /// for `rearmAfter` seconds.
+        var textureSharpness = 40.0
     }
 
     /// One check's inputs.
@@ -112,6 +138,11 @@ nonisolated struct ObstaclePolicy: Sendable {
         /// The Settings switch, read live.
         var enabled: Bool
         var time: Double
+        /// The quick filter's sharpness and brightness (FrameScores) for the blank-surface rule.
+        var sharpness: Double = 1000
+        var brightness: Double = 0.5
+        /// Degrees the camera looks below the horizon (CameraAttitude); nil when motion is not running.
+        var pitchDown: Double?
     }
 
     /// What one check decided, for the log line and the tests.
@@ -121,6 +152,18 @@ nonisolated struct ObstaclePolicy: Sendable {
         var metres: Double?
         var lensMoving: Bool
         var steady: Bool
+        /// The blank-surface rule: a uniform frame (sharpness under `blankSharpness`), the camera
+        /// within `blankMaxPitch` of the horizon, and its own verdict ("no", "building", "fire", …).
+        var uniform = false
+        var gravityOK = false
+        var blank = "no"
+
+        /// The distance FramePipeline hands `onObstacle` (the phone's sentence and taps, the watch's
+        /// obstacle alert: one path for both rules); nil when nothing fired.
+        func alertMetres(near: Double) -> Double? {
+            guard fire else { return nil }
+            return verdict == "fire_blank" ? near : metres ?? near
+        }
     }
 
     let configuration: Configuration
@@ -130,6 +173,12 @@ nonisolated struct ObstaclePolicy: Sendable {
     private var lastDoorAt: Double?
     private var steadySince: Double?
     private var farSince: Double?
+    /// The blank-surface rule's last `window` checks, the start of its current run, its own once-per-
+    /// approach flag and the start of the texture that re-arms it.
+    private var blankRecent: [Bool] = []
+    private var blankSince: Double?
+    private(set) var blankArmed = true
+    private var textureSince: Double?
 
     init(configuration: Configuration = Configuration()) {
         self.configuration = configuration
@@ -140,7 +189,92 @@ nonisolated struct ObstaclePolicy: Sendable {
         lastDoorAt = time
     }
 
+    /// One check: the lens rule, then (when it does not fire) the close-blank-surface rule. They share
+    /// the 6 s gap and the door's quiet time; whichever fires first covers the approach for both.
     mutating func check(_ check: Check) -> Outcome {
+        guard check.enabled else {
+            blankRecent = []
+            blankSince = nil
+            return lensCheck(check)
+        }
+        let blank = blankCheck(check)
+        var outcome = lensCheck(check)
+        outcome.uniform = blank.uniform
+        outcome.gravityOK = blank.gravityOK
+        if outcome.fire {
+            blankArmed = false
+            blankRecent = []
+            blankSince = nil
+            textureSince = nil // re-arming needs texture after the warning
+            return outcome
+        }
+        decideBlank(&outcome, sustained: blank.sustained, hit: blank.hit, at: check.time)
+        return outcome
+    }
+
+    /// The blank-surface half of a check: its window, its run, its re-arming.
+    private struct BlankState {
+        var uniform: Bool
+        var gravityOK: Bool
+        var hit: Bool
+        var sustained: Bool
+    }
+
+    private mutating func blankCheck(_ check: Check) -> BlankState {
+        let config = configuration
+        let time = check.time
+        let uniform = check.sharpness < config.blankSharpness
+        let lit = check.brightness > config.blankMinBrightness
+        let gravityOK = check.pitchDown.map { abs($0) <= config.blankMaxPitch } ?? false
+        let hit = uniform && lit && gravityOK && check.novelty < config.blankMaxNovelty
+        blankRecent.append(hit)
+        if blankRecent.count > config.window { blankRecent.removeFirst(blankRecent.count - config.window) }
+        if hit {
+            blankSince = blankSince ?? time
+        } else if blankRecent.suffix(2).allSatisfy({ !$0 }) {
+            blankSince = nil // two misses in a row end the run (one is allowed)
+        }
+        if check.sharpness >= config.textureSharpness {
+            textureSince = textureSince ?? time
+            if let textureSince, time - textureSince >= config.rearmAfter { blankArmed = true }
+        } else {
+            textureSince = nil
+        }
+        let sustained = hit && blankRecent.filter(\.self).count >= config.hitsNeeded
+            && (blankSince.map { time - $0 >= config.blankFor - 1e-6 } ?? false)
+        return BlankState(uniform: uniform, gravityOK: gravityOK, hit: hit, sustained: sustained)
+    }
+
+    private mutating func decideBlank(_ outcome: inout Outcome, sustained: Bool, hit: Bool, at time: Double) {
+        let config = configuration
+        guard sustained else {
+            outcome.blank = hit ? "building" : "no"
+            return
+        }
+        if !blankArmed {
+            outcome.blank = "wait_rearm"
+        } else if let lastFiredAt, time - lastFiredAt < config.cooldown {
+            outcome.blank = "cooldown"
+        } else if let lastDoorAt, time - lastDoorAt < config.doorQuiet {
+            outcome.blank = "door_recent"
+            blankArmed = false // the door's sentence covered this approach
+        } else {
+            outcome.blank = "fire"
+            outcome.verdict = "fire_blank"
+            outcome.fire = true
+            lastFiredAt = time
+            blankArmed = false
+            armed = false
+            farSince = nil
+            recent = []
+            blankRecent = []
+            blankSince = nil
+            textureSince = nil
+        }
+    }
+
+    /// The lens rule (a4ee302): the autofocus says about one step and the picture agrees.
+    private mutating func lensCheck(_ check: Check) -> Outcome {
         let config = configuration
         let time = check.time
         // Steady: low novelty, continuously.
@@ -217,8 +351,11 @@ nonisolated struct ObstaclePolicy: Sendable {
         let lens = check.lens.map { String(format: "%.3f", $0.position) } ?? "none"
         let metres = outcome.metres.map { $0.isFinite ? String(format: "%.2f", $0) : "inf" } ?? "none"
         let depth = depthCentreNearest.map { String(format: "%.2f", $0) } ?? "none"
+        let pitch = check.pitchDown.map { String(format: "%.0f", $0) } ?? "none"
         return "obstacle.check lens=\(lens) est_m=\(metres) adjusting=\(outcome.lensMoving) "
             + "depth_centre_nearest=\(depth) steady=\(outcome.steady) novelty=\(String(format: "%.3f", check.novelty)) "
+            + "sharp=\(String(format: "%.1f", check.sharpness)) bright=\(String(format: "%.2f", check.brightness)) "
+            + "pitch=\(pitch) uniform=\(outcome.uniform) gravity_ok=\(outcome.gravityOK) blank=\(outcome.blank) "
             + "verdict=\(outcome.verdict)"
     }
 }

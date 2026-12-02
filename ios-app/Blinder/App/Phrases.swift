@@ -18,6 +18,9 @@ nonisolated struct Phrases: Sendable {
         /// `.close` step, within about 1.3 m); the phone says its own step count
         /// (`DoorWarningText.close`), this one when the distance is not known.
         case doorClose = "door_close"
+        /// "Take care, door ahead.": the door from Apple Vision's scene label alone (SceneDoorPolicy),
+        /// no box so no distance (12-02: an open doorway got no box from either door model).
+        case doorTakeCare = "door_take_care"
         case listening
         case disclaimer
         /// "Blinder is ready." after "Hey Siri, open Blinder", in the server's voice when it has one.

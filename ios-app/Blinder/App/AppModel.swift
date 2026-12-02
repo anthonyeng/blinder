@@ -365,7 +365,9 @@ final class AppModel {
         guard danger.phase == .idle else { return }
         feedback.doorAhead()
         // feat/phone-door-watch: the distance in steps ("Take care, door about two steps ahead."), Warnings/StepWords.swift
-        let warning = DoorWarningText.close(metres: alert.metres, settings.language, phrases: phrases)
+        let warning = alert.sceneOnly // Apple Vision's scene label: no box, so no distance
+            ? DoorWarningText.ahead(settings.language, phrases: phrases)
+            : DoorWarningText.close(metres: alert.metres, settings.language, phrases: phrases)
         Task { await voice.speak(warning, language: settings.language, priority: .alert) } // cuts narration off
         guard let api else { return }
         let box = alert.detection.box

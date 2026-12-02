@@ -230,3 +230,86 @@ nonisolated struct DoorAlertPolicy: Sendable {
         isAhead(detection) && metres(to: detection) <= configuration.closeDistance
     }
 }
+
+/// The door from Apple Vision's scene label (12-02 walk test: an OPEN doorway, a door frame and the open
+/// leaf, got no box from DoorYOLO or Everyday; only Apple's scene classification said "door", 0.39 →
+/// 0.58 → 0.80 → 0.78 → 0.72 while walking up to it). No box means no distance, so it says
+/// "Take care, door ahead." (phrases.json `door_take_care`).
+///
+/// Fed one fresh classification at a time (about twice a second). It counts only when no door box
+/// exists (a box keeps the box rules and their steps), needs `inARow` classifications in a row at
+/// `minConfidence` or more, warns once per door (again only after the label has been gone for
+/// `forgetAfter`), and never within `cooldown` of any spoken door warning: the box rules and this one
+/// rest each other (FramePipeline.announce / checkSceneDoor), so a door is never said twice.
+nonisolated struct SceneDoorPolicy: Sendable {
+    struct Configuration: Sendable, Equatable {
+        /// The walk test's doorway: 0.80, 0.78, 0.72 at one to two steps; 0.39–0.58 farther away.
+        var minConfidence = 0.6
+        var inARow = 3
+        /// Shared with the box rules' spoken warning (DoorAlertPolicy.Configuration.cooldown).
+        var cooldown = 10.0
+        var forgetAfter = 3.0
+        /// The label this sure (or a door box) keeps the door "in view" after its warning.
+        var inViewConfidence = 0.3
+    }
+
+    let configuration: Configuration
+    private(set) var streak = 0
+    private(set) var lastAlertAt: Double?
+    private(set) var warnedThisDoor = false
+    private var lastSeenAt: Double?
+
+    init(configuration: Configuration = Configuration()) {
+        self.configuration = configuration
+    }
+
+    /// One fresh classification: the "door" label's confidence (nil when it was not among the labels)
+    /// and whether a door box exists now. True: warn now.
+    mutating func update(sceneConfidence: Double?, doorBox: Bool, at time: Double) -> Bool {
+        let confidence = sceneConfidence ?? 0
+        if let lastSeenAt, time - lastSeenAt > configuration.forgetAfter {
+            warnedThisDoor = false // the door left the view: the next one may warn
+        }
+        if doorBox || confidence >= configuration.inViewConfidence { lastSeenAt = time }
+        guard !doorBox, confidence >= configuration.minConfidence else {
+            streak = 0
+            return false
+        }
+        streak += 1
+        guard streak >= configuration.inARow, !warnedThisDoor else { return false }
+        if let lastAlertAt, time - lastAlertAt < configuration.cooldown { return false }
+        rest(from: time)
+        return true
+    }
+
+    /// A spoken door warning was just given (this one, or the box rules' `.close`): once per door.
+    mutating func rest(from time: Double) {
+        lastAlertAt = max(lastAlertAt ?? time, time)
+        lastSeenAt = max(lastSeenAt ?? time, time)
+        warnedThisDoor = true
+        streak = 0
+    }
+
+    /// Apple Vision's "door" scene label in a packet (no box), its confidence.
+    static func confidence(in packet: DetectionPacket) -> Double? {
+        packet.items.filter { $0.id == "door" && $0.src == .vision && $0.box == nil }.map(\.conf).max()
+    }
+
+    /// The `door.scene` log line (Console: edu.blinder.app, category warnings).
+    func logLine(confidence: Double?, doorBox: Bool, fired: Bool) -> String {
+        let conf = confidence.map { String(format: "%.2f", $0) } ?? "none"
+        let verdict: String
+        if fired {
+            verdict = "fire"
+        } else if doorBox {
+            verdict = "box_owns_it"
+        } else if (confidence ?? 0) < configuration.minConfidence {
+            verdict = "low_conf"
+        } else if streak < configuration.inARow {
+            verdict = "streak_\(streak)_of_\(configuration.inARow)"
+        } else {
+            verdict = warnedThisDoor ? "warned_this_door" : "cooldown"
+        }
+        return "door.scene conf=\(conf) box=\(doorBox) streak=\(streak) verdict=\(verdict)"
+    }
+}

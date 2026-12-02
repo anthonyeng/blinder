@@ -301,7 +301,8 @@ final class ServerVoice {
     /// short fixed sentences (ready, listening, not sure, error). Nothing it never says.
     nonisolated static func prefetchLines(_ language: AppLanguage, phrases: Phrases) -> [String] {
         var lines: [String] = [
-            phrases.text(.doorClose, language), phrases.text(.ready, language), phrases.text(.listening, language),
+            phrases.text(.doorClose, language), phrases.text(.doorTakeCare, language), // the scene-label door
+            phrases.text(.ready, language), phrases.text(.listening, language),
             phrases.text(.notSure, language), phrases.text(.error, language),
             L10n.string("I didn't hear a question. Please try again.", language),
         ]
