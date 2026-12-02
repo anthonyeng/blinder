@@ -66,6 +66,8 @@ log = get_logger(__name__)
 
 Event = dict[str, Any]
 AUDIO_EVENT_BYTES = 16_384  # ~0.37 s of 22.05 kHz 16-bit mono per audio event
+# With a voice, a sentence's text waits at most this long for its first audio chunk.
+TEXT_WAIT_FOR_AUDIO_S = 3.0
 CLAUDE_IMAGE_WIDTH = 768  # ~440 image tokens per frame: plenty for signs, fast to upload
 REPEAT_WINDOW = timedelta(seconds=60)
 # Person mode: the conversation so far (same account and session) goes to Claude as earlier turns.
@@ -455,7 +457,10 @@ class AskPipeline:
         """Claude streams -> sentences -> "safe" filter -> text events (+ ElevenLabs audio)."""
         assert out.model_used is not None
         events: asyncio.Queue[Event | None] = asyncio.Queue()
-        sentences: asyncio.Queue[str | None] = asyncio.Queue()
+        # (sentence, send its text event): with a voice, each sentence's text goes out together with
+        # its first audio chunk, so the phone (which falls back to its own voice when no audio follows a
+        # sentence within ~1.2 s) never gives up on ElevenLabs audio that is merely a little late.
+        sentences: asyncio.Queue[tuple[str, bool] | None] = asyncio.Queue()
         deltas: asyncio.Queue[str | None] = asyncio.Queue()
         llm_result = LLMResult(model=out.model_used)
         llm_started = time.perf_counter()
@@ -481,29 +486,47 @@ class AskPipeline:
             """Speak sentences one after another; audio chunks go out as soon as they arrive."""
             seq = 0
 
-            async def speak(sentence: str) -> None:
+            async def speak(sentence: str, text_sent: list[bool]) -> None:
                 nonlocal seq
                 assert self.tts is not None
                 started = time.perf_counter()
-                with span("ask.tts", language=out.language, chars=len(sentence)):
-                    async for pcm in self.tts.stream_pcm(sentence, out.language):
-                        if "first_audio" not in out.latency_ms:
-                            out.latency_ms["tts_first_audio"] = _ms(started)
-                            out.latency_ms["first_audio"] = _ms(req.started)
-                        for start in range(0, len(pcm), AUDIO_EVENT_BYTES):
-                            events.put_nowait(_audio_event(seq, pcm[start : start + AUDIO_EVENT_BYTES]))
-                            seq += 1
+                send_text = lambda: _send_text_once(sentence, text_sent)  # noqa: E731
+                # ElevenLabs slower than TEXT_WAIT_FOR_AUDIO_S: the text goes out anyway.
+                watchdog = asyncio.get_running_loop().call_later(TEXT_WAIT_FOR_AUDIO_S, send_text)
+                try:
+                    with span("ask.tts", language=out.language, chars=len(sentence)):
+                        async for pcm in self.tts.stream_pcm(sentence, out.language):
+                            send_text()
+                            if "first_audio" not in out.latency_ms:
+                                out.latency_ms["tts_first_audio"] = _ms(started)
+                                out.latency_ms["first_audio"] = _ms(req.started)
+                            for start in range(0, len(pcm), AUDIO_EVENT_BYTES):
+                                events.put_nowait(_audio_event(seq, pcm[start : start + AUDIO_EVENT_BYTES]))
+                                seq += 1
+                finally:
+                    watchdog.cancel()
+                    send_text()  # no audio at all for this sentence: the text still goes out
+
+            def _send_text_once(sentence: str, text_sent: list[bool]) -> None:
+                if not text_sent[0]:
+                    text_sent[0] = True
+                    events.put_nowait({"type": "text", "text": sentence})
 
             text_index = 0
             failed = False
-            while (sentence := await sentences.get()) is not None:
+            while (item := await sentences.get()) is not None:
+                sentence, with_text = item
+                text_sent = [not with_text]
                 if not failed and self.tts is not None:
                     try:
-                        await speak(sentence)
+                        await speak(sentence, text_sent)
                     except Exception as exc:
                         log.warning("ask.tts_failed", error=str(exc)[:200])
                         failed = True  # the phone speaks this sentence and the rest itself
+                        _send_text_once(sentence, text_sent)
                         events.put_nowait({"type": "tts_unavailable", "from_text_index": text_index})
+                else:
+                    _send_text_once(sentence, text_sent)
                 text_index += 1
 
         llm_task = asyncio.create_task(run_llm())
@@ -520,9 +543,10 @@ class AskPipeline:
             if not out.spoken:
                 out.latency_ms["first_sentence"] = _ms(req.started)
             out.spoken.append(sentence)
-            events.put_nowait({"type": "text", "text": sentence})
             if tts_task is not None:
-                sentences.put_nowait(sentence)
+                sentences.put_nowait((sentence, True))  # run_tts sends the text with its audio
+            else:
+                events.put_nowait({"type": "text", "text": sentence})
 
         async def pump() -> None:
             """Turn Claude deltas into filtered sentences, then close the queues."""
@@ -552,9 +576,12 @@ class AskPipeline:
                     event: Event = {"type": "error" if out.error else "text", "text": text}
                     if out.error:
                         event["code"] = "llm_unavailable"
-                    events.put_nowait(event)
-                    if tts_task is not None:
-                        sentences.put_nowait(text)
+                    if tts_task is not None and not out.error:
+                        sentences.put_nowait((text, True))  # the text goes out with its audio
+                    else:
+                        events.put_nowait(event)
+                        if tts_task is not None:
+                            sentences.put_nowait((text, False))
                 if tts_task is not None:
                     sentences.put_nowait(None)
                     await tts_task
