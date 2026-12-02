@@ -24,6 +24,7 @@ import { createHmac, randomUUID } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { WebSocketServer, type WebSocket } from "ws";
 import { KARIM, MAYA } from "./fixtures";
+import { familyPanelRoute } from "./mock-family-panel";
 
 const PORT = Number(process.env.MOCK_PORT ?? 8787);
 const PASSWORD = process.env.MOCK_PASSWORD ?? "blinder-test";
@@ -684,6 +685,9 @@ const server = createServer(async (req, res) => {
   const method = req.method ?? "GET";
 
   try {
+    // ---- the family panel (e2e/mock-family-panel.ts: its routes and its own /__test/family-panel/*)
+    if (await familyPanelRoute(req, res, path, method)) return;
+
     // ---- test control
     if (path === "/__test/reset" && method === "POST") {
       const body = await readJson(req);
