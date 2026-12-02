@@ -132,6 +132,23 @@ class Settings(BaseSettings):
     # Server-side refusal fallback (beta). Harmless for scene descriptions; on by default.
     claude_refusal_fallback: bool = True
 
+    # ------------------------------------------------------------------ AI cost (admin panel)
+    # USD per million tokens, used by blinder/usage.py to price every Claude/Gemini call it logs
+    # (ai_usage). Cache writes are the 5-minute TTL (1.25 x input). Override with AI_PRICES='{...}'.
+    ai_prices: dict[str, dict[str, float]] = Field(
+        default_factory=lambda: {
+            "claude-sonnet-5-5": {"input": 2.00, "output": 10.00, "cache_read": 0.10, "cache_write": 2.50},
+            "claude-opus-5-5": {"input": 4.00, "output": 20.00, "cache_read": 0.20, "cache_write": 5.00},
+            "claude-haiku-5-5": {"input": 0.10, "output": 0.50, "cache_read": 0.01, "cache_write": 0.125},
+            # Gemini only labels training photos offline (models/everyday); listed for completeness.
+            "gemini-2.5-flash": {"input": 0.30, "output": 2.50, "cache_read": 0.075, "cache_write": 0.30},
+        }
+    )
+    # ElevenLabs free plan: 10,000 characters a month and no charge. The key has no user_read
+    # permission, so the admin panel counts the characters it sent itself (never GET /v1/user).
+    elevenlabs_monthly_characters: int = 10_000
+    elevenlabs_usd_per_1k_characters: float = 0.0
+
     # ------------------------------------------------------------------ privacy
     retention_seconds: int = 600
     cleanup_interval_seconds: int = 30

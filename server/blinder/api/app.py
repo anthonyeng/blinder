@@ -11,15 +11,18 @@ from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
+from blinder import usage
 from blinder.api.events import EventHub, start_bridges
 from blinder.api.routes import (
     accounts,
+    admin,
     ask,
     auth,
     danger,
     device,
     family,
     family_panel,
+    features,
     frames,
     live,
     streaming,
@@ -97,6 +100,7 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         svc = services or build_services(settings)
+        usage.configure(svc.db, svc.settings)  # AI cost rows (admin panel) go to this database
         app.state.services = svc
         app.state.hub = EventHub()
         await svc.bus.start()
@@ -129,6 +133,8 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
             await asyncio.gather(*bridges, *svc.background, return_exceptions=True)
             await svc.bus.stop()
             await svc.tts.close()
+            await usage.drain()
+            usage.configure(None)
             if svc.vectors is not None:
                 await svc.vectors.close()
             await svc.db.close()
@@ -155,7 +161,21 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
         response.headers.setdefault("Referrer-Policy", "no-referrer")
         return response
 
-    for module in (auth, accounts, family, danger, streaming, frames, ask, live, tts, device, family_panel):
+    for module in (
+        auth,
+        accounts,
+        family,
+        danger,
+        streaming,
+        frames,
+        ask,
+        live,
+        tts,
+        admin,
+        features,
+        device,
+        family_panel,
+    ):
         app.include_router(module.router)
 
     @app.get("/healthz", include_in_schema=False)
