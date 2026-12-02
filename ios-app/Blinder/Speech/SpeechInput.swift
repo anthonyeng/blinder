@@ -96,10 +96,14 @@ final class AnalyzerSpeechInput: SpeechInput {
             return finalized
         }
 
-        let converter = AudioBufferConverter(from: microphone.inputFormat, to: analyzerFormat)
-        try microphone.start { buffer, _ in
-            if let converted = converter.convert(buffer) {
-                continuation.yield(AnalyzerInput(buffer: converted))
+        // The converter is built for the format the microphone really delivers, read once it is
+        // ours (MicrophoneCapture: sound awareness has let go of it by then).
+        try microphone.start { format in
+            let converter = AudioBufferConverter(from: format, to: analyzerFormat)
+            return { @Sendable buffer, _ in
+                if let converted = converter.convert(buffer) {
+                    continuation.yield(AnalyzerInput(buffer: converted))
+                }
             }
         }
         try await analyzer.start(inputSequence: inputs)
@@ -178,8 +182,8 @@ final class OnDeviceRecognizerInput: SpeechInput {
         // Apple designed `append(_:)` to be called from the audio tap thread; the request
         // object is not marked Sendable, so we state that contract explicitly here.
         nonisolated(unsafe) let tapRequest = request
-        try microphone.start { buffer, _ in
-            tapRequest.append(buffer)
+        try microphone.start { _ in
+            { @Sendable buffer, _ in tapRequest.append(buffer) }
         }
     }
 
@@ -232,10 +236,12 @@ final class ServerSpeechInput: SpeechInput {
         // 16 kHz mono 16-bit WAV: small and what speech models expect.
         guard let fileFormat = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: 16_000, channels: 1, interleaved: true)
         else { throw SpeechInputError.audioFormatUnavailable }
-        let sink = try AudioFileSink(url: url, inputFormat: microphone.inputFormat, fileFormat: fileFormat)
-        file = sink
         fileURL = url
-        try microphone.start { buffer, _ in sink.write(buffer) }
+        try microphone.start { format in
+            let sink = try AudioFileSink(url: url, inputFormat: format, fileFormat: fileFormat)
+            self.file = sink
+            return { @Sendable buffer, _ in sink.write(buffer) }
+        }
     }
 
     func finish() async throws -> String {

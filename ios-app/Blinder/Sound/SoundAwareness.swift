@@ -10,7 +10,9 @@ import UIKit
 ///   until Blinder is not listening to a question, thinking, answering, in a danger check-in or
 ///   saying another warning (`mayTalk`); a warning-sound line waits up to 20 s, an everyday one
 ///   8 s, then it is dropped (the log still has it).
-/// - **The microphone**: questions always win (`MicrophoneSharing`); Siri and route changes stop
+/// - **The microphone**: questions always win (`MicrophoneSharing`, `move`): listening stops before
+///   a question's engine is made and stays off until its answer ends (an SOS or "Are you OK?" too);
+///   Siri and route changes stop
 ///   the listening engine and the next check starts a fresh one. Windows heard while the phone
 ///   talks or beeps on its own speaker are thrown away, so its own voice never triggers anything.
 /// - **"What did I just hear?"**: answered here from `SoundLog` (the last 10 minutes of labels).
@@ -32,6 +34,9 @@ final class SoundAwareness {
     @ObservationIgnored var language: () -> AppLanguage = { .english }
     /// The camera session runs (the feature listens only then).
     @ObservationIgnored var sessionIsRunning: () -> Bool = { false }
+    /// A question (from pressing Ask to the end of its answer), an SOS or an "Are you OK?" is under
+    /// way: the microphone is theirs, listening waits until it is over.
+    @ObservationIgnored var questionFlowBusy: () -> Bool = { false }
     /// Blinder may speak now: no question, answer, danger check-in or other warning under way.
     @ObservationIgnored var mayTalk: () -> Bool = { true }
     /// The phone itself is making sound on its speaker (an answer, the phone's voice, the finder's tone).
@@ -78,13 +83,15 @@ final class SoundAwareness {
         if appIsMakingSound() { lastAppSound = now }
         let micAllowed = AVAudioApplication.shared.recordPermission == .granted
         let wanted = settings.enabled && sessionIsRunning() && micAllowed
-        let free = !MicrophoneSharing.questionIsRecording
+        let questionHasMicrophone = MicrophoneSharing.questionIsRecording || questionFlowBusy()
         // Hot phone: windows stop overlapping (half the classifier work).
         let overlapping = ProcessInfo.processInfo.thermalState.rawValue < ProcessInfo.ThermalState.serious.rawValue
-        if listener.isRunning, !wanted || !free || listener.overlapping != overlapping {
+        let move = Self.move(running: listener.isRunning, wanted: wanted, questionHasMicrophone: questionHasMicrophone,
+                             overlappingChanged: listener.overlapping != overlapping, retryDue: now >= retryAt)
+        if move == .stop || move == .restart {
             stopListening()
         }
-        if wanted, free, !listener.isRunning, now >= retryAt {
+        if move == .start || move == .restart {
             do {
                 try listener.start(overlapping: overlapping)
             } catch {
@@ -95,6 +102,27 @@ final class SoundAwareness {
         let current: Status = !settings.enabled ? .off : !wanted ? .waiting : listener.isRunning ? .listening : .paused
         if status != current { status = current } // observed by Settings: only real changes
         speakWhenPossible()
+    }
+
+    /// What the listening engine does next.
+    nonisolated enum ListenerMove: Equatable {
+        case none, stop, start
+        /// Stop and start again at once (the phone got hot or cooled down: new window overlap).
+        case restart
+    }
+
+    /// The microphone handoff, decided 4 times a second: a question (or SOS, or "Are you OK?") has
+    /// the microphone from the moment it starts until its answer ends, and listening stops for it
+    /// (`MicrophoneSharing` already stopped it synchronously when the recording began); listening
+    /// comes back once the microphone is free, the feature is wanted and `retryAt` has passed.
+    /// `retryDue`: the pause asked for (a recording, Siri, a failed start) is over.
+    nonisolated static func move(running: Bool, wanted: Bool, questionHasMicrophone: Bool,
+                                 overlappingChanged: Bool, retryDue: Bool) -> ListenerMove {
+        let mayListen = wanted && !questionHasMicrophone
+        guard running else { return mayListen && retryDue ? .start : .none }
+        guard mayListen else { return .stop }
+        guard overlappingChanged else { return .none }
+        return retryDue ? .restart : .stop
     }
 
     /// Stops listening now (a question, Siri); `tick` may start again after `retryIn` seconds.

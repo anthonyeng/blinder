@@ -4,35 +4,61 @@ import AVFoundation
 ///
 /// The handler runs on Core Audio's real-time thread, so it is `@Sendable` and must not touch
 /// main-actor state; the recognizers below only forward buffers into streams or files.
+///
+/// The microphone handoff (12-02: with Sound alerts on, questions recorded nothing on the iPhone):
+/// sound awareness's listening engine is stopped first (`MicrophoneSharing`, synchronously), and
+/// only then is this capture's engine created and its input format read, the format the handler is
+/// built for and the tap uses. An engine made, or a format read, while the listener still held
+/// the input could disagree with what the microphone delivers once it is ours.
 final class MicrophoneCapture {
     typealias BufferHandler = @Sendable (AVAudioPCMBuffer, AVAudioTime) -> Void
 
-    private let engine = AVAudioEngine()
+    private var engine: AVAudioEngine?
     private(set) var isRunning = false
 
-    /// The microphone's native format (what the handler receives).
-    var inputFormat: AVAudioFormat { engine.inputNode.outputFormat(forBus: 0) }
-
-    func start(handler: @escaping BufferHandler) throws {
+    /// Takes the microphone and starts. `makeHandler` gets the microphone's real format (what the
+    /// handler will receive) once the microphone is free. A failed start is retried once after
+    /// re-activating the audio session, then thrown, never swallowed.
+    func start(_ makeHandler: (AVAudioFormat) throws -> BufferHandler) throws {
         guard !isRunning else { return }
         MicrophoneSharing.captureWillStart(self) // native-audio: sound awareness lets go of the microphone first
-        let input = engine.inputNode
-        input.removeTap(onBus: 0)
-        input.installTap(onBus: 0, bufferSize: 2048, format: input.outputFormat(forBus: 0), block: handler)
-        engine.prepare()
         do {
-            try engine.start()
+            engine = try Self.startEngine(makeHandler)
         } catch {
-            MicrophoneSharing.captureDidStop(self) // native-audio
-            throw error
+            Log.speech.error("Microphone did not start: \(error.localizedDescription, privacy: .public); retrying")
+            try? AVAudioSession.sharedInstance().setActive(true)
+            do {
+                engine = try Self.startEngine(makeHandler)
+            } catch {
+                Log.speech.error("Microphone did not start again: \(error.localizedDescription, privacy: .public)")
+                MicrophoneSharing.captureDidStop(self) // native-audio
+                throw error
+            }
         }
         isRunning = true
     }
 
+    private static func startEngine(_ makeHandler: (AVAudioFormat) throws -> BufferHandler) throws -> AVAudioEngine {
+        let engine = AVAudioEngine()
+        let input = engine.inputNode
+        let format = input.outputFormat(forBus: 0)
+        guard format.sampleRate > 0, format.channelCount > 0 else { throw SpeechInputError.audioFormatUnavailable }
+        input.installTap(onBus: 0, bufferSize: 2048, format: format, block: try makeHandler(format))
+        engine.prepare()
+        do {
+            try engine.start()
+        } catch {
+            input.removeTap(onBus: 0)
+            throw error
+        }
+        return engine
+    }
+
     func stop() {
         guard isRunning else { return }
-        engine.inputNode.removeTap(onBus: 0)
-        engine.stop()
+        engine?.inputNode.removeTap(onBus: 0)
+        engine?.stop()
+        engine = nil
         isRunning = false
         MicrophoneSharing.captureDidStop(self) // native-audio: sound awareness may listen again
     }
