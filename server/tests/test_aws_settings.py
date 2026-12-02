@@ -92,3 +92,35 @@ def test_current_lan_ip_is_an_address() -> None:
     from blinder.config import current_lan_ip
 
     ipaddress.IPv4Address(current_lan_ip())
+
+
+async def test_kafka_topics_keep_messages_only_as_long_as_the_frames(monkeypatch: Any) -> None:
+    """Detections and scene text name people's surroundings: every topic, new or made before
+    this rule, gets retention.ms = RETENTION_SECONDS and short segments (checked for real against
+    Redpanda on a throwaway topic: 7 days / 14-day segments -> 600 s / 60 s)."""
+    from blinder.bus import TOPICS, create_bus
+    from blinder.bus import kafka as kafka_module
+
+    calls: dict[str, Any] = {}
+
+    class FakeAdmin:
+        def __init__(self, **_kw: Any) -> None: ...
+        async def start(self) -> None: ...
+        async def close(self) -> None: ...
+        async def list_topics(self) -> list[str]:
+            return ["frames.kept", "detections"]  # made earlier, with the broker's 7 days
+
+        async def create_topics(self, topics: list[Any]) -> None:
+            calls["created"] = {t.name: t.topic_configs for t in topics}
+
+        async def alter_configs(self, resources: list[Any]) -> list[Any]:
+            calls["altered"] = {r.name: r.configs for r in resources}
+            return []
+
+    monkeypatch.setattr(kafka_module, "AIOKafkaAdminClient", FakeAdmin)
+    bus = create_bus(_settings(mode="full", retention_seconds=600))
+    await bus._ensure_topics()  # type: ignore[attr-defined]
+    wanted = {"retention.ms": "600000", "segment.ms": "60000"}
+    assert calls["altered"] == {"frames.kept": wanted, "detections": wanted}
+    assert calls["created"] == {t: wanted for t in TOPICS if t not in ("frames.kept", "detections")}
+    assert kafka_module.topic_retention(30_000) == {"retention.ms": "30000", "segment.ms": "30000"}

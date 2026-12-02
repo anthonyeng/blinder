@@ -66,13 +66,16 @@ resource "aws_msk_configuration" "main" {
   name           = "${var.name}-kafka"
   kafka_versions = [var.msk_kafka_version]
 
-  # The app creates its own topics (frames.kept, frames.ready, frames.deleted, alerts, qa).
+  # The app creates its own topics and sets retention.ms = RETENTION_SECONDS (10 minutes) and
+  # segment.ms = 1 minute on each (server/blinder/bus/kafka.py): messages name people's frames and
+  # detections. The broker defaults below say the same, for any topic made another way.
   server_properties = <<-PROPERTIES
     auto.create.topics.enable=false
     default.replication.factor=2
     min.insync.replicas=1
     num.partitions=3
-    log.retention.hours=24
+    log.retention.ms=600000
+    log.roll.ms=60000
   PROPERTIES
 }
 

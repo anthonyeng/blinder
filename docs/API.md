@@ -575,6 +575,12 @@ tracking; missed objects are dashed boxes with Claude's label. YOLOE (`src: "ope
 Images never travel through Kafka; workers read them from MinIO by `image_key`
 (`u-<user_id>/<session_id>/<yyyymmdd>/<frame_id>.jpg`).
 
+Every topic keeps its messages only as long as the frames (`RETENTION_SECONDS`, 10 minutes):
+`retention.ms` = that, `segment.ms` = 60 s (a broker only deletes closed segments). The services set
+it on every topic, new or existing, at each start (`server/blinder/bus/kafka.py`); `redpanda-init`
+does the same and lowers Redpanda's `log_segment_ms_min` (10 minutes by default) to 60 s; on AWS the
+MSK broker defaults match (`infra/aws/data.tf`).
+
 ## Voice (ElevenLabs)
 
 Answers are spoken by ElevenLabs (`ELEVENLABS_VOICE_ID`, model `ELEVENLABS_MODEL_ID`, PCM s16le 22050 Hz mono in the

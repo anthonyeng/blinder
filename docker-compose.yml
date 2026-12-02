@@ -120,6 +120,8 @@ services:
     depends_on:
       redpanda: { condition: service_healthy }
     entrypoint: ["/bin/bash", "/init/create-topics.sh"]
+    environment:
+      RETENTION_SECONDS: ${RETENTION_SECONDS:-600}  # topics keep messages as long as the frames
     volumes:
       - ./infra/redpanda:/init:ro
     restart: "no"

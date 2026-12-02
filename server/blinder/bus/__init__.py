@@ -47,4 +47,5 @@ def create_bus(settings: Settings) -> Bus:
         settings.kafka_bootstrap,
         security_protocol=settings.kafka_security_protocol,
         replication_factor=settings.kafka_replication_factor,
+        retention_ms=settings.retention_seconds * 1000,  # messages name people's frames: same 10 minutes
     )
