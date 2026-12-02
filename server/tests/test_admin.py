@@ -189,6 +189,33 @@ async def test_plan_actions_reach_the_phone_and_are_audited(client: httpx.AsyncC
     assert log[0]["target_email"] == TEST_EMAIL and log[0]["details"]["to"]["status"] == "canceled"
 
 
+async def test_trial_days_never_shorten_a_plan_that_still_runs(
+    client: httpx.AsyncClient, services: Any
+) -> None:
+    """ "Trial +7 days" on a paid month with 30 days left used to turn it into a 7-day trial from
+    now (23 days lost, no confirmation); on a canceled plan with paid days left, the same."""
+    headers = await phone(client)
+    assert (await client.get(PHONE_ROUTE, headers=headers)).status_code == 200  # automatic trial
+    await login(client)
+    url = f"/api/admin/users/{TEST_ACCOUNT}/plan"
+    paid = (await client.post(url, json={"action": "reactivate"})).json()["plan"]
+    r = await client.post(url, json={"action": "extend_trial", "days": 7})
+    assert r.status_code == 409  # a paid month is not a trial
+    plan = (await client.get(f"/api/admin/users/{TEST_ACCOUNT}")).json()["plan"]
+    assert plan["status"] == "active" and plan["current_period_end"] == paid["current_period_end"]
+
+    # Canceled by the family with 20 paid days left: the trial starts where those days end.
+    paid_until = datetime.now(UTC) + timedelta(days=20)
+    async with services.db.session() as s:
+        sub = (await s.execute(select(Subscription))).scalar_one()
+        sub.status, sub.canceled_at, sub.current_period_end = "canceled", datetime.now(UTC), paid_until
+    extended = (await client.post(url, json={"action": "extend_trial", "days": 7})).json()["plan"]
+    assert extended["status"] == "trialing" and extended["allows_use"] is True
+    assert datetime.fromisoformat(extended["trial_ends_at"]) >= paid_until + timedelta(days=7) - timedelta(
+        seconds=1
+    )
+
+
 async def test_plans_are_for_people_not_family_accounts(client: httpx.AsyncClient) -> None:
     await family_with_person(client)
     await login(client)

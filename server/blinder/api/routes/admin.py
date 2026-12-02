@@ -561,7 +561,15 @@ async def change_plan(user_id: uuid.UUID, body: PlanBody, _: Admin, services: Se
                 s.add(sub)
                 start = now
             else:
-                current = sub.trial_ends_at if sub.status == "trialing" else None
+                if sub.status == "active" and subscription_allows_use(sub, now):
+                    raise HTTPException(status.HTTP_409_CONFLICT, "the plan is a paid month, not a trial")
+                # From the end of what the person already has (a trial, or paid days left on a
+                # canceled plan), never earlier: extending must not shorten anything.
+                current = (
+                    (sub.trial_ends_at or sub.current_period_end)
+                    if sub.status == "trialing"
+                    else sub.current_period_end
+                )
                 start = max(now, current) if current is not None else now
             sub.status = "trialing"
             sub.trial_ends_at = sub.current_period_end = start + timedelta(days=days)
