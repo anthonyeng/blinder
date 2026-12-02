@@ -6,7 +6,7 @@
 
 | Area | Owner | Folders / files |
 |---|---|---|
-| 1. App + Streaming | **Member 1 — (name)** | `ios-app/` (Camera, Filters/Metal 4, Privacy, Streaming, Recording, Speech, Warnings, Detection incl. `DetectorRouting`, Safety (danger alerts: monitor, fall, camera danger, outbox), Intents, UI, Apple Watch app incl. wrist alerts), `infra/livekit/`, `infra/mediamtx/`, `server/blinder/ingest/hls_bridge.py`, `docs/STREAMING.md` |
+| 1. App + Streaming | **Member 1 — (name)** | `ios-app/` (Camera, Filters/Metal 4, Privacy, Streaming, Recording, Speech, Warnings, Detection incl. `DetectorRouting`, Safety (danger alerts: monitor, fall, camera danger, outbox), Family (family panel: status, location sharing, messages + voice reply, remote switches), Intents, UI, Apple Watch app incl. wrist alerts), `infra/livekit/`, `infra/mediamtx/`, `server/blinder/ingest/hls_bridge.py`, `docs/STREAMING.md` |
 | 2. Images + Database | **Member 2 — (name)** | `server/blinder/vision/` (picker, quality, enhance, faces, ocr, yolo, siglip), `server/blinder/ingest/`, `server/blinder/workers/`, `server/blinder/db/`, `server/blinder/storage/`, `server/alembic/` (0001–0004, incl. `danger_alerts`), `server/blinder/cleanup/`, `models/` (`door-yolo/`, `apple-detection/`, `everyday/`: dataset, federated loss, evaluation, routing) |
 | 3. AI Assistant | **Member 3 — (name)** | `server/blinder/ask/` (time words, intent, lexicon (query understanding), search, confidence, prompt + family survey note, Claude client, safe filter, sentences, pipeline), `server/blinder/verify/` (Claude live verifier), `server/blinder/tts/`, `shared/` |
 | 4. Dashboard + Testing | **Member 4 — (name)** | `dashboard/` (team dashboard + family website: `/signup`, `/home`, danger alerts), `server/blinder/api/` (incl. `routes/danger.py`, `routes/family.py`), `server/blinder/family/`, `tests/` (test set, eval harness, report, model comparison), `infra/grafana`, `infra/prometheus`, `infra/otel`, `.github/workflows/` |
@@ -48,6 +48,19 @@
   transfer) and gets transcribed there; status as "application context"; the complication.
   Wrist alerts per category (furniture added on 12-01: chairs, tables, couches, cabinets…):
   close (box ≥ 40 % tall or ≥ 12 % of the frame), centred, 3 packets in a row, 8 s cooldown.
+- Family link (`Family/`, the `/api/device/*` contract): what the status carries and when it goes at once
+  (camera / live video change, battery crossing 20 % or 10 %) besides every 60 s; why location sharing is off by
+  default, foreground only (When In Use, no background mode) and asked once with the reason said aloud; the
+  60 s / 50 m throttle (and restarting updates for a fresh fix when standing still); the 20-point offline buffer,
+  oldest first, forgotten when switched off.
+- Family messages and the speech order: a message waits for 1.5 s of quiet after any answer, SOS, "Are you OK?"
+  or warning, has its own synthesizer so a warning is never queued behind it, and is cut off and re-read when
+  something more important starts; `…/spoken` only after the whole message. "Reply …" is intercepted like an SOS
+  (whole utterance, reply word first, within an hour of a message); the person's words are sent as said, only the
+  read-back goes through the "safe" filter.
+- Remote switches: `feature.<key>` forced to false with the person's value kept in `feature.<key>.ownValue`
+  (or absent), restored on `true` or a missing key; why a `true` written while forced is forced back at once and
+  kept as the person's choice; `FeatureToggle` for every feature's Settings switch.
 - Accessibility: VoiceOver labels and focus, magic tap, Dynamic Type, ≥ 60 pt targets, RTL Arabic.
 
 ## 2. Images + Database — be ready to explain
