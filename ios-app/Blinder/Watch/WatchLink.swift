@@ -199,6 +199,7 @@ final class WatchLink: NSObject {
             if let language = AppLanguage(rawValue: code), language != model.settings.language {
                 model.settings.language = language
                 model.languageChanged()
+                model.prefetchVoice()
                 lastAround = nil // names in the new language
             }
             pushStatus(force: true)

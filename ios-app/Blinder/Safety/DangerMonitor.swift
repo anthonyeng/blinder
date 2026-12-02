@@ -188,14 +188,7 @@ final class DangerMonitor { // swiftlint:disable:this type_body_length
         if warning.warnPerson {
             if phase == .idle { interruptAsk() } // a car coming matters more than the answer
             feedback.vehicleClose()
-            let name = Vocabulary.bundled.name(warning.object, language)
-            let capitalised = name.prefix(1).uppercased() + name.dropFirst()
-            let direction = switch warning.direction {
-            case .ahead: L10n.string("ahead", language)
-            case .left: L10n.string("on your left", language)
-            case .right: L10n.string("on your right", language)
-            }
-            let line = L10n.string("\(capitalised) very close, \(direction).", language)
+            let line = Self.vehicleLine(warning.object, warning.direction, language)
             Task { await speak(line) }
         }
         guard warning.alertFamily, phase == .idle, apiProvider() != nil else { return }
@@ -394,6 +387,36 @@ final class DangerMonitor { // swiftlint:disable:this type_body_length
     private func stopListening() {
         speech?.cancel()
         speech = nil
+    }
+
+    /// "Car very close, on your left." (also recorded in advance in the server's voice: ServerVoice).
+    nonisolated static func vehicleLine(_ object: String, _ direction: CameraDangerPolicy.Direction,
+                                        _ language: AppLanguage) -> String {
+        let name = Vocabulary.bundled.name(object, language)
+        let capitalised = name.prefix(1).uppercased() + name.dropFirst()
+        let place = switch direction {
+        case .ahead: L10n.string("ahead", language)
+        case .left: L10n.string("on your left", language)
+        case .right: L10n.string("on your right", language)
+        }
+        return L10n.string("\(capitalised) very close, \(place).", language)
+    }
+
+    /// The SOS, fall and "I'm OK" lines this monitor says, word for word, so ServerVoice records
+    /// them in advance: they must never wait for the network.
+    nonisolated static func fixedLines(_ language: AppLanguage) -> [String] {
+        [
+            L10n.string("Are you OK? Say I'm OK, or tap the screen.", language),
+            L10n.string("Alerting your family.", language),
+            L10n.string("Your family has been alerted.", language),
+            L10n.string("Your family has been alerted. Say I'm OK to cancel.", language),
+            L10n.string("Still trying to reach your family.", language),
+            L10n.string("Your family could not be alerted. Check the internet connection, or call someone for help.", language),
+            L10n.string("Good. Your family was not alerted.", language),
+            L10n.string("Alert cancelled.", language),
+            L10n.string("Alert cancelled. Your family will see that you are OK.", language),
+            L10n.string("I could not cancel the alert. Please call your family to tell them you are OK.", language),
+        ]
     }
 
     private func speak(_ text: String) async {

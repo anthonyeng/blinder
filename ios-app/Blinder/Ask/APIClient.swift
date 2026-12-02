@@ -384,3 +384,34 @@ nonisolated struct MultipartForm: Sendable {
         request.httpBody = finished
     }
 }
+
+// MARK: - Every line in the server's voice (Speech/ServerVoice.swift)
+
+nonisolated extension APIClient: ServerSpeechSource {
+    /// POST /api/tts/say: one line in the server's ElevenLabs voice (WAV), or why not. A refusal
+    /// never signs the phone out (no `onAuthFailure`): the phone's voice simply says the line.
+    func sayAudio(_ text: String, language: String) async throws -> SayAudio {
+        struct Body: Encodable {
+            let text: String
+            let language: String
+        }
+        var request = try request("POST", "/api/tts/say")
+        request.httpBody = try JSONEncoder.api.encode(Body(text: text, language: language))
+        request.setValue("audio/wav", forHTTPHeaderField: "Accept")
+        request.timeoutInterval = 10
+        let (data, response) = try await session.data(for: request)
+        guard let http = response as? HTTPURLResponse else { throw APIError.badResponse }
+        if http.statusCode == 200, !data.isEmpty {
+            return .audio(data, voice: http.value(forHTTPHeaderField: "X-Blinder-Voice"))
+        }
+        struct Refusal: Decodable { let code: String? }
+        let fallback = switch http.statusCode {
+        case 404: "not_found"
+        case 429: "rate_limited"
+        default: "http_\(http.statusCode)"
+        }
+        let code = (try? JSONDecoder().decode(Refusal.self, from: data))?.code ?? fallback
+        let retryAfter = http.value(forHTTPHeaderField: "Retry-After").flatMap(Double.init)
+        return .refused(code: code, retryAfter: retryAfter)
+    }
+}

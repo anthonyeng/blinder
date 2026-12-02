@@ -127,6 +127,7 @@ final class AppModel {
         Self.configureAudioSession()
         family.attach(to: self) // feat/native-family
         nativeAudio.attach(to: self) // native-audio: last, after the danger monitor's hooks
+        connectServerVoice() // every line in the server's ElevenLabs voice (Speech/ServerVoice.swift)
     }
 
     var isSignedIn: Bool { token != nil }
@@ -158,6 +159,7 @@ final class AppModel {
         guard disclaimerAccepted, isSignedIn, let api else { return }
         do {
             serverConfig = try await api.config()
+            prefetchVoice()
             notice = nil
             planEnded = false // the family member restarted it
             if let fresh = try? await api.account() {

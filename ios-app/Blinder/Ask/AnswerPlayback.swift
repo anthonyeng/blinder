@@ -25,7 +25,8 @@ extension LocalVoice: AnswerVoiceOutput {
 ///
 /// Three ways the phone's voice takes over:
 /// 1. `meta.tts == false` — the server has no voice: every sentence is spoken on the phone.
-/// 2. No audio within `fallbackDelay` of the first sentence — same, and late audio is ignored.
+/// 2. No audio at all within `fallbackDelay` (8 s) of the first sentence — same, and late audio is
+///    ignored. Audio that started is never abandoned for being slow (12-02: ElevenLabs is the voice).
 /// 3. `tts_unavailable(from_text_index: n)` — ElevenLabs failed mid-answer: the audio already
 ///    received plays to the end, then the phone speaks `text` events n, n+1, ... itself.
 ///
@@ -62,7 +63,7 @@ final class AnswerPlayback {
     private var spokeSomething = false
 
     init(language: AppLanguage, speakAloud: Bool, audio: any AnswerAudioOutput, voice: any AnswerVoiceOutput,
-         phrases: Phrases, safety: SafetyFilter? = .bundled, fallbackDelay: Duration = .milliseconds(4000)) {
+         phrases: Phrases, safety: SafetyFilter? = .bundled, fallbackDelay: Duration = .seconds(8)) {
         self.language = language
         self.speakAloud = speakAloud
         self.audio = audio

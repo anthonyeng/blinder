@@ -21,10 +21,14 @@ struct SettingsView: View {
                     }
                     .pickerStyle(.inline)
                     .labelsHidden()
-                    .onChange(of: settings.language) { model.languageChanged() }
+                    .onChange(of: settings.language) {
+                        model.languageChanged()
+                        model.prefetchVoice() // the new language's fixed lines in the server's voice
+                    }
                 }
 
                 Section {
+                    NaturalVoiceToggle(language: settings.language)
                     LabeledContent {
                         Slider(value: $settings.speechRate, in: 0.6...1.6, step: 0.1)
                             .accessibilityValue(Text(settings.speechRate, format: .percent.precision(.fractionLength(0))))
@@ -228,5 +232,29 @@ struct SettingsView: View {
             }
             deleting = false
         }
+    }
+}
+
+/// Settings → Voice → "Natural voice for everything" (`feature.naturalVoice`, on by default): every
+/// line in the server's ElevenLabs voice (Speech/ServerVoice.swift). Off: the phone's own voice says
+/// everything the phone says by itself (answers still come in the server's voice).
+private struct NaturalVoiceToggle: View {
+    let language: AppLanguage
+    @AppStorage(ServerVoice.enabledKey) private var naturalVoice = true
+
+    private var title: String {
+        switch language {
+        case .english: "Natural voice for everything"
+        case .french: "Voix naturelle pour tout"
+        case .arabic: "الصوت الطبيعي لكل شيء"
+        }
+    }
+
+    var body: some View {
+        Toggle(isOn: $naturalVoice) {
+            Text(verbatim: title)
+        }
+        .frame(minHeight: 44)
+        .accessibilityIdentifier("settings.naturalVoice")
     }
 }
