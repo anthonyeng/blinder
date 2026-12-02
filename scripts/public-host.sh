@@ -4,6 +4,10 @@
 # .10.36 -> .10.53 in one evening), and a stale address breaks live video without any error, so:
 #
 #   PUBLIC_HOST=auto (or empty)            -> this machine's current address (en0, then en1, ...)
+#   PUBLIC_HOST=tailscale                  -> this machine's Tailscale address (`tailscale ip -4`), so a
+#                                             phone with Tailscale on reaches the API and live video from
+#                                             any network; the current address, with a warning, if
+#                                             Tailscale is not running
 #   an IPv4 address this machine no longer has -> the current address, with a warning
 #   anything else (an address it has, 127.0.0.1, a host name such as the AWS domain) -> unchanged
 #
@@ -42,7 +46,22 @@ is_local_ip() {
   fi
 }
 
+tailscale_ip() {
+  command -v tailscale >/dev/null 2>&1 || return 0
+  tailscale ip -4 2>/dev/null | head -1 || true
+}
+
 case "$configured" in
+  tailscale | TAILSCALE)
+    host="$(tailscale_ip)"
+    if [[ -n "$host" ]]; then
+      echo "PUBLIC_HOST=tailscale -> $host (this machine's Tailscale address)" >&2
+    else
+      host="$(current_ip)"
+      echo "PUBLIC_HOST=tailscale but Tailscale is not running -> using $host (start it:" \
+        "sudo brew services start tailscale)" >&2
+    fi
+    ;;
   "" | auto | AUTO)
     host="$(current_ip)"
     echo "PUBLIC_HOST=auto -> $host (this machine's current network address)" >&2

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import ipaddress
 import platform
+import shutil
 import socket
 import subprocess
 from functools import lru_cache
@@ -61,6 +62,23 @@ def _in_container() -> bool:
     return Path("/.dockerenv").exists()
 
 
+def tailscale_ip() -> str | None:
+    """This machine's Tailscale IPv4 address (`tailscale ip -4`), or None when Tailscale is not
+    installed or not running."""
+    exe = shutil.which("tailscale")
+    if exe is None:
+        return None
+    try:
+        out = subprocess.run([exe, "ip", "-4"], capture_output=True, text=True, timeout=3, check=False)  # noqa: S603
+    except (OSError, subprocess.SubprocessError):
+        return None
+    first = out.stdout.strip().splitlines()[0] if out.returncode == 0 and out.stdout.strip() else ""
+    try:
+        return str(ipaddress.IPv4Address(first))
+    except ValueError:
+        return None
+
+
 def resolve_public_host(value: str) -> tuple[str, str]:
     """(address, how): `auto`/empty -> the current address ("auto"); an IPv4 address this machine
     no longer has -> the current address ("stale", the Mac changed Wi-Fi networks); anything else
@@ -69,6 +87,11 @@ def resolve_public_host(value: str) -> tuple[str, str]:
     value = value.strip()
     if value.lower() in ("", "auto"):
         return current_lan_ip(), "auto"
+    if value.lower() == "tailscale":
+        # A phone with Tailscale on reaches the API and live video from any network (one user, no
+        # cloud). Not running -> the current Wi-Fi address, so the system still starts.
+        ts = tailscale_ip()
+        return (ts, "tailscale") if ts else (current_lan_ip(), "tailscale-missing")
     try:
         ip = ipaddress.IPv4Address(value)
     except ValueError:

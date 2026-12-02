@@ -212,6 +212,23 @@ The phone sees `"stream": "http"` in `/api/config` and uploads one frame per sec
 instead of WebRTC, and speaks answers with its own voice. Everything else (search, confidence,
 "I'm not sure", the "safe" filter, retention) works the same. On x86 hosts `make lite-docker` runs it in Docker.
 
+## Use it from anywhere (one user, free): Tailscale
+
+The whole system stays on the Mac — live video, the family website, `/admin` — and the iPhone (or a
+laptop) reaches it from any network through [Tailscale](https://tailscale.com) (a private WireGuard
+network; nothing is uploaded to a cloud). Render's free plan cannot do this: 512 MB cannot hold the
+vision models, and no Render plan carries LiveKit's UDP.
+
+1. Mac (once per boot): `sudo brew services start tailscale && sudo tailscale up` (brew formula, the
+   daemon keeps running with the lid shut). iPhone: the Tailscale app, same account, VPN on.
+2. `.env`: `PUBLIC_HOST=tailscale`, then `make dev-stop && make dev` — LiveKit and `/api/config` use the
+   Mac's `100.x` address (`tailscale ip -4`); if Tailscale is down it falls back to the Wi-Fi address
+   and the API logs `api.public_host how=tailscale-missing`.
+3. iPhone app: Settings → Server address → `http://<100.x address>:8000`, sign in again. Website from a
+   laptop on the same tailnet: `http://<100.x address>:3000`.
+
+For a demo on a room's Wi-Fi, `PUBLIC_HOST=auto` (the LAN path) is the more robust choice.
+
 ## Deploy to AWS
 
 [`infra/aws/`](infra/aws/README.md) runs the same system on managed AWS services, written as

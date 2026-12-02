@@ -86,6 +86,33 @@ def test_public_host_auto_and_stale_follow_the_current_address(monkeypatch: Any)
         assert _settings(public_host=kept).public_host == kept
 
 
+def test_public_host_tailscale_uses_the_tailscale_address_or_falls_back(monkeypatch: Any) -> None:
+    """PUBLIC_HOST=tailscale: the phone (with Tailscale on) reaches the API and live video from any
+    network through the Mac's Tailscale address; with Tailscale stopped the system still starts on
+    the current Wi-Fi address, and the start log says why."""
+    from blinder import config
+
+    monkeypatch.setattr(config, "current_lan_ip", lambda: "192.168.7.42")
+    monkeypatch.setattr(config, "_in_container", lambda: False)
+    monkeypatch.setattr(config, "tailscale_ip", lambda: "100.101.102.103")
+    on = _settings(public_host="tailscale")
+    assert on.public_host == "100.101.102.103" and on.public_host_note["how"] == "tailscale"
+    assert on.livekit_url_for_clients == "ws://100.101.102.103:7880"
+    assert "http://100.101.102.103:3000" in on.cors_origins
+    monkeypatch.setattr(config, "tailscale_ip", lambda: None)
+    off = _settings(public_host="TAILSCALE")
+    assert off.public_host == "192.168.7.42" and off.public_host_note["how"] == "tailscale-missing"
+
+
+def test_tailscale_ip_is_none_or_an_address() -> None:
+    import ipaddress
+
+    from blinder.config import tailscale_ip
+
+    ip = tailscale_ip()
+    assert ip is None or ipaddress.IPv4Address(ip).is_private or ip.startswith("100.")
+
+
 def test_current_lan_ip_is_an_address() -> None:
     import ipaddress
 
