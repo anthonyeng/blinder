@@ -13,6 +13,9 @@ nonisolated struct Phrases: Sendable {
         /// "Door, 1 meter ahead." / "Door, 2 meters ahead.": the door warning with its distance.
         case doorOneMetre = "door_1m"
         case doorTwoMetres = "door_2m"
+        /// "Take care, door about one meter ahead.": the spoken door warning (DoorAlertPolicy's
+        /// `.close` step, within about 1.3 m).
+        case doorClose = "door_close"
         case listening
         case disclaimer
         /// "Blinder is ready." after "Hey Siri, open Blinder", in the server's voice when it has one.

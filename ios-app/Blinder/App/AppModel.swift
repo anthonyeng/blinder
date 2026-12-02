@@ -383,11 +383,14 @@ final class AppModel {
 
     // MARK: - Door warnings
 
+    /// The spoken door warning (about 1 m). The 2 m heads-up is the watch's alone (WatchLink).
     private func handleDoorAlert(_ alert: DoorAlert) {
-        guard settings.doorWarnings else { return }
+        guard settings.doorWarnings, alert.speaks else { return }
+        // An SOS or "Are you OK?" owns the voice: the door warning never talks over it (the
+        // watch still taps).
+        guard danger.phase == .idle else { return }
         feedback.doorAhead()
-        // "Door, 2 meters ahead.": the estimated distance, to the nearest metre.
-        let warning = phrases.text(.door(metres: alert.metres), settings.language)
+        let warning = phrases.text(.doorClose, settings.language)
         Task { await voice.speak(warning, language: settings.language, priority: .alert) } // cuts narration off
         guard let api else { return }
         let box = alert.detection.box

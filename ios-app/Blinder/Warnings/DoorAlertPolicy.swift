@@ -1,30 +1,51 @@
 import CoreGraphics
 
-/// Decides when a detected door deserves a warning ("Door, 2 meters ahead." on the phone, three
-/// taps on the watch).
+/// Decides when a detected door deserves a warning, in two steps as the person walks up to it:
 ///
-/// A door must be confident, roughly centred and estimated within 2 m (its box against a door's
-/// real size, Detection/Distance.swift) for 3 processed frames in a row — one lucky detection is
-/// not enough. After an alert, a cooldown stops Blinder from repeating itself while the user
-/// walks through the same door.
+/// - `.headsUp`: estimated within 2 m — three taps on the watch only, the phone stays quiet.
+/// - `.close`: estimated within 1.3 m (so it lands at about 1 m at walking pace) — the phone says
+///   "Take care, door about one meter ahead.", vibrates, and the watch taps too.
+///
+/// A door must be confident, roughly centred and near (its box against a door's real size,
+/// Detection/Distance.swift: the box's height, or its width when the top or bottom is cut off, as
+/// it always is within ~1.6 m) in 3 processed frames in a row — one lucky detection is not enough.
+/// Each step warns once per door: not again while that door stays in view, only after it has been
+/// out of view for more than 3 s, and never within 10 s of the last warning of that step.
 ///
 /// Pure value type: fed with detections and a clock, fully unit-tested.
 nonisolated struct DoorAlertPolicy: Sendable {
+    enum Stage: Sendable, Equatable {
+        /// Within `headsUpDistance`: the watch taps, the phone stays quiet.
+        case headsUp
+        /// Within `closeDistance`: the phone speaks and vibrates, the watch taps.
+        case close
+    }
+
     struct Configuration: Sendable, Equatable {
         var minConfidence = 0.5
-        /// Horizontal centre of the box must be in this range (0 = left edge, 1 = right edge).
+        /// Horizontal centre of the box must be in this range (0 = left edge, 1 = right edge):
+        /// the middle half of the picture.
         var centerRange: ClosedRange<Double> = 0.25...0.75
-        /// Near: the door is estimated this many metres away, or nearer.
-        var maxDistance = 2.0
-        /// A box this big fills the whole view: from that close a door and a blank wall look the
-        /// same to the model (and the cane already touches it), so it never counts.
+        /// The heads-up: the door is estimated this many metres away, or nearer.
+        var headsUpDistance = 2.0
+        /// The spoken warning: this near or nearer. Within ~1.2 m a door is wider than the view,
+        /// so its box fills the picture and counts as under 1 m (Distance.fillsTheView).
+        var closeDistance = 1.3
+        /// For the heads-up only: a box this big fills the whole view, too close for a heads-up
+        /// (the spoken `.close` warning takes it, behind the texture guard below).
         var maxArea = 0.9
         /// Frames flatter than this (Laplacian variance, same scale as the keep filter) cannot
         /// show a door frame or handle; the model sees "doors" in blank walls, so they never count.
         var minSharpness = 40.0
         var consecutiveFrames = 3
-        /// Seconds of silence after an alert.
+        /// Seconds of silence after a warning (per step).
         var cooldown = 10.0
+        /// The door counts as gone after this many seconds without any door box: a new door
+        /// (or the same one, approached again) may warn again.
+        var forgetAfter = 3.0
+        /// A door box this confident keeps the door "in view" (lower than `minConfidence`: the
+        /// model is less sure of a door that fills the picture).
+        var inViewConfidence = 0.3
     }
 
     struct Detection: Sendable, Equatable {
@@ -36,44 +57,107 @@ nonisolated struct DoorAlertPolicy: Sendable {
         var centerX: Double { box.midX }
     }
 
+    /// A door to warn about now.
+    struct Alert: Sendable, Equatable {
+        var stage: Stage
+        var detection: Detection
+        /// The estimated distance in metres.
+        var metres: Double
+    }
+
+    /// One step's state: its streak of qualifying frames, its last warning, and whether it has
+    /// already warned about the door now in view.
+    struct StepState: Sendable, Equatable {
+        var streak = 0
+        var lastAlertAt: Double?
+        var warnedThisDoor = false
+    }
+
     let configuration: Configuration
     /// The camera's field of view, for the distance (`CameraOptics.current` while it runs).
     var optics: CameraOptics
-    private(set) var streak = 0
-    private(set) var lastAlertAt: Double?
+    private(set) var headsUp = StepState()
+    private(set) var close = StepState()
+    /// The last time a door box was in a sharp frame.
+    private(set) var lastSeenAt: Double?
 
     init(configuration: Configuration = Configuration(), optics: CameraOptics = .typical) {
         self.configuration = configuration
         self.optics = optics
     }
 
-    /// Feeds the detections of one processed frame. Returns the door to announce, or nil.
+    /// Feeds the detections of one processed frame. Returns the warning to give now, or nil.
     /// `sharpness` is the frame's Metal score; a flat frame (wall, ceiling, covered lens) breaks
-    /// the streak whatever the model says.
-    mutating func update(detections: [Detection], sharpness: Double, at time: Double) -> Detection? {
-        let candidate = sharpness < configuration.minSharpness
-            ? nil
-            : detections.filter(qualifies).min { metres(to: $0) < metres(to: $1) }
+    /// the streaks whatever the model says.
+    mutating func update(detections: [Detection], sharpness: Double, at time: Double) -> Alert? {
+        if let lastSeenAt, time - lastSeenAt > configuration.forgetAfter {
+            // The door left the view: the next one (or this one, approached again) may warn.
+            headsUp.warnedThisDoor = false
+            close.warnedThisDoor = false
+        }
+        let sharp = sharpness >= configuration.minSharpness
+        if sharp, detections.contains(where: { $0.confidence >= configuration.inViewConfidence }) {
+            lastSeenAt = time
+        }
 
+        // The spoken warning first: when both would fire, the close one wins and the heads-up
+        // for that door is no longer needed.
+        let closeDoor = sharp ? nearest(detections.filter(qualifiesClose)) : nil
+        if let door = Self.step(&close, closeDoor, at: time, configuration: configuration) {
+            headsUp.warnedThisDoor = true
+            headsUp.streak = 0
+            return Alert(stage: .close, detection: door, metres: metres(to: door))
+        }
+        if close.warnedThisDoor {
+            headsUp.streak = 0
+            return nil
+        }
+        let nearDoor = sharp ? nearest(detections.filter(qualifiesHeadsUp)) : nil
+        if let door = Self.step(&headsUp, nearDoor, at: time, configuration: configuration) {
+            return Alert(stage: .headsUp, detection: door, metres: metres(to: door))
+        }
+        return nil
+    }
+
+    private func nearest(_ doors: [Detection]) -> Detection? {
+        doors.min { metres(to: $0) < metres(to: $1) }
+    }
+
+    /// Advances one step's streak; returns the door when that step warns now.
+    private static func step(_ state: inout StepState, _ candidate: Detection?, at time: Double,
+                             configuration: Configuration) -> Detection? {
         guard let candidate else {
-            streak = 0
+            state.streak = 0
             return nil
         }
-        streak += 1
-        guard streak >= configuration.consecutiveFrames else { return nil }
-        if let lastAlertAt, time - lastAlertAt < configuration.cooldown {
+        state.streak += 1
+        guard state.streak >= configuration.consecutiveFrames, !state.warnedThisDoor else { return nil }
+        if let lastAlertAt = state.lastAlertAt, time - lastAlertAt < configuration.cooldown {
             return nil
         }
-        lastAlertAt = time
-        streak = 0
+        state.lastAlertAt = time
+        state.warnedThisDoor = true
+        state.streak = 0
         return candidate
     }
 
-    /// The other door source (the door model or the item detectors) just warned: rest too, so
-    /// one door gets one warning.
-    mutating func rest(from time: Double) {
-        lastAlertAt = max(lastAlertAt ?? time, time)
-        streak = 0
+    /// The other door source (the door model or the item detectors) just gave `stage`'s warning:
+    /// this one counts it as given too, so one door gets one warning of each kind.
+    mutating func rest(_ stage: Stage, from time: Double) {
+        switch stage {
+        case .close:
+            Self.rest(&close, from: time)
+            Self.rest(&headsUp, from: time)
+        case .headsUp:
+            Self.rest(&headsUp, from: time)
+        }
+        lastSeenAt = max(lastSeenAt ?? time, time)
+    }
+
+    private static func rest(_ state: inout StepState, from time: Double) {
+        state.lastAlertAt = max(state.lastAlertAt ?? time, time)
+        state.warnedThisDoor = true
+        state.streak = 0
     }
 
     /// The "door" boxes of an item-detection packet (Everyday owns doors there), as detections.
@@ -84,15 +168,30 @@ nonisolated struct DoorAlertPolicy: Sendable {
         }
     }
 
+    /// A door box edge this near the frame's edge is cut off: the door model stops its boxes a
+    /// little short of the edge (measured 0.015 on a door filling the picture), and a cut-off door
+    /// read by its height looks at least 1.6 m away, so doors get a wider margin than other things.
+    static let edgeMargin = 0.05
+
     /// How far the door is: its box against a door's real size (2.03 × 0.85 m).
     func metres(to detection: Detection) -> Double {
-        Distance.metres(to: detection.box, size: .door, optics: optics)
+        Distance.metres(to: detection.box, size: .door, optics: optics, margin: Self.edgeMargin)
     }
 
-    func qualifies(_ detection: Detection) -> Bool {
-        detection.confidence >= configuration.minConfidence
-            && configuration.centerRange.contains(detection.centerX)
-            && detection.area <= configuration.maxArea
-            && metres(to: detection) <= configuration.maxDistance
+    /// Confident and in the middle half of the picture.
+    func isAhead(_ detection: Detection) -> Bool {
+        detection.confidence >= configuration.minConfidence && configuration.centerRange.contains(detection.centerX)
+    }
+
+    /// Near enough for the watch's heads-up (and not a box filling the whole view).
+    func qualifiesHeadsUp(_ detection: Detection) -> Bool {
+        isAhead(detection) && detection.area <= configuration.maxArea
+            && metres(to: detection) <= configuration.headsUpDistance
+    }
+
+    /// Near enough for the spoken warning. A box filling the whole view counts here (a door at
+    /// 1 m is wider and taller than the view); blank walls are kept out by the texture guard.
+    func qualifiesClose(_ detection: Detection) -> Bool {
+        isAhead(detection) && metres(to: detection) <= configuration.closeDistance
     }
 }

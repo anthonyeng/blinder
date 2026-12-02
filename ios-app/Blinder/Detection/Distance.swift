@@ -70,11 +70,12 @@ nonisolated enum Distance {
     /// Metres to the thing in `box` (normalized, top-left origin, on the portrait frame):
     /// realHeight / (2·tan(vFOV/2)·boxHeight). When the box's top or bottom is cut off by the
     /// frame, its width counts instead, against the real width; cut off both ways, under 1 m.
-    static func metres(to box: CGRect, size: RealSize, optics: CameraOptics) -> Double {
+    /// `margin`: how near the frame's edge a box edge counts as cut off (doors use a wider one).
+    static func metres(to box: CGRect, size: RealSize, optics: CameraOptics, margin: Double = edgeMargin) -> Double {
         let (top, bottom) = (Double(box.minY), Double(box.maxY))
         let (left, right) = (Double(box.minX), Double(box.maxX))
-        let cutTopOrBottom = top <= edgeMargin || bottom >= 1 - edgeMargin
-        let cutLeftOrRight = left <= edgeMargin || right >= 1 - edgeMargin
+        let cutTopOrBottom = top <= margin || bottom >= 1 - margin
+        let cutLeftOrRight = left <= margin || right >= 1 - margin
         if !cutTopOrBottom, box.height > 0 {
             return size.height / (2 * optics.tanHalfHeight * Double(box.height))
         }

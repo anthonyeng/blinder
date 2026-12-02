@@ -14,8 +14,14 @@ nonisolated struct FrameUpload: Sendable {
 nonisolated struct DoorAlert: Sendable {
     let detection: DoorAlertPolicy.Detection
     let at: Date
-    /// The estimated distance in metres ("Door, 2 meters ahead."); nil when not known.
+    /// The estimated distance in metres; nil when not known.
     var metres: Double?
+    /// `.headsUp` (within 2 m): the watch taps, the phone stays quiet. `.close` (within 1.3 m):
+    /// "Take care, door about one meter ahead.", the phone vibrates, the watch taps.
+    var stage: DoorAlertPolicy.Stage = .close
+
+    /// The phone speaks and vibrates for this one (the heads-up is the watch's alone).
+    var speaks: Bool { stage == .close }
 }
 
 /// Where the pipeline reports to. All closures are called on the pipeline's queue and must
@@ -320,12 +326,12 @@ actor FramePipeline {
         announce(itemDoorPolicy.update(detections: DoorAlertPolicy.detections(in: packet), sharpness: sharpness, at: time), at: time)
     }
 
-    /// One warning per door: after either source warned, both rest for the cooldown.
-    private func announce(_ door: DoorAlertPolicy.Detection?, at time: Double) {
-        guard let door else { return }
-        doorPolicy.rest(from: time)
-        itemDoorPolicy.rest(from: time)
-        callbacks.onDoorAlert?(DoorAlert(detection: door, at: Date(), metres: doorPolicy.metres(to: door)))
+    /// One warning of each kind per door: after either source warned, both count it as given.
+    private func announce(_ alert: DoorAlertPolicy.Alert?, at time: Double) {
+        guard let alert else { return }
+        doorPolicy.rest(alert.stage, from: time)
+        itemDoorPolicy.rest(alert.stage, from: time)
+        callbacks.onDoorAlert?(DoorAlert(detection: alert.detection, at: Date(), metres: alert.metres, stage: alert.stage))
     }
 
     /// Hands a frame to the item detector when it is free and one is due. It runs on its own

@@ -34,7 +34,7 @@ final class WatchLink: NSObject {
         let previous = model.stream.onDoorAlert
         model.stream.onDoorAlert = { [weak self] alert in
             previous?(alert)
-            self?.doorAhead()
+            self?.doorAhead(alert)
         }
         // native-audio: sound alerts tap the wrist too (Blinder/Sound/).
         model.nativeAudio.onWatchSoundAlert = { [weak self] sound in self?.soundHeard(sound) }
@@ -146,9 +146,17 @@ final class WatchLink: NSObject {
 
     // MARK: - Door warnings
 
-    private func doorAhead() {
-        guard model.settings.doorWarnings, canTalk, let session, session.isReachable else { return }
-        session.sendMessage(WatchMessage.doorAhead.dictionary, replyHandler: nil) { error in
+    /// What the wrist gets for a door warning: three strong taps and the "Door ahead" screen, for
+    /// the 2 m heads-up and again, at the same moment the phone speaks, for "Take care, door about
+    /// one meter ahead." (the message every watch build knows). Nothing when door warnings are off.
+    nonisolated static func message(for alert: DoorAlert, doorWarnings: Bool) -> WatchMessage? {
+        doorWarnings ? .doorAhead : nil
+    }
+
+    private func doorAhead(_ alert: DoorAlert) {
+        guard let message = Self.message(for: alert, doorWarnings: model.settings.doorWarnings),
+              canTalk, let session, session.isReachable else { return }
+        session.sendMessage(message.dictionary, replyHandler: nil) { error in
             Log.warnings.error("Door warning not sent to the watch: \(error.localizedDescription, privacy: .public)")
         }
     }

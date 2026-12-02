@@ -66,7 +66,7 @@ final class NativeAudio {
         }
         let door = model.stream.onDoorAlert
         model.stream.onDoorAlert = { [weak self] alert in
-            self?.finder.giveWay()
+            if alert.speaks { self?.finder.giveWay() } // the 2 m heads-up only taps the wrist
             door?(alert)
         }
 
