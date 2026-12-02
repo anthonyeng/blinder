@@ -1,5 +1,16 @@
 import type { NextConfig } from "next";
 
+// Render (render.yaml): NEXT_PUBLIC_API_SAME_ORIGIN=1 makes the browser call /api on this site, and
+// this server forwards it to the API (API_INTERNAL_URL, read when `next build` runs). One origin
+// means first-party cookies. Without the flag nothing changes: the browser calls the API directly.
+const sameOrigin = process.env.NEXT_PUBLIC_API_SAME_ORIGIN === "1";
+const apiInternalUrl = (process.env.API_INTERNAL_URL ?? "").trim().replace(/\/$/, "");
+if (sameOrigin && !/^https?:\/\/[^/]+$/.test(apiInternalUrl)) {
+  throw new Error(
+    "NEXT_PUBLIC_API_SAME_ORIGIN=1 needs API_INTERNAL_URL=https://<api host> (no path), e.g. https://blinder-api.onrender.com",
+  );
+}
+
 const nextConfig: NextConfig = {
   // Self-contained server for the Docker image (docker-compose `dashboard` service).
   output: "standalone",
@@ -22,6 +33,11 @@ const nextConfig: NextConfig = {
   // No dev-only indicator: it floated over every page on the projector and covered buttons on
   // the admin user page. Compile and runtime errors still show.
   devIndicators: false,
+  // Same-origin build: /api/* (fetches, the NDJSON answer streams, and the WebSockets where the
+  // host passes them) goes to the API. The pages poll when a WebSocket does not get through.
+  async rewrites() {
+    return sameOrigin ? [{ source: "/api/:path*", destination: `${apiInternalUrl}/api/:path*` }] : [];
+  },
   turbopack: {
     rules: {
       "*.css": {

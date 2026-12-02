@@ -121,7 +121,7 @@ export interface PhoneStatus {
 }
 
 export interface Status {
-  mode: "full" | "lite";
+  mode: "full" | "lite" | "cloud";
   phones: PhoneStatus[];
   pipeline: {
     received_fps: number;
@@ -183,7 +183,7 @@ export interface AccountAdmin extends Account {
 }
 
 export interface PublicConfig {
-  mode: "full" | "lite";
+  mode: "full" | "lite" | "cloud";
   stream: "livekit" | "http";
   livekit_url: string;
   room: string;
@@ -258,7 +258,7 @@ export type AskEvent =
 
 /** Messages pushed on GET /api/ws. */
 export type WsMessage =
-  | { type: "hello"; mode: "full" | "lite"; retention_seconds: number }
+  | { type: "hello"; mode: "full" | "lite" | "cloud"; retention_seconds: number }
   | ({ type: "status" } & Status)
   | { type: "frame.kept"; frame: KeptFrame }
   | { type: "frame.ready"; frame: Frame }

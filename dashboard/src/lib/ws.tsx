@@ -10,12 +10,17 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { apiFetch, wsUrl } from "@/lib/api";
+import { apiFetch, apiJson, wsUrl } from "@/lib/api";
 import type { Status, WsMessage, WsMessageOf, WsMessageType } from "@/lib/types";
 
 export type ConnectionState = "connecting" | "open" | "reconnecting";
 
 type Listener = (msg: WsMessage) => void;
+
+/** Without a working socket (a proxy that does not pass WebSockets), GET /api/status this often. */
+const STATUS_POLL_MS = 5_000;
+/** The socket counts as working while a message came this recently (the server pushes status). */
+const SOCKET_QUIET_MS = 15_000;
 
 /**
  * One WebSocket per dashboard tab (GET /api/ws, admin cookie). Pages subscribe to
@@ -32,6 +37,7 @@ class WsHub {
   private attempt = 0;
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
   private pingTimer: ReturnType<typeof setInterval> | null = null;
+  private pollTimer: ReturnType<typeof setInterval> | null = null;
   private stopped = true;
   private failuresSinceOpen = 0;
   /** The account the Live page shows ({"type":"watch"}): Claude's scene check runs only for it. */
@@ -53,14 +59,38 @@ class WsHub {
     if (!this.stopped) return;
     this.stopped = false;
     this.connect();
+    if (!this.pollTimer) this.pollTimer = setInterval(() => void this.pollStatus(), STATUS_POLL_MS);
+  }
+
+  /**
+   * The polling fallback: when no socket message came for a while (the socket is down, or a
+   * proxy such as the Render website's /api rewrite does not pass WebSockets), read the status
+   * over HTTP, so every page that shows the live status still works.
+   */
+  private async pollStatus() {
+    if (this.stopped || Date.now() - this.lastMessageAt < SOCKET_QUIET_MS) return;
+    let status: Status;
+    try {
+      status = await apiJson<Status>("/api/status");
+    } catch {
+      return; // offline, or signed out (apiFetch sends the browser to /login)
+    }
+    if (this.stopped || Date.now() - this.lastMessageAt < SOCKET_QUIET_MS) return;
+    this.status = status;
+    this.emitState();
+    const msg = { type: "status", ...status } as WsMessage;
+    this.listeners.get("status")?.forEach((l) => l(msg));
+    this.listeners.get("*")?.forEach((l) => l(msg));
   }
 
   stop() {
     this.stopped = true;
     if (this.retryTimer) clearTimeout(this.retryTimer);
     if (this.pingTimer) clearInterval(this.pingTimer);
+    if (this.pollTimer) clearInterval(this.pollTimer);
     this.retryTimer = null;
     this.pingTimer = null;
+    this.pollTimer = null;
     const s = this.socket;
     this.socket = null;
     if (s) {

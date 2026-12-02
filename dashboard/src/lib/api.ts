@@ -19,10 +19,22 @@ declare global {
 }
 
 /**
- * Base URL of the Sighter API: the runtime setting from /runtime-config.js, else
- * NEXT_PUBLIC_API_URL from the build, else <same host>:8000.
+ * Built with NEXT_PUBLIC_API_SAME_ORIGIN=1 (Render): the browser calls /api on this very site and
+ * next.config.ts forwards it to API_INTERNAL_URL. One origin, so the session cookies are first-party
+ * (onrender.com is a public suffix: a cookie from another *.onrender.com host is third-party, and
+ * Safari/iOS drop it).
+ */
+const SAME_ORIGIN = process.env.NEXT_PUBLIC_API_SAME_ORIGIN === "1";
+
+/**
+ * Base URL of the Sighter API: this site's own origin in a same-origin build, else the runtime
+ * setting from /runtime-config.js, else NEXT_PUBLIC_API_URL from the build, else <same host>:8000.
  */
 export function apiBase(): string {
+  if (SAME_ORIGIN) {
+    if (typeof window !== "undefined") return window.location.origin;
+    return (process.env.API_INTERNAL_URL || "http://localhost:8000").replace(/\/$/, "");
+  }
   const runtime = typeof window === "undefined" ? undefined : window.__BLINDER_CONFIG__?.apiUrl;
   const configured = runtime || process.env.NEXT_PUBLIC_API_URL;
   if (configured) return configured.replace(/\/$/, "");
