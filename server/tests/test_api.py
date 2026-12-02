@@ -16,7 +16,7 @@ import pytest
 from sqlalchemy import select
 
 from blinder.api.app import create_app
-from blinder.db.models import Frame
+from blinder.db.models import Frame, User
 from tests.conftest import TEST_ACCOUNT, TEST_EMAIL, TEST_PASSWORD, make_apple_token
 from tests.test_vision import scene
 
@@ -184,15 +184,64 @@ async def test_sign_in_with_apple_creates_then_finds_the_account(
     assert (await client.get("/api/account", headers=headers)).json()["name"] == "Rami"
 
 
-async def test_apple_links_to_an_existing_email_account(client: httpx.AsyncClient, apple_key: Any) -> None:
-    nonce = "link-nonce-0123456789"
-    token = make_apple_token(apple_key, sub="apple-002", raw_nonce=nonce, email=TEST_EMAIL)
-    r = await client.post(
+async def _apple_sign_in(
+    client: httpx.AsyncClient, apple_key: Any, sub: str, email: str | None
+) -> httpx.Response:
+    nonce = f"nonce-{sub}-0123456789"
+    token = make_apple_token(apple_key, sub=sub, raw_nonce=nonce, email=email)
+    return await client.post(
         "/api/account/apple", json={"identity_token": token, "nonce": nonce, "device_name": "iPhone"}
     )
-    account = r.json()["account"]
-    assert r.json()["created"] is False and account["id"] == str(TEST_ACCOUNT)
-    assert account["sign_in"] == ["apple", "password"]
+
+
+async def test_apple_never_links_to_an_existing_email_account(
+    client: httpx.AsyncClient, apple_key: Any, services: Any
+) -> None:
+    r = await _apple_sign_in(client, apple_key, "apple-002", TEST_EMAIL)
+    assert r.status_code == 409 and "token" not in r.json()
+    assert "sign in with your email and password" in r.json()["detail"].lower()
+    async with services.db.session() as s:
+        account = await s.get(User, TEST_ACCOUNT)
+        assert account is not None and account.apple_sub is None  # nothing was linked
+        assert (await s.execute(select(User.id).where(User.apple_sub == "apple-002"))).first() is None
+    # The email and password still work.
+    assert (await phone(client))["Authorization"].startswith("Bearer ")
+
+
+async def test_a_pre_registered_email_cannot_capture_an_apple_sign_in(
+    client: httpx.AsyncClient, apple_key: Any
+) -> None:
+    """Nobody proves they own an email when signing up, so someone could register a victim's
+    email (here on the family website) and wait for the victim's Sign in with Apple."""
+    register = {"name": "Mallory", "email": "mallory@example.com", "password": "attacker-pass-1"}
+    assert (await client.post("/api/family/register", json=register)).status_code == 201
+    victim = {"name": "Victim", "email": "victim@icloud.com", "password": "attacker-pass-2"}
+    added = await client.post("/api/family/people", json=victim)
+    assert added.status_code == 201
+    client.cookies.clear()
+
+    r = await _apple_sign_in(client, apple_key, "victim-apple-id", "victim@icloud.com")
+    assert r.status_code == 409 and "token" not in r.json()
+
+    # The attacker's password still opens only the account they made, which never received the
+    # victim's Apple sign-in, so nothing the victim's phone films can reach it.
+    attacker = await client.post(
+        "/api/account/signin",
+        json={"email": "victim@icloud.com", "password": "attacker-pass-2", "device_name": "x"},
+    )
+    me = await client.get("/api/account", headers={"Authorization": f"Bearer {attacker.json()['token']}"})
+    assert me.json()["sign_in"] == ["password"]
+
+
+async def test_apple_email_held_by_another_apple_id_makes_a_separate_account(
+    client: httpx.AsyncClient, apple_key: Any
+) -> None:
+    first = await _apple_sign_in(client, apple_key, "apple-a", "shared@example.com")
+    assert first.status_code == 200 and first.json()["created"] is True
+    second = await _apple_sign_in(client, apple_key, "apple-b", "shared@example.com")
+    assert second.status_code == 200 and second.json()["created"] is True
+    assert second.json()["account"]["id"] != first.json()["account"]["id"]
+    assert second.json()["account"]["email"] is None
 
 
 async def test_apple_tokens_are_checked(client: httpx.AsyncClient, apple_key: Any, services: Any) -> None:

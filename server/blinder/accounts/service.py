@@ -35,6 +35,12 @@ log = get_logger(__name__)
 
 BATCH = 500
 
+# Spoken by VoiceOver when Apple's email already belongs to an account made with a password.
+APPLE_EMAIL_TAKEN = (
+    "An account with this email already exists. Sign in with your email and password instead. "
+    "If a family member set up Blinder for you on the website, they chose that password."
+)
+
 
 class AccountError(Exception):
     def __init__(self, status: int, detail: str) -> None:
@@ -120,22 +126,22 @@ class AccountService:
     async def _find_or_create_apple_user(self, apple: AppleIdentity, name: str | None) -> tuple[User, bool]:
         async with self.db.session() as s:
             user = (await s.execute(select(User).where(User.apple_sub == apple.sub))).scalar_one_or_none()
-            if user is None and apple.email and apple.email_verified:
-                # Same person, already has an email account: link Apple to it.
-                user = (
-                    await s.execute(select(User).where(User.email == apple.email, User.apple_sub.is_(None)))
-                ).scalar_one_or_none()
-                if user is not None:
-                    user.apple_sub = apple.sub
-                    log.info("account.apple_linked", user_id=str(user.id))
             if user is not None:
                 if name and not user.name:
                     user.name = name
                 return user, False
-            email_taken = (
-                apple.email is not None
-                and (await s.execute(select(User.id).where(User.email == apple.email))).first() is not None
+            holder = (
+                (await s.execute(select(User).where(User.email == apple.email))).scalar_one_or_none()
+                if apple.email
+                else None
             )
+            if holder is not None and holder.apple_sub is None:
+                # Never link by email: none of our sign-ups prove that the email is theirs, so
+                # whoever registered it first (on the phone or the family website) would get
+                # this Apple ID's sign-ins. The person signs in with the email and password.
+                log.warning("account.apple_email_taken", user_id=str(holder.id))
+                raise AccountError(409, APPLE_EMAIL_TAKEN)
+            email_taken = holder is not None  # by another Apple ID: a new account without the email
             user = User(
                 id=uuid.uuid4(),
                 email=None if email_taken else apple.email,

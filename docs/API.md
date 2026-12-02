@@ -71,9 +71,15 @@ private relay address, or none at all on later sign-ins).
     public keys), `iss = https://appleid.apple.com`, `aud` = the app's bundle ID (`APPLE_AUDIENCE`),
     expiry, and that the token's `nonce` claim equals SHA-256 of the raw nonce.
   - `name` is optional: Apple only gives the name on the very first sign-in, so the app sends it then.
-  - If Apple's (verified) email already belongs to an email+password account, the Apple ID is
-    linked to that account instead of creating a second one.
-  - `401` for an invalid or expired Apple token; `503` when the server has no `APPLE_AUDIENCE`.
+  - An Apple sign-in is **never linked to an existing account by email** (since 2026-12-02): no
+    sign-up proves that an email belongs to whoever typed it, so linking would hand the Apple ID's
+    sign-ins to whoever registered that email first. When Apple's email already belongs to an
+    account without an Apple ID (made with a password on the phone or by a family member on the
+    website), the server answers `409 {"detail": "An account with this email already exists. Sign in
+    with your email and password instead. If a family member set up Blinder for you on the website,
+    they chose that password."}` and creates nothing. When the email belongs to another Apple ID, a
+    new account is made without the email.
+  - `401` for an invalid or expired Apple token; `409` as above; `503` when the server has no `APPLE_AUDIENCE`.
 - `GET /api/account` (**device**) → `Account`
 - `POST /api/account/signout` (**device**) → `204` — this phone's token stops working.
 - `DELETE /api/account` (**device**) → `204` — deletes the account and everything that came from
