@@ -54,7 +54,10 @@ camera 30 fps (AVFoundation, 1080x1920 portrait, BGRA, shutter ≤ 1/60 s)   Cam
       slow frames ~2/s: Everyday (80 classes) + YOLOE-Blinder (1,360 names),
         each class kept from its owner model (detector_routing.json)
       Apple Vision scene labels + signs, MobileCLIP-S0 focus items ~2/s
+      Depth Anything V2 Small on the slow frames, ≤ 2.5/s, only when cool  Depth/ (feature.depth)
   → danger monitor: fall, vehicle closing in, stairs, not moving, SOS   Safety/
+  → on request: the sharpest frame of a 0.5–1 s burst                   NativeVision/FrameBurst.swift
+      ("Read this", "What am I pointing at?")
       → LiveKit data packet "detections" + boxes on the camera card
 ```
 
@@ -113,6 +116,73 @@ first word 0.26–0.30 s, whole answer (30–50 tokens) 0.47–0.57 s, loading 0
 run compiles the GPU kernels (about 6 s), so the phone warms the model up as soon as it goes
 offline. An iPhone 15 (A16) should be several times slower.
 
+## On-phone vision (NativeVision/, Documents/, Pointing/, Depth/)
+
+Three features that look with the phone's own camera and models, no server. Each has a switch in Settings →
+On-phone vision, stored as the UserDefaults Bool `feature.documents`, `feature.pointing`, `feature.depth` (the
+family-admin contract: a remote layer may force one to false); each feature reads its switch at the moment it
+is used, so a change works at once. Documents and pointing are on by default, depth is **off**.
+
+**Which questions** (`VisionQuestion`, EN/FR/AR whatever the app's language): like the SOS check, the WHOLE
+utterance must be one of them, with polite fillers ("please", "s'il te plaît", "من فضلك", "Blinder"):
+"Read this" / "Read the letter, menu, label…" / "What does this say?" / "Lis-moi ça" / "اقرأ هذا"; "What am I
+pointing at?" / "What is this?" / "Qu'est-ce que je montre ?" / "ما هذا الذي أشير إليه؟" / "شو هيدا";
+"What product is this?" / "Scan the barcode"; "Continue" / "La suite" / "تابع" (only while a long text waits).
+"Read the sign we passed" or "What is this street called?" stay questions for the server. `AskCoordinator`
+asks `localAnswer` after the SOS `intercept`; the work runs as the question's task (a new question cancels it)
+and speaks through the phone's voice, so every sentence passes the "safe" filter.
+
+**Read this** (`Documents/`): the sharpest frame of a 1 s burst (Metal sharpness; blurry → "Hold still." and a
+second burst), then iOS 26 Vision `RecognizeDocumentsRequest` + `DetectBarcodesRequest` (EAN-13/8, UPC-E; UPC-A
+is EAN-13). Read in this order: the title, then paragraphs, lists ("A list of 3 items: …") and tables as they
+come on the page (a table row by row, with its column names when the first row is a header: "Espresso: Small
+$2.50, Large $3.20."), then the dates, phone numbers and prices Vision detected (prices not when a table read
+them). Vision repeats the title, list items and table cells as paragraphs (measured on a menu): those
+paragraphs are replaced by their list or table. About 70 words (30 s) per part, then "Say continue to hear
+more." In the page's own voice when it is English, French or Arabic (NaturalLanguage). Framing: a text line
+touching the picture's edge → "Part of the page is cut off. Move the phone back a little."; no text and blurry
+→ "Hold still"; dark → "turn on a light". **Languages:** Vision's document and text readers list English,
+French and Arabic on iOS/macOS 26 (checked on macOS 26.6); the phone checks its own list, and when Arabic is
+missing it uploads the sharp frame (`POST /api/frames`) and asks the server, whose PaddleOCR reads Arabic.
+**Barcodes:** the digits only go to Open Food Facts (`world.openfoodfacts.org/api/v2/product/<code>.json`,
+User-Agent "Blinder/1.0 (course project)", no key, no account) → "<product>, <brand>."; unknown or offline →
+"A barcode; I couldn't find the product." A short label (< 40 words) is read after its product name.
+
+**What am I pointing at?** (`Pointing/`): the sharpest frame of a 0.5 s burst, Vision's hand pose (joints only,
+up to 2 hands), the straightest confident index finger (PIP → tip within 40° of MCP → PIP). Its length sets the
+scale: the text is read (Vision, accurate, at full resolution) in a box from 0.2 finger behind the tip to 1.4
+ahead, one finger wide; the word whose centre is closest to the point a third of a finger beyond the tip is said
+("The word is Exit. The line reads: …"). No text → the item detectors' box the finger points into, nearest
+along the ray (never a person, rule 4). A finger but nothing found → "I'm not sure what you are pointing at…".
+**No hand → the question goes to the server** unchanged.
+
+**Depth** (`Depth/`, models/apple-detection/README.md): Apple's Core ML Depth Anything V2 Small (F16P8, 25 MB,
+Apache-2.0) gives relative depth, 0…1 per frame, from the frame stretched to its 518 x 392 input (closest to
+the model's upright view, measured). It runs only on the slow frames (≤ 2.5/s), after the item
+detectors on the same frame, only while the phone is cool (the heat ladder's first step, "fair", turns it off,
+with Everyday) and never in Low Power Mode; the model loads the first time the switch is on.
+- **Metres**: things of known size in the same frame (door 2.03 × 0.85 m, person, car… `Detection/Distance.swift`)
+  give their pinhole distance; with their depth that fits `d = s/Z + t` (two references) or `d = s/Z` (one).
+  The watch uses the measured metres for poles, obstacles, furniture (1.5 m) and steps (2 m) instead of the box rule.
+- **Tilt**: CoreMotion's gravity (`Safety/MotionWatcher` publishes it) gives every row an angle above or below the
+  horizon; no motion reading or the phone sideways (> 25°) → no depth warnings.
+- **"Obstacle at head height."**: in the middle 30 % of the picture, a near surface (≥ 0.7) 3°–22° above the
+  horizon with a sharp lower edge (falls ≥ 0.25 within 3 % of the picture) and the rows 4°–25° below it far
+  (≤ 0.55 of it). A ceiling recedes smoothly and has no such edge; a detected door ahead (its lintel) is skipped;
+  with a scale, farther than 2 m is dropped.
+- **"Step down ahead."**: the lowest floor rows fit a straight line (a flat floor's inverse depth is linear in the
+  row, R² ≥ 0.85); going up, the depth suddenly falls below that line (≥ 0.12 and ≥ 30 % within 2 % of the
+  picture) and stays below it, 15°–55° below the horizon. Stairs the detectors already see are left to "Stairs ahead".
+- Each needs **3 depth frames in a row**, then 8 s / 10 s of rest. Same channel as the door and stairs warnings
+  (three taps, the phone's voice, an answer is not interrupted); the watch taps "Obstacle ahead" (head height)
+  or "Step or stairs ahead" (step down) — its existing categories, the watch app is unchanged.
+
+**Measure depth on the phone first** (DEBUG builds): launch with `-depthBenchmark` and read the console, e.g.
+`xcrun devicectl device process launch --console --device <iPhone UDID> <bundle id> -depthBenchmark`. It prints
+`DEPTH-BENCH` lines: load time, then the model alone and letterbox + model + read-out (mean / median / p90 over
+50 runs after 10 warm-ups), for the Neural Engine (what the app uses) and for all compute units. Settings →
+On-phone vision shows "Depth 2.1/s · 48 ms" while it runs.
+
 ## Apple Watch (BlinderWatch/, BlinderWatchWidgets/, Shared/, Watch/)
 
 The watch is a remote for the phone, not a second client: it has no camera, no account and
@@ -160,6 +230,10 @@ iPhone paired with a watch (Developer Mode on) installs it on the watch too.
 | `Safety/` | Danger alerts to the family (`DangerMonitor`: SOS, fall, vehicle closing in, not moving; outbox with retries), spoken car / stairs warnings |
 | `Watch/` | `WatchLink`: the phone's side of the Apple Watch app (status, questions from the wrist, door warnings) |
 | `Intents/` | Siri: "Open Blinder", "Ask Blinder" (Siri then asks "What's your question?" — D6) |
+| `NativeVision/` | On-phone answers: `VisionQuestion` (EN/FR/AR intents), `NativeVisionAnswers` (the router), the switches (`feature.*`), the sharpest-frame burst |
+| `Documents/` | "Read this": Vision's document reader, `DocumentScript` (reading order, parts, framing advice), barcodes and Open Food Facts |
+| `Pointing/` | "What am I pointing at?": hand pose, `PointingGeometry` (fingertip region, word, ray into a box) |
+| `Depth/` | Depth Anything V2 Small, `DepthScale` (metres), `DepthHazardPolicy` (head height, step down), the DEBUG benchmark |
 | `Account/` | Sign in with Apple (nonce + SHA-256), the email form's checks and messages, the phone's model name |
 | `UI/` | SwiftUI screens: disclaimer, sign in / create account, main (Ask button), settings |
 | `Resources/` | String catalogs (en/fr/ar), assets, and the door model `DoorYOLO.mlpackage` once added |
@@ -204,6 +278,14 @@ copied into the app: `project.yml` bundles `../shared/phrases.json` and
   packet's exact JSON (`box: null` kept), grid and Vision-region math, the aspect-fill overlay,
   MobileCLIP matching and selection, and the real models on a real room photo (chairs + a door).
 - `CameraCardTests`: the camera card's badge and its translations.
+- `NativeVisionTests`: the EN/FR/AR questions (and the ones left to the server), the menu's reading order (as
+  Vision returned it), tables with headers, data, parts and "continue", framing advice, check digits, Open Food
+  Facts (only the digits, the User-Agent, unknown/offline), fingertip region, word and ray, the burst, the
+  `feature.*` switches (off = server), and every new phrase through the "safe" filter.
+- `DepthTests`: the letterbox, tilt from gravity, metres from one or two references and from a packet's door,
+  and the warnings on ray-cast synthetic depth maps: flat floor and walls never, a step on the 3rd frame then
+  the cooldown, a chair is not a drop, a sign at head height yes, a ceiling no, a doorway / sideways phone /
+  no tilt no, farther than 2 m no; depth only on a cool phone.
 - UI tests: the notice is the first screen, mentions the white cane, has a ≥ 60 pt button, and
   follows the language setting; then a signed-out phone gets Sign in with Apple and the email
   form, and a bad email is caught on the phone.
@@ -212,7 +294,8 @@ Lint: `swiftlint --strict` from this folder.
 
 ## Only on a real device
 
-Camera capture, the Metal 4 code path, Vision face detection on real faces, LiveKit/WebRTC
+The on-phone vision features (document reading, hand pose, Depth Anything on the Neural Engine, the
+`-depthBenchmark` numbers), camera capture, the Metal 4 code path, Vision face detection on real faces, LiveKit/WebRTC
 streaming, on-device speech recognition per language (Arabic availability included), the
 door model on the Neural Engine, haptics, Siri, Sign in with Apple (needs an Apple ID on the
 phone), the Apple Watch link (watch recording, wrist haptics, the complication), and the

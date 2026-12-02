@@ -49,6 +49,25 @@
   Wrist alerts per category (furniture added on 12-01: chairs, tables, couches, cabinets…):
   close (box ≥ 40 % tall or ≥ 12 % of the frame), centred, 3 packets in a row, 8 s cooldown.
 - Accessibility: VoiceOver labels and focus, magic tap, Dynamic Type, ≥ 60 pt targets, RTL Arabic.
+- On-phone vision (12-02, `NativeVision/`, `Documents/`, `Pointing/`, `Depth/`): why these three questions are
+  matched as a WHOLE utterance like the SOS ("read the sign we passed" still goes to the server); the switches
+  `feature.documents|pointing|depth` read at the moment of use (a remote switch can force them off live).
+  "Read this": why the sharpest frame of a 1 s burst (Laplacian variance), what `RecognizeDocumentsRequest`
+  returns and why its paragraphs had to be de-duplicated (title, list items and table cells come back as
+  paragraphs too), the reading order (title → paragraphs/lists/tables as on the page → dates, phones, prices),
+  tables read with their header, 70-word parts and "continue", the framing advice (a line touching the edge =
+  cut off), Arabic on the phone vs PaddleOCR on the server, and what leaves the phone for a barcode (only its
+  digits, a generic User-Agent; GS1 check digit). "What am I pointing at?": hand pose joints (no identity), the
+  finger as a ruler (region 0.2 behind → 1.4 ahead, one finger wide), the word nearest a third of a finger
+  beyond the tip, else a ray–box intersection (slab method), people never named, no hand → the server.
+- Depth: why Depth Anything gives only *relative* inverse depth (0…1 per frame) and how known sizes turn it into
+  metres (`d = s/Z + t`, least squares with two references); why the model was measured first (F16P8: 18.5 ms on
+  the Mac, 1.2 % from F32; INT8 broken) and the `-depthBenchmark` on the phone; a portrait frame into a landscape
+  input: stretched, because it matched the model's upright view best (abs-rel 0.166 vs 0.210 black bars, 0.579
+  edge pixels on 7 photos); gravity → which rows are above the horizon; head height = a near
+  thing with a sharp lower edge and space below (why a ceiling has no edge); step down = the floor's straight
+  line in inverse depth breaking away; 3 frames in a row + cooldowns; why depth is the first thing the heat
+  ladder turns off and off by default.
 
 ## 2. Images + Database — be ready to explain
 
