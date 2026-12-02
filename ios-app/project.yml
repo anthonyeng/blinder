@@ -91,6 +91,10 @@ targets:
         group: Models
       - path: ../models/apple-detection/export/MobileCLIPImage.mlpackage
         group: Models
+      # Depth Anything V2 Small (Apple's Core ML conversion, 8-bit palettized, 25 MB, Apache-2.0): relative
+      # depth for the step-down / head-height warnings (Depth/), loaded only once feature.depth is on.
+      - path: ../models/apple-detection/export/DepthAnything.mlpackage
+        group: Models
       - path: ../models/apple-detection/export/VocabularyEmbeddings.bin
         buildPhase: resources
         group: Models

@@ -17,6 +17,70 @@
         }
       }
     },
+    "A barcode; I couldn't find the product.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رمز شريطي؛ لم أجد المنتج."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un code-barres ; je n'ai pas trouvé le produit."
+          }
+        }
+      }
+    },
+    "A list of %@ items:": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قائمة من %@ عناصر:"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une liste de %@ éléments :"
+          }
+        }
+      }
+    },
+    "A product from %@, I couldn't find its name.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "منتج من %@، لم أجد اسمه."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un produit de %@, je n'ai pas trouvé son nom."
+          }
+        }
+      }
+    },
+    "A table with %@ rows.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جدول من %@ صفوف."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un tableau de %@ lignes."
+          }
+        }
+      }
+    },
     "Account": {
       "localizations": {
         "ar": {
@@ -29,6 +93,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Compte"
+          }
+        }
+      }
+    },
+    "Addresses: %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العناوين: %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresses : %@."
           }
         }
       }
@@ -545,6 +625,22 @@
         }
       }
     },
+    "Dates: %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التواريخ: %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dates : %@."
+          }
+        }
+      }
+    },
     "Delete account": {
       "localizations": {
         "ar": {
@@ -621,6 +717,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Suppression…"
+          }
+        }
+      }
+    },
+    "Depth": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العمق"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profondeur"
           }
         }
       }
@@ -749,6 +861,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "E-mail"
+          }
+        }
+      }
+    },
+    "Emails: %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البريد الإلكتروني: %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E-mails : %@."
           }
         }
       }
@@ -929,6 +1057,22 @@
         }
       }
     },
+    "Hold still.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ثبّت الهاتف."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne bougez plus."
+          }
+        }
+      }
+    },
     "Hold the SOS button to call for help.": {
       "localizations": {
         "ar": {
@@ -941,6 +1085,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Maintenez le bouton SOS pour appeler à l'aide."
+          }
+        }
+      }
+    },
+    "I can't find a barcode. Turn the package slowly and ask again.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا أجد رمزًا شريطيًا. أدر العلبة ببطء واسأل مرة أخرى."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je ne trouve pas de code-barres. Tournez lentement l'emballage et redemandez."
+          }
+        }
+      }
+    },
+    "I can't find any text. Hold the page about 30 centimetres in front of the camera.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا أجد أي نص. أمسك الصفحة على بعد 30 سنتيمترًا تقريبًا أمام الكاميرا."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je ne trouve aucun texte. Tenez la page à environ 30 centimètres devant la caméra."
           }
         }
       }
@@ -989,6 +1165,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Je n'ai pas entendu de question. Veuillez réessayer."
+          }
+        }
+      }
+    },
+    "I'm not sure what you are pointing at. Point at one word or one object, a little closer to the camera.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لست متأكدًا مما تشير إليه. أشر إلى كلمة واحدة أو شيء واحد، أقرب قليلًا إلى الكاميرا."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je ne suis pas certain de ce que vous montrez. Montrez un seul mot ou un seul objet, un peu plus près de la caméra."
+          }
+        }
+      }
+    },
+    "It is too dark to read. Turn on a light and ask again.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المكان مظلم جدًا للقراءة. أشعل ضوءًا واسأل مرة أخرى."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il fait trop sombre pour lire. Allumez une lumière et redemandez."
           }
         }
       }
@@ -1085,6 +1293,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Laissez vide pour utiliser l'adresse intégrée à l'app : %@"
+          }
+        }
+      }
+    },
+    "Links: %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الروابط: %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liens : %@."
           }
         }
       }
@@ -1233,6 +1457,54 @@
         }
       }
     },
+    "Obstacle at head height, about %@ metres.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عائق على مستوى الرأس، على بعد %@ أمتار تقريبًا."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obstacle à hauteur de tête, à environ %@ mètres."
+          }
+        }
+      }
+    },
+    "Obstacle at head height, about 1 metre.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عائق على مستوى الرأس، على بعد متر تقريبًا."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obstacle à hauteur de tête, à environ 1 mètre."
+          }
+        }
+      }
+    },
+    "Obstacle at head height.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عائق على مستوى الرأس."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obstacle à hauteur de tête."
+          }
+        }
+      }
+    },
     "Offline description, in English:": {
       "localizations": {
         "ar": {
@@ -1313,6 +1585,22 @@
         }
       }
     },
+    "On-phone vision": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الرؤية على الهاتف"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vision sur le téléphone"
+          }
+        }
+      }
+    },
     "Open Blinder": {
       "localizations": {
         "ar": {
@@ -1361,6 +1649,22 @@
         }
       }
     },
+    "Part of the page is cut off. Move the phone back a little.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جزء من الصفحة مقطوع. أبعد الهاتف قليلًا."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une partie de la page est coupée. Reculez un peu le téléphone."
+          }
+        }
+      }
+    },
     "Password": {
       "localizations": {
         "ar": {
@@ -1373,6 +1677,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mot de passe"
+          }
+        }
+      }
+    },
+    "Phone numbers: %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أرقام الهاتف: %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Numéros de téléphone : %@."
           }
         }
       }
@@ -1393,6 +1713,38 @@
         }
       }
     },
+    "Point with your index finger and ask: What am I pointing at?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أشر بإصبع السبابة واسأل: ما الذي أشير إليه؟"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Montrez avec l'index et demandez : Qu'est-ce que je montre ?"
+          }
+        }
+      }
+    },
+    "Prices: %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأسعار: %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prix : %@."
+          }
+        }
+      }
+    },
     "Question": {
       "localizations": {
         "ar": {
@@ -1405,6 +1757,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Question"
+          }
+        }
+      }
+    },
+    "Read documents and barcodes": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قراءة المستندات والرموز الشريطية"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lire les documents et les codes-barres"
           }
         }
       }
@@ -1441,6 +1809,22 @@
         }
       }
     },
+    "Row %@:": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الصف %@:"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ligne %@ :"
+          }
+        }
+      }
+    },
     "SOS": {
       "localizations": {
         "ar": {
@@ -1453,6 +1837,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "SOS"
+          }
+        }
+      }
+    },
+    "Say continue to hear more.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قل «تابع» لسماع المزيد."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dites « continuer » pour entendre la suite."
+          }
+        }
+      }
+    },
+    "Say: Read this.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قل: اقرأ هذا."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dites : Lis ceci."
           }
         }
       }
@@ -1777,6 +2193,70 @@
         }
       }
     },
+    "Step down ahead, about %@ metres.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "درجة نازلة أمامك، على بعد %@ أمتار تقريبًا."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marche descendante devant vous, à environ %@ mètres."
+          }
+        }
+      }
+    },
+    "Step down ahead, about 1 metre.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "درجة نازلة أمامك، على بعد متر تقريبًا."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marche descendante devant vous, à environ 1 mètre."
+          }
+        }
+      }
+    },
+    "Step down ahead.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "درجة نازلة أمامك."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marche descendante devant vous."
+          }
+        }
+      }
+    },
+    "Step down and head height warnings": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنبيهات الدرجة النازلة والعوائق على مستوى الرأس"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alertes de marche descendante et d'obstacle à hauteur de tête"
+          }
+        }
+      }
+    },
     "Still trying to reach your family.": {
       "localizations": {
         "ar": {
@@ -1873,6 +2353,22 @@
         }
       }
     },
+    "That is the end of the text.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذه نهاية النص."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C'est la fin du texte."
+          }
+        }
+      }
+    },
     "The account could not be deleted. Check the connection and try again.": {
       "localizations": {
         "ar": {
@@ -1917,6 +2413,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "La caméra n'est pas allumée, je ne peux rien décrire."
+          }
+        }
+      }
+    },
+    "The camera is not sending pictures. Start the camera and ask again.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الكاميرا لا ترسل صورًا. شغّل الكاميرا واسأل مرة أخرى."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La caméra n'envoie pas d'images. Démarrez la caméra et redemandez."
           }
         }
       }
@@ -2001,6 +2513,22 @@
         }
       }
     },
+    "The picture is blurry. Hold still and ask again.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الصورة غير واضحة. ثبّت الهاتف واسأل مرة أخرى."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'image est floue. Ne bougez plus et redemandez."
+          }
+        }
+      }
+    },
     "The plan has not been restarted yet.": {
       "localizations": {
         "ar": {
@@ -2065,6 +2593,38 @@
         }
       }
     },
+    "The word is %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الكلمة هي %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le mot est %@."
+          }
+        }
+      }
+    },
+    "The word is %@. The line reads: %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الكلمة هي %@. السطر يقول: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le mot est %@. La ligne dit : %@"
+          }
+        }
+      }
+    },
     "Then sign in or create your account.": {
       "localizations": {
         "ar": {
@@ -2077,6 +2637,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ensuite, connectez-vous ou créez votre compte."
+          }
+        }
+      }
+    },
+    "These work on the phone, without the server. Only a barcode's digits are sent to Open Food Facts to find the product's name. Step and head height warnings are new: they are only hints, keep using your cane.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعمل هذه الميزات على الهاتف دون الخادم. تُرسل أرقام الرمز الشريطي فقط إلى Open Food Facts لمعرفة اسم المنتج. تنبيهات الدرجات والعوائق على مستوى الرأس جديدة: إنها مجرد تلميحات، استمر في استخدام عصاك."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elles fonctionnent sur le téléphone, sans le serveur. Seuls les chiffres d'un code-barres sont envoyés à Open Food Facts pour trouver le nom du produit. Les alertes de marche et d'obstacle à hauteur de tête sont nouvelles : ce ne sont que des indications, gardez votre canne."
           }
         }
       }
@@ -2257,6 +2833,22 @@
         }
       }
     },
+    "What am I pointing at?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما الذي أشير إليه؟"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qu'est-ce que je montre ?"
+          }
+        }
+      }
+    },
     "What's your question?": {
       "localizations": {
         "ar": {
@@ -2301,6 +2893,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "E-mail ou mot de passe incorrect."
+          }
+        }
+      }
+    },
+    "You are pointing at: %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أنت تشير إلى: %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous montrez : %@."
           }
         }
       }
@@ -2493,6 +3101,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "devant vous"
+          }
+        }
+      }
+    },
+    "and %@ more": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "و%@ غيرها"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "et %@ de plus"
           }
         }
       }

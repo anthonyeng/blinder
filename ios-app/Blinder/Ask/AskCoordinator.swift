@@ -48,6 +48,9 @@ final class AskCoordinator {
     /// Sees every spoken question first; returns true when it took it (a call for help, or
     /// "I'm OK" during an alert: Safety/DangerMonitor), and then Claude is not asked.
     @ObservationIgnored var intercept: ((String) -> Bool)?
+    /// Native vision (NativeVision/NativeVisionAnswers): sees each spoken question after `intercept` and
+    /// returns the work that answers it on the phone (pointing, reading, barcodes), or nil for the server.
+    @ObservationIgnored var localAnswer: ((String, AppLanguage) -> ((AskCoordinator) async -> Void)?)?
     @ObservationIgnored private let sessionID: String
     @ObservationIgnored private let player = PCMStreamPlayer()
     /// Fixed phrases in the answers' voice ("Blinder is ready."): Speech/PhraseVoice.swift.
@@ -177,8 +180,30 @@ final class AskCoordinator {
             if phase == .thinking { phase = .idle }
             return
         }
+        if let local = localAnswer?(question, language) { // Native vision: answered on the phone
+            await local(self) // runs as this question's task: a new question cancels it
+            if phase == .thinking { phase = .idle }
+            return
+        }
         let sttTime = ContinuousClock.now - speechEnded
         _ = await ask(question, speakAloud: true, speechEnded: speechEnded, sttTime: sttTime)
+    }
+
+    // MARK: - Native vision answers (NativeVision/)
+
+    /// Speaks an answer made on the phone, in the phone's voice (each sentence through the "safe"
+    /// filter), shown on screen like the server's. `final: false` keeps Blinder "thinking" afterwards
+    /// ("Hold still." before the second look).
+    func speakLocal(_ speech: [LocalSpeech], final: Bool = true) async {
+        guard !Task.isCancelled, !speech.isEmpty else { return }
+        answer = speech.map(\.text).joined(separator: " ")
+        phase = .speaking
+        for part in speech {
+            _ = await voice.speak(part.text, language: part.language, notSureFallback: phrases.text(.notSure, language))
+            guard !Task.isCancelled else { return }
+        }
+        phase = final ? .idle : .thinking
+        answer = Self.filteredForDisplay(answer, phrases: phrases, language: language)
     }
 
     // MARK: - Fixed phrases

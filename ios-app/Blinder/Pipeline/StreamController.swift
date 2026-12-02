@@ -51,6 +51,12 @@ final class StreamController {
     @ObservationIgnored var onDetections: ((DetectionResult) -> Void)?
     /// Called on the main actor when the camera lens has looked smudged for a while.
     @ObservationIgnored var onLensDirty: (() -> Void)?
+    /// Depth (Depth/): a head-height or step-down warning; `lastDepth` keeps the latest distances.
+    @ObservationIgnored var onDepthWarning: ((DepthWarning) -> Void)?
+    @ObservationIgnored private(set) var lastDepth: DepthReading?
+    /// "2.1/s · 48 ms" while depth runs, for Settings → On-phone vision.
+    private(set) var depthStatus = ""
+    @ObservationIgnored private var depthLog: [(at: ContinuousClock.Instant, ms: Double)] = []
     @ObservationIgnored private var lensCheck = LensCheckPolicy()
 
     var isRunning: Bool {
@@ -135,6 +141,9 @@ final class StreamController {
         focusTask = nil
         await camera.stop()
         detections = nil
+        lastDepth = nil
+        depthStatus = ""
+        depthLog.removeAll()
         detectionLog.removeAll()
         itemDetectionStatus = ""
         if let url = await pipeline.setRecording(false) {
@@ -186,6 +195,9 @@ final class StreamController {
             },
             onDetections: { [weak self] result in
                 Task { @MainActor in self?.handleDetections(result) }
+            },
+            onDepth: { [weak self] reading in
+                Task { @MainActor in self?.handleDepth(reading) }
             }
         )
     }
@@ -211,6 +223,18 @@ final class StreamController {
         let clip = Double(detectionLog.filter(\.clip).count) / span
         let ms = detectionLog.map(\.ms).reduce(0, +) / Double(detectionLog.count)
         itemDetectionStatus = String(format: "YOLO %.1f/s · MobileCLIP %.1f/s · %.0f ms", yolo, clip, ms)
+    }
+
+    private func handleDepth(_ reading: DepthReading) {
+        guard isRunning else { return }
+        lastDepth = reading
+        reading.warnings.forEach { onDepthWarning?($0) }
+        let now = ContinuousClock.now
+        depthLog.append((now, reading.milliseconds))
+        depthLog.removeAll { now - $0.at > .seconds(5) }
+        let span = max(1, (now - (depthLog.first?.at ?? now)) / .seconds(1))
+        let ms = depthLog.map(\.ms).reduce(0, +) / Double(depthLog.count)
+        depthStatus = String(format: "%.1f/s · %.0f ms", Double(depthLog.count) / span, ms)
     }
 
     private func handleStats(_ packet: StreamStatsPacket) {

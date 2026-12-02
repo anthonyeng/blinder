@@ -15,6 +15,8 @@ final class AppModel {
     let danger: DangerMonitor
     /// FastVLM on the phone, for questions when the server can't be reached (Ask/Offline/).
     let offline = OfflineDescriber()
+    /// Native vision: "What am I pointing at?", "Read this", barcodes, answered on the phone (NativeVision/).
+    let nativeVision: NativeVisionAnswers
 
     /// The disclaimer is shown once at every app start (rule 7).
     var disclaimerAccepted = false
@@ -63,6 +65,7 @@ final class AppModel {
             disclaimerAccepted = true
         }
         UITestHooks.listenForDoorAlerts(stream)
+        DepthBenchmark.runIfAsked() // `-depthBenchmark`: ms per depth inference to the console (Depth/)
         #endif
         token = keychain.read(Self.tokenAccount)
         #if DEBUG
@@ -76,6 +79,7 @@ final class AppModel {
         danger = DangerMonitor(settings: settings, voice: voice, feedback: feedback)
         ask = AskCoordinator(settings: settings, phrases: phrases, voice: voice, feedback: feedback,
                              sessionID: stream.sessionID)
+        nativeVision = NativeVisionAnswers(pipeline: stream.pipeline, sessionID: stream.sessionID)
         // The coordinator asks for the API client each time, so a new sign-in applies at once.
         ask.apiProvider = { [weak self] in self?.api }
         ask.offline = offline
@@ -86,8 +90,14 @@ final class AppModel {
         danger.interruptAsk = { [weak self] in self?.ask.interrupt() }
         // "Help me" goes to the family instead of Claude; "I'm OK" answers an alert.
         ask.intercept = { [weak self] question in self?.danger.handleSpokenQuestion(question) ?? false }
+        // Native vision: pointing, reading and barcodes on the phone; anything else goes to the server.
+        nativeVision.detections = { [weak stream] in stream?.detections }
+        nativeVision.isCameraRunning = { [weak stream] in stream?.isRunning ?? false }
+        nativeVision.apiProvider = { [weak self] in self?.api }
+        ask.localAnswer = { [weak self] question, language in self?.nativeVision.answer(for: question, language: language) }
         stream.onDetections = { [weak self] result in self?.danger.handle(detections: result) }
         stream.onDoorAlert = { [weak self] alert in self?.handleDoorAlert(alert) }
+        stream.onDepthWarning = { [weak self] warning in self?.handleDepthWarning(warning) } // Depth/DepthWarnings.swift
         stream.onLensDirty = { [weak self] in
             guard let self else { return }
             say(L10n.string("Your camera lens looks smudged. Wipe it gently for better answers.", settings.language))

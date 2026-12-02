@@ -1,3 +1,4 @@
+// swiftlint:disable file_length
 import AVFoundation
 import CoreImage
 import LiveKit
@@ -25,6 +26,8 @@ nonisolated struct PipelineCallbacks: Sendable {
     var onDoorAlert: (@Sendable (DoorAlert) -> Void)?
     /// Item detection results (YOLO + MobileCLIP), about 5 per second while streaming.
     var onDetections: (@Sendable (DetectionResult) -> Void)?
+    /// Depth warnings and distances (Depth/), about twice a second while `feature.depth` is on.
+    var onDepth: (@Sendable (DepthReading) -> Void)?
 }
 
 /// Everything that happens to a camera frame on the phone, in order:
@@ -97,6 +100,14 @@ actor FramePipeline {
     private var recorder: WalkRecorder?
     /// The last analysed frame (faces blurred) and its host time, for offline descriptions.
     private var latestFrame: (buffer: CVPixelBuffer, at: Double)?
+
+    // MARK: Native vision (NativeVision/FrameBurst.swift: "Read this", "What am I pointing at?")
+    var burst: FrameBurst?
+    var burstWaiter: CheckedContinuation<SharpFrame?, Never>?
+    var burstCounter = 0
+    /// Depth Anything on the slow frames (Depth/): loaded the first time `feature.depth` is on.
+    private let depth = DepthEstimator()
+    private var lastDepthAt = -Double.infinity
 
     init() {
         let filter = MetalQuickFilter()
@@ -240,6 +251,7 @@ actor FramePipeline {
         capturer?.capture(output, timeStampNs: Int64(time * 1_000_000_000), rotation: ._0)
         lastLiveAt = time
         stats.sent(scores, faces: faces.count, enhanced: !plan.isNone)
+        if burst != nil, lastAnalysedAt == time { offerToBurst(output, scores: scores, at: time) } // Native vision
 
         // Analysis: only the sharp, new frames the keep policy chose.
         guard decision.shouldSend else {
@@ -335,6 +347,11 @@ actor FramePipeline {
             openCounter += 1
             slow = Self.slowDetectors(heat: heat, slowFrame: openCounter)
         }
+        // Depth: the slow frames only, at most 2.5 a second, and the FIRST thing the heat ladder turns
+        // off (only while the phone is cool, never in Low Power Mode); its switch is read every time.
+        let runDepth = runClip && Self.depthAllowed(heat: heat, lowPower: lowPower) && time - lastDepthAt >= 0.4
+            && callbacks.onDepth != nil && VisionFeature.depth.isOn() && depth.readyOrLoad()
+        if runDepth { lastDepthAt = time }
         itemsInFlight = true
         let frame = DetectionFrame(
             buffer: output, capturedAt: Self.captureDate(hostTime: time), runClip: runClip,
@@ -344,9 +361,13 @@ actor FramePipeline {
         Task {
             let result = await itemDetector.detect(frame, language: language)
             PipelineTimings.shared.record(.detect, milliseconds: result.milliseconds)
-            itemsInFlight = false
             onDetections(result)
             checkItemDoors(in: result.packet, sharpness: sharpness, at: time)
+            if runDepth, let reading = await depth.analyse(frame, items: result.packet.items, packetTime: result.packet.t,
+                                                           attitude: CameraAttitude.current, optics: CameraOptics.current, at: time) {
+                callbacks.onDepth?(reading)
+            }
+            itemsInFlight = false // after depth: the Neural Engine runs one model at a time anyway
         }
     }
 
@@ -360,6 +381,12 @@ actor FramePipeline {
         case .fair: (slowFrame % 2 == 0, false)
         case .serious, .critical: (false, false)
         }
+    }
+
+    /// Depth runs only on a cool phone outside Low Power Mode: the heat ladder's first step ("fair")
+    /// turns it off, with Everyday, before YOLOE, YOLO11's rate or the live video are touched.
+    static func depthAllowed(heat: Heat, lowPower: Bool) -> Bool {
+        heat == .nominal && !lowPower
     }
 
     /// A frame's presentation time (host clock, seconds) as a wall-clock date: the packet's `t`
