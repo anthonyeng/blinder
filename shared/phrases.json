@@ -41,9 +41,9 @@
     "ar": "أنا أستمع."
   },
   "disclaimer": {
-    "en": "Blinder is a helper, not a replacement for your white cane or guide dog. It can make mistakes. Always rely on your own judgment before you move.",
-    "fr": "Blinder est une aide, pas un remplaçant de votre canne blanche ou de votre chien guide. Il peut se tromper. Fiez-vous toujours à votre propre jugement avant d'avancer.",
-    "ar": "بليندر أداة مساعدة، وليس بديلًا عن عصاك البيضاء أو كلبك المرشد. قد يخطئ. اعتمد دائمًا على تقديرك الخاص قبل أن تتحرك."
+    "en": "Blinder can make mistakes. Always rely on your own judgment before you move. Press Continue to start.",
+    "fr": "Blinder peut se tromper. Fiez-vous toujours à votre propre jugement avant d'avancer. Appuyez sur Continuer pour commencer.",
+    "ar": "قد يخطئ بليندر. اعتمد دائمًا على تقديرك الخاص قبل أن تتحرك. اضغط على متابعة للبدء."
   },
   "ready": {
     "en": "Blinder is ready.",

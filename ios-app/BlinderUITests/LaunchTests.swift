@@ -1,6 +1,6 @@
 import XCTest
 
-/// Rule 7 at launch: the "helper, not a replacement" notice is the first thing on screen,
+/// Rule 7 at launch: the "it can make mistakes, press Continue" notice is the first thing on screen,
 /// readable by VoiceOver, with a big Continue button. A signed-out phone signs in next.
 final class LaunchTests: XCTestCase {
     @MainActor
@@ -11,7 +11,7 @@ final class LaunchTests: XCTestCase {
 
         let notice = app.staticTexts["disclaimer.text"]
         XCTAssertTrue(notice.waitForExistence(timeout: 10))
-        XCTAssertTrue(notice.label.contains("white cane"), "the notice must mention the white cane: \(notice.label)")
+        XCTAssertTrue(notice.label.contains("Press Continue to start"), "the notice must say how to start: \(notice.label)")
 
         let button = app.buttons["disclaimer.continue"]
         XCTAssertTrue(button.exists)
@@ -26,7 +26,7 @@ final class LaunchTests: XCTestCase {
         app.launch()
         let notice = app.staticTexts["disclaimer.text"]
         XCTAssertTrue(notice.waitForExistence(timeout: 10))
-        XCTAssertTrue(notice.label.contains("canne blanche"), notice.label)
+        XCTAssertTrue(notice.label.contains("Appuyez sur Continuer"), notice.label)
         XCTAssertTrue(app.buttons["Continuer"].exists)
     }
 
