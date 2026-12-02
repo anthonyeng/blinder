@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import ipaddress
 import platform
+import re
 import shutil
 import socket
 import subprocess
@@ -101,6 +102,18 @@ def resolve_public_host(value: str) -> tuple[str, str]:
     return current_lan_ip(), "stale"
 
 
+def asyncpg_url(url: str) -> str:
+    """A database URL for SQLAlchemy + asyncpg. Render (and Heroku) hand out `postgres://` or
+    `postgresql://` URLs, sometimes with libpq's `sslmode=`, which asyncpg calls `ssl=`."""
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            url = "postgresql+asyncpg://" + url[len(prefix) :]
+            break
+    if url.startswith("postgresql+asyncpg://") and "sslmode=" in url:
+        url = re.sub(r"([?&])sslmode=", r"\1ssl=", url)
+    return url
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=REPO_ROOT / ".env",
@@ -111,7 +124,12 @@ class Settings(BaseSettings):
     )
 
     # ------------------------------------------------------------------ mode
-    mode: Literal["full", "lite"] = Field("full", validation_alias=AliasChoices("BLINDER_MODE", "MODE"))
+    # full = separate processes (Kafka, Qdrant, MinIO, LiveKit); lite = one process with the models;
+    # cloud = one process WITHOUT models (Render's free plan: 512 MB, 0.1 CPU, no UDP): no SigLIP,
+    # YOLO, OCR, Qdrant, Kafka, LiveKit or ElevenLabs, and Claude reads the frames itself.
+    mode: Literal["full", "lite", "cloud"] = Field(
+        "full", validation_alias=AliasChoices("BLINDER_MODE", "MODE")
+    )
     # The address phones reach this machine at (LiveKit URL in /api/config). `auto` = the current
     # Wi-Fi address at start; a stale IPv4 address is replaced the same way (resolve_public_host).
     public_host: str = "127.0.0.1"
@@ -278,6 +296,22 @@ class Settings(BaseSettings):
             "configured": self._public_host_configured,
         }
 
+    @field_validator("database_url", mode="after")
+    @classmethod
+    def _asyncpg_url(cls, v: str) -> str:
+        return asyncpg_url(v)
+
+    @model_validator(mode="after")
+    def _cloud_has_no_models(self) -> Settings:
+        """Cloud mode never loads a model or calls ElevenLabs, whatever else the env says: the
+        phone speaks with its own voice, and every face found is blurred (the dog/cat check of the
+        face guard needs YOLO)."""
+        if self.mode == "cloud":
+            self.elevenlabs_api_key = None
+            self.face_guard_animals = False
+            self.qdrant_url = None
+        return self
+
     @model_validator(mode="after")
     def _database_from_parts(self) -> Settings:
         if self.db_host:
@@ -292,7 +326,13 @@ class Settings(BaseSettings):
     # ------------------------------------------------------------------ derived
     @property
     def is_lite(self) -> bool:
-        return self.mode == "lite"
+        """One process (lite or cloud): in-process bus, images on disk, frames over HTTP, no LiveKit."""
+        return self.mode in ("lite", "cloud")
+
+    @property
+    def models_off(self) -> bool:
+        """Cloud mode: no SigLIP, YOLO, OCR or Qdrant. Frames are picked by time (blinder/ask/timepick.py)."""
+        return self.mode == "cloud"
 
     @property
     def livekit_url_for_clients(self) -> str:

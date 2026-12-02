@@ -17,7 +17,7 @@ import time
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Any, Protocol
+from typing import TYPE_CHECKING, Any, Protocol
 
 from sqlalchemy import text
 
@@ -26,7 +26,9 @@ from blinder.ask.intent import QuestionAnalysis
 from blinder.ask.timewords import TimeWindow
 from blinder.db.session import Database
 from blinder.logs import get_logger
-from blinder.storage.vectors import VectorStore
+
+if TYPE_CHECKING:  # qdrant_client stays unimported in cloud mode
+    from blinder.storage.vectors import VectorStore
 
 log = get_logger(__name__)
 
@@ -166,6 +168,14 @@ def pick_diverse(
         if candidate not in chosen:
             chosen.append(candidate)
     return sorted(chosen, key=lambda r: r.rank, reverse=True)
+
+
+class FrameSearch(Protocol):
+    """What the ask pipeline needs: Retriever (models) or timepick.TimeRetriever (cloud mode)."""
+
+    async def search(
+        self, analysis: QuestionAnalysis, window: TimeWindow, user_id: uuid.UUID
+    ) -> SearchResult: ...
 
 
 class Retriever:

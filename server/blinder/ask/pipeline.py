@@ -39,9 +39,9 @@ from blinder.ask.intent import (
     with_understanding,
 )
 from blinder.ask.llm import ClaudeClient, LLMRefused, LLMResult, LLMUnavailable
-from blinder.ask.prompt import SYSTEM_PROMPT, build_user_content, profile_note
+from blinder.ask.prompt import SYSTEM_PROMPT, SYSTEM_PROMPT_CLOUD, build_user_content, profile_note
 from blinder.ask.safety import SafetyFilter
-from blinder.ask.search import RankedFrame, Retriever, SearchResult
+from blinder.ask.search import FrameSearch, RankedFrame, SearchResult
 from blinder.ask.sentences import SentenceSplitter
 from blinder.ask.textnorm import normalize_for_rules
 from blinder.ask.timewords import TimeWindow, parse_time_window, window_from_seconds
@@ -109,7 +109,7 @@ class AskPipeline:
         self,
         settings: Settings,
         db: Database,
-        retriever: Retriever,
+        retriever: FrameSearch,
         images: ImageStore,
         llm: ClaudeClient,
         tts: ElevenLabs | None,
@@ -150,10 +150,10 @@ class AskPipeline:
             out.language = await self._language(req)
 
             # 2. what is being asked, about which moment (both may need Claude Haiku: in parallel)
-            analysis, window = await asyncio.gather(
-                self._understand(req, analyze_question(req.question, out.language)),
-                self._window(req, out.language),
-            )
+            # (Cloud mode skips Haiku's object names: they only steer the detectors and SigLIP 2.)
+            first = analyze_question(req.question, out.language)
+            understand = _as_is(first) if self.settings.models_off else self._understand(req, first)
+            analysis, window = await asyncio.gather(understand, self._window(req, out.language))
             out.analysis = analysis
             out.window = window
             out.latency_ms["parse"] = _ms(t)
@@ -180,27 +180,31 @@ class AskPipeline:
             out.latency_ms["search"] = round(out.search.timings_ms.get("search", 0.0), 1)
 
             # 4. confidence -> answer with Claude, or "I'm not sure" without calling it. Claude sees
-            #    all the frames found, so the strongest evidence among them counts.
+            #    all the frames found, so the strongest evidence among them counts. Cloud mode has no
+            #    model signals to gate on (only sharpness and recency): Claude looks at the frames and
+            #    says "I'm not sure" itself when none of them answers.
+            models_off = self.settings.models_off
             needs_subject = out.analysis.intent == "read" and bool(out.analysis.subject_words)
+            gate_intent = "describe" if models_off else out.analysis.intent
             out.confidence = max(
                 (
-                    compute_confidence(out.analysis.intent, r.signals, needs_subject=needs_subject)
+                    compute_confidence(gate_intent, r.signals, needs_subject=needs_subject)
                     for r in out.search.frames
                 ),
                 key=lambda c: c.value,
-                default=compute_confidence(out.analysis.intent, None),
+                default=compute_confidence(gate_intent, None),
             )
             ASK_CONFIDENCE.observe(out.confidence.value)
             threshold = self.settings.confidence_threshold
             if not out.search.frames:
                 out.said_not_sure, out.not_sure_by = True, "no_frames"
-            elif out.confidence.value < threshold:
+            elif out.confidence.value < threshold and not models_off:
                 out.said_not_sure, out.not_sure_by = True, "threshold"
             elif not self.llm.available:
                 out.error = "ANTHROPIC_API_KEY is not set"
 
             if not out.said_not_sure and out.error is None:
-                escalate = out.confidence.value < threshold + self.settings.escalate_margin
+                escalate = not models_off and out.confidence.value < threshold + self.settings.escalate_margin
                 if escalate or await self._is_repeat(req):
                     out.model_used = self.settings.claude_model_hard
                 else:
@@ -380,7 +384,10 @@ class AskPipeline:
                 yield event
             return
 
-        content = build_user_content(req.question, out.language, frames, req.received_at, profile=profile)
+        models = not self.settings.models_off
+        content = build_user_content(
+            req.question, out.language, frames, req.received_at, profile=profile, models=models
+        )
         events: asyncio.Queue[Event | None] = asyncio.Queue()
         sentences: asyncio.Queue[str | None] = asyncio.Queue()
         deltas: asyncio.Queue[str | None] = asyncio.Queue()
@@ -392,7 +399,7 @@ class AskPipeline:
                 with span("ask.claude", model=out.model_used, frames=len(frames)):
                     await self.llm.produce_answer(
                         model=out.model_used or self.settings.claude_model_main,
-                        system=SYSTEM_PROMPT,
+                        system=SYSTEM_PROMPT if models else SYSTEM_PROMPT_CLOUD,
                         content=content,
                         sink=deltas.put_nowait,
                         result=llm_result,
@@ -592,6 +599,10 @@ def shrink_jpeg_b64(data: bytes) -> str:
         resized.save(buffer, format="JPEG", quality=82)
         data = buffer.getvalue()
     return base64.standard_b64encode(data).decode("ascii")
+
+
+async def _as_is(analysis: QuestionAnalysis) -> QuestionAnalysis:
+    return analysis
 
 
 def _audio_event(seq: int, pcm: bytes) -> Event:

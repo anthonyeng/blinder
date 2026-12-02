@@ -47,6 +47,8 @@ async def build_status(services: Services) -> dict[str, Any]:
             {**phone, "connected": bool(phone.get("connected")) and fresh("ingest")}
             for phone in ingest_info.get("phones", [])
         ]
+    if services.settings.models_off:
+        ocr_lag = obj_lag = emb_lag = 0  # cloud mode runs no workers: nothing is waiting for them
     # Phones uploading over HTTP to this process (lite mode, or the fallback in full mode)
     uploading = services.ingest.uploading_phones(now)
     seen = {phone["identity"] for phone in streaming}

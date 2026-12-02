@@ -45,6 +45,15 @@ Q (Arabic): "ماذا يوجد أمامي؟" -> "يوجد باب أمامك عل
 """
 
 
+# Cloud mode (no models, blinder/ask/timepick.py): the frames were picked by time only and carry no
+# OCR text or detector labels. Every rule above stays word for word.
+_INTRO = "You get up to 3 camera frames, each with how long ago it was taken, the text an OCR tool read in it and the objects a detector found in it. Then you get the person's question."
+_INTRO_CLOUD = "You get a few camera frames (up to 6), each with how long ago it was taken. They were picked by time only: no OCR tool or object detector looked at them, so read any text and find any object yourself, and the answer may be in none of them. Then you get the person's question."
+_OCR_RULE = "- The OCR text and object labels come from automatic tools and can be wrong; when they disagree with the image, trust the image.\n"
+assert _INTRO in SYSTEM_PROMPT and _OCR_RULE in SYSTEM_PROMPT
+SYSTEM_PROMPT_CLOUD = SYSTEM_PROMPT.replace(_INTRO, _INTRO_CLOUD).replace(_OCR_RULE, "")
+
+
 def describe_position(box: list[float]) -> str:
     x1, y1, x2, y2 = box
     cx = (x1 + x2) / 2
@@ -65,9 +74,11 @@ def describe_age(captured_at: datetime, now: datetime) -> str:
     return f"{minutes} {unit} {rest} seconds ago" if rest else f"{minutes} {unit} ago"
 
 
-def frame_caption(index: int, total: int, ranked: RankedFrame, now: datetime) -> str:
+def frame_caption(index: int, total: int, ranked: RankedFrame, now: datetime, models: bool = True) -> str:
     f = ranked.frame
     lines = [f"Frame {index} of {total}, taken {describe_age(f.captured_at, now)}."]
+    if not models:  # cloud mode: no OCR or detector ran ("OCR found no text" would mislead Claude)
+        return lines[0]
     if f.ocr_text.strip():
         text = " / ".join(line.strip() for line in f.ocr_text.splitlines() if line.strip())
         conf = f" (OCR confidence {f.ocr_confidence:.2f})" if f.ocr_confidence is not None else ""
@@ -151,14 +162,16 @@ def build_user_content(
     frames: list[tuple[RankedFrame, str]],
     now: datetime,
     profile: str | None = None,
+    models: bool = True,
 ) -> list[dict[str, Any]]:
-    """frames: (ranked frame, base64 JPEG), oldest first. profile: profile_note() of the asker."""
+    """frames: (ranked frame, base64 JPEG), oldest first. profile: profile_note() of the asker.
+    models=False (cloud mode): the captions carry no OCR text or detector labels."""
     content: list[dict[str, Any]] = []
     for i, (ranked, image_b64) in enumerate(frames, start=1):
         content.append(
             {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": image_b64}}
         )
-        content.append({"type": "text", "text": frame_caption(i, len(frames), ranked, now)})
+        content.append({"type": "text", "text": frame_caption(i, len(frames), ranked, now, models=models)})
     if profile:
         content.append({"type": "text", "text": profile})
     name = LANGUAGE_NAMES[language]

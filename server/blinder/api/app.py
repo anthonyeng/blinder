@@ -30,6 +30,7 @@ from blinder.api.routes import (
     tts,
 )
 from blinder.api.services import Services, build_services
+from blinder.ask.search import Retriever
 from blinder.config import Settings, get_settings
 from blinder.familypanel.jobs import family_panel_loop
 from blinder.logs import get_logger, setup_logging
@@ -50,16 +51,25 @@ async def _load_embedder(services: Services) -> None:
         log.exception("api.embedder_failed")
         return
     services.embedder = embedder
-    services.retriever.embedder = embedder
+    if isinstance(services.retriever, Retriever):
+        services.retriever.embedder = embedder
     services.embedder_ready.set()
     if services.vectors is not None:
         await services.vectors.ensure_collection(embedder.dim)
     log.info("api.embedder_ready", device=embedder.device, dim=embedder.dim)
 
 
+def _start_retention(services: Services) -> None:
+    """Hard rule 5 in one process: the cleanup job deletes frames after RETENTION_SECONDS."""
+    from blinder.cleanup.retention import RetentionJob
+
+    s = services.settings
+    job = RetentionJob(s, services.db, services.images, services.vectors, services.bus)
+    services.background.append(asyncio.create_task(job.loop()))
+
+
 async def _start_lite_workers(services: Services) -> None:
     """Lite mode: run the three workers and the cleanup job inside this process."""
-    from blinder.cleanup.retention import RetentionJob
     from blinder.workers.kinds import EmbedWorker, ObjectWorker, OcrWorker
 
     s = services.settings
@@ -78,8 +88,7 @@ async def _start_lite_workers(services: Services) -> None:
     services.lite_workers = workers
     for worker in workers:
         services.background.append(asyncio.create_task(worker.run()))
-    job = RetentionJob(s, services.db, services.images, services.vectors, services.bus)
-    services.background.append(asyncio.create_task(job.loop()))
+    _start_retention(services)
 
 
 async def _tick_ingest(services: Services) -> None:
@@ -111,14 +120,17 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
         bridges = start_bridges(svc, app.state.hub)
         svc.background.append(asyncio.create_task(_tick_ingest(svc)))
         if services is None:  # real run (tests inject their own services)
-            svc.background.append(asyncio.create_task(_load_embedder(svc)))
+            if not settings.models_off:  # cloud mode loads no model: frames are picked by time
+                svc.background.append(asyncio.create_task(_load_embedder(svc)))
             # Family panel: "phone offline" notices and the evening summaries (blinder/familypanel/jobs.py)
             svc.background.append(
                 asyncio.create_task(family_panel_loop(svc.db, svc.llm, settings.claude_model_main))
             )
             if svc.pipeline.tts_on:
                 svc.background.append(asyncio.create_task(svc.tts.warm_cache()))
-            if settings.is_lite:
+            if settings.models_off:
+                _start_retention(svc)  # no OCR/objects/embed workers in cloud mode
+            elif settings.is_lite:
                 svc.background.append(asyncio.create_task(_start_lite_workers(svc)))
         log.info("api.started", mode=settings.mode, tts=svc.pipeline.tts_on, claude=svc.llm.available)
         # Live video breaks silently when this address is stale (the Mac changed Wi-Fi networks).

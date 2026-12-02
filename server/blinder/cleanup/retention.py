@@ -19,6 +19,7 @@ import asyncio
 import time
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from sqlalchemy import delete, func, select, update
 
@@ -30,8 +31,10 @@ from blinder.familypanel.jobs import family_panel_retention
 from blinder.logs import get_logger
 from blinder.metrics import CLEANUP_DELETED, CLEANUP_SECONDS, OLDEST_FRAME_AGE, STORED_FRAMES
 from blinder.storage.images import ImageStore
-from blinder.storage.vectors import VectorStore
 from blinder.usage import delete_old_rows as delete_old_ai_usage_and_audit
+
+if TYPE_CHECKING:  # qdrant_client stays unimported in cloud mode
+    from blinder.storage.vectors import VectorStore
 
 log = get_logger(__name__)
 

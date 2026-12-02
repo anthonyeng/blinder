@@ -15,6 +15,7 @@ import asyncio
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import delete, select, update
 from sqlalchemy.exc import IntegrityError
@@ -29,7 +30,9 @@ from blinder.db.models import Device, Frame, User
 from blinder.db.session import Database
 from blinder.logs import get_logger
 from blinder.storage.images import DANGER_PREFIX, ImageStore
-from blinder.storage.vectors import VectorStore
+
+if TYPE_CHECKING:  # qdrant_client stays unimported in cloud mode
+    from blinder.storage.vectors import VectorStore
 
 log = get_logger(__name__)
 

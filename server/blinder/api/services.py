@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import dataclass, field
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from blinder.accounts.apple import AppleVerifier
 from blinder.accounts.service import AccountService
@@ -17,7 +17,8 @@ from blinder.api.security import RateLimiter
 from blinder.ask.llm import ClaudeClient
 from blinder.ask.pipeline import AskPipeline
 from blinder.ask.safety import SafetyFilter, default_filter
-from blinder.ask.search import Retriever
+from blinder.ask.search import FrameSearch, Retriever
+from blinder.ask.timepick import TimeRetriever
 from blinder.bus import Bus, create_bus
 from blinder.config import Settings
 from blinder.db.session import Database
@@ -26,8 +27,10 @@ from blinder.ingest.service import IngestService
 from blinder.logs import get_logger
 from blinder.scene import SceneWatcher
 from blinder.storage.images import ImageStore, create_image_store
-from blinder.storage.vectors import VectorStore, create_vector_store
 from blinder.tts.elevenlabs import ElevenLabs
+
+if TYPE_CHECKING:  # qdrant_client is not imported at all in cloud mode (no vector store)
+    from blinder.storage.vectors import VectorStore
 
 log = get_logger(__name__)
 
@@ -42,7 +45,7 @@ class Services:
     llm: ClaudeClient
     tts: ElevenLabs
     safety: SafetyFilter
-    retriever: Retriever
+    retriever: FrameSearch
     pipeline: AskPipeline
     ingest: IngestService
     limiter: RateLimiter = field(default_factory=RateLimiter)
@@ -66,16 +69,28 @@ class Services:
 def build_services(settings: Settings) -> Services:
     db = Database(settings.database_url)
     images = create_image_store(settings)
-    vectors = create_vector_store(settings)
+    vectors = _vector_store(settings)
     bus = create_bus(settings)
     llm = ClaudeClient(settings)
     tts = ElevenLabs(settings)
     safety = default_filter()
-    retriever = Retriever(db, vectors, embedder=None)  # embedder attached once loaded
+    retriever: FrameSearch = (
+        TimeRetriever(db)  # cloud: no models, frames picked by time and intent
+        if settings.models_off
+        else Retriever(db, vectors, embedder=None)  # embedder attached once loaded
+    )
     pipeline = AskPipeline(settings, db, retriever, images, llm, tts, bus, safety)
     faces = _face_blurrer(settings)
     ingest = IngestService(settings, db, images, bus, faces)
     return Services(settings, db, images, vectors, bus, llm, tts, safety, retriever, pipeline, ingest)
+
+
+def _vector_store(settings: Settings) -> VectorStore | None:
+    if settings.models_off:
+        return None  # cloud mode: no embeddings, so no Qdrant
+    from blinder.storage.vectors import create_vector_store
+
+    return create_vector_store(settings)
 
 
 def _face_blurrer(settings: Settings) -> Any:
