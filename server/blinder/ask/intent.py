@@ -1,8 +1,10 @@
+# ruff: noqa: E501  (the chat/scene word lists below read best one alternation group per line)
 """What kind of question is this, and what is the user looking for?
 
     describe  "What's in front of me?"            -> latest sharp frames
     read      "What did that sign say?"           -> frames with OCR text
     find      "Is there a door?" / "Did I pass a pharmacy?" -> frames matching an object/word
+    chat      "Hey, how are you?" / "Thank you!" / "Tell me a joke" -> no frames (person mode only)
 
 Rule-based, per language, so it is instant and testable. Object words in any of the three
 languages go through the lexicon (blinder.ask.lexicon): `targets` are the labels the object
@@ -19,7 +21,7 @@ from typing import Literal
 from blinder.ask.lexicon import all_ids, concept, find_concepts, fold, with_article
 from blinder.ask.textnorm import normalize_for_rules
 
-Intent = Literal["describe", "read", "find"]
+Intent = Literal["describe", "read", "find", "chat"]
 
 # question words, verbs of seeing/passing and filler that never help a search
 # (normalized exactly like the questions, so "على" matches "علي")
@@ -254,6 +256,42 @@ _FIND = {
     "ar": r"(هل يوجد|هل هناك|اين|وين|فين|هل رايت|هل مررت|ابحث|هل تري|هل كان)",
 }
 
+# Person mode: talk that is not about the camera (greetings, how are you, feelings, thanks, good night,
+# jokes, small talk, general knowledge, advice). Patterns run on normalize_for_rules() text (Arabic:
+# ة -> ه, ى -> ي, أ -> ا). A question is "chat" only when nothing in it points at the scene (_SCENE,
+# the read/sign words, or any object or place of the lexicon).
+_CHAT = {
+    "en": r"(^(hi|hello|hey|hiya|yo|morning|evening|good (morning|afternoon|evening|night))\b"
+    r"|\b(how are you|how're you|how are things|how's it going|how is it going|how do you feel|how was your day"
+    r"|what's up|whats up|who are you|what's your name|what is your name|are you (there|ok|okay|real|a robot|human)"
+    r"|tell me (a joke|a story|something)|jokes?|i feel|i'm feeling|i am feeling"
+    r"|i'm (so |very |really )?(sad|tired|lonely|bored|happy|scared|afraid|nervous|worried|stressed|exhausted|ok|okay|fine|good|great|alone|down)"
+    r"|i am (so |very |really )?(sad|tired|lonely|bored|happy|scared|afraid|nervous|worried|stressed|exhausted|fine|good|alone|down)"
+    r"|i love you|i miss|you're (great|the best|funny|kind|amazing|sweet)|thank you|thanks|thank u|cheers|appreciate it"
+    r"|good night|goodnight|sleep well|bye|goodbye|see you|talk (to you )?later|advice|what do you think|do you know"
+    r"|who (is|was|wrote|invented|won|discovered|painted)|what (is|was) the (capital|meaning|population|difference|weather)"
+    r"|why (do|does|is the sky)|how (do|can|should) i (cook|make|learn|stay|sleep|relax|calm)|recipe|weather)\b)",
+    "fr": r"(^(salut|bonjour|bonsoir|coucou|hello)\b|ça va|ca va|comment vas-tu|comment allez-vous|comment tu vas"
+    r"|qui es-tu|tu t'appelles|ton nom|raconte(-moi)? une (blague|histoire)|blague|je me sens"
+    r"|je suis (si |très |trop )?(triste|fatigué|fatiguée|seul|seule|content|contente|heureux|heureuse|inquiet|inquiète|stressé|stressée|angoissé|angoissée)"
+    r"|je t'aime|merci|bonne nuit|dors bien|au revoir|à plus|à bientôt|conseils?|qu'en penses-tu|tu sais"
+    r"|qui (est|était|a écrit|a inventé|a gagné)|quelle est la capitale|pourquoi le ciel|recette|météo)",
+    "ar": r"(مرحبا|اهلا|هلا|السلام عليكم|صباح الخير|مساء الخير|كيف حالك|كيفك|شو اخبارك|كيف الحال|من انت|ما اسمك|شو اسمك"
+    r"|نكته|احكي لي|احس|اشعر|انا (حزين|حزينه|تعبان|تعبانه|متعب|متعبه|وحيد|وحيده|سعيد|سعيده|خايف|خايفه|قلقان|قلقانه|زعلان|زعلانه)"
+    r"|احبك|شكرا|مشكور|يسلمو|تسلم|تصبح علي خير|تصبحين علي خير|وانت من اهله|مع السلامه|الي اللقاء|نصيحه|انصحني|شو رايك|ما رايك"
+    r"|من هو|من هي|ما هي عاصمه|الطقس)",
+}
+# Anything that points at the camera's view keeps a question a scene question, chat words or not.
+_SCENE = {
+    "en": r"\b(see|seeing|seen|saw|look|looking|front|ahead|behind|around|nearby|left|right|camera|picture|photo"
+    r"|frame|cross|crossing|street|road|room|outside|inside|describe|surroundings|visible|where am i|where is"
+    r"|where are|is there|are there|what's this|what is this|what's that|what is that|what's here|what is here)\b",
+    "fr": r"(vois|voir|\bvu\b|regarde|devant|derrière|autour|gauche|droite|caméra|photo|traverser|\brue\b|route"
+    r"|pièce|dehors|dedans|décris|décrire|entoure|qu'est-ce que c'est|où suis-je|où est|où sont|il y a)",
+    "ar": r"(اري|تري|شوف|امامي|امام|قدامي|خلفي|ورائي|حولي|يسار|يمين|كاميرا|صوره|اعبر|الشارع|الطريق|الغرفه|صف|وصف"
+    r"|ماذا يوجد|ما هذا|شو هذا|شو هيدا|اين|وين|فين|هل يوجد)",
+}
+
 _TOKEN = re.compile(r"[a-zàâçéèêëîïôûùüÿœæ'0-9-]+|[\u0621-\u064a]+")
 _QUOTED = re.compile(r"[\"“«](.+?)[\"”»]")
 
@@ -297,7 +335,24 @@ def semantic_query(intent: Intent, english: list[str], keywords: list[str]) -> s
     return "a photo of a sign with written text" + (f": {' '.join(words[:6])}" if words else "")
 
 
-def analyze_question(question: str, language: str | None = None) -> QuestionAnalysis:
+def is_chat(question: str, language: str | None = None) -> bool:
+    """Talk that is not about the camera: chat words, and nothing that points at the scene."""
+    text = normalize_for_rules(question)
+    if not any(re.search(p, text) for p in _CHAT.values()):
+        return False
+    scene = (
+        any(re.search(p, text) for p in _SCENE.values())
+        or any(re.search(p, text) for p in (*_STRONG_READ.values(), *_WEAK_READ.values()))
+        or bool(_QUOTED.search(question))
+        or bool(find_concepts(question, language))
+    )
+    return not scene
+
+
+def analyze_question(question: str, language: str | None = None, chat: bool = False) -> QuestionAnalysis:
+    """`chat=True` (person mode): talk that is not about the camera is intent "chat" (no search)."""
+    if chat and is_chat(question, language):
+        return QuestionAnalysis("chat")
     text = normalize_for_rules(question)
     quoted = [q.strip() for q in _QUOTED.findall(question) if q.strip()]
 

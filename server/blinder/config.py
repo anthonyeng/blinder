@@ -178,6 +178,10 @@ class Settings(BaseSettings):
     llm_first_token_timeout_seconds: float = 6.0
     # Server-side refusal fallback (beta). Harmless for scene descriptions; on by default.
     claude_refusal_fallback: bool = True
+    # Person mode: answers from a warm companion (the person's name now and then, "take care"),
+    # chat questions answered without frames, and the last turns of the conversation as context.
+    # The admin switch "personMode" can turn it off per account (or for everyone).
+    person_mode: bool = True
 
     # ------------------------------------------------------------------ AI cost (admin panel)
     # USD per million tokens, used by blinder/usage.py to price every Claude/Gemini call it logs

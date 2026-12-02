@@ -1,7 +1,8 @@
 // Shapes from docs/API.md — the contract shared with the server and the iPhone app.
 
 export type Language = "en" | "fr" | "ar";
-export type Intent = "describe" | "read" | "find";
+/** "chat": person mode, talk not about the camera (answered without frames). */
+export type Intent = "describe" | "read" | "find" | "chat";
 /** Normalized [x1, y1, x2, y2] in 0..1, origin top-left. */
 export type Box = [number, number, number, number];
 

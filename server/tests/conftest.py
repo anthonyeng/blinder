@@ -160,8 +160,17 @@ class FakeLLM:
         sink: Callable[[str], None],
         result: Any,
         max_tokens: int = 400,
+        history: list[dict[str, Any]] | None = None,
     ) -> None:
-        self.calls.append({"model": model, "content": content})
+        self.calls.append(
+            {
+                "model": model,
+                "content": content,
+                "system": system,
+                "history": history or [],
+                "max_tokens": max_tokens,
+            }
+        )
         if self.fail:
             raise self.fail
         for word in self.answer.split(" "):

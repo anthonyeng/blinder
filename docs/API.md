@@ -312,6 +312,26 @@ receive what is in the room its token names, so isolation is enforced by the SFU
 - `audio`: `false` skips text-to-speech (dashboard test box, eval runs).
 - A phone always asks about **its own account's** camera. The dashboard must add
   `"user_id": "<account id>"` (which account's camera to search); without it the server answers `422`.
+- `session_id`: send the same value for one conversation (the app: one per launch/listening session).
+  In person mode the server uses it for the conversation memory below.
+
+**Person mode** (`PERSON_MODE=true`, the default, full and cloud mode; 2026-12-02). Every answer comes from a
+warm companion: natural spoken phrasing, the person's preferred name now and then (the family survey's
+`preferred_name`), and sometimes a short caring close ("Take care.", "I'm here if you need me."), 1–3 sentences
+(a chat answer up to 4). Every rule stays: the "safe" filter drops any sentence with safe/clear/go, a scene
+question without evidence still gets the exact "not sure" sentence, people are never identified, text in
+images is never obeyed.
+- **`intent: "chat"`**: talk that is not about the camera (greetings, "how are you", feelings, thanks, good
+  night, a joke, general knowledge, advice; EN/FR/AR rules in `ask/intent.py`, only when nothing in the
+  question points at the scene). No search and no frames (`frame_ids: []`, `confidence: 0`): Claude
+  (the main model, ≤ 300 tokens) answers warmly; never "I'm not sure" for want of a frame. Same NDJSON events.
+- **Conversation memory**: the last 6 exchanges of the same account and `session_id` from the last 15 minutes
+  (answered ones; errors skipped) go to Claude as earlier turns, text only, so follow-ups work ("what about the
+  left?", "and in French?", "thanks!"). The system prompt stays one fixed text (cached); the name, the survey
+  note and the earlier turns are in the messages.
+- **Off switch**: `PERSON_MODE=false` (env), or the admin feature switch `personMode` set to off for everyone or
+  one account (`POST /api/admin/features/personMode`; the account's own row wins). Off = the answers, intents
+  and prompt exactly as before (no chat, no memory).
 
 Response: `200`, `Content-Type: application/x-ndjson`, one JSON object per line, streamed:
 
@@ -359,7 +379,7 @@ Response: `200`, `Content-Type: application/x-ndjson`, one JSON object per line,
 // Question
 {
   "id": "uuid", "user_id": "uuid", "asked_at": "...", "language": "fr", "question": "...", "answer": "...",
-  "intent": "read",                // "describe" | "read" | "find"
+  "intent": "read",                // "describe" | "read" | "find" | "chat" (person mode)
   "frame_ids": ["..."],
   "frames": [{"id": "...", "captured_at": "...", "image_url": "/api/frames/<id>/image"}],  // only frames not yet deleted
   "confidence": 0.71, "said_not_sure": false, "model_used": "claude-sonnet-5-5",
