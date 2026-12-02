@@ -10,6 +10,7 @@ import {
   MessageSquareTextIcon,
   RadioIcon,
   RefreshCwIcon,
+  ShieldIcon,
   UsersIcon,
   type LucideIcon,
 } from "lucide-react";
@@ -41,6 +42,7 @@ const NAV: NavItem[] = [
   { href: "/accounts", label: "Accounts", icon: UsersIcon },
   { href: "/feedback/results", label: "Feedback", icon: ClipboardListIcon },
   { href: "/agents", label: "Agent work", icon: BotIcon },
+  { href: "/admin", label: "Admin", icon: ShieldIcon },
 ];
 
 function isActive(pathname: string, href: string) {
