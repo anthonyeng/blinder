@@ -364,7 +364,8 @@ final class FamilyReplyFlowTests: XCTestCase {
 
 @MainActor
 final class FamilyLinkReplyTests: XCTestCase {
-    private var suiteName = ""
+    /// Read by the (nonisolated) tearDown; the tests run one at a time.
+    nonisolated(unsafe) private var suiteName = ""
 
     private func link() -> FamilyLink {
         suiteName = "blinder-family-link-tests-\(UUID().uuidString)"

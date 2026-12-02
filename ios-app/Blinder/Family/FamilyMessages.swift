@@ -94,6 +94,7 @@ final class FamilyVoice: FamilyMessageSpeaking {
         _ = await clips.play(chimeClip)
     }
 
+    @discardableResult
     func say(_ text: String, language: AppLanguage) async -> Int {
         voice.rateMultiplier = rate()
         return await voice.speak(text, language: language)
