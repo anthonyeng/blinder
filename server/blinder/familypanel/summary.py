@@ -11,6 +11,7 @@ left, or Claude cannot be reached, a plain summary is written from the numbers i
 
 from __future__ import annotations
 
+import inspect
 import json
 import os
 import re
@@ -317,6 +318,9 @@ async def _claude_text(
     result = LLMResult(model=model)
     account = usage.current_user.set(person_id)  # the AI cost row (admin panel) is this person's
     try:
+        extra: dict[str, Any] = {}
+        if "purpose" in inspect.signature(llm.produce_answer).parameters:
+            extra["purpose"] = "daily_summary"  # the AI cost log's label, where the client has one
         await llm.produce_answer(
             model=model,
             system=system_prompt(facts["person"], language),
@@ -324,6 +328,7 @@ async def _claude_text(
             sink=lambda _delta: None,
             result=result,
             max_tokens=500,
+            **extra,
         )
     except (LLMUnavailable, LLMRefused) as exc:
         log.warning("family_panel.summary_llm_failed", error=str(exc)[:200])
