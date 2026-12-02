@@ -323,7 +323,10 @@ Everything is an environment variable; see [`.env.example`](.env.example). The o
   classes (our fine-tuning runs scored lower). Routing was scored per class, not on the phone's merged output.
 - **Danger alerts are heuristics**, tested on synthetic motion traces and detection sequences, not on real
   falls; they reach the family only on the website (no SMS or push).
-- **The server's face guard also blurs some animal faces**: the one Arabic "dog" question missed in the report.
+- **The server's face guard can take an animal's face for a person's**: YuNet blurred the dog of the one Arabic
+  "dog" question missed in the report. Since 12-02 a face that lies mostly inside a clear dog or cat box of
+  YOLO11n (run only when YuNet found a face: about +7 ms on the Mac's GPU, +20 ms on a CPU) and touches no
+  person box is left alone; when that check cannot run, every face is blurred. Not re-measured with `make eval` yet.
 - **OCR is the slowest worker** on a Mac CPU: median 0.4 s per kept frame, p95 1.7 s on text-heavy
   frames, so a long run of busy signs queues up briefly (visible as "lag" on the dashboard).
 - **Rate limits are per process** (in memory) — fine for one server, not for a fleet.

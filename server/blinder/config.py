@@ -200,6 +200,9 @@ class Settings(BaseSettings):
     yolo_device: str = "auto"  # auto | cpu | mps | cuda
     yolo_tensorrt: bool = False
     object_min_confidence: float = 0.35
+    # The server's face guard leaves a face alone when the general YOLO sees it is a dog's or a cat's
+    # (and no person is there); off = every face YuNet finds is blurred (blinder/vision/faces.py).
+    face_guard_animals: bool = True
     ocr_min_confidence: float = 0.5
 
     # ------------------------------------------------------------------ observability

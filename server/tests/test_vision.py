@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import itertools
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from typing import Any
 
 import cv2
 import numpy as np
@@ -110,3 +112,61 @@ def test_face_detector_finds_nothing_in_an_empty_scene() -> None:
     from blinder.vision.faces import FaceBlurrer
 
     assert FaceBlurrer().detect(scene(5)) == []
+
+
+# ---------------------------------------------------------------------- face guard vs animal faces
+DOG_FRAME = Path(__file__).parent / "assets" / "proxy-08-ar-dog.jpg"
+# proxy-08-ar, t = 31 s: the dog of "هل مررت بجانب كلب سابقًا؟" (Open Images V7 validation, CC BY 2.0).
+# YOLO11n's dog box on it (tests/test_models.py checks the real model gives the same).
+DOG_BOX = (137.0, 74.0, 815.0, 663.0)
+
+
+class _FakeCheck:
+    def __init__(self, around: Any = None, fail: bool = False) -> None:
+        self.around, self.fail, self.calls = around, fail, 0
+
+    def find(self, _bgr: Any) -> Any:
+        self.calls += 1
+        if self.fail:
+            raise RuntimeError("YOLO unavailable")
+        return self.around
+
+
+def test_yunet_takes_the_test_set_dog_for_a_face() -> None:
+    from blinder.vision.faces import FaceBlurrer
+
+    assert len(FaceBlurrer().detect(cv2.imread(str(DOG_FRAME)))) == 1  # the miss in results.md
+
+
+def test_a_dogs_face_is_left_alone_and_every_human_face_is_still_blurred() -> None:
+    from blinder.vision.faces import FaceBlurrer, Surroundings
+
+    dog = cv2.imread(str(DOG_FRAME))
+    guard = FaceBlurrer(animals=_FakeCheck(Surroundings(animals=[DOG_BOX])))  # type: ignore[arg-type]
+    out, count = guard.blur(dog)
+    assert count == 0 and np.array_equal(out, dog)
+
+    # A person next to (or holding) the dog: the face stays blurred.
+    person = (300.0, 0.0, 700.0, 720.0)
+    guard.animals = _FakeCheck(Surroundings(animals=[DOG_BOX], people=[person]))  # type: ignore[assignment]
+    assert guard.blur(dog)[1] == 1
+    # The check failed (no YOLO, no weights): fail closed.
+    guard.animals = _FakeCheck(fail=True)  # type: ignore[assignment]
+    assert guard.blur(dog)[1] == 1
+    # No dog or cat seen: a face is a face.
+    guard.animals = _FakeCheck(Surroundings())  # type: ignore[assignment]
+    assert guard.blur(dog)[1] == 1
+    # No face found: the animal check does not even run (it costs ~20 ms).
+    check = _FakeCheck(Surroundings(animals=[DOG_BOX]))
+    guard.animals = check  # type: ignore[assignment]
+    assert guard.blur(scene(5))[1] == 0 and check.calls == 0
+
+
+def test_only_a_face_mostly_inside_the_animal_counts() -> None:
+    from blinder.vision.faces import Surroundings, is_animal_face
+
+    dog = Surroundings(animals=[(100.0, 100.0, 300.0, 300.0)])
+    assert is_animal_face((120, 120, 100, 100), dog)  # all inside
+    assert not is_animal_face((250, 250, 100, 100), dog)  # a quarter inside: a person by the dog
+    with_person = Surroundings(animals=dog.animals, people=[(190.0, 0.0, 400.0, 400.0)])
+    assert not is_animal_face((120, 120, 100, 100), with_person)  # touches a person box

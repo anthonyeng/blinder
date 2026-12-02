@@ -73,16 +73,16 @@ def build_services(settings: Settings) -> Services:
     safety = default_filter()
     retriever = Retriever(db, vectors, embedder=None)  # embedder attached once loaded
     pipeline = AskPipeline(settings, db, retriever, images, llm, tts, bus, safety)
-    faces = _face_blurrer()
+    faces = _face_blurrer(settings)
     ingest = IngestService(settings, db, images, bus, faces)
     return Services(settings, db, images, vectors, bus, llm, tts, safety, retriever, pipeline, ingest)
 
 
-def _face_blurrer() -> Any:
+def _face_blurrer(settings: Settings) -> Any:
     try:
         from blinder.vision.faces import FaceBlurrer
 
-        return FaceBlurrer()
+        return FaceBlurrer.for_server(settings)
     except Exception:  # OpenCV build without the objdetect module, missing model file, ...
         log.exception("faces.guard_unavailable")
         return None

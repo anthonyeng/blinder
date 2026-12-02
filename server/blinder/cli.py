@@ -94,7 +94,7 @@ async def run_ingest() -> None:
     await images.ensure_ready()
     bus = create_bus(settings)
     await bus.start()
-    ingest = IngestService(settings, db, images, bus, FaceBlurrer())
+    ingest = IngestService(settings, db, images, bus, FaceBlurrer.for_server(settings))
     source = LiveKitSource(settings, ingest, db)
 
     async def heartbeat() -> None:

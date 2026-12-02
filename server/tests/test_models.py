@@ -111,3 +111,32 @@ def _engine(cls: type) -> object:
     if "ocr" not in _ENGINE:
         _ENGINE["ocr"] = cls()
     return _ENGINE["ocr"]
+
+
+def test_the_face_guard_leaves_the_test_set_dog_alone(samples: dict[str, np.ndarray]) -> None:
+    """The last wrong answer of tests/report/results.md: YuNet blurred the dog of proxy-08-ar, so
+    nothing could name it. With the animal check (real YOLO11n) the dog stays visible, and a real
+    person's face is still blurred."""
+    import time
+
+    cv2 = pytest.importorskip("cv2")
+    pytest.importorskip("ultralytics")
+    from blinder.config import get_settings
+    from blinder.vision.faces import FaceBlurrer
+
+    guard = FaceBlurrer.for_server(get_settings())
+    assert guard.animals is not None
+    dog = cv2.imread(str(Path(__file__).parent / "assets" / "proxy-08-ar-dog.jpg"))
+    assert len(guard.detect(dog)) == 1
+    guard.blur(dog)  # loads the model
+    started = time.perf_counter()
+    out, count = guard.blur(dog)
+    blur_ms = (time.perf_counter() - started) * 1000
+    assert count == 0 and np.array_equal(out, dog)
+    started = time.perf_counter()
+    guard.detect(dog)
+    yunet_ms = (time.perf_counter() - started) * 1000
+    print(f"face guard on the dog frame: YuNet {yunet_ms:.0f} ms, with the animal check {blur_ms:.0f} ms")
+    assert blur_ms < 500
+    people = samples["zidane"]  # two men: every face is still blurred
+    assert guard.blur(people)[1] == len(guard.detect(people)) >= 1

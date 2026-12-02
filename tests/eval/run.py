@@ -189,7 +189,7 @@ async def build(args: argparse.Namespace, out: Path) -> dict[str, Any]:
 
     retriever = Retriever(db, vectors, embedder)
     pipeline = AskPipeline(settings, db, retriever, images, llm, tts, bus, safety())  # type: ignore[arg-type]
-    ingest = IngestService(settings, db, images, bus, FaceBlurrer())  # type: ignore[arg-type]
+    ingest = IngestService(settings, db, images, bus, FaceBlurrer.for_server(settings))  # type: ignore[arg-type]
     workers = [
         OcrWorker(settings, db, images, bus),  # type: ignore[arg-type]
         ObjectWorker(settings, db, images, bus),  # type: ignore[arg-type]
