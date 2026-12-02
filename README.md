@@ -256,7 +256,8 @@ make report         # calibrate the threshold on half the walks, report on the o
    server (YuNet detector). Nothing computes face embeddings or identities; the prompt forbids identifying people.
 5. **Old frames are deleted automatically** — default 10 minutes (`RETENTION_SECONDS`), from PostgreSQL, Qdrant and
    MinIO together, every 30 s, plus orphan sweeps. Question history (text only) is kept 30 days (`QUESTION_RETENTION_DAYS`).
-   A danger alert's snapshot (already face-blurred) is kept 7 days for the family, then deleted.
+   A danger alert's snapshot (already face-blurred) is kept 7 days for the family, then deleted; the alert itself,
+   with its GPS position, 30 days (`DANGER_ALERT_RETENTION_DAYS`). The live verifier's correction logs: 7 days.
 6. **Three languages** — English, French, Arabic everywhere: speech-to-text, time words, search, answers, voice, app UI (RTL).
 7. **A helper, not a replacement** — the disclaimer at every app start.
 8. **Keys only on the server** — Anthropic and ElevenLabs keys live in `.env` (gitignored); the phone holds a revocable

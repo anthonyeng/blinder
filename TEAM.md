@@ -77,7 +77,8 @@
 - `danger_alerts` (migration 0004): why a new table and not the old `alerts` (Door ahead warnings); the
   CHECK constraints (kind, status, latitude and longitude together); `ON DELETE CASCADE` for the person,
   `SET NULL` for the phone and the family member; the `(person, created_at DESC)` index for the family
-  page; snapshots under `danger/<person>/` kept 7 days while frames live 10 minutes.
+  page; snapshots under `danger/<person>/` kept 7 days while frames live 10 minutes; the alert rows (with GPS)
+  30 days, and the live verifier's correction logs 7 days (`cleanup/retention.py`).
 
 ## 3. AI Assistant — be ready to explain
 

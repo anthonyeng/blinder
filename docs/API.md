@@ -340,7 +340,8 @@ person said "I'm OK"; this also works on an acknowledged alert, and the family t
   Rate limit 30/min per phone. `details` is free-form; the website reads `details.minutes` (or
   `details.seconds`) of `not_moving` to say "hasn't moved for 15 minutes".
   The snapshot is stored at `danger/<person_id>/<alert_id>.jpg`, outside the frames' 10-minute
-  retention: the cleanup job deletes it after **7 days** and clears it (the alert row stays).
+  retention: the cleanup job deletes it after **7 days** and clears it (the alert row stays). The row
+  itself, with its position, is deleted after **30 days** (`DANGER_ALERT_RETENTION_DAYS`).
   If storing the picture fails, the alert is still created, without it.
 - `POST /api/danger-alerts/{id}/cancel` → `{"id", "status": "cancelled"}`. Only the person's own
   alerts (`404` otherwise). Cancelling twice changes nothing.
@@ -514,7 +515,7 @@ confidence (a leather wallet as "cell phone 83%", a bird statue as "bowl 100%").
   (gitignored; one line per box / missed object: box, padded crop box, phone id and score, Claude's
   label and confidence, correct) as fine-tuning data. `VERIFY_SAVE_FRAMES=1` also keeps the crops of
   the wrong and missed ones as JPEGs (off by default: camera images are otherwise deleted after
-  `RETENTION_SECONDS`).
+  `RETENTION_SECONDS`). The cleanup job deletes these files (`<date>.jsonl` and `crops/`) after 7 days.
 
 **Server → LiveKit data packet, topic `verified`** (reliable; sent to that phone and to every
 `dashboard-*` participant; about 1–2 s after the packet it checks):

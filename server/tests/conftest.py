@@ -396,6 +396,14 @@ def anyio_backend() -> str:
 
 
 @pytest.fixture(autouse=True)
+def _no_real_live_corrections(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """The cleanup job deletes old live-verifier logs; tests never touch the real folder."""
+    from blinder.cleanup import retention
+
+    monkeypatch.setattr(retention, "LIVE_CORRECTIONS_DIR", tmp_path / "live_corrections")
+
+
+@pytest.fixture(autouse=True)
 def _no_real_network(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     """Unit/integration tests must never call Anthropic or ElevenLabs for real."""
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)

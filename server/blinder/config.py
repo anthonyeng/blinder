@@ -136,6 +136,7 @@ class Settings(BaseSettings):
     retention_seconds: int = 600
     cleanup_interval_seconds: int = 30
     question_retention_days: int = 30
+    danger_alert_retention_days: int = 30  # danger alerts (with GPS); their snapshots go after 7 days
 
     # ------------------------------------------------------------------ retrieval
     confidence_threshold: float = 0.20  # calibrated by tests/report/make_report.py (results.md)

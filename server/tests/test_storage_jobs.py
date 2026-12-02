@@ -329,3 +329,62 @@ async def test_everything_copes_when_qdrant_comes_back_empty(services: Any, make
     vector = services.embedder._vec("door")
     await services.vectors.upsert(uuid.uuid4(), vector, datetime.now(UTC), "t", TEST_ACCOUNT)
     assert await services.vectors.count() == 1  # the next frame recreated the collection
+
+
+# ---------------------------------------------------------------------- danger alerts and verifier logs
+async def test_danger_alerts_with_their_position_go_after_30_days(services: Any) -> None:
+    from blinder.db.models import DangerAlert
+
+    now = datetime.now(UTC)
+    rows = {}
+    for name, age in [("old", 31), ("recent", 29)]:
+        key = f"danger/{TEST_ACCOUNT}/{name}.jpg"
+        await services.images.put(key, b"\xff\xd8 jpeg")
+        alert = DangerAlert(
+            id=uuid.uuid4(),
+            person_user_id=TEST_ACCOUNT,
+            kind="sos",
+            latitude=33.9,
+            longitude=35.5,
+            snapshot_key=key,
+            created_at=now - timedelta(days=age),
+        )
+        rows[name] = (alert.id, key)
+        async with services.db.session() as s:
+            s.add(alert)
+    job = RetentionJob(services.settings, services.db, services.images, services.vectors, services.bus)
+    assert await job.delete_old_danger_alerts(now) == 1
+    async with services.db.session() as s:
+        assert await s.get(DangerAlert, rows["old"][0]) is None
+        assert await s.get(DangerAlert, rows["recent"][0]) is not None
+    assert await services.images.get(rows["old"][1]) is None
+
+    services.settings.danger_alert_retention_days = 7  # configurable (DANGER_ALERT_RETENTION_DAYS)
+    await job.run_once(now=now)
+    async with services.db.session() as s:
+        assert await s.get(DangerAlert, rows["recent"][0]) is None
+
+
+def test_live_verifier_logs_go_after_7_days(tmp_path: Any) -> None:
+    import os
+
+    from blinder.cleanup.retention import VERIFIER_LOG_DIR, delete_old_live_corrections
+    from blinder.verify.service import LOG_DIR
+
+    assert VERIFIER_LOG_DIR == LOG_DIR  # the folder `blinder verify` writes to
+    now = datetime(2026, 12, 2, 12, tzinfo=UTC)
+    folder = tmp_path / "live_corrections"
+    (folder / "crops").mkdir(parents=True)
+    for day in ("2026-11-24", "2026-11-25", "2026-11-26", "2026-12-02"):
+        (folder / f"{day}.jsonl").write_text("{}\n")
+    old_crop, new_crop = folder / "crops" / "a.jpg", folder / "crops" / "b.jpg"
+    for crop, age in [(old_crop, 8), (new_crop, 6)]:
+        crop.write_bytes(b"jpeg")
+        stamp = (now - timedelta(days=age)).timestamp()
+        os.utime(crop, (stamp, stamp))
+
+    assert delete_old_live_corrections(now, folder) == 2
+    left = sorted(p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file())
+    # 11-25's file was written until 11-26 00:00, less than 7 days before now: it stays.
+    assert left == ["2026-11-25.jsonl", "2026-11-26.jsonl", "2026-12-02.jsonl", "crops/b.jpg"]
+    assert delete_old_live_corrections(now, tmp_path / "missing") == 0
