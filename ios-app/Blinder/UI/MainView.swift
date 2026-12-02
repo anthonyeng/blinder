@@ -35,7 +35,10 @@ struct MainView: View {
                     }
                     Spacer(minLength: 0)
                     SOSButton()
-                    SettingsButton { showSettings = true }
+                    VStack(spacing: 12) { // native-color: the light detector under Settings
+                        SettingsButton { showSettings = true }
+                        LightDetectorButton()
+                    }
                 }
                 Spacer(minLength: 0)
                 ConversationCard()
