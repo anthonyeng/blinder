@@ -162,8 +162,13 @@ def test_livekits_own_verifier_accepts_the_token(tmp_path: Path) -> None:
 @pytest.fixture
 def settings(tmp_path: Path, request: pytest.FixtureRequest) -> Settings:
     """Overrides conftest's: cloud mode, with LiveKit Cloud unless the test says `plain`."""
-    if getattr(request, "param", "livekit") == "plain":
+    param = getattr(request, "param", "livekit")
+    if param == "plain":
         return _settings(tmp_path, storage_backend="local", qdrant_url=None)
+    if param == "voice":  # + ELEVENLABS_API_KEY (the services use conftest's FakeTTS, never the API)
+        return _cloud_livekit(
+            tmp_path, storage_backend="local", qdrant_url=None, elevenlabs_api_key=SecretStr("el-test")
+        )
     return _cloud_livekit(tmp_path, storage_backend="local", qdrant_url=None)
 
 
@@ -269,3 +274,14 @@ async def test_cloud_without_livekit_stays_http_only(client: httpx.AsyncClient) 
     assert (await client.post("/api/auth/login", json={"password": "pw-for-tests"})).status_code == 200
     assert (await client.post("/api/livekit/token", json={"user_id": person_a})).status_code == 409
     assert (await client.get("/readyz")).status_code == 200
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("settings", ["voice"], indirect=True)
+async def test_cloud_with_an_elevenlabs_key_says_the_server_speaks(client: httpx.AsyncClient) -> None:
+    await _family_with_person(client, A_FAMILY, A_PERSON)
+    phone_a = await _phone(client, A_PERSON)
+    cfg = (await client.get("/api/config", headers=phone_a)).json()
+    assert cfg["mode"] == "cloud" and cfg["tts"] == "elevenlabs" and cfg["stream"] == "livekit+http"
+    r = await client.get("/api/tts/phrase?key=ready&language=fr", headers=phone_a)
+    assert r.status_code == 200 and r.headers["content-type"] == "audio/wav"

@@ -270,9 +270,16 @@ at most 245 MB while frames come in and Claude answers, of the plan's 512 MB; th
   LL-HLS in cloud mode). Without the three variables nothing changes (`"stream": "http"`, tokens `409`).
   Known limit: signing a phone out does not kick it out of the LiveKit Cloud room (its token lasts 6 h;
   the app leaves the room itself).
+- **The ElevenLabs voice (optional):** set `ELEVENLABS_API_KEY` (and, if not the defaults,
+  `ELEVENLABS_VOICE_ID`, `ELEVENLABS_MODEL_ID`, `ELEVENLABS_STABILITY`, `ELEVENLABS_SIMILARITY`,
+  `ELEVENLABS_STYLE`, `ELEVENLABS_SPEED`, `ELEVENLABS_SPEAKER_BOOST`). `/api/config` then says `"tts":
+  "elevenlabs"` and answers stream audio as on the Mac. The fixed phrases are recorded on first use, not at
+  start (the disk is wiped at every deploy, which would spend the 10,000 free characters again); when
+  ElevenLabs refuses (wrong key, quota used up, rate limit) the voice pauses and the phone speaks with its own
+  voice, without retrying in a loop. Without the key the phone always speaks itself.
 - **Does not:** live video and the family's live view without LiveKit Cloud (no UDP, so no LiveKit server on Render), the server's vision models
-  (no OCR, YOLO or SigLIP search: no confidence score, so Claude itself says "I'm not sure"), the
-  ElevenLabs voice (the phone speaks with its own voice), and the Claude live verifier.
+  (no OCR, YOLO or SigLIP search: no confidence score, so Claude itself says "I'm not sure"), and the
+  Claude live verifier.
 - **Free-plan limits:** each service sleeps after 15 minutes without traffic (the first request then
   takes about a minute), the disk is wiped at every restart (frames only live 10 minutes anyway), and
   the free database expires 30 days after it was created.

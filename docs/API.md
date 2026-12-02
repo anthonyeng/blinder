@@ -182,7 +182,7 @@ the family website; an account made on the phone has no family member, so nothin
 - `GET /api/config` (**admin|device**) →
 ```json
 {
-  "mode": "full",                 // "full" | "lite" | "cloud" (no models, Render's free plan: stream "http" or "livekit+http", tts "device")
+  "mode": "full",                 // "full" | "lite" | "cloud" (no models, Render's free plan: stream "http" or "livekit+http", tts "elevenlabs" with a key, else "device")
   "stream": "livekit",            // "livekit" | "http" | "livekit+http" (below)
   "livekit_url": "ws://172.16.186.59:7880",  // always a string; only meaningful when stream contains "livekit"
   "room": "person-<account id>",  // a phone: its account's own room (also in its token); the dashboard: null
@@ -219,7 +219,8 @@ an upload error never stops the video. A phone that does not know `"livekit+http
 When LiveKit Cloud is not configured, cloud mode sends `"stream": "http"` exactly as before.
 
 ```json
-// GET /api/config, cloud mode WITH LiveKit Cloud (LIVEKIT_URL/LIVEKIT_API_KEY/LIVEKIT_API_SECRET set)
+// GET /api/config, cloud mode WITH LiveKit Cloud (LIVEKIT_URL/LIVEKIT_API_KEY/LIVEKIT_API_SECRET set);
+// "tts" is "elevenlabs" instead when ELEVENLABS_API_KEY is set too (below)
 {"mode": "cloud", "stream": "livekit+http", "livekit_url": "wss://<project>.livekit.cloud",
  "room": "person-<account id>", "languages": ["en", "fr", "ar"], "retention_seconds": 600,
  "max_kept_fps": 1.0, "tts": "device", "door_alerts": true, "confidence_threshold": 0.20}
@@ -231,7 +232,15 @@ When LiveKit Cloud is not configured, cloud mode sends `"stream": "http"` exactl
 
 In `cloud` mode (no OCR, detector or SigLIP 2) `/api/ask` sends Claude 2–6 frames picked by time and intent
 (`server/blinder/ask/timepick.py`) without the confidence threshold: Claude says "I'm not sure" itself.
-The NDJSON events are the same, text only (no `audio`: the phone speaks).
+The NDJSON events are the same. Without `ELEVENLABS_API_KEY` they are text only (no `audio`: the phone
+speaks, `"tts": "device"`). **With it (since 2026-12-02)** cloud mode speaks like full mode: `"tts":
+"elevenlabs"`, `audio` events in `/api/ask`, and `GET /api/tts/phrase` answers WAV. To save the free plan's
+10,000 characters a month, cloud mode records a fixed phrase the first time it is needed (never all of
+them at start: Render wipes the disk at every deploy) and keeps it in memory and on disk for the life of
+the process. When ElevenLabs refuses (401 wrong key or `quota_exceeded`, 402/403: paused 1 h; 429: 5 min;
+5xx or network: 1 min) the voice pauses: the answer in progress sends `tts_unavailable` as usual, later
+answers say `"tts": false` in `meta` (text only, the phone speaks) and `/api/tts/phrase` answers `204`, with
+no call to ElevenLabs until the pause ends (no retry loop).
 
 ## LiveKit (live video)
 

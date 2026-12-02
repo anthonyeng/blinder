@@ -39,5 +39,7 @@ async def tts_phrase(
         return Response(status_code=status.HTTP_204_NO_CONTENT)
     pcm = await services.tts.cached_phrase(key, lang)  # recorded once, then memory or disk
     if not pcm:
+        if not services.pipeline.tts_on:  # ElevenLabs refused (key, quota, limit): the voice pauses
+            return Response(status_code=status.HTTP_204_NO_CONTENT)
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "the server voice could not say it")
     return Response(wav_bytes(pcm), media_type="audio/wav", headers={"Cache-Control": "no-store"})

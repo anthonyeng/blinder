@@ -309,11 +309,10 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _cloud_has_no_models(self) -> Settings:
-        """Cloud mode never loads a model or calls ElevenLabs, whatever else the env says: the
-        phone speaks with its own voice, and every face found is blurred (the dog/cat check of the
-        face guard needs YOLO)."""
+        """Cloud mode never loads a model, whatever else the env says: every face found is blurred
+        (the dog/cat check of the face guard needs YOLO). The ElevenLabs voice stays on when
+        ELEVENLABS_API_KEY is set (an HTTP call, no model); without it the phone speaks itself."""
         if self.mode == "cloud":
-            self.elevenlabs_api_key = None
             self.face_guard_animals = False
             self.qdrant_url = None
         return self
@@ -395,8 +394,9 @@ class Settings(BaseSettings):
 
     @property
     def tts_enabled(self) -> bool:
-        # Lite mode is "Claude only": the phone speaks with its own offline voice.
-        return self.elevenlabs_api_key is not None and not self.is_lite
+        # Lite mode is "Claude only": the phone speaks with its own offline voice. Cloud mode
+        # speaks with ElevenLabs when a key is set (fixed phrases recorded on first use, not at start).
+        return self.elevenlabs_api_key is not None and self.mode != "lite"
 
     @property
     def effective_storage_backend(self) -> Literal["s3", "local"]:

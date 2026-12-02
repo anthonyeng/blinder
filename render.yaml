@@ -63,6 +63,10 @@ services:
         sync: false
       - key: LIVEKIT_API_SECRET # never the public default
         generateValue: true
+      # The ElevenLabs voice (optional): with a key the API speaks like on the Mac; phrases are
+      # recorded on first use (not at start). Unset: the phone speaks with its own voice.
+      - key: ELEVENLABS_API_KEY
+        sync: false
       - key: COOKIE_SECURE
         value: "true"
       - key: BLINDER_DATA_DIR # frames (10 minutes) and nothing else; the disk is ephemeral

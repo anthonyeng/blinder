@@ -10,6 +10,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import io
 import time
@@ -30,12 +31,32 @@ API_BASE = "https://api.elevenlabs.io"
 OUTPUT_FORMAT = "pcm_22050"
 AUDIO_FORMAT = "pcm_s16le_22050_mono"  # name used in our NDJSON events (docs/API.md)
 SAMPLE_RATE = 22_050
-# Recorded when the API starts (warm_cache), so they never wait for ElevenLabs.
+# Recorded when the API starts (warm_cache), so they never wait for ElevenLabs. Cloud mode does not
+# warm them (Render's disk is wiped at every deploy): each is recorded the first time it is needed.
 CACHED_PHRASES = ("not_sure", "nothing_seen_yet", "error", "ready")
+
+# When ElevenLabs refuses, the voice pauses (available = False) and every answer is text only: the
+# phone speaks with its own voice, and no request is retried in a loop. 401 = wrong key or the
+# plan's characters are used up ("quota_exceeded"), 402 = payment, 429 = too many requests.
+PAUSE_REFUSED_SECONDS = 3600.0  # 401 / 402 / 403 / quota: nothing changes for a while
+PAUSE_RATE_LIMITED_SECONDS = 300.0  # 429
+PAUSE_FAILED_SECONDS = 60.0  # 5xx, timeouts, network: ElevenLabs is down, do not wait on it each answer
 
 
 class TTSError(RuntimeError):
-    pass
+    def __init__(self, message: str, status: int | None = None) -> None:
+        super().__init__(message)
+        self.status = status
+
+
+def pause_for(exc: Exception) -> float:
+    """How long to stop calling ElevenLabs after this failure."""
+    status = getattr(exc, "status", None)
+    if status in (401, 402, 403) or "quota" in str(exc).lower():
+        return PAUSE_REFUSED_SECONDS
+    if status == 429:
+        return PAUSE_RATE_LIMITED_SECONDS
+    return PAUSE_FAILED_SECONDS
 
 
 def wav_bytes(pcm: bytes, sample_rate: int = SAMPLE_RATE) -> bytes:
@@ -66,10 +87,21 @@ class ElevenLabs:
         self._http = httpx.AsyncClient(base_url=API_BASE, timeout=httpx.Timeout(15.0, connect=3.0))
         self._cache_dir = settings.data_dir / "tts-cache"
         self._memory: dict[str, bytes] = {}
+        self._recording: dict[str, asyncio.Lock] = {}  # one recording per phrase, however many ask
+        self._paused_until = 0.0  # time.monotonic(): no ElevenLabs call before this (pause_for)
 
     @property
     def available(self) -> bool:
-        return self._key is not None
+        return self._key is not None and time.monotonic() >= self._paused_until
+
+    @property
+    def paused(self) -> bool:
+        return self._key is not None and time.monotonic() < self._paused_until
+
+    def _pause(self, exc: Exception) -> None:
+        seconds = pause_for(exc)
+        self._paused_until = time.monotonic() + seconds
+        log.warning("tts.paused", seconds=seconds, status=getattr(exc, "status", None), error=str(exc)[:200])
 
     def _headers(self) -> dict[str, str]:
         assert self._key is not None
@@ -78,13 +110,18 @@ class ElevenLabs:
     async def stream_pcm(self, text: str, language: Language, purpose: str = "tts") -> AsyncIterator[bytes]:
         """Yield PCM chunks (always an even number of bytes = whole 16-bit samples)."""
         if not self.available:
-            raise TTSError("ELEVENLABS_API_KEY is not set")
+            raise TTSError(
+                "the ElevenLabs voice is paused" if self.paused else "ELEVENLABS_API_KEY is not set"
+            )
         started = time.perf_counter()
         ok = False
         try:
             async for chunk in self._stream_pcm(text, language):
                 yield chunk
             ok = True
+        except (TTSError, httpx.HTTPError) as exc:
+            self._pause(exc)  # text only until the pause ends: the phone speaks itself
+            raise
         finally:
             # ElevenLabs bills characters: the admin panel counts them against the plan's allowance.
             record_ai_usage(
@@ -112,7 +149,7 @@ class ElevenLabs:
         ) as response:
             if response.status_code != 200:
                 detail = (await response.aread())[:300]
-                raise TTSError(f"ElevenLabs TTS {response.status_code}: {detail!r}")
+                raise TTSError(f"ElevenLabs TTS {response.status_code}: {detail!r}", response.status_code)
             carry = b""
             async for chunk in response.aiter_bytes():
                 data = carry + chunk
@@ -141,17 +178,24 @@ class ElevenLabs:
         if path.exists():
             self._memory[path.name] = path.read_bytes()
             return self._memory[path.name]
-        if not self.available:
-            return None
-        try:
-            audio = await self.synthesize(text, language, purpose="phrase")
-        except (TTSError, httpx.HTTPError) as exc:
-            log.warning("tts.cache_fill_failed", key=key, language=language, error=str(exc)[:200])
-            return None
-        self._cache_dir.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(audio)
-        self._memory[path.name] = audio
-        return audio
+        lock = self._recording.setdefault(path.name, asyncio.Lock())
+        async with lock:  # two phones asking at once: one recording, both get it
+            if path.name in self._memory:
+                return self._memory[path.name]
+            if not self.available:
+                return None
+            try:
+                audio = await self.synthesize(text, language, purpose="phrase")
+            except (TTSError, httpx.HTTPError) as exc:
+                log.warning("tts.cache_fill_failed", key=key, language=language, error=str(exc)[:200])
+                return None
+            self._memory[path.name] = audio  # for the life of the process, even if the disk write fails
+            try:
+                self._cache_dir.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(audio)
+            except OSError as exc:
+                log.warning("tts.cache_write_failed", error=str(exc)[:200])
+            return audio
 
     async def warm_cache(self) -> None:
         for key in CACHED_PHRASES:

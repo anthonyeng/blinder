@@ -101,6 +101,12 @@ async def _tick_ingest(services: Services) -> None:
             log.exception("api.ingest_tick_failed")
 
 
+def warms_voice_at_start(settings: Settings, tts_on: bool) -> bool:
+    """Record the fixed phrases at start (full mode). Not in cloud mode: Render wipes the disk at
+    every deploy, so it would spend the free plan's characters again each time."""
+    return tts_on and settings.mode != "cloud"
+
+
 def create_app(settings: Settings | None = None, services: Services | None = None) -> FastAPI:
     settings = settings or get_settings()
     # Also here (not only in the CLI): `--reload` runs the app in a fresh child process.
@@ -126,7 +132,7 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
             svc.background.append(
                 asyncio.create_task(family_panel_loop(svc.db, svc.llm, settings.claude_model_main))
             )
-            if svc.pipeline.tts_on:
+            if warms_voice_at_start(settings, svc.pipeline.tts_on):
                 svc.background.append(asyncio.create_task(svc.tts.warm_cache()))
             if settings.models_off:
                 _start_retention(svc)  # no OCR/objects/embed workers in cloud mode
