@@ -6,7 +6,7 @@
 
 | Area | Owner | Folders / files |
 |---|---|---|
-| 1. App + Streaming | **Member 1 — (name)** | `ios-app/` (Camera, Filters/Metal 4, Privacy, Streaming, Recording, Speech, Warnings, Detection incl. `DetectorRouting`, Safety (danger alerts: monitor, fall, camera danger, outbox), Intents, UI, Apple Watch app incl. wrist alerts), `infra/livekit/`, `infra/mediamtx/`, `server/blinder/ingest/hls_bridge.py`, `docs/STREAMING.md` |
+| 1. App + Streaming | **Member 1 — (name)** | `ios-app/` (Camera, Filters/Metal 4, Privacy, Streaming, Recording, Speech, Warnings, Detection incl. `DetectorRouting`, Safety (danger alerts: monitor, fall, camera danger, outbox), Sound (sound alerts), Finder (3D-audio object finder), Intents, UI, Apple Watch app incl. wrist alerts), `infra/livekit/`, `infra/mediamtx/`, `server/blinder/ingest/hls_bridge.py`, `docs/STREAMING.md` |
 | 2. Images + Database | **Member 2 — (name)** | `server/blinder/vision/` (picker, quality, enhance, faces, ocr, yolo, siglip), `server/blinder/ingest/`, `server/blinder/workers/`, `server/blinder/db/`, `server/blinder/storage/`, `server/alembic/` (0001–0004, incl. `danger_alerts`), `server/blinder/cleanup/`, `models/` (`door-yolo/`, `apple-detection/`, `everyday/`: dataset, federated loss, evaluation, routing) |
 | 3. AI Assistant | **Member 3 — (name)** | `server/blinder/ask/` (time words, intent, lexicon (query understanding), search, confidence, prompt + family survey note, Claude client, safe filter, sentences, pipeline), `server/blinder/verify/` (Claude live verifier), `server/blinder/tts/`, `shared/` |
 | 4. Dashboard + Testing | **Member 4 — (name)** | `dashboard/` (team dashboard + family website: `/signup`, `/home`, danger alerts), `server/blinder/api/` (incl. `routes/danger.py`, `routes/family.py`), `server/blinder/family/`, `tests/` (test set, eval harness, report, model comparison), `infra/grafana`, `infra/prometheus`, `infra/otel`, `.github/workflows/` |
@@ -48,6 +48,24 @@
   transfer) and gets transcribed there; status as "application context"; the complication.
   Wrist alerts per category (furniture added on 12-01: chairs, tables, couches, cabinets…):
   close (box ≥ 40 % tall or ≥ 12 % of the frame), centred, 3 packets in a row, 8 s cooldown.
+- Sound alerts (`Sound/`): Apple's SoundAnalysis classifier (`.version1`, 303 classes, on device) on its own
+  AVAudioEngine tap; 1.5 s windows at 50 % overlap (none when hot: the heat ladder); ten kinds (warning: siren, horn,
+  smoke alarm, reversing, glass, bicycle bell; everyday: knock, doorbell, dog, baby) from the classes that matter,
+  speech and music never told; a threshold reached in 2–3 windows in a row and a cooldown per kind; why the phone's
+  own voice and beeps are thrown away (speaker → microphone); how questions always get the microphone first
+  (`MicrophoneSharing`: the listener stops synchronously before the question's engine starts); why an alert taps the
+  phone and the watch at once but its words wait until no answer is being spoken; the log keeps labels, times and
+  confidences for 10 minutes in memory, never audio ("keep only what you need"); "What did I just hear?" answered on
+  the phone, "I'm not sure" for weak hints; the `feature.soundAlerts` switch read live.
+- The object finder (`Finder/`): "find my cup" vs "where did I leave my keys" (whole utterance, present tense starts
+  the finder, past tense stays a memory question for the server); the phone-side lexicon (vocabulary names + lexicon.py's
+  other words, Arabic article/clitics/possessives, plurals, detector aliases); bearing = atan((x − 0.5)·2·tan(hFOV/2)),
+  elevation the same vertically; distance from the box with a real size (pinhole, as for the watch); HRTF with
+  `AVAudioEnvironmentNode`, a faster beat when closer, a higher beep and a haptic tick when centred; why AirPods are
+  switched from hands-free (mono) to A2DP while it runs; head tracking = the head's and the phone's rotation rates
+  about gravity integrated, their difference turns the sound; the state machine (3 s "turn slowly", 10 s → the
+  server's memory search, 3 close-and-centred sightings → "Cup, in front of you, close."); stop by voice, magic tap
+  or button; warnings silence the tone; the `feature.objectFinder` switch.
 - Accessibility: VoiceOver labels and focus, magic tap, Dynamic Type, ≥ 60 pt targets, RTL Arabic.
 
 ## 2. Images + Database — be ready to explain
