@@ -40,7 +40,7 @@
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Blinder connects to your Blinder server on this Wi-Fi network.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Blinder sends your location to your family only when it alerts them that you may need help.</string>
+	<string>Blinder sends your location to your family when it alerts them that you may need help, and, if you turn on location sharing, while Blinder is open.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Blinder listens to your question after you press Ask. While the camera runs, it also recognises sounds such as sirens and car horns on your phone; that audio is never recorded or sent.</string>
 	<key>NSMotionUsageDescription</key>

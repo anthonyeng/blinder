@@ -278,8 +278,10 @@ nonisolated struct APIClient: Sendable {
     }
 
     // MARK: - Plumbing
+    // feat/native-family: `request`, `send` and `sendNoContent` are internal (were private) so
+    // Family/FamilyAPI.swift can add the /api/device/* calls in an extension.
 
-    private func request(_ method: String, _ path: String, authenticated: Bool = true) throws -> URLRequest {
+    func request(_ method: String, _ path: String, authenticated: Bool = true) throws -> URLRequest {
         guard let url = URL(string: path, relativeTo: baseURL)?.absoluteURL else { throw APIError.invalidServerURL }
         var request = URLRequest(url: url, timeoutInterval: 10)
         request.httpMethod = method
@@ -291,14 +293,14 @@ nonisolated struct APIClient: Sendable {
         return request
     }
 
-    private func send<Response: Decodable>(_ request: URLRequest) async throws -> Response {
+    func send<Response: Decodable>(_ request: URLRequest) async throws -> Response {
         let (data, response) = try await session.data(for: request)
         try verify(response, data, for: request)
         return try JSONDecoder.api.decode(Response.self, from: data)
     }
 
     /// For the routes that answer 204 No Content.
-    private func sendNoContent(_ request: URLRequest) async throws {
+    func sendNoContent(_ request: URLRequest) async throws {
         let (data, response) = try await session.data(for: request)
         try verify(response, data, for: request)
     }

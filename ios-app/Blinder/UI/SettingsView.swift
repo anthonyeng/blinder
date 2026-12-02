@@ -53,6 +53,9 @@ struct SettingsView: View {
                 NativeVisionSection() // native-color: colours, light, traffic lights on the phone
                 NarrationSection() // feat/native-narration
                 PhotoSection() // feat/native-narration
+                // feat/native-family: location sharing, family messages, Blinder support's remote switches
+                FamilySettingsSection()
+                ForcedFeaturesSection()
 
                 Section {
                     Toggle(isOn: $settings.recordWalks) {

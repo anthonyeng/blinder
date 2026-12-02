@@ -22,6 +22,9 @@ final class AppModel {
     // feat/native-narration: live narration (Narration/) and "Describe a photo" (Photos/).
     let narrator: Narrator
     let photos: PhotoDescriber
+    /// feat/native-family: status, location sharing and messages for the family panel, and Blinder
+    /// support's remote switches (Family/FamilyLink.swift).
+    let family = FamilyLink()
 
     /// The disclaimer is shown once at every app start (rule 7).
     var disclaimerAccepted = false
@@ -99,12 +102,14 @@ final class AppModel {
         danger.interruptAsk = { [weak self] in self?.ask.interrupt() }
         // "Help me" goes to the family instead of Claude; "I'm OK" answers an alert.
         // "Help me" goes to the family instead of Claude; "I'm OK" answers an alert. Then, whole utterances only:
+        // feat/native-family "Reply …" after a family message (Family/FamilyReply.swift), then
         // native-color "What colour is this?", "Are the lights on?", "Light detector", "What does the light show?"
         // (NativeVision/NativeIntents.swift), then feat/native-narration "start narrating", "stop", "describe my
         // last photo"… (native-audio chains its own after these in NativeAudio.attach).
         ask.intercept = { [weak self] question in
             guard let self else { return false }
-            return danger.handleSpokenQuestion(question) || nativeVision.handleSpokenQuestion(question)
+            return danger.handleSpokenQuestion(question) || family.handleSpokenQuestion(question)
+                || nativeVision.handleSpokenQuestion(question)
                 || handleWalkAndPhotoCommand(question)
         }
         // native-color: wiring for the on-phone answers.
@@ -121,6 +126,7 @@ final class AppModel {
             say(L10n.string("Your camera lens looks smudged. Wipe it gently for better answers.", settings.language))
         }
         Self.configureAudioSession()
+        family.attach(to: self) // feat/native-family
         nativeAudio.attach(to: self) // native-audio: last, after the danger monitor's hooks
     }
 
@@ -168,6 +174,7 @@ final class AppModel {
         }
         // No camera behind the plan screen when the check above could not reach the server.
         guard isSignedIn, !planEnded else { return }
+        family.start() // feat/native-family: status, location, messages, remote switches
         await stream.start(api: api, config: serverConfig, doorWarnings: settings.doorWarnings,
                            recordWalks: settings.recordWalks, language: settings.language)
         if stream.isRunning {
@@ -176,6 +183,7 @@ final class AppModel {
     }
 
     func stopSession() async {
+        family.stop() // feat/native-family: nothing for the family in the background
         ask.interrupt()
         await stream.stop()
     }
@@ -247,6 +255,7 @@ final class AppModel {
         guard isSignedIn, !planEnded else { return }
         planEnded = true
         ask.interrupt()
+        family.stop() // feat/native-family
         Task { await stream.stop() }
         say(L10n.string("Your Blinder plan has ended. Ask the family member who set it up to restart it on the Blinder website.", settings.language))
     }
@@ -333,6 +342,7 @@ final class AppModel {
         serverConfig = nil
         planEnded = false
         ask.interrupt()
+        family.signedOut() // feat/native-family: forgets this account's messages and unsent points
         Task { await stream.stop() }
     }
 

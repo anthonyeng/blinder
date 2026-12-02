@@ -258,6 +258,33 @@ account the app shares with it (`ShareBridge`: the token in the Keychain group
 the App Groups capability (that group), the same capability on the phone app's App ID, a new Ad Hoc
 profile for the extension and the phone app's profile regenerated (its entitlements change).
 
+## Family link and remote switches (Family/)
+
+The phone's side of the family panel and of Blinder support's remote switches
+(contract: `.run/contracts/family-admin-contract.md`, the `/api/device/*` routes, device token).
+It runs only while Blinder is signed in and in the foreground (`AppModel.startSession` /
+`stopSession`); one 1-second tick in `FamilyLink` drives everything below.
+
+| What | How |
+|---|---|
+| **Status** (`DeviceStatusReporter`) | `POST /api/device/status` every 60 s, and within a second when the camera or the live video starts/stops or the battery crosses 20 % / 10 % (either way). Battery (`UIDevice` monitoring, `null` when unknown), `ProcessInfo` thermal state, `NWPathMonitor` (wifi / cellular / wired / none; behind a VPN the interfaces it can use decide), app version `"1.0 (1)"`. `camera_on` = the stream runs; `streaming` = live video over LiveKit (false in lite mode). |
+| **Location** (`LocationSharer`, `LocationOutbox`) | Only with Settings → Family → "Share my location with my family" on (`feature.locationSharing`, default **off**). CoreLocation When In Use, never in the background; a fix every 60 s or after 50 m, whichever first (`LocationThrottle`; standing still, the updates are restarted once a minute for a fresh fix), fixes worse than 150 m dropped. `POST /api/device/location` with every point waiting, oldest first; up to 20 kept while offline (the oldest go first); turning the switch off forgets what was not sent. |
+| **Asked once** | At the first session after this update a full-screen question, "Share your location with your family?", top half = share, bottom half = not now, said aloud (VoiceOver reads it instead). It waits until the danger alerts' own permission question is done and Blinder has been quiet for 3 s. |
+| **Messages** (`FamilyMessenger`) | `GET /api/device/messages` every 5 s while `feature.familyMessages` is on (default **on**). Each message: a chime (a WAV made in code), "Message from Nadia:" in Blinder's language, the text in the voice of the language it was written in, then `POST …/{id}/spoken`; after the last one, "To answer, tap Ask and say: reply, then your message." |
+| **Who speaks first** | Messages have their own `LocalVoice` instance (same voice, speed and "safe" filter). One starts only after 1.5 s without an answer/question (`AskCoordinator.phase`), an SOS or "Are you OK?" (`DangerMonitor.phase`) or anything on the main voice (door, car, stairs warnings). If one of those starts mid-message, the message stops within 0.1 s and is read again from the start later. Sentences the "safe" filter removes are not read (the text stays on screen, and Blinder says some words were left out). |
+| **Reply** (`ReplyIntent`, `FamilyReplyFlow`) | Through the Ask button: an utterance that *starts* with "Reply / Respond", "Réponds / Répondre", "رد / أجب" within an hour of a family message is intercepted after the SOS check (`AskCoordinator.intercept`), like an SOS, and never reaches Claude ("how do I reply?" still does). "Reply, I'm coming" sends at once; "Reply" alone (or the Reply button on the Family messages screen) says "Say your reply." and records with the Ask button's speech-to-text, ending 2 s after the words stop (or Send). Then "Sending: …" and `POST /api/device/messages/reply` with `in_reply_to`, retried on a lost connection. The person's words are sent as said; only the read-back passes the "safe" filter. |
+| **Family messages screen** | Settings → Family → Family messages, and a "Messages / New: 2" button under the status on the main screen once the family has written. Newest first, one VoiceOver element per message with a "Read aloud" action, a 60 pt Reply button. Kept on the phone (last 30), forgotten at sign-out. |
+| **Remote switches** (`RemoteSwitches`, `FeatureSwitchBoard`) | `GET /api/device/features` at start and every 60 s. For a key the server says `false`: `feature.<key>` is forced to `false` and the person's own value is kept in `feature.<key>.ownValue` (absent if they never chose); when the server says `true` or leaves the key out, the own value comes back (or the key is removed, so the feature's default applies). The forced list is `featureSwitches.forcedBySupport`. A `true` written while forced is forced back at once (`UserDefaults.didChangeNotification`) and becomes the own value. Works for any key, also features not in this build. |
+
+**For every feature switch:** read `UserDefaults` Bool `feature.<key>` (the contract's keys), and in
+Settings use `FeatureToggle(key: "depth", defaultOn: true) { Text("…") }` (Family/FamilyViews.swift):
+it shows a forced switch off and disabled with "Turned off by Blinder support". Settings also lists
+every forced feature without a switch of its own under "Turned off by Blinder support".
+
+Strings: `Family/Family.xcstrings` (EN/FR/AR), its own table so the feature never touches
+`Localizable.xcstrings`; views use `Text("…", tableName: "Family")`, code uses `FamilyText.string`.
+The location permission text (Info.plist, EN/FR/AR) now names both uses.
+
 ## Apple Watch (BlinderWatch/, BlinderWatchWidgets/, Shared/, Watch/)
 
 The watch is a remote for the phone, not a second client: it has no camera, no account and
@@ -308,6 +335,7 @@ iPhone paired with a watch (Developer Mode on) installs it on the watch too.
 | `Safety/` | Danger alerts to the family (`DangerMonitor`: SOS, fall, vehicle closing in, not moving; outbox with retries), spoken car / stairs warnings |
 | `NativeVision/` | Colours (k-means in CIELAB, 25 names EN/FR/AR), light level and the light detector tone, traffic lights (lamp colour, position, figure shape, 3 frames in a row), the whole-utterance intents and their Settings switches |
 | `Watch/` | `WatchLink`: the phone's side of the Apple Watch app (status, questions from the wrist, door warnings) |
+| `Family/` | The family panel's phone side: status, location sharing, family messages read aloud and the voice reply, Blinder support's remote switches (`FeatureToggle`), its own string catalog |
 | `Intents/` | Siri: "Open Blinder", "Ask Blinder" (Siri then asks "What's your question?" — D6) |
 | `Narration/` | Live narration: `NarrationTracker` (tracks, per-object memory, cooldowns), `NarrationGeometry` (side, clock, distance, approach), `Narrator` + `NarrationGate`, `NarrationText` (EN/FR/AR), the start/stop commands |
 | `Photos/` | Describe a photo: `PhotoDescriber`, `PhotoSources` (PhotoKit, clipboard), `PhotoImage` (shrink + strip metadata), `PhotoText`, the commands |
@@ -383,6 +411,17 @@ copied into the app: `project.yml` bundles `../shared/phrases.json` and
   (reason said before iOS asks) / empty limited library, empty clipboard (no paste prompt), a copied
   photo sent and spoken, server unreachable and Claude down → on-phone model, no offline model, not
   a picture, switched off.
+
+- `FamilyLinkTests`: the status payload (exact keys, `null` battery) and when it is sent (60 s, camera/live video,
+  20 % / 10 %, 15 s after a failure, 5 min after a 404), location thresholds (60 s / 50 m), batching (20 newest,
+  oldest first, kept offline, dropped when refused or switched off), every `/api/device/*` call through the stubbed
+  network, and the remote switches (force, own value kept, restore on true or missing, absent stays absent,
+  `true` written while forced, odd keys, survives a restart).
+- `FamilyMessageTests`: the queue and the 1.5 s quiet gate, messages read in order with the chime and the hint,
+  waiting over a warning, cut off and read again, the message's own voice, filtered words; "Reply …" in EN/FR/AR
+  and the questions that must still reach Claude; the reply flow (read back, `in_reply_to`, silence, Send, nothing
+  heard, retries, the person's words sent as said); the reply window; the Family catalog (fr + ar, never "safe",
+  every literal in it) and the location permission text.
 - UI tests: the notice is the first screen, mentions the white cane, has a ≥ 60 pt button, and
   follows the language setting; then a signed-out phone gets Sign in with Apple and the email
   form, and a bad email is caught on the phone.
@@ -398,3 +437,7 @@ streaming, on-device speech recognition per language (Arabic availability includ
 door model on the Neural Engine, haptics, Siri, Sign in with Apple (needs an Apple ID on the
 phone), the Apple Watch link (watch recording, wrist haptics, the complication), sound alerts on
 the live microphone, the finder's 3D sound and AirPods head tracking, and the latency numbers.
+
+phone), the Apple Watch link (watch recording, wrist haptics, the complication), location sharing
+(real fixes, the 50 m trigger), family messages heard over a running camera and the voice reply,
+and the latency numbers.
