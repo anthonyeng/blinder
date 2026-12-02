@@ -410,6 +410,118 @@ beep (WebAudio, no sound file), flashes the tab title and shows a browser notifi
 - `GET /api/danger-alerts/{id}/snapshot` → `image/jpeg` or `404`.
 - WebSocket `danger_alert` on every create, acknowledge and cancel (see below).
 
+## Family panel
+
+What the family website (`/home`) shows about each person beyond the live video and the danger
+alerts: the phone's status, where the person is (today's trail) with the family's places and
+left / arrived notices, messages both ways (spoken on the phone, answered by voice), a
+Claude-written summary of the day, and a calm list of notifications. Tables: migration 0005
+(`device_status`, `person_locations`, `family_places`, `family_notifications`, `family_messages`,
+`daily_summaries`). Server: `server/blinder/api/routes/device.py` (the phone),
+`server/blinder/api/routes/family_panel.py` (the website), logic in `server/blinder/familypanel/`.
+Phone side contract: `.run/contracts/family-admin-contract.md` (fixed 12-02).
+
+**The phone** (**device**, and only a person's account: any other role gets `403`). JSON in/out;
+fields the server does not know are ignored.
+
+- `POST /api/device/status` → `204`
+  ```json
+  {"battery_level": 0.62,            // 0..1 or null (a negative value, iOS "unknown", counts as null)
+   "battery_state": "unplugged",     // unplugged | charging | full | unknown | null
+   "camera_on": true, "streaming": true,
+   "thermal": "nominal",             // nominal | fair | serious | critical | null
+   "network": "wifi",                // wifi | cellular | wired | none | null
+   "app_version": "1.4 (27)"}        // ≤ 32 chars
+  ```
+  Every 60 s while Blinder is in the foreground, and at once when the camera or streaming changes or
+  the battery crosses 20 % / 10 %. One row per phone (the latest). `422` on a value outside the lists.
+  Rate limit 30/min per phone (burst 20).
+- `POST /api/device/location` `{"points": [{"latitude", "longitude", "accuracy_m"?, "recorded_at"}]}` → `204`.
+  1–20 points, oldest first; `recorded_at` ISO 8601 **with a time zone**; latitude ±90, longitude ±180,
+  accuracy ≥ 0 m. Points older than 48 h are dropped; a time more than 2 min in the future is clamped
+  to now. Only while "Share my location with my family" is on: a fix every 60 s or after 50 m, batched
+  when offline. Every point runs through the person's places (geofence below). Rate limit 20/min.
+- `GET /api/device/messages` → `200 {"messages": [{"id", "text", "from_name": "Nadia", "language": "en",
+  "created_at"}]}`: the family's messages not delivered yet (oldest first, at most 20), **now marked
+  delivered**. `from_name` is the sender's first name. Poll every 5 s while Blinder runs.
+- `POST /api/device/messages/{id}/spoken` → `204` (the phone said it aloud; `404` for anyone else's message).
+- `POST /api/device/messages/reply` `{"text": "Coming in two minutes.", "language": "en"|"fr"|"ar"|null,
+  "in_reply_to": "uuid"|null}` → `201 {"id"}`. 1–500 characters after trimming (`422` otherwise).
+  Answering a message also marks it spoken (they heard it).
+
+**The website** (the `blinder_family` cookie; `401` signed out; a person not linked to this family
+member — `care_links` — is `404` on every route, whether or not they exist):
+
+- `GET /api/family/people/{id}/status` → `{"devices": [{"device_id", "device_name", "battery_level",
+  "battery_state", "camera_on", "streaming", "thermal", "network", "app_version", "reported_at",
+  "online"}]}`, newest report first; `online` = reported in the last 3 minutes. `[]` = never reported.
+- `GET /api/family/people/{id}/locations?since=<iso>` → `{"latest": Point|null, "points": [Point]}`.
+  `points` oldest first since `since` (default: today's midnight, family time; never more than 48 h
+  back), thinned evenly to 3000; `latest` is the newest fix of the last 48 h.
+  `Point` = `{"latitude", "longitude", "accuracy_m", "recorded_at"}`.
+- `GET /api/family/people/{id}/places` → `{"places": [Place]}` (oldest first).
+- `POST /api/family/people/{id}/places` `{"name" (1–80), "kind": "home"|"work"|"school"|"health"|"shop"|"other",
+  "latitude", "longitude", "radius_m" (30–2000, default 150), "notify_leave": true, "notify_arrive": true}`
+  → `201 Place`. At most 30 places per person (`409`). Unknown fields: `422`.
+- `PATCH /api/family/people/{id}/places/{place_id}` any of those fields → `Place`.
+- `DELETE /api/family/people/{id}/places/{place_id}` → `204`.
+  `Place` = `{"id", "name", "kind", "latitude", "longitude", "radius_m", "notify_leave", "notify_arrive",
+  "is_inside": true|false|null, "state_changed_at", "created_at"}`.
+- `GET /api/family/people/{id}/messages?limit=50` (1–200) → `{"messages": [Message]}`, the last `limit`,
+  **oldest first** (newest at the bottom of the thread).
+  `Message` = `{"id", "direction": "to_person"|"from_person", "text", "language", "created_at",
+  "delivered_at", "spoken_at", "read_at", "sender_name", "mine"}` (`mine`: sent by this family member).
+- `POST /api/family/people/{id}/messages` `{"text" (1–500), "language"?: "en"|"fr"|"ar"}` → `201 Message`.
+  Without `language`: `ar` when the text has Arabic letters, else the person's first survey language
+  (else `en`). Rate limit 20/min.
+- `POST /api/family/people/{id}/messages/read` → `{"marked": n}`: the person's replies now have `read_at`
+  (the page calls it when the thread is on screen).
+- `GET /api/family/people/{id}/summaries` → `{"today": "2026-12-02", "timezone": "Asia/Beirut",
+  "summaries": [Summary]}`: the last 7 days, newest first.
+- `POST /api/family/people/{id}/summaries` `{"language"?: "en"|"fr"|"ar"}` → `Summary`: writes **today's**
+  again now (Claude takes a few seconds). Rate limit 2/min per person (burst 3).
+  `Summary` = `{"day", "summary", "stats", "language", "model", "generated_at"}`; `stats` =
+  `{questions, door_alerts, danger_alerts, notifications, places_visited: [names], messages,
+  messages_to_person, messages_from_person, minutes_active, location_fixes, distance_km, first_active?,
+  last_active?}` (times `HH:MM`, family time).
+- `GET /api/family/notifications?limit=30` (1–100) → a JSON **array**, newest first, for every linked person:
+  `{"id", "person": {"id", "name"}, "kind", "place_name", "details", "created_at"}`. Kinds and details:
+
+  | kind | when | details |
+  |---|---|---|
+  | `left_place` / `arrived_place` | a crossing of a place with that alert on | `place_kind, recorded_at, latitude, longitude, accuracy_m` |
+  | `phone_offline` | a phone in use (camera on or streaming) has not reported for 10 minutes | `device_id, device_name, last_seen_at` |
+  | `phone_back` | that phone reports again | `device_id, device_name, offline_minutes` |
+  | `low_battery` | ≤ 15 % and unplugged, once per discharge | `device_id, device_name, battery_level` (+ `recharged` once it charged) |
+
+  The page polls it every 5 s, like the danger alerts; a new `left_place`, `arrived_place` or
+  `phone_offline` plays a soft chime (not the danger beep).
+
+**Left / arrived (geofence).** A fix is clearly **inside** a place when distance + accuracy (counted
+up to half the radius) ≤ radius, clearly **outside** when distance − accuracy ≥ radius + margin
+(margin = max(25 m, 20 % of the radius)); anything between, or a fix less accurate than 500 m, says
+nothing (fixes without an accuracy count as 25 m). A crossing needs **2 clear fixes in a row** on the
+new side; it is written once and the place keeps `is_inside` and `state_changed_at` (only the fixes
+after that are replayed, so it does not matter how the phone batches them). A new place, or one that
+was moved or resized, learns its state silently from the latest fix of the last 10 minutes, so
+"Save where Georges is now" never says "arrived". With an alert switched off, the state still follows.
+
+**Offline and the daily summary run in the API process** (`familypanel/jobs.py`, every 30 s; nothing
+for the first 3 minutes after a start, while the phones report again; silences older than 6 h are
+not announced). From **21:30 family time** (`FAMILY_TIMEZONE`, default `Asia/Beirut`) the API writes
+the day's summary once for every person with a family member and some activity that day (a fix, a
+question, a message or a notification). The summary is built only from what the server keeps —
+questions and answers, door and danger alerts, the notifications, the places visited (the trail
+against the family's places), message counts, minutes with a fix / question / reply — **never
+frames**, through the existing Claude client (`ask/llm.py`, the main model). Claude is told 3–5
+sentences in the family's language (the request's `language`, else the person's first survey
+language), no guessing, never "safe"; any sentence that still says safe (EN/FR/AR) is removed. A day
+with nothing, or Claude failing, gets a plain summary from the numbers (`"model": "template"`).
+
+**Retention** (the cleanup job, `familypanel/service.py` → `delete_old_rows`, every 10 minutes):
+locations after **48 hours**; notifications, messages and daily summaries after **30 days**;
+`device_status` keeps only each phone's latest report.
+
 ## Live status
 
 `GET /api/status` (**admin**) →
