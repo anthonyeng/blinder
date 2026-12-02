@@ -38,7 +38,8 @@ final class NativeAudio {
         let language = { [weak model] in model?.settings.language ?? .english }
 
         sound.language = language
-        sound.sessionIsRunning = { [weak model] in model?.stream.isRunning ?? false }
+        // A danger check-in listens for "I'm OK" in 8 s chunks: the microphone stays its own in between.
+        sound.sessionIsRunning = { [weak model] in (model?.stream.isRunning ?? false) && model?.danger.phase == .idle }
         sound.mayTalk = { [weak self] in self?.blinderIsQuiet ?? false }
         sound.appIsMakingSound = { [weak self] in self?.phoneSpeakerIsBusy ?? false }
         sound.speak = { text in await voice.speak(text, language: language()) }

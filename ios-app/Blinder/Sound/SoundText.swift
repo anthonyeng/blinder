@@ -16,9 +16,10 @@ nonisolated enum SoundText {
         pick(table[key] ?? Row("", "", ""), language)
     }
 
-    /// A sentence with `%@` / `%d` slots filled in.
+    /// A sentence with `%@` / `%d` slots filled in. No locale on purpose: with Arabic's, Foundation
+    /// wraps each argument in invisible bidi isolates, which have no place in a spoken sentence.
     static func format(_ key: Key, _ language: AppLanguage, _ arguments: any CVarArg...) -> String {
-        String(format: string(key, language), locale: Locale(identifier: language.rawValue), arguments: arguments)
+        String(format: string(key, language), arguments: arguments)
     }
 
     /// The spoken alert: "Siren."
