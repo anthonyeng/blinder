@@ -119,6 +119,9 @@ class FamilyService:
         return person
 
     async def _check_link(self, family_id: uuid.UUID, person_id: uuid.UUID) -> None:
+        # A disabled (or deleted) family account's session cookie stays valid until it expires:
+        # check the account itself first, like every other family route does.
+        await self.get_family(family_id)
         async with self.db.session() as s:
             link = await s.get(CareLink, (family_id, person_id))
         if link is None:
