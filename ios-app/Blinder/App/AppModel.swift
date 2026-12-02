@@ -390,7 +390,8 @@ final class AppModel {
         // watch still taps).
         guard danger.phase == .idle else { return }
         feedback.doorAhead()
-        let warning = phrases.text(.doorClose, settings.language)
+        // feat/phone-door-watch: the distance in steps ("Take care, door about two steps ahead."), Warnings/StepWords.swift
+        let warning = DoorWarningText.close(metres: alert.metres, settings.language, phrases: phrases)
         Task { await voice.speak(warning, language: settings.language, priority: .alert) } // cuts narration off
         guard let api else { return }
         let box = alert.detection.box

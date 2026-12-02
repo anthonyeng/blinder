@@ -29,6 +29,8 @@
 - How the answer is played: NDJSON stream, PCM chunks scheduled gaplessly on `AVAudioPlayerNode`,
   and the offline backup with `AVSpeechSynthesizer` (which also runs the "safe" filter).
 - Door warnings: Core ML on the Neural Engine, "4 frames in a row, centred, close", 10 s cooldown, haptics.
+  Every distance the phone says is in steps (`Warnings/StepWords.swift`: 1 step ≈ 0.7 m, whole steps, "a few
+  steps" beyond four, the Arabic dual "خطوتين"): "Take care, door about two steps ahead."
 - Item detection: YOLO11m on every detection frame (~5/s), Everyday and YOLOE-Blinder on the slow
   frames (~2/s), Apple Vision scene labels and signs, MobileCLIP, the lens-smudge check. `DetectorRouting`:
   the owner of each Everyday class from `detector_routing.json`, aliases (`armchair` → `chair`), the

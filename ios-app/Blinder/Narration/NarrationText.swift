@@ -129,8 +129,8 @@ nonisolated enum NarrationText {
         case let .metres(metres) where metres <= 1:
             return pick(Trilingual(", very close", ", très près", "، قريب جدًا"), language)
         case let .metres(metres):
-            return pick(Trilingual(", about \(metres) metres", ", à environ \(metres) mètres", "، على بعد حوالي \(arabicMetres(metres))"),
-                        language)
+            // In steps, not metres (12-02): "Car ahead, about three steps." (Warnings/StepWords.swift)
+            return (language == .arabic ? "، " : ", ") + Steps.about(metres: Double(metres), language)
         }
     }
 
