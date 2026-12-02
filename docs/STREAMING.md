@@ -14,14 +14,16 @@ flowchart LR
     PIPE --> ENC["VideoToolbox H.264<br/>1080x1920, 4–8 Mbps, 4 Mbps floor"]
     PIPE --> DET["Item detector (YOLO11m)<br/>≤ 5 / s"]
   end
-  ENC -- "WebRTC (UDP 7882, TCP 7881 fallback)" --> SFU["LiveKit SFU<br/>(on the Mac)"]
+  ENC -- "WebRTC (UDP 7882, TCP 7881 fallback)" --> SFU["LiveKit SFU (on the Mac)<br/>room person-&lt;account&gt;"]
   DET -- "data packets: detections, stats, stream" --> SFU
   SFU -- "WebRTC" --> DASH["Dashboard /live<br/>video + detection boxes"]
+  SFU -- "WebRTC (that person's room only)" --> FAM["Family /home<br/>video + detection boxes"]
   SFU -- "WebRTC" --> ING["Ingest (≤ 1 fps)<br/>search / OCR"]
   SFU -- "WebRTC" --> BR["HLS bridge<br/>(≤ 15 fps, Mac H.264)"]
   BR -- "RTSP 127.0.0.1:8554" --> MTX["MediaMTX<br/>LL-HLS, 60 s window"]
-  MTX -- "127.0.0.1:8888" --> API["API /api/live/hls/&lt;account&gt;/…<br/>(admin only)"]
+  MTX -- "127.0.0.1:8888" --> API["API /api/live/hls/&lt;account&gt;/… (team)<br/>/api/family/people/&lt;id&gt;/hls/… (linked family)"]
   API -- "LL-HLS (hls.js)" --> DASH
+  API -- "LL-HLS (hls.js)" --> FAM
 ```
 
 | Path | Protocol | Latency (LAN) | Used for |
@@ -50,12 +52,60 @@ the deadline. LiveKit already gives data packets, reconnection and per-participa
 tried and measured, see round 2: on this Wi-Fi it hid the 1080p layer, so the final build sends
 one layer).
 
-**Per-account privacy is unchanged.** Phones get publish-only LiveKit tokens; only the dashboard
-(admin session) gets a subscribe token. The HLS bridge packages a phone only if it is signed in to
-an account that may use Blinder (the ingest's check, rechecked every 15 s), under that account's
-own path `live/<user_id>`. MediaMTX listens on 127.0.0.1 only; the one way in is
-`GET /api/live/hls/<user_id>/<file>`, admin only (phones get 401), with strict file names. Every
-frame is face-blurred on the phone before it is encoded.
+**Per-account privacy: one room per person** (see the section below). Phones get publish-only
+LiveKit tokens for their own account's room; the team dashboard gets a subscribe token for the one
+account it watches, a family member one for the person they look after. The HLS bridge packages a
+phone only if it is signed in to that room's account, which may use Blinder and whose plan has not
+ended (the ingest's check, rechecked every 15 s), under that account's own path `live/<user_id>`.
+MediaMTX listens on 127.0.0.1 only; the ways in are `GET /api/live/hls/<user_id>/<file>` (team
+session) and `GET /api/family/people/<id>/hls/<file>` (a family member linked to that person),
+with strict file names. Every frame is face-blurred on the phone before it is encoded.
+
+## One room per person (2026-12-02)
+
+The family website shows the person's camera live, the same view as the team's Live page. Until
+then every phone published into one room, `blinder`: a viewer token could subscribe to every
+phone's video and receive every phone's data packets (and the "verified" packets went to every
+dashboard). Hiding the other phones in the browser would not have been privacy. Now:
+
+| Who | Token | Room | May |
+|---|---|---|---|
+| A phone | `POST /api/livekit/token` (its Bearer token) | `person-<its account>` | publish video + data; not subscribe |
+| The team dashboard | `POST /api/livekit/token` `{user_id}` (admin cookie) | `person-<user_id>` | subscribe |
+| A family member | `POST /api/family/people/<id>/live-token` (family cookie, linked person only) | `person-<id>` | subscribe; hidden; 15 min to join |
+| Ingest, verifier, HLS bridge | minted by the process itself | each `person-*` room with a phone publishing | subscribe (the verifier also sends data); hidden |
+
+- **The SFU enforces it.** A LiveKit token is signed by the server and names one room; the
+  browser cannot ask for another. Everything in `person-<id>` is that person's: their phone's
+  camera and `detections`, and Claude's `verified` packets (the verifier publishes into the
+  phone's own room, no longer to "every dashboard"). The readers also refuse a phone whose account
+  is not the room's, so even a mistake elsewhere would not record one person's camera under
+  another's account.
+- **No iPhone change.** The app already joins the room named in its token (`grant.room` in
+  `Streaming/LiveKitPublisher.swift`) and reconnects with a fresh token; the server now puts the
+  account's room in it. (`App/DemoMode.swift` shows the text "blinder" in its DEBUG demo state
+  only; it connects to nothing.)
+- **Readers follow the rooms.** Ingest, the Claude verifier and the HLS bridge
+  (`server/blinder/ingest/rooms.py`, `RoomFollower`) ask LiveKit every second which person rooms
+  exist (`ListRooms`) and which have a phone with a track (`ListParticipants`, only for rooms they
+  are not in yet: `ListRooms`' own publisher count lags ~5 s), join those as hidden participants,
+  and leave 15 s after the last phone left, so LiveKit can close the room. Measured on the Mac with
+  the simulator: all three readers were in a new room ~1 s after the phone published, left 15 s
+  after it went away, and joined again when it came back. LiveKit logs each `ListRooms` call at
+  `info` (~2 MB/hour in `.run/livekit.log`).
+- **Plans.** The readers now also check the person's plan (`subscription_allows_use`, the phone's
+  402 rule): a phone whose plan ended stops being recorded, packaged and sent to Claude within 15 s,
+  although its LiveKit token would stay valid for up to 6 h. The family token returns 402 too.
+- **Events.** The family page gets Claude's "what's around" and danger-alert changes over
+  `GET /api/family/ws`; the server's `EventHub` keeps a scope per socket and sends a family socket
+  only those two event types, only about its own people (no status, frames or questions).
+- **Tested** against a real `livekit-server` (`server/tests/test_live_rooms_sfu.py`, own ports and
+  key): family A receives A's camera and packets and nothing of B's, the team watching B gets B only,
+  the family viewer is hidden from the phone and cannot send into the room, and the room follower
+  finds both rooms and leaves the one whose phone left. On the running stack (two simulated phones,
+  two families, headless Chrome): each family's `/home` played its own person's video with the
+  tracked boxes and Claude's verdicts; asking for the other person's token or HLS gave 404, the
+  team's token and HLS routes 401.
 
 ## What was wrong (measured before any change)
 
@@ -221,8 +271,12 @@ item detectors (YOLO11 + YOLOE-Blinder) running, recovery within ~3 s, boxes in 
 ## How to test
 
 1. Open Blinder on the phone (main screen streams). On the laptop, open
-   http://localhost:3000/live. The chip at the bottom right shows e.g.
-   `Full HD 1080p · 30 fps · 20 ms`.
+   http://localhost:3000/live and pick the phone's account (each account has its own room; with
+   "All accounts" the page shows the first streaming phone's). The chip at the bottom right shows
+   e.g. `Full HD 1080p · 30 fps · 20 ms`. A family member linked to that person sees the same
+   camera on http://localhost:3000/home ("Live from <name>'s iPhone").
+   No phone? `PHONE_EMAIL=<person> PHONE_PASSWORD=<password> LOOP=1 scripts/simulate-phone.sh`
+   publishes a test walk with YOLO11 boxes as that person's phone.
 2. Walk around: the picture should stay fluid; on bad Wi-Fi WebRTC lowers the resolution for a
    moment rather than the frame rate. Keep the Mac and the phone on the same Wi-Fi network.
 3. "Replay last minute" (top right of the stage) plays the last 60 s from LL-HLS; "Back to

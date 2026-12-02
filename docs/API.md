@@ -134,6 +134,29 @@ A family member only ever reaches the people linked to them (404 otherwise).
 
 `Person` = `{id, name, email, created_at, relationship, subscription|null, profile|null, phone: {devices, last_seen_at}}`.
 
+**Watching the person's camera live** (docs/STREAMING.md, "One room per person"). Every account's phones
+publish into that account's own LiveKit room, `person-<account id>`; a family member gets a token for the
+room of a person linked to them and for no other room, so their browser can only ever receive that
+person's video, detection packets and Claude's verdicts.
+
+- `POST /api/family/people/{id}/live-token` → `{"url":"ws://...:7880","token":"<jwt>","room":"person-<id>","identity":"family-<8 hex>-<random>"}`.
+  The token may join that one room, **subscribe only** (no camera, microphone or data from the browser,
+  no metadata changes), is **hidden** (the phone and the other viewers do not see it), and is valid for
+  15 minutes to join (the page asks for a new one on every reconnect). `404` for a person not linked to
+  this family member (the same answer whether or not they exist), `402` when the person's plan has ended,
+  `409` in lite mode (no LiveKit), `401` without the family cookie (the team cookie or a phone token do
+  not count). Rate limit 30/min per family member.
+- `GET /api/family/people/{id}/hls/{file}` → the person's LL-HLS replay of the last minute (and the backup
+  player when WebRTC can't connect): the same files and rules as the team's `GET /api/live/hls/<user_id>/…`
+  (strict file names, `404` while the phone is not streaming), for a linked person only (`404`/`402`/`401` as above).
+- `GET /api/family/ws` (WebSocket, family cookie; closes with `4401` without it): live events about the
+  people linked to this family member **only**, filtered on the server (an event whose account cannot be
+  told is never sent): `{"type":"hello","people":[ids]}`, then `scene` (Claude's "what's around", same
+  payload as the team's) and `danger_alert` (same payload as the team's). Never `status`, frames,
+  questions or door alerts. Client → server: `{"type":"ping"}` → `pong`; `{"type":"watch","user_id":"<person>"}`
+  makes Claude's scene check run for that person while the page is open (ignored for anyone not linked).
+  The links are re-read every 60 s; a disabled family account is disconnected.
+
 The phone: a family account cannot sign in on the iPhone (403). Since 2026-12-02 every plan ends:
 
 | `status` | the phone works until |
@@ -158,7 +181,7 @@ the family website; an account made on the phone has no family member, so nothin
   "mode": "full",                 // "full" | "lite"
   "stream": "livekit",            // "livekit": publish video to LiveKit; "http": POST /api/frames
   "livekit_url": "ws://172.16.186.59:7880",
-  "room": "blinder",
+  "room": "person-<account id>",  // a phone: its account's own room (also in its token); the dashboard: null
   "languages": ["en", "fr", "ar"],
   "retention_seconds": 600,
   "max_kept_fps": 1.0,
@@ -170,11 +193,21 @@ the family website; an account made on the phone has no family member, so nothin
 
 ## LiveKit (live video)
 
-- `POST /api/livekit/token` (**admin|device**) → `{"url":"ws://...:7880","token":"<jwt>","room":"blinder","identity":"phone-<device_id>"}`
-  - device token: may publish video + data, **cannot subscribe** (no phone can watch another).
-  - admin token: subscribe only (identity `dashboard-<random>`).
-  - Every phone of every account publishes into the same room; the server maps
-    `phone-<device_id>` to its account. The dashboard finds an account's phones in `status.phones`.
+**One room per person** (since 2026-12-02; docs/STREAMING.md): every account's phones publish into that
+account's own room, `person-<account id>`, and every token names exactly one room. A viewer can only
+receive what is in the room its token names, so isolation is enforced by the SFU, not by the browser.
+
+- `POST /api/livekit/token` (**admin|device**) → `{"url":"ws://...:7880","token":"<jwt>","room":"person-<account id>","identity":"phone-<device_id>"}`
+  - device token: the phone's own account's room; may publish video + data, **cannot subscribe** (no
+    phone can watch another); valid 6 h. The app joins the room named in the token.
+  - admin token: the dashboard must say which account it watches, `{"user_id": "<account id>"}` (JSON body
+    or `?user_id=`): `422` without it, `404` for an unknown account. Subscribe only, identity
+    `dashboard-<random>`, that account's room only.
+  - Family members get their token from `POST /api/family/people/{id}/live-token` (above).
+  - The server's own readers (ingest, Claude live verifier, HLS bridge) join each person room that has a
+    phone publishing (RoomService ListRooms + ListParticipants every second) as hidden, subscribe-only
+    participants, leave 15 s after the last phone left, and read a phone only when it is signed in to that
+    room's account, the account is not disabled and its plan has not ended (re-checked every 15 s).
 - The phone publishes **one video track named `camera`** (source: camera, H.264, no simulcast).
   Every frame in it already has faces blurred on the phone.
 - The phone publishes a JSON data packet on topic **`stats`** about once per second (lossy).
@@ -399,8 +432,8 @@ beep (WebAudio, no sound file), flashes the tab title and shows a browser notifi
 
 ## WebSocket (dashboard)
 
-`GET /api/ws` (**admin** cookie). Server → client messages (every frame, question and
-alert carries its `user_id`, so the dashboard can show one account):
+`GET /api/ws` (**admin** cookie; the family cookie does not open it: see `GET /api/family/ws`). Server →
+client messages (every frame, question and alert carries its `user_id`, so the dashboard can show one account):
 
 | `type` | payload |
 |---|---|
@@ -503,7 +536,7 @@ confidence (a leather wallet as "cell phone 83%", a bird statue as "bowl 100%").
 **live verifier** (`blinder verify`, `server/blinder/verify/`, started by `scripts/dev.sh` as
 `verify`) checks the phone's boxes with Claude:
 
-- It joins the LiveKit room as the hidden participant `blinder-verify`, reads every signed-in
+- It joins each person's LiveKit room (`person-<account id>`) as the hidden participant `blinder-verify`, reads every signed-in
   phone's `camera` track and its `detections` packets.
 - About every `VERIFY_INTERVAL_SECONDS` (2 s) per phone, right after a packet arrives, it draws that
   packet's boxes with numbers on the newest video frame (downscaled to ≤ 1024 px; faces are already
@@ -511,7 +544,8 @@ confidence (a leather wallet as "cell phone 83%", a bird statue as "bowl 100%").
   structured JSON output): for each numbered box what it really is and whether the phone's name was
   right, plus up to 5 clearly visible objects no box covers. People are only ever "person".
 - Only phones that are streaming (sending packets) are checked; with `VERIFY_WATCHED_ONLY=1` only
-  while a dashboard is in the room. Spend is capped: `VERIFY_MAX_USD_PER_HOUR` (default 2.00) over
+  while someone watches that person's room (a team dashboard or a family member; family viewers are
+  hidden, so they are counted from the server's participant list). Spend is capped: `VERIFY_MAX_USD_PER_HOUR` (default 2.00) over
   the last hour, from each response's token usage. While the API refuses (e.g. its usage limit),
   the verifier pauses and tries one tiny call every 3 minutes.
 - Every verdict is also appended to `models/claude-teacher/data/live_corrections/<date>.jsonl`
@@ -520,8 +554,9 @@ confidence (a leather wallet as "cell phone 83%", a bird statue as "bowl 100%").
   the wrong and missed ones as JPEGs (off by default: camera images are otherwise deleted after
   `RETENTION_SECONDS`). The cleanup job deletes these files (`<date>.jsonl` and `crops/`) after 7 days.
 
-**Server → LiveKit data packet, topic `verified`** (reliable; sent to that phone and to every
-`dashboard-*` participant; about 1–2 s after the packet it checks):
+**Server → LiveKit data packet, topic `verified`** (reliable; published into that phone's own person
+room, so it reaches the phone, the team dashboards and the family watching that person, and nobody
+else; about 1–2 s after the packet it checks):
 ```json
 {"t": 1761055387123,                  // the `t` of the detections packet Claude checked
  "at": 1761055388410,                 // when the verdict was sent, ms since epoch

@@ -146,9 +146,10 @@ Without a server, the phone describes the latest frame itself with Apple's **Fas
 ## The family website
 
 A family member signs up at `/signup` (their account, the person's iPhone sign-in, a demo checkout — 7-day
-trial, never charges — and a setup survey); `/home` shows the person, the plan, the editable survey and the
-danger alerts. Family accounts cannot sign in on the phone and do not see the camera: the dashboard is for
-the Blinder team.
+trial, never charges — and a setup survey); `/home` shows the person, **their iPhone's camera live** with the
+detection boxes and Claude's "what's around" (only that person's LiveKit room: [`docs/STREAMING.md`](docs/STREAMING.md)),
+the plan, the editable survey and the danger alerts. Family accounts cannot sign in on the phone; the
+dashboard is for the Blinder team.
 
 ## Run it (5 commands)
 
@@ -263,9 +264,10 @@ make report         # calibrate the threshold on half the walks, report on the o
 8. **Keys only on the server** — Anthropic and ElevenLabs keys live in `.env` (gitignored); the phone holds a revocable
    token from signing in to its account and short-lived LiveKit tokens minted by the server.
 9. **Each account only sees its own camera** — every frame, vector, image, question and alert carries its account;
-   search filters on it in PostgreSQL and Qdrant, a phone cannot watch another phone's video, and the ingest only
-   records phones signed in to an account. A family member sees only the people linked to their account, and only
-   their plan, survey and danger alerts. Passwords are scrypt hashes; Apple sign-ins are checked against Apple's
+   search filters on it in PostgreSQL and Qdrant, every account's phones stream into their own LiveKit room, a
+   phone cannot watch another phone's video, and the ingest only records phones signed in to that room's account
+   with a running plan. A family member sees only the people linked to their account: their live camera (a
+   token for that person's room only), plan, survey and danger alerts. Passwords are scrypt hashes; Apple sign-ins are checked against Apple's
    keys, our bundle ID and a one-time nonce. **Deleting an account** (in the app, or by an admin) removes all of its
    frames from PostgreSQL, Qdrant and MinIO at once, with its questions, alerts and phones.
 
@@ -287,7 +289,7 @@ form refuses to store anything without the consent box; recordings are never com
 | D9 | `/api/ask` streams NDJSON (text, PCM audio, timings); "not sure" audio is pre-rendered | Lowest time to first sound |
 | D10 | Lite mode: one process, in-process bus, embedded Qdrant, files instead of MinIO | Demo works without Kafka/GPU |
 | D11 | Accounts instead of pairing: Sign in with Apple, or email + password; one revocable token per signed-in phone | No API key on the phone; replaces the first QR-code pairing (changed 2026-10-22) |
-| D12 | One LiveKit room for every phone; the server maps `phone-<device id>` to its account, phones cannot subscribe | Simple ingest, still private per account |
+| D12 | One LiveKit room per person (`person-<account>`); every token names one room; phones cannot subscribe | The family sees the live camera: the SFU, not the browser, keeps other people's video and packets out (changed 2026-12-02; was one room for every phone) |
 | D13 | A `plan` field on accounts and one `can_use()` check in the server | Payments plug in later without touching every route |
 | D14 | One 1080p layer with a 4 Mbps floor instead of simulcast; LL-HLS only for replay and fallback | The uplink estimate kept the 1080p and 720p layers off; one encoder runs cooler; WebRTC is sub-second ([`docs/STREAMING.md`](docs/STREAMING.md)) |
 | D15 | Three detectors on the phone, one owner per class chosen on a validation split | Each model is best at different things; the test split is never used to choose |
