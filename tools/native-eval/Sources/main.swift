@@ -24,6 +24,8 @@ func emit(_ markdown: String, _ json: some Encodable) {
 }
 do {
     switch feature {
+    case "selftest":
+        selftest()
     case "classes":
         print(SoundEval.knownClasses().joined(separator: "\n"))
     case "sweep":

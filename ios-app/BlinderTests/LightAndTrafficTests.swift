@@ -126,6 +126,13 @@ final class LightAndTrafficTests: XCTestCase {
         XCTAssertNil(TrafficLightReader.read(Self.housing(lamp: nil, at: .top)).color, "nothing lit")
     }
 
+    func testAnOrangeLitAmberLampIsAmberAndADimRedLensIsNothing() {
+        // Measured on real photos (tools/native-eval, 2026-12-02): amber lamps light up at 10–30° (orange), and an
+        // unlit signal's deep-red lens gives only dim "halo" pixels.
+        XCTAssertEqual(TrafficLightReader.read(Self.housing(lamp: RGB8(255, 90, 20), at: .middle)).color, .amber)
+        XCTAssertNil(TrafficLightReader.read(Self.housing(lamp: RGB8(120, 15, 20), at: .top)).color, "nothing is lit")
+    }
+
     func testAGreenLampAtTheTopIsNotTrusted() {
         // Upright housing, green in the red lamp's place: a reflection or a wrong box, not an answer.
         XCTAssertNil(TrafficLightReader.read(Self.housing(lamp: RGB8(40, 255, 160), at: .top)).color)
