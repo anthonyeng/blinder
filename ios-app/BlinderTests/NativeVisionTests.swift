@@ -1,4 +1,5 @@
 import CoreGraphics
+import CoreImage
 import CoreVideo
 import XCTest
 @testable import Blinder
@@ -191,6 +192,37 @@ final class DocumentScriptTests: XCTestCase {
     static func defaults() -> UserDefaults {
         let name = "native-vision-tests-\(UUID().uuidString)"
         return UserDefaults(suiteName: name) ?? .standard
+    }
+}
+
+/// The real reader on a menu (Blinder's own test page): Vision's document request → `DocumentContent` → script.
+final class DocumentRecognizerTests: XCTestCase {
+    func testReadsTheMenuInOrder() async throws {
+        let url = try XCTUnwrap(TestSupport.bundle.url(forResource: "menu-sample", withExtension: "jpg"))
+        let image = try XCTUnwrap(CIImage(contentsOf: url))
+        var buffer: CVPixelBuffer?
+        CVPixelBufferCreate(nil, Int(image.extent.width), Int(image.extent.height), kCVPixelFormatType_32BGRA,
+                            [kCVPixelBufferIOSurfacePropertiesKey as String: [String: Any]()] as CFDictionary, &buffer)
+        let pixels = try XCTUnwrap(buffer)
+        CIContext().render(image, to: pixels)
+        let reading: DocumentRecognizer.Reading
+        do {
+            reading = try await DocumentRecognizer.read(pixels, language: .english)
+        } catch {
+            throw XCTSkip("Vision's document reader does not run here: \(error.localizedDescription)")
+        }
+        let content = reading.content
+        XCTAssertEqual(content.title, "Cafe Lumiere")
+        XCTAssertEqual(content.blocks.filter { if case .list = $0.block { true } else { false } }.count, 1)
+        XCTAssertEqual(content.blocks.filter { if case .table = $0.block { true } else { false } }.count, 1)
+        let units = DocumentScript.units(content, language: .english)
+        XCTAssertEqual(units.first, "Cafe Lumiere.")
+        let list = try XCTUnwrap(units.firstIndex(of: "A list of 3 items:"))
+        let table = try XCTUnwrap(units.firstIndex(of: "A table with 4 rows."))
+        XCTAssertLessThan(list, table)
+        XCTAssertTrue(units.contains("Espresso: Small $2.50, Large $3.20."), units.joined(separator: " | "))
+        XCTAssertTrue(units.contains { $0.hasPrefix("Phone numbers: +1 415 555 0132") })
+        XCTAssertEqual(reading.barcodes, [])
     }
 }
 

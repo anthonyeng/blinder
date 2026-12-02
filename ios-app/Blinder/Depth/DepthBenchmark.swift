@@ -5,7 +5,7 @@ import UIKit
 
 /// DEBUG only: measures Depth Anything on the phone itself, before anyone turns `feature.depth` on.
 /// Launch with the argument `-depthBenchmark` (e.g. `xcrun devicectl device process launch --console
-/// --device <iPhone> <bundle id> -depthBenchmark`): the app's demo photo, made into a 1080x1920 frame,
+/// --terminate-existing --device <iPhone> <bundle id> -- -depthBenchmark`): the app's demo photo, made into a 1080x1920 frame,
 /// goes through the very code the pipeline uses, 10 warm-up runs then 50 timed ones, for the Neural
 /// Engine (what the app uses) and for CPU + GPU + Neural Engine. Lines start with "DEPTH-BENCH" on
 /// standard output (what `--console` shows) and in the log.

@@ -178,7 +178,8 @@ with Everyday) and never in Low Power Mode; the model loads the first time the s
   or "Step or stairs ahead" (step down) — its existing categories, the watch app is unchanged.
 
 **Measure depth on the phone first** (DEBUG builds): launch with `-depthBenchmark` and read the console, e.g.
-`xcrun devicectl device process launch --console --device <iPhone UDID> <bundle id> -depthBenchmark`. It prints
+`xcrun devicectl device process launch --console --terminate-existing --device <iPhone UDID> <bundle id> -- -depthBenchmark`
+(the `--` keeps devicectl from reading `-depthBenchmark` as its own option). It prints
 `DEPTH-BENCH` lines: load time, then the model alone and letterbox + model + read-out (mean / median / p90 over
 50 runs after 10 warm-ups), for the Neural Engine (what the app uses) and for all compute units. Settings →
 On-phone vision shows "Depth 2.1/s · 48 ms" while it runs.

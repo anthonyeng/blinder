@@ -44,7 +44,8 @@ actor DepthEstimator {
     private let state = Mutex(Load.idle)
     private(set) var model: MLModel?
     private var pool: CVPixelBufferPool?
-    private let context = CIContext(options: [.cacheIntermediates: false])
+    /// Made on the first depth run: nothing is allocated while `feature.depth` stays off.
+    private lazy var context = CIContext(options: [.cacheIntermediates: false])
     private var policy = DepthHazardPolicy()
     private let bundle: Bundle
     private let computeUnits: MLComputeUnits
