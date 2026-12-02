@@ -61,6 +61,8 @@ actor ItemDetector { // swiftlint:disable:this type_body_length
     static let openModelName = "YOLOE-Blinder"
     static let clipModelName = "MobileCLIPImage"
     static let minimumConfidence: Float = 0.4
+    /// Doors from 0.35 (DoorAlertPolicy.Configuration.minConfidence; 12-02: doors were missed at home).
+    static let doorConfidence: Float = 0.35
 
     private let vocabulary: Vocabulary
     private let embeddings: TextEmbeddings?
@@ -228,8 +230,9 @@ actor ItemDetector { // swiftlint:disable:this type_body_length
         }
         let observations = request.results as? [VNRecognizedObjectObservation] ?? []
         return observations.compactMap { observation in
-            guard let label = observation.labels.first, label.confidence >= Self.minimumConfidence,
-                  let id = id(label.identifier)
+            // feat/phone-door-watch: Everyday's doors from 0.35, like the door model (DoorAlertPolicy).
+            guard let label = observation.labels.first, let id = id(label.identifier),
+                  label.confidence >= (id == "door" ? Self.doorConfidence : Self.minimumConfidence)
             else { return nil }
             return DetectionPacket.Item(id: id, conf: Double(label.confidence),
                                         box: DoorDetector.topLeft(observation.boundingBox), src: .yolo)

@@ -310,30 +310,6 @@ actor FramePipeline {
         recorder?.append(output, pts: pts, scores: scores, facesBlurred: faces)
     }
 
-    private func checkForDoors(in output: CVPixelBuffer, sharpness: Double, at time: Double) {
-        guard let doorDetector, callbacks.onDoorAlert != nil, time - lastDoorCheckAt >= doorCheckInterval
-        else { return }
-        lastDoorCheckAt = time
-        doorPolicy.optics = CameraOptics.current
-        let door = doorPolicy.update(detections: doorDetector.detect(in: output), sharpness: sharpness, at: time)
-        announce(door, at: time)
-    }
-
-    /// The item detectors' "door" boxes, one packet at a time, through the same door rules.
-    private func checkItemDoors(in packet: DetectionPacket, sharpness: Double, at time: Double) {
-        guard doorWarnings, callbacks.onDoorAlert != nil else { return }
-        itemDoorPolicy.optics = CameraOptics.current
-        announce(itemDoorPolicy.update(detections: DoorAlertPolicy.detections(in: packet), sharpness: sharpness, at: time), at: time)
-    }
-
-    /// One warning of each kind per door: after either source warned, both count it as given.
-    private func announce(_ alert: DoorAlertPolicy.Alert?, at time: Double) {
-        guard let alert else { return }
-        doorPolicy.rest(alert.stage, from: time)
-        itemDoorPolicy.rest(alert.stage, from: time)
-        callbacks.onDoorAlert?(DoorAlert(detection: alert.detection, at: Date(), metres: alert.metres, stage: alert.stage))
-    }
-
     /// Hands a frame to the item detector when it is free and one is due. It runs on its own
     /// queue, so the camera never waits for it; a busy detector just skips frames.
     private func detectItems(in output: CVPixelBuffer, sharpness: Double, at time: Double) {
@@ -464,6 +440,52 @@ nonisolated final class FrameDelegate: NSObject, AVCaptureVideoDataOutputSampleB
         pipeline.assumeIsolated { pipeline in
             pipeline.process(frame)
         }
+    }
+}
+
+// MARK: - Door warnings (the door model and the item detectors' "door" boxes, same rules)
+
+extension FramePipeline {
+    private func checkForDoors(in output: CVPixelBuffer, sharpness: Double, at time: Double) {
+        guard let doorDetector, callbacks.onDoorAlert != nil, time - lastDoorCheckAt >= doorCheckInterval
+        else { return }
+        lastDoorCheckAt = time
+        doorPolicy.optics = CameraOptics.current
+        let doors = doorDetector.detect(in: output)
+        logDoorCandidates(doors, source: "door_model", policy: doorPolicy, sharpness: sharpness)
+        let door = doorPolicy.update(detections: doors, sharpness: sharpness, at: time)
+        announce(door, source: "door_model", at: time)
+    }
+
+    /// The item detectors' "door" boxes, one packet at a time, through the same door rules.
+    private func checkItemDoors(in packet: DetectionPacket, sharpness: Double, at time: Double) {
+        guard doorWarnings, callbacks.onDoorAlert != nil else { return }
+        itemDoorPolicy.optics = CameraOptics.current
+        let doors = DoorAlertPolicy.detections(in: packet)
+        // Everyday owns "door" (detector_routing.json); without Everyday's boxes (heat ladder) YOLOE's stand.
+        let source = packet.items.contains { $0.id == "door" && $0.src == .open } ? "yoloe" : "everyday"
+        logDoorCandidates(doors, source: source, policy: itemDoorPolicy, sharpness: sharpness)
+        announce(itemDoorPolicy.update(detections: doors, sharpness: sharpness, at: time), source: source, at: time)
+    }
+
+    /// `door.candidate` for every door box (12-02: the next device test shows why a door did or didn't warn).
+    private func logDoorCandidates(_ doors: [DoorAlertPolicy.Detection], source: String, policy: DoorAlertPolicy,
+                                   sharpness: Double) {
+        for door in doors {
+            let line = policy.candidateLine(door, source: source, sharpness: sharpness, heat: String(describing: heat))
+            Log.warnings.notice("\(line, privacy: .public)")
+        }
+    }
+
+    /// One warning of each kind per door: after either source warned, both count it as given.
+    private func announce(_ alert: DoorAlertPolicy.Alert?, source: String, at time: Double) {
+        guard let alert else { return }
+        let stage = alert.stage == .close ? "close" : "heads_up"
+        let steps = Steps.count(metres: alert.metres)
+        Log.warnings.notice("door.alert stage=\(stage, privacy: .public) source=\(source, privacy: .public) dist_steps=\(steps)")
+        doorPolicy.rest(alert.stage, from: time)
+        itemDoorPolicy.rest(alert.stage, from: time)
+        callbacks.onDoorAlert?(DoorAlert(detection: alert.detection, at: Date(), metres: alert.metres, stage: alert.stage))
     }
 }
 

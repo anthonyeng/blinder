@@ -107,29 +107,31 @@ final class DoorOneMetreTests: XCTestCase {
         XCTAssertEqual(alerts[1].metres, 0.9, accuracy: 0.25) // 3 checks after it came within 1.3 m
     }
 
-    func testTheSpokenWarningNeedsThreePacketsInARow() {
+    func testTheSpokenWarningNeedsTwoOfTheLastThreePackets() {
         var policy = DoorAlertPolicy(optics: optics)
         let close = detection(doorBox(at: 1.0))
         XCTAssertNil(policy.update(detections: [close], sharpness: 200, at: 0.0))
-        XCTAssertNil(policy.update(detections: [close], sharpness: 200, at: 0.2))
-        XCTAssertNil(policy.update(detections: [], sharpness: 200, at: 0.4)) // a missed packet starts over
+        XCTAssertNil(policy.update(detections: [], sharpness: 200, at: 0.2)) // missed once
+        XCTAssertNil(policy.update(detections: [], sharpness: 200, at: 0.4)) // twice: 1 of the last 3
+        XCTAssertEqual(policy.close.streak, 1)
+        XCTAssertNil(policy.update(detections: [], sharpness: 200, at: 0.6))
         XCTAssertEqual(policy.close.streak, 0)
-        XCTAssertNil(policy.update(detections: [close], sharpness: 200, at: 0.6))
         XCTAssertNil(policy.update(detections: [close], sharpness: 200, at: 0.8))
-        let alert = policy.update(detections: [close], sharpness: 200, at: 1.0)
+        XCTAssertNil(policy.update(detections: [], sharpness: 200, at: 1.0))
+        let alert = policy.update(detections: [close], sharpness: 200, at: 1.2) // 2 of the last 3
         XCTAssertEqual(alert?.stage, .close)
         XCTAssertEqual(alert?.metres ?? 9, 0.8, accuracy: 0.01)
         // Reached at 1 m straight away (round a corner): the spoken warning, and no heads-up after it.
-        XCTAssertNil(policy.update(detections: [detection(doorBox(at: 1.8))], sharpness: 200, at: 1.2))
+        XCTAssertNil(policy.update(detections: [detection(doorBox(at: 1.8))], sharpness: 200, at: 1.4))
     }
 
     func testRoughlyCentredOnly() {
         let policy = DoorAlertPolicy(optics: optics)
-        // 0.15 m to the side at 1.3 m: still in the middle half of the picture.
+        // 0.15 m to the side at 1.3 m: well inside the middle 60 % of the picture.
         XCTAssertTrue(policy.qualifiesClose(detection(doorBox(at: 1.3, offset: 0.15))))
-        // 0.5 m to the side: the door is off to the left; the person walks past it.
-        let aside = doorBox(at: 1.3, offset: -0.5)
-        XCTAssertLessThan(aside.midX, 0.25)
+        // 0.65 m to the side: the door is off to the left; the person walks past it.
+        let aside = doorBox(at: 1.3, offset: -0.65)
+        XCTAssertLessThan(aside.midX, 0.2)
         XCTAssertFalse(policy.qualifiesClose(detection(aside)))
     }
 
@@ -263,7 +265,7 @@ final class DoorOneMetreTests: XCTestCase {
         var policy = DoorAlertPolicy(optics: optics)
         var alert: DoorAlertPolicy.Alert?
         for step in 0..<3 {
-            alert = policy.update(detections: doors, sharpness: 200, at: Double(step) * 0.2)
+            alert = alert ?? policy.update(detections: doors, sharpness: 200, at: Double(step) * 0.2)
         }
         XCTAssertEqual(alert?.stage, .close)
     }
