@@ -431,3 +431,37 @@ async def test_without_a_working_face_guard_the_alert_is_kept_without_its_pictur
     assert r2.status_code == 201
     alerts = (await nadia.get("/api/family/alerts")).json()
     assert [a["has_snapshot"] for a in alerts] == [False, False]
+
+
+def _jpeg_claiming(width: int, height: int) -> bytes:
+    """A few hundred bytes of JPEG whose header says width x height: decoders allocate the full
+    size (then fill what the data does not cover), so it costs width x height x 3 bytes to open."""
+    import struct
+
+    data = bytearray(_tiny_jpeg())
+    sof = data.index(b"\xff\xc0")  # baseline frame header: length, precision, height, width
+    struct.pack_into(">HH", data, sof + 5, height, width)
+    return bytes(data)
+
+
+async def test_a_snapshot_claiming_a_huge_size_is_never_decoded_in_full(
+    new_client: Callable[[], httpx.AsyncClient], services: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Any phone account could make the API allocate gigabytes per alert (30000 x 30000 x 3 bytes
+    from a 300-byte upload, ten at a time) through the face guard's full-colour decode."""
+    nadia = new_client()
+    _, phone = await family_with_person(nadia, NADIA, GEORGES)
+    seen: list[tuple[int, ...]] = []
+    blur = services.ingest.faces.blur
+
+    def spy(image: Any) -> Any:
+        seen.append(image.shape)
+        return blur(image)
+
+    monkeypatch.setattr(services.ingest.faces, "blur", spy)
+    huge = _jpeg_claiming(12000, 12000)
+    assert len(huge) < 1000
+    r = await raise_alert(nadia, phone, snapshot_jpeg=b64(huge))
+    assert r.status_code == 201  # the alert matters more than its picture
+    assert seen == []  # never decoded for the face guard
+    assert [a["has_snapshot"] for a in (await nadia.get("/api/family/alerts")).json()] == [False]

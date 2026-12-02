@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import contextlib
 import itertools
+import threading
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -170,3 +172,39 @@ def test_only_a_face_mostly_inside_the_animal_counts() -> None:
     assert not is_animal_face((250, 250, 100, 100), dog)  # a quarter inside: a person by the dog
     with_person = Surroundings(animals=dog.animals, people=[(190.0, 0.0, 400.0, 400.0)])
     assert not is_animal_face((120, 120, 100, 100), with_person)  # touches a person box
+
+
+# ---------------------------------------------------------------------- face guard across threads
+class _SizeCheckingDetector:
+    """Stands in for cv2.FaceDetectorYN: like YuNet, detect() fails when the image is not the size
+    set by setInputSize(). Two callers that interleave (setInputSize, setInputSize, detect) break
+    it; the barrier makes the interleaving happen whenever nothing serialises the pair."""
+
+    def __init__(self) -> None:
+        self.size: tuple[int, int] | None = None
+        self.barrier = threading.Barrier(2)
+
+    def setInputSize(self, size: tuple[int, int]) -> None:  # OpenCV's name
+        self.size = size
+        with contextlib.suppress(threading.BrokenBarrierError):
+            self.barrier.wait(timeout=0.3)
+
+    def detect(self, image: np.ndarray) -> tuple[int, None]:
+        if self.size != (image.shape[1], image.shape[0]):
+            raise cv2.error("Size does not match. Call setInputSize(size) if input size does not match")
+        return 1, None
+
+
+def test_the_face_guard_is_safe_to_share_between_threads() -> None:
+    """The API's guard is shared by the HTTP ingest (worker threads) and the danger-alert
+    snapshots (asyncio.to_thread): YuNet's setInputSize + detect must not interleave."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    from blinder.vision.faces import FaceBlurrer
+
+    guard = FaceBlurrer()
+    guard._detector = _SizeCheckingDetector()  # type: ignore[assignment]
+    small, large = scene(1, w=320, h=240), scene(2, w=640, h=480)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(guard.detect, [small, large]))
+    assert results == [[], []]

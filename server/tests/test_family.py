@@ -4,6 +4,7 @@ checkout, setup survey; and what each kind of account may and may not do."""
 from __future__ import annotations
 
 import asyncio
+import uuid
 from collections.abc import AsyncIterator
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -13,7 +14,7 @@ import pytest
 from sqlalchemy import select, update
 
 from blinder.api.app import create_app
-from blinder.db.models import Subscription
+from blinder.db.models import PersonProfile, Subscription
 from blinder.family.service import subscription_allows_use
 
 FAMILY = {"name": "Nadia Haddad", "email": "Nadia@Example.com", "password": "family-pass-1"}
@@ -121,6 +122,34 @@ async def test_a_family_member_only_reaches_their_own_people(client: httpx.Async
         await client.patch(f"/api/family/people/{person_id}/profile", json={"vision": "no_light"})
     ).status_code == 404
     assert (await client.get("/api/family/me")).json()["people"] == []
+
+
+async def test_a_disabled_family_member_can_no_longer_change_the_persons_plan_or_profile(
+    client: httpx.AsyncClient, services: Any
+) -> None:
+    """The team disables a family account (admin panel): its website session, still valid for up
+    to 30 days, must not cancel the person's plan, start one or rewrite the survey any more."""
+    person_id = await _signed_up(client)
+    card = {"card_brand": "visa", "card_last4": "4242"}
+    assert (await client.post(f"/api/family/people/{person_id}/checkout", json=card)).status_code == 200
+    family_id = (await client.get("/api/family/me")).json()["user"]["id"]
+
+    # The team signs in next to it (the family cookie stays in this browser) and disables it.
+    assert (await client.post("/api/auth/login", json={"password": "pw-for-tests"})).status_code == 200
+    r = await client.patch(f"/api/admin/users/{family_id}", json={"disabled": True})
+    assert r.status_code == 200 and r.json()["user"]["disabled"] is True
+
+    url = f"/api/family/people/{person_id}"
+    assert (await client.get("/api/family/me")).status_code == 401
+    assert (await client.post(f"{url}/cancel")).status_code == 401
+    assert (await client.post(f"{url}/checkout", json=card)).status_code == 401
+    assert (await client.patch(f"{url}/profile", json={"vision": "no_light"})).status_code == 401
+    # Nothing changed behind the 401s.
+    async with services.db.session() as s:
+        sub = (await s.execute(select(Subscription))).scalar_one()
+        profile = await s.get(PersonProfile, uuid.UUID(person_id))
+    assert sub.status == "trialing" and sub.canceled_at is None
+    assert profile is None or profile.vision != "no_light"
 
 
 async def test_bad_input_is_refused(client: httpx.AsyncClient) -> None:

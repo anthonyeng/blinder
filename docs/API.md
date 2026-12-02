@@ -636,8 +636,9 @@ ever charged. All routes are **admin**; anything else gets `401`.
   "ai_cost_usd"}, "features": [FeatureFlag], "audit": [AuditEntry] (20 newest)}`.
 - `POST /api/admin/users/{id}/plan` `{"action": "extend_trial", "days": 7|30}` | `{"action": "end_trial"}`
   | `{"action": "cancel"}` | `{"action": "reactivate"}` → `AdminUserDetail`. Person accounts only (`409`
-  for a family account). `extend_trial`: a trial ending `days` after its current end (or after now if it
-  ended or was not a trial; creates the plan if there is none). `end_trial`: the trial ends now (`409`
+  for a family account). `extend_trial`: a trial ending `days` after its current end, or after the paid
+  days left on a canceled plan (after now if it ended; creates the plan if there is none; `409` for a
+  running paid month, which it would shorten). `end_trial`: the trial ends now (`409`
   if not a trial). `cancel`: canceled, the phone stops at once (`402`). `reactivate`: active for 30 days
   from now (demo). `409` when there is no plan for the last three.
 - `PATCH /api/admin/users/{id}` `{"disabled": true|false}` → `AdminUserDetail`. Disabling signs out

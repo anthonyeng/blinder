@@ -37,6 +37,9 @@ log = get_logger(__name__)
 
 Event = dict[str, Any]
 MAX_IMAGE_BYTES = 6 * 1024 * 1024
+# Refused before decoding: a small file can hold a huge flat PNG that would take gigabytes to
+# decode, turn and convert. The phone sends <= 1600 px JPEGs; a 48 Mpx camera photo still fits.
+MAX_IMAGE_PIXELS = 50_000_000
 CLAUDE_MAX_SIDE = 1568  # Claude's own limit before it downsizes: full detail for small print
 MAX_TOKENS = 300  # 2-4 short spoken sentences
 SOURCES = frozenset({"library", "clipboard", "picker", "share"})
@@ -95,6 +98,8 @@ def prepare_image(data: bytes) -> PreparedImage:
     """
     try:
         with Image.open(io.BytesIO(data)) as original:
+            if original.width * original.height > MAX_IMAGE_PIXELS:  # the header only: nothing decoded yet
+                raise NotAnImage(f"{original.width}x{original.height} is too many pixels")
             original.draft("RGB", (CLAUDE_MAX_SIDE, CLAUDE_MAX_SIDE))  # JPEG: decode at a smaller scale
             image = ImageOps.exif_transpose(original).convert("RGB")
         image.thumbnail((CLAUDE_MAX_SIDE, CLAUDE_MAX_SIDE), Image.Resampling.LANCZOS)
