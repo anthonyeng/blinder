@@ -181,7 +181,7 @@ the family website; an account made on the phone has no family member, so nothin
 - `GET /api/config` (**admin|device**) →
 ```json
 {
-  "mode": "full",                 // "full" | "lite"
+  "mode": "full",                 // "full" | "lite" | "cloud" (no models, Render's free plan: stream "http", tts "device")
   "stream": "livekit",            // "livekit": publish video to LiveKit; "http": POST /api/frames
   "livekit_url": "ws://172.16.186.59:7880",
   "room": "person-<account id>",  // a phone: its account's own room (also in its token); the dashboard: null
@@ -193,6 +193,10 @@ the family website; an account made on the phone has no family member, so nothin
   "confidence_threshold": 0.20    // calibrated (tests/report/results.md); below this the server says "I'm not sure" without calling Claude
 }
 ```
+
+In `cloud` mode (no OCR, detector or SigLIP 2) `/api/ask` sends Claude 2–6 frames picked by time and intent
+(`server/blinder/ask/timepick.py`) without the confidence threshold: Claude says "I'm not sure" itself.
+The NDJSON events are the same, text only (no `audio`: the phone speaks).
 
 ## LiveKit (live video)
 
