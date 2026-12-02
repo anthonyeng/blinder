@@ -203,9 +203,14 @@ final class NarrationTests: XCTestCase {
         XCTAssertEqual(NarrationText.sentence(chair, language: .english, clock: true), "Chair at 11 o'clock, close.")
 
         let car = NarrationEvent.object(id: "car", bearing: NarrationBearing(sector: .ahead, clock: 12), distance: .metres(6))
-        XCTAssertEqual(NarrationText.sentence(car, language: .english, clock: false), "Car ahead, about 6 metres.")
-        XCTAssertEqual(NarrationText.sentence(car, language: .french, clock: false), "Voiture devant, à environ 6 mètres.")
-        XCTAssertEqual(NarrationText.sentence(car, language: .arabic, clock: false), "سيارة أمامك، على بعد حوالي 6 أمتار.")
+        // In steps, not metres (12-02): 6 m is "a few steps", 2 m about three.
+        XCTAssertEqual(NarrationText.sentence(car, language: .english, clock: false), "Car ahead, a few steps.")
+        XCTAssertEqual(NarrationText.sentence(car, language: .french, clock: false), "Voiture devant, à quelques pas.")
+        XCTAssertEqual(NarrationText.sentence(car, language: .arabic, clock: false), "سيارة أمامك، على بعد بضع خطوات.")
+        let nearCar = NarrationEvent.object(id: "car", bearing: NarrationBearing(sector: .ahead, clock: 12), distance: .metres(2))
+        XCTAssertEqual(NarrationText.sentence(nearCar, language: .english, clock: false), "Car ahead, about three steps.")
+        XCTAssertEqual(NarrationText.sentence(nearCar, language: .french, clock: false), "Voiture devant, à environ trois pas.")
+        XCTAssertEqual(NarrationText.sentence(nearCar, language: .arabic, clock: false), "سيارة أمامك، على بعد ثلاث خطوات تقريبًا.")
 
         let people = NarrationEvent.people(count: 2, sector: .ahead, approaching: 1, leaving: 0)
         XCTAssertEqual(NarrationText.sentence(people, language: .french, clock: false),

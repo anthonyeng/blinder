@@ -21,19 +21,19 @@
     "ar": "باب أمامك."
   },
   "door_1m": {
-    "en": "Door, 1 meter ahead.",
-    "fr": "Porte à 1 mètre devant vous.",
-    "ar": "باب أمامك على بعد متر واحد."
+    "en": "Door, about one step ahead.",
+    "fr": "Porte à environ un pas devant vous.",
+    "ar": "باب أمامك على بعد خطوة واحدة تقريبًا."
   },
   "door_2m": {
-    "en": "Door, 2 meters ahead.",
-    "fr": "Porte à 2 mètres devant vous.",
-    "ar": "باب أمامك على بعد مترين."
+    "en": "Door, about three steps ahead.",
+    "fr": "Porte à environ trois pas devant vous.",
+    "ar": "باب أمامك على بعد ثلاث خطوات تقريبًا."
   },
   "door_close": {
-    "en": "Take care, door about one meter ahead.",
-    "fr": "Attention, porte à environ un mètre.",
-    "ar": "انتبه، باب على بعد متر تقريبًا."
+    "en": "Take care, door about two steps ahead.",
+    "fr": "Attention, porte à environ deux pas.",
+    "ar": "انتبه، باب على بعد خطوتين تقريبًا."
   },
   "listening": {
     "en": "Listening.",

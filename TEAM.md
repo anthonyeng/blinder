@@ -28,7 +28,11 @@
 - Speech: SpeechAnalyzer → SFSpeechRecognizer (on device) → server `/api/stt` fallback.
 - How the answer is played: NDJSON stream, PCM chunks scheduled gaplessly on `AVAudioPlayerNode`,
   and the offline backup with `AVSpeechSynthesizer` (which also runs the "safe" filter).
-- Door warnings: Core ML on the Neural Engine, "4 frames in a row, centred, close", 10 s cooldown, haptics.
+- Door warnings: Core ML on the Neural Engine, "2 of the last 3 frames, centred (middle 60 %), close, conf ≥ 0.35
+  from the door model or Everyday's door class", 10 s cooldown, haptics; `door.candidate` log lines say why a door did
+  or didn't warn.
+  Every distance the phone says is in steps (`Warnings/StepWords.swift`: 1 step ≈ 0.7 m, whole steps, "a few
+  steps" beyond four, the Arabic dual "خطوتين"): "Take care, door about two steps ahead."
 - Item detection: YOLO11m on every detection frame (~5/s), Everyday and YOLOE-Blinder on the slow
   frames (~2/s), Apple Vision scene labels and signs, MobileCLIP, the lens-smudge check. `DetectorRouting`:
   the owner of each Everyday class from `detector_routing.json`, aliases (`armchair` → `chair`), the
@@ -48,6 +52,10 @@
   transfer) and gets transcribed there; status as "application context"; the complication.
   Wrist alerts per category (furniture added on 12-01: chairs, tables, couches, cabinets…):
   close (box ≥ 40 % tall or ≥ 12 % of the frame), centred, 3 packets in a row, 8 s cooldown.
+  Why the wrist stayed quiet on 12-02 and what changed: `sendMessage` needs the watch app running (open, or kept
+  alive by its extended runtime session); the phone dropped every alert silently otherwise. `WatchAlertRoute` now
+  sends, falls back to a phone notification (mirrored to the watch when the phone is locked) or a queue, and logs
+  each case; the watch restarts its runtime session; Settings → Apple Watch shows whether taps will arrive.
 - Sound alerts (`Sound/`): Apple's SoundAnalysis classifier (`.version1`, 303 classes, on device) on its own
   AVAudioEngine tap; 1.5 s windows at 50 % overlap (none when hot: the heat ladder); ten kinds (warning: siren, horn,
   smoke alarm, reversing, glass, bicycle bell; everyday: knock, doorbell, dog, baby) from the classes that matter,

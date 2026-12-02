@@ -10,19 +10,21 @@ nonisolated struct Phrases: Sendable {
         case nothingSeenYet = "nothing_seen_yet"
         case error
         case doorAhead = "door_ahead"
-        /// "Door, 1 meter ahead." / "Door, 2 meters ahead.": the door warning with its distance.
+        /// "Door, about one step ahead." / "Door, about three steps ahead.": the door warning with its
+        /// distance (about 1 m / 2 m; distances are said in steps, Warnings/StepWords.swift).
         case doorOneMetre = "door_1m"
         case doorTwoMetres = "door_2m"
-        /// "Take care, door about one meter ahead.": the spoken door warning (DoorAlertPolicy's
-        /// `.close` step, within about 1.3 m).
+        /// "Take care, door about two steps ahead.": the spoken door warning (DoorAlertPolicy's
+        /// `.close` step, within about 1.3 m); the phone says its own step count
+        /// (`DoorWarningText.close`), this one when the distance is not known.
         case doorClose = "door_close"
         case listening
         case disclaimer
         /// "Blinder is ready." after "Hey Siri, open Blinder", in the server's voice when it has one.
         case ready
 
-        /// The door warning for an estimated distance, rounded to a whole metre (doors warn from
-        /// 2 m, so 1 or 2); plain "Door ahead." without one.
+        /// The door warning for an estimated distance (about 1 m → one step, about 2 m → three
+        /// steps; doors warn from 2 m); plain "Door ahead." without one.
         static func door(metres: Double?) -> Key {
             guard let metres else { return .doorAhead }
             if metres < 1.5 { return .doorOneMetre }

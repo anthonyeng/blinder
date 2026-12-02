@@ -9,20 +9,21 @@ nonisolated enum DepthWarnings {
         switch warning {
         case let .headHeight(metres):
             guard let metres else { return L10n.string("Obstacle at head height.", language) }
-            let count = String(Self.rounded(metres))
-            if count == "1" { return L10n.string("Obstacle at head height, about 1 metre.", language) }
-            return L10n.string("Obstacle at head height, about \(count) metres.", language)
+            let distance = Steps.about(metres: metres, language) // in steps, not metres (12-02)
+            return switch language {
+            case .english: "Obstacle at head height, \(distance)."
+            case .french: "Obstacle à hauteur de tête, \(distance)."
+            case .arabic: "عائق على مستوى الرأس، \(distance)."
+            }
         case let .stepDown(metres):
             guard let metres else { return L10n.string("Step down ahead.", language) }
-            let count = String(Self.rounded(metres))
-            if count == "1" { return L10n.string("Step down ahead, about 1 metre.", language) }
-            return L10n.string("Step down ahead, about \(count) metres.", language)
+            let distance = Steps.about(metres: metres, language)
+            return switch language {
+            case .english: "Step down ahead, \(distance)."
+            case .french: "Marche descendante devant vous, \(distance)."
+            case .arabic: "درجة نازلة أمامك، \(distance)."
+            }
         }
-    }
-
-    /// Whole metres, at least 1 (an estimate: ±30 %, like the door's).
-    static func rounded(_ metres: Double) -> Int {
-        max(1, Int(metres.rounded()))
     }
 
     static func watchObject(for warning: DepthWarning) -> WatchObject {

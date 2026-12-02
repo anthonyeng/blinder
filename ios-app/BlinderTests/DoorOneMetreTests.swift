@@ -2,7 +2,7 @@ import CoreImage
 import XCTest
 @testable import Blinder
 
-/// "Take care, door about one meter ahead." (12-02, on an iPhone 15 + Apple Watch SE: the door was
+/// "Take care, door about two steps ahead." (was "one meter"; 12-02, on an iPhone 15 + Apple Watch SE: the door was
 /// never announced at 1 m). Within ~1.6 m a 2.03 m door is taller than the view, so its box is cut off
 /// and only its width tells the distance; within ~1.2 m it is wider than the view too, so the box is
 /// the whole picture. These tests walk up to a door with the iPhone 15's real field of view.
@@ -107,29 +107,31 @@ final class DoorOneMetreTests: XCTestCase {
         XCTAssertEqual(alerts[1].metres, 0.9, accuracy: 0.25) // 3 checks after it came within 1.3 m
     }
 
-    func testTheSpokenWarningNeedsThreePacketsInARow() {
+    func testTheSpokenWarningNeedsTwoOfTheLastThreePackets() {
         var policy = DoorAlertPolicy(optics: optics)
         let close = detection(doorBox(at: 1.0))
         XCTAssertNil(policy.update(detections: [close], sharpness: 200, at: 0.0))
-        XCTAssertNil(policy.update(detections: [close], sharpness: 200, at: 0.2))
-        XCTAssertNil(policy.update(detections: [], sharpness: 200, at: 0.4)) // a missed packet starts over
+        XCTAssertNil(policy.update(detections: [], sharpness: 200, at: 0.2)) // missed once
+        XCTAssertNil(policy.update(detections: [], sharpness: 200, at: 0.4)) // twice: 1 of the last 3
+        XCTAssertEqual(policy.close.streak, 1)
+        XCTAssertNil(policy.update(detections: [], sharpness: 200, at: 0.6))
         XCTAssertEqual(policy.close.streak, 0)
-        XCTAssertNil(policy.update(detections: [close], sharpness: 200, at: 0.6))
         XCTAssertNil(policy.update(detections: [close], sharpness: 200, at: 0.8))
-        let alert = policy.update(detections: [close], sharpness: 200, at: 1.0)
+        XCTAssertNil(policy.update(detections: [], sharpness: 200, at: 1.0))
+        let alert = policy.update(detections: [close], sharpness: 200, at: 1.2) // 2 of the last 3
         XCTAssertEqual(alert?.stage, .close)
         XCTAssertEqual(alert?.metres ?? 9, 0.8, accuracy: 0.01)
         // Reached at 1 m straight away (round a corner): the spoken warning, and no heads-up after it.
-        XCTAssertNil(policy.update(detections: [detection(doorBox(at: 1.8))], sharpness: 200, at: 1.2))
+        XCTAssertNil(policy.update(detections: [detection(doorBox(at: 1.8))], sharpness: 200, at: 1.4))
     }
 
     func testRoughlyCentredOnly() {
         let policy = DoorAlertPolicy(optics: optics)
-        // 0.15 m to the side at 1.3 m: still in the middle half of the picture.
+        // 0.15 m to the side at 1.3 m: well inside the middle 60 % of the picture.
         XCTAssertTrue(policy.qualifiesClose(detection(doorBox(at: 1.3, offset: 0.15))))
-        // 0.5 m to the side: the door is off to the left; the person walks past it.
-        let aside = doorBox(at: 1.3, offset: -0.5)
-        XCTAssertLessThan(aside.midX, 0.25)
+        // 0.65 m to the side: the door is off to the left; the person walks past it.
+        let aside = doorBox(at: 1.3, offset: -0.65)
+        XCTAssertLessThan(aside.midX, 0.2)
         XCTAssertFalse(policy.qualifiesClose(detection(aside)))
     }
 
@@ -185,14 +187,48 @@ final class DoorOneMetreTests: XCTestCase {
     // MARK: - What the person hears and feels
 
     func testTheSentenceInEveryLanguage() throws {
+        // In steps, not metres (12-02: "say it in steps"); one step ≈ 0.7 m.
         let phrases = Phrases.bundled
-        XCTAssertEqual(phrases.text(.doorClose, .english), "Take care, door about one meter ahead.")
-        XCTAssertEqual(phrases.text(.doorClose, .french), "Attention, porte à environ un mètre.")
-        XCTAssertEqual(phrases.text(.doorClose, .arabic), "انتبه، باب على بعد متر تقريبًا.")
+        XCTAssertEqual(phrases.text(.doorClose, .english), "Take care, door about two steps ahead.")
+        XCTAssertEqual(phrases.text(.doorClose, .french), "Attention, porte à environ deux pas.")
+        XCTAssertEqual(phrases.text(.doorClose, .arabic), "انتبه، باب على بعد خطوتين تقريبًا.")
+        // The phone says its own count: 1.3 m → two steps, a door filling the view (0.8 m) → one step.
+        XCTAssertEqual(DoorWarningText.close(metres: 1.3, .english), "Take care, door about two steps ahead.")
+        XCTAssertEqual(DoorWarningText.close(metres: 1.3, .french), "Attention, porte à environ deux pas.")
+        XCTAssertEqual(DoorWarningText.close(metres: 1.3, .arabic), "انتبه، باب على بعد خطوتين تقريبًا.")
+        XCTAssertEqual(DoorWarningText.close(metres: 0.8, .english), "Take care, door about one step ahead.")
+        XCTAssertEqual(DoorWarningText.close(metres: 0.8, .french), "Attention, porte à environ un pas.")
+        XCTAssertEqual(DoorWarningText.close(metres: 0.8, .arabic), "انتبه، باب على بعد خطوة واحدة تقريبًا.")
+        XCTAssertEqual(DoorWarningText.close(metres: nil, .english), phrases.text(.doorClose, .english))
         let safety = try XCTUnwrap(SafetyFilter.bundled)
         for language in AppLanguage.allCases {
             XCTAssertFalse(safety.isBlocked(phrases.text(.doorClose, language)), "\(language)")
+            for metres in [0.5, 0.8, 1.3, 2.0, 2.8, 4.0] {
+                let sentence = DoorWarningText.close(metres: metres, language)
+                XCTAssertFalse(safety.isBlocked(sentence), sentence)
+                XCTAssertFalse(sentence.lowercased().contains("met") || sentence.contains("متر"), sentence)
+            }
         }
+    }
+
+    func testStepsAreWholeAndCountedRightInEveryLanguage() {
+        XCTAssertEqual(Steps.count(metres: 0.3), 1)
+        XCTAssertEqual(Steps.count(metres: 0.7), 1)
+        XCTAssertEqual(Steps.count(metres: 1.0), 1)
+        XCTAssertEqual(Steps.count(metres: 1.3), 2)
+        XCTAssertEqual(Steps.count(metres: 2.0), 3)
+        XCTAssertEqual(Steps.count(metres: 2.8), 4)
+        XCTAssertEqual(Steps.count(metres: .nan), 1)
+        XCTAssertEqual((1...5).map { Steps.words(steps: $0, .english) },
+                       ["one step", "two steps", "three steps", "four steps", "a few steps"])
+        XCTAssertEqual((1...5).map { Steps.words(steps: $0, .french) },
+                       ["un pas", "deux pas", "trois pas", "quatre pas", "quelques pas"])
+        // Arabic: one (singular + واحدة), the dual, 3–4 with the plural (ثلاث/أربع for a feminine noun), a few.
+        XCTAssertEqual((1...5).map { Steps.words(steps: $0, .arabic) },
+                       ["خطوة واحدة", "خطوتين", "ثلاث خطوات", "أربع خطوات", "بضع خطوات"])
+        XCTAssertEqual(Steps.about(metres: 9, .english), "a few steps")
+        XCTAssertEqual(Steps.about(metres: 9, .french), "à quelques pas")
+        XCTAssertEqual(Steps.about(metres: 9, .arabic), "على بعد بضع خطوات")
     }
 
     func testOnlyTheOneMetreWarningSpeaks() {
@@ -229,7 +265,7 @@ final class DoorOneMetreTests: XCTestCase {
         var policy = DoorAlertPolicy(optics: optics)
         var alert: DoorAlertPolicy.Alert?
         for step in 0..<3 {
-            alert = policy.update(detections: doors, sharpness: 200, at: Double(step) * 0.2)
+            alert = alert ?? policy.update(detections: doors, sharpness: 200, at: Double(step) * 0.2)
         }
         XCTAssertEqual(alert?.stage, .close)
     }

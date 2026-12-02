@@ -1,5 +1,7 @@
+// swiftlint:disable file_length
 import Foundation
 import UIKit
+import UserNotifications
 import WatchConnectivity
 
 /// The iPhone's side of the Apple Watch app (WatchConnectivity).
@@ -9,6 +11,11 @@ import WatchConnectivity
 ///   or text (Siri on the watch). The answer plays on the phone / AirPods like any other;
 ///   the watch gets the text.
 /// - Passes door warnings on, so the wrist taps too.
+///
+/// Every wrist alert (door, things ahead, depth, sounds) goes through `deliver`: a WatchConnectivity
+/// message when the watch app runs, else a notification on the phone for urgent ones (iOS shows it
+/// on the watch when the phone is locked) or the queue for everyday sounds (WatchAlertRoute.swift).
+/// Each one is logged: `watch.alert_sent` or `watch.alert_dropped reason=… fallback=…`.
 ///
 /// The watch never talks to the server: the account token stays on the phone.
 final class WatchLink: NSObject {
@@ -23,6 +30,10 @@ final class WatchLink: NSObject {
     private var lastPacketTime: Int64?
     private var lastAround: [WatchItem]?
     private var objectAlerts = ObjectAlertPolicy()
+    /// The person allowed Blinder's notifications (the fallback when the watch app is closed).
+    private var notificationsAllowed = false
+    private var askedForNotifications = false
+    private var lastReachable: Bool?
 
     /// The watch's view goes stale after `WatchStatusStore.staleAfter`; refresh well before.
     private static let refreshEvery: TimeInterval = 30
@@ -51,15 +62,108 @@ final class WatchLink: NSObject {
         session.delegate = self
         session.activate()
         UIDevice.current.isBatteryMonitoringEnabled = true
+        // Wrist alerts that fall back to a notification are not shown while Blinder is in front.
+        UNUserNotificationCenter.current().delegate = self
+        refreshNotificationPermission()
         statusTask = Task { [weak self] in
             while !Task.isCancelled {
                 guard let self else { return }
+                self.refreshConnection()
                 self.pushStatus()
                 self.pushDetections()
                 try? await Task.sleep(for: .milliseconds(500))
             }
         }
     }
+
+    // MARK: - The link, as Settings and the alert routes see it
+
+    private var link: WatchAlertRoute.Link {
+        guard let session, session.activationState == .activated else { return .none }
+        return WatchAlertRoute.Link(activated: true, paired: session.isPaired,
+                                    watchAppInstalled: session.isWatchAppInstalled, reachable: session.isReachable)
+    }
+
+    /// Settings → Apple Watch, the reachability log line, and the notification permission (asked
+    /// once, only when there is a watch with Blinder on it).
+    private func refreshConnection() {
+        let now = self.link
+        WatchConnectionState.shared.update(WatchConnection(now))
+        if now.activated, now.reachable != lastReachable {
+            lastReachable = now.reachable
+            let line = "reachable=\(now.reachable) paired=\(now.paired) installed=\(now.watchAppInstalled)"
+            Log.warnings.notice("watch.link \(line, privacy: .public)")
+        }
+        if now.paired, now.watchAppInstalled { askForNotificationsOnce() }
+    }
+
+    private func refreshNotificationPermission() {
+        // @Sendable: these callbacks come on a background queue, never on the main actor.
+        UNUserNotificationCenter.current().getNotificationSettings { @Sendable [weak self] settings in
+            let allowed = settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional
+            Task { @MainActor in self?.notificationsAllowed = allowed }
+        }
+    }
+
+    private func askForNotificationsOnce() {
+        guard !askedForNotifications else { return }
+        askedForNotifications = true
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { @Sendable [weak self] granted, error in
+            if let error {
+                Log.warnings.error("watch.notifications request failed: \(error.localizedDescription, privacy: .public)")
+            }
+            Log.warnings.notice("watch.notifications allowed=\(granted, privacy: .public)")
+            Task { @MainActor in self?.notificationsAllowed = granted }
+        }
+    }
+
+    // MARK: - Wrist alerts
+
+    /// One wrist alert: a message when the watch app runs, else a notification on the phone
+    /// (urgent) or the queue (everyday sounds), or nothing — and a log line either way.
+    /// `text` is the alert's sentence in the phone's language, for the notification.
+    private func deliver(_ message: WatchMessage, kind: WatchAlertKind, text: String, sendFailed: Bool = false) {
+        let route = WatchAlertRoute.decide(link, urgent: kind.isUrgent, notificationsAllowed: notificationsAllowed,
+                                           sendFailed: sendFailed)
+        switch route {
+        case .send:
+            guard let session else { return }
+            Log.warnings.notice("watch.alert_sent kind=\(kind.logName, privacy: .public) route=message")
+            session.sendMessage(message.dictionary, replyHandler: nil) { @Sendable [weak self] error in
+                let description = error.localizedDescription
+                Task { @MainActor in
+                    let line = "kind=\(kind.logName) error=\(description)"
+                    Log.warnings.notice("watch.alert_send_failed \(line, privacy: .public)")
+                    self?.deliver(message, kind: kind, text: text, sendFailed: true)
+                }
+            }
+        case let .notify(reason), let .queue(reason), let .drop(reason):
+            let allowed = notificationsAllowed ? "on" : "off"
+            let line = "kind=\(kind.logName) reason=\(reason.rawValue) fallback=\(route.fallbackName) notifications=\(allowed)"
+            Log.warnings.notice("watch.alert_dropped \(line, privacy: .public)")
+            if case .notify = route { postNotification(kind: kind, text: text) }
+            if case .queue = route { session?.transferUserInfo(message.dictionary) }
+        }
+    }
+
+    /// The fallback for a closed watch app: a notification on the phone. iOS shows it on the
+    /// watch, with its tap, when the phone is locked; while Blinder is in front it is not shown
+    /// (`willPresent` below) — the phone has already spoken or vibrated.
+    private func postNotification(kind: WatchAlertKind, text: String) {
+        let content = UNMutableNotificationContent()
+        content.title = "Blinder"
+        content.body = text
+        content.sound = .default
+        content.threadIdentifier = "blinder.wrist"
+        let request = UNNotificationRequest(identifier: kind.notificationID, content: content, trigger: nil)
+        UNUserNotificationCenter.current().add(request) { @Sendable error in
+            if let error {
+                Log.warnings.error("watch.notification not added: \(error.localizedDescription, privacy: .public)")
+            }
+        }
+    }
+
+    private var language: String { model.settings.language.rawValue }
 
     // MARK: - Status
 
@@ -119,10 +223,13 @@ final class WatchLink: NSObject {
 
     /// Each new detection packet: the Digital Crown list (when it changed) and wrist alerts
     /// for things close and straight ahead.
+    /// The Digital Crown list only goes to a running watch app; the wrist alerts are decided even
+    /// when it is closed (12-02: they were dropped silently), so `deliver` can fall back.
     private func pushDetections() {
-        guard canTalk, let session, session.isReachable else { return }
+        guard canTalk, let session else { return }
+        let reachable = session.isReachable
         guard let result = model.stream.detections, model.stream.isRunning else {
-            if lastAround?.isEmpty == false {
+            if reachable, lastAround?.isEmpty == false {
                 lastAround = []
                 session.sendMessage(WatchMessage.around([]).dictionary, replyHandler: nil, errorHandler: nil)
             }
@@ -131,16 +238,20 @@ final class WatchLink: NSObject {
         guard result.packet.t != lastPacketTime else { return }
         lastPacketTime = result.packet.t
 
-        let items = AroundList.items(result.packet, language: model.settings.language, vocabulary: .bundled,
-                                     safety: SafetyFilter.bundled)
-        if items != lastAround {
-            lastAround = items
-            session.sendMessage(WatchMessage.around(items).dictionary, replyHandler: nil, errorHandler: nil)
+        if reachable {
+            let items = AroundList.items(result.packet, language: model.settings.language, vocabulary: .bundled,
+                                         safety: SafetyFilter.bundled)
+            if items != lastAround {
+                lastAround = items
+                session.sendMessage(WatchMessage.around(items).dictionary, replyHandler: nil, errorHandler: nil)
+            }
+        } else {
+            lastAround = nil // the whole list again when the watch app is back
         }
         objectAlerts.optics = CameraOptics.current // distances from box sizes need the camera's view
         let depth = model.stream.lastDepth.flatMap { $0.packetTime == result.packet.t ? $0 : nil } // Depth/: same frame
         for object in objectAlerts.update(result.packet.items, at: Date(), depthMetres: { depth?.metres(to: $0) }) {
-            session.sendMessage(WatchMessage.objectAhead(object).dictionary, replyHandler: nil, errorHandler: nil)
+            deliver(.objectAhead(object), kind: .object(object), text: WatchText.string(WatchText.alert(object), language))
         }
     }
 
@@ -154,28 +265,22 @@ final class WatchLink: NSObject {
     }
 
     private func doorAhead(_ alert: DoorAlert) {
-        guard let message = Self.message(for: alert, doorWarnings: model.settings.doorWarnings),
-              canTalk, let session, session.isReachable else { return }
-        session.sendMessage(message.dictionary, replyHandler: nil) { error in
-            Log.warnings.error("Door warning not sent to the watch: \(error.localizedDescription, privacy: .public)")
-        }
+        guard let message = Self.message(for: alert, doorWarnings: model.settings.doorWarnings) else { return }
+        deliver(message, kind: .door, text: WatchText.string(.doorAhead, language))
     }
 
     // MARK: - Sound alerts (native-audio)
 
     /// A sound the phone recognised: the wrist taps at once, even while the phone is answering.
     private func soundHeard(_ sound: WatchSoundAlert) {
-        guard canTalk, let session, session.isReachable else { return }
-        session.sendMessage(WatchMessage.soundHeard(sound).dictionary, replyHandler: nil) { error in
-            Log.warnings.error("Sound alert not sent to the watch: \(error.localizedDescription, privacy: .public)")
-        }
+        deliver(.soundHeard(sound), kind: .sound(kind: sound.kind, warning: sound.warning), text: sound.text)
     }
 
     // MARK: - Depth warnings (native-vision)
 
     private func depthAhead(_ warning: DepthWarning) {
-        guard canTalk, let session, session.isReachable else { return }
-        session.sendMessage(WatchMessage.objectAhead(DepthWarnings.watchObject(for: warning)).dictionary, replyHandler: nil, errorHandler: nil)
+        let object = DepthWarnings.watchObject(for: warning)
+        deliver(.objectAhead(object), kind: .depth(object), text: WatchText.string(WatchText.alert(object), language))
     }
 
     // MARK: - Questions from the watch
@@ -298,7 +403,10 @@ extension WatchLink: WCSessionDelegate {
         if let error {
             Log.network.error("Watch link not activated: \(error.localizedDescription, privacy: .public)")
         }
-        Task { @MainActor in self.pushStatus(force: true) }
+        Task { @MainActor in
+            self.refreshConnection()
+            self.pushStatus(force: true)
+        }
     }
 
     nonisolated func sessionDidBecomeInactive(_ session: WCSession) {}
@@ -309,11 +417,17 @@ extension WatchLink: WCSessionDelegate {
     }
 
     nonisolated func sessionWatchStateDidChange(_ session: WCSession) {
-        Task { @MainActor in self.pushStatus(force: true) }
+        Task { @MainActor in
+            self.refreshConnection()
+            self.pushStatus(force: true)
+        }
     }
 
     nonisolated func sessionReachabilityDidChange(_ session: WCSession) {
-        Task { @MainActor in self.pushStatus(force: true) }
+        Task { @MainActor in
+            self.refreshConnection()
+            self.pushStatus(force: true)
+        }
     }
 
     nonisolated func session(_ session: WCSession, didReceiveMessage message: [String: Any]) {
@@ -372,5 +486,16 @@ extension WatchLink: WCSessionDelegate {
         } catch {
             return nil
         }
+    }
+}
+
+// MARK: - UNUserNotificationCenterDelegate
+
+extension WatchLink: UNUserNotificationCenterDelegate {
+    /// A wrist alert's fallback notification while Blinder is in front: not shown (the phone has
+    /// already spoken or vibrated; iOS only passes notifications to the watch while the phone is locked).
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter,
+                                            willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
+        notification.request.identifier.hasPrefix(WatchAlertKind.notificationPrefix) ? [] : [.banner, .list, .sound]
     }
 }

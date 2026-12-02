@@ -108,9 +108,10 @@ final class DistanceTests: XCTestCase {
         XCTAssertEqual(Phrases.Key.door(metres: 1.8), .doorTwoMetres)
         XCTAssertEqual(Phrases.Key.door(metres: 0.7), .doorOneMetre)
         XCTAssertEqual(Phrases.Key.door(metres: nil), .doorAhead)
-        XCTAssertEqual(Phrases.bundled.text(.doorTwoMetres, .english), "Door, 2 meters ahead.")
-        XCTAssertEqual(Phrases.bundled.text(.doorOneMetre, .french), "Porte à 1 mètre devant vous.")
-        XCTAssertEqual(Phrases.bundled.text(.doorTwoMetres, .arabic), "باب أمامك على بعد مترين.")
+        // Said in steps (12-02): about 2 m is three steps, about 1 m one.
+        XCTAssertEqual(Phrases.bundled.text(.doorTwoMetres, .english), "Door, about three steps ahead.")
+        XCTAssertEqual(Phrases.bundled.text(.doorOneMetre, .french), "Porte à environ un pas devant vous.")
+        XCTAssertEqual(Phrases.bundled.text(.doorTwoMetres, .arabic), "باب أمامك على بعد ثلاث خطوات تقريبًا.")
     }
 
     func testTheItemDetectorsDoorBoxesBecomeDoorDetections() {

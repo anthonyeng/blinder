@@ -249,9 +249,11 @@ final class DepthTests: XCTestCase {
 
     func testWhatIsSaidAndTapped() throws {
         XCTAssertEqual(DepthWarnings.sentence(.headHeight(metres: nil), language: .english), "Obstacle at head height.")
-        XCTAssertEqual(DepthWarnings.sentence(.headHeight(metres: 0.7), language: .english), "Obstacle at head height, about 1 metre.")
-        XCTAssertEqual(DepthWarnings.sentence(.stepDown(metres: 2.4), language: .french), "Marche descendante devant vous, à environ 2 mètres.")
+        XCTAssertEqual(DepthWarnings.sentence(.headHeight(metres: 0.7), language: .english), "Obstacle at head height, about one step.")
+        XCTAssertEqual(DepthWarnings.sentence(.stepDown(metres: 2.4), language: .french), "Marche descendante devant vous, à environ trois pas.")
         XCTAssertEqual(DepthWarnings.sentence(.stepDown(metres: nil), language: .arabic), "درجة نازلة أمامك.")
+        XCTAssertEqual(DepthWarnings.sentence(.stepDown(metres: 1.4), language: .arabic), "درجة نازلة أمامك، على بعد خطوتين تقريبًا.")
+        XCTAssertEqual(DepthWarnings.sentence(.headHeight(metres: 5), language: .english), "Obstacle at head height, a few steps.")
         XCTAssertEqual(DepthWarnings.watchObject(for: .headHeight(metres: nil)), .obstacle)
         XCTAssertEqual(DepthWarnings.watchObject(for: .stepDown(metres: 2)), .stairs)
         let filter = try TestSupport.safetyFilter()

@@ -198,8 +198,8 @@ the detections that already run — **no extra model inference**:
 
 - **New things** with their side (left / ahead / right from the box centre, or clock positions,
   11–1 o'clock being all the iPhone 15's camera sees) and a rough distance (`Detection/Distance.swift`,
-  the pinhole estimate the watch alerts use: metres for people, doors, vehicles, bicycles; "close" for a
-  big box of anything else): "Chair on your left, close." "Car ahead, about 6 metres."
+  the pinhole estimate the watch alerts use, said in **steps** for people, doors, vehicles, bicycles; "close" for a
+  big box of anything else): "Chair on your left, close." "Car ahead, about three steps."
 - **People as counts and motion only**, never faces or who: "Two people ahead, one coming towards you."
   Coming closer = the person's box grew ≥ 1.3× within the last ~2 s (`NarrationMotion`).
 - **New places** from Apple Vision's scene labels (supermarket, crosswalk, parking, elevator…), seen on
@@ -347,6 +347,7 @@ with Everyday) and never in Low Power Mode; the model loads the first time the s
 - **"Step down ahead."**: the lowest floor rows fit a straight line (a flat floor's inverse depth is linear in the
   row, R² ≥ 0.85); going up, the depth suddenly falls below that line (≥ 0.12 and ≥ 30 % within 2 % of the
   picture) and stays below it, 15°–55° below the horizon. Stairs the detectors already see are left to "Stairs ahead".
+- Distances are said in steps: "Obstacle at head height, about two steps."
 - Each needs **3 depth frames in a row**, then 8 s / 10 s of rest. Same channel as the door and stairs warnings
   (three taps, the phone's voice, an answer is not interrupted); the watch taps "Obstacle ahead" (head height)
   or "Step or stairs ahead" (step down) — its existing categories, the watch app is unchanged.
@@ -368,7 +369,7 @@ compiled into both).
 |---|---|
 | Tap the big **Ask** button (or the magic tap, Double Tap on Series 9 / Ultra 2 and newer, or an AssistiveTouch clench), speak, tap again | The watch records AAC 16 kHz mono (max 12 s) and sends it to the phone as message data (file transfer if it is long or the phone is asleep). The phone transcribes it with the same three engines as live listening (`Speech/RecordedQuestion.swift`), asks as usual, and **speaks the answer on the phone / AirPods**. The watch taps the wrist when the answer starts and shows its text. |
 | "Hey Siri, ask Blinder" on the watch | Siri asks "What's your question?", the text goes to the phone, the answer comes back and Siri reads it on the watch; the phone stays quiet. |
-| Door ahead | The phone forwards its door warnings (a centred door, from the door model or the item detectors' "door" boxes): a heads-up within 2 m (the wrist only), then within 1.3 m, as the phone says "Take care, door about one meter ahead.", again: three strong taps on the wrist and a yellow "Door ahead" screen each time. An extended runtime session keeps this working for up to an hour with the wrist down. |
+| Door ahead | The phone forwards its door warnings (a centred door, from the door model or the item detectors' "door" boxes): a heads-up within 2 m (the wrist only), then within 1.3 m, as the phone says "Take care, door about two steps ahead.", again: three strong taps on the wrist and a yellow "Door ahead" screen each time. An extended runtime session keeps this working for up to an hour with the wrist down; it starts whenever the watch app is in front (and when the phone reports its camera live), and a new one starts when it ends (at once if the app is in front, else on the next open). Every wrist alert goes through `WatchAlertRoute`: the watch app running → a message; not running → a notification on the phone that iOS shows and taps on the watch while the phone is locked (urgent ones), or queued (everyday sounds); each logged as `watch.alert_sent` / `watch.alert_dropped reason=…`. Settings → **Apple Watch** says "Watch app open — alerts on" or "Open Blinder on the watch to get taps". Strong taps per kind (`Shared/WatchHaptics.swift`: door 3 × notification, vehicle notification/up ×2…). |
 | Quick questions | Three buttons under Ask: "What's in front of me?", "What does the sign say?", "What have I just passed?" (worded so the server's time words read them right in EN/FR/AR). One tap, no speaking; the phone speaks the answer. |
 | What's around | Turn the Digital Crown through what the camera detects right now ("person, ahead, close"), a tick per item; VoiceOver reads each one (swipe up/down with VoiceOver on). The phone sends the list from its detection packets (`Watch/ObjectAlertPolicy.swift` → `AroundList`), names already through the "safe" filter. |
 | Sound alerts | A siren, a horn, a knock… the phone heard (`Sound/`): its own taps (stronger for warning sounds) and a banner with the name, at once, even while the phone is still answering. |
@@ -403,7 +404,7 @@ iPhone paired with a watch (Developer Mode on) installs it on the watch too.
 | `Finder/` | The 3D-audio object finder: `FinderIntent` + `FinderLexicon` (EN/FR/AR), `FinderGeometry`, `FinderStateMachine`, `SpatialTone`, `HeadTracker`, `ObjectFinder`, `FinderText` |
 | `Ask/` | API client and contract types, NDJSON parsing, `AskCoordinator`, `AnswerPlayback`; `Offline/`: FastVLM on the phone when the server is unreachable |
 | `Safety/` | `SafetyFilter` — same word lists and test cases as the server (`shared/`) |
-| `Warnings/` | `DoorDetector` (Core ML), `DoorAlertPolicy` (by the box against a door's real size, its width once the top or bottom is cut off; centred, 3 frames in a row: the watch's heads-up within 2 m, "Take care, door about one meter ahead." + haptics + the watch within 1.3 m; once per door until it is out of view for 3 s, 10 s cooldown), haptics |
+| `Warnings/` | `Steps` (StepWords.swift: every distance the phone says is in steps, 1 step ≈ 0.7 m, whole steps, "a few steps" beyond four; EN/FR/AR incl. the Arabic dual: "خطوتين"), `DoorDetector` (Core ML), `DoorAlertPolicy` (by the box against a door's real size, its width once the top or bottom is cut off; conf ≥ 0.35 from the door model or Everyday's door class, centre in the middle 60 %, 2 of the last 3 frames, frames flatter than sharpness 15 ignored; every door box logged as `door.candidate conf=… dist_steps=… source=… verdict=…`: the watch's heads-up within 2 m, "Take care, door about two steps ahead." + haptics + the watch within 1.3 m; once per door until it is out of view for 3 s, 10 s cooldown), haptics |
 | `Detection/` | Item detection: `ItemDetector` (YOLO11 + Everyday + YOLOE with `DetectorRouting`, Apple Vision, MobileCLIP), vocabulary, text embeddings, `ClipMatcher`, the `detections` packet |
 | `Safety/` | Danger alerts to the family (`DangerMonitor`: SOS, fall, vehicle closing in, not moving; outbox with retries), spoken car / stairs warnings |
 | `NativeVision/` | Colours (k-means in CIELAB, 25 names EN/FR/AR), light level and the light detector tone, traffic lights (lamp colour, position, figure shape, 3 frames in a row), the whole-utterance intents and their Settings switches |
