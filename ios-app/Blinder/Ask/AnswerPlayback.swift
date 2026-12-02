@@ -62,7 +62,7 @@ final class AnswerPlayback {
     private var spokeSomething = false
 
     init(language: AppLanguage, speakAloud: Bool, audio: any AnswerAudioOutput, voice: any AnswerVoiceOutput,
-         phrases: Phrases, safety: SafetyFilter? = .bundled, fallbackDelay: Duration = .milliseconds(1200)) {
+         phrases: Phrases, safety: SafetyFilter? = .bundled, fallbackDelay: Duration = .milliseconds(4000)) {
         self.language = language
         self.speakAloud = speakAloud
         self.audio = audio

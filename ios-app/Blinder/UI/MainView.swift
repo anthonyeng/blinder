@@ -352,17 +352,9 @@ struct ConversationCard: View {
 
     var body: some View {
         let ask = model.ask
-        if !ask.heard.isEmpty || !ask.answer.isEmpty {
+        if !ask.answer.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
-                if !ask.heard.isEmpty {
-                    LabeledContent {
-                        Text(ask.heard).font(.body)
-                    } label: {
-                        Text("You asked").font(.footnote.weight(.semibold))
-                    }
-                    .labeledContentStyle(.vertical)
-                    .accessibilityIdentifier("main.heard")
-                }
+                // 12-02: no "You asked" echo of the question (the user found it annoying); the answer only.
                 if !ask.answer.isEmpty {
                     LabeledContent {
                         Text(ask.answer).font(.title3.weight(.semibold))
