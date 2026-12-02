@@ -287,6 +287,10 @@ final class WatchModel: NSObject {
             guard wristAlerts.contains(object) else { return }
             alert(Banner(text: text(WatchText.alert(object)), symbol: Self.symbol(object), at: Date()),
                   taps: Self.taps(object), announce: true) // the phone stays quiet for these
+        case let .soundHeard(sound):
+            // The phone says it aloud (when it is not answering): the wrist taps and shows it.
+            alert(Banner(text: sound.text, symbol: sound.warning ? "exclamationmark.triangle.fill" : "ear", at: Date()),
+                  taps: sound.warning ? [.notification, .retry, .notification] : [.click, .click], announce: false)
         case .askText, .askQuick, .repeatLast, .setLanguage, .setDoorWarnings, .cancel, .statusRequest:
             break // watch → phone only
         }

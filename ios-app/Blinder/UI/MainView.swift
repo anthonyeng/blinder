@@ -31,6 +31,7 @@ struct MainView: View {
                             PrivacyNote()
                             SceneChip()
                         }
+                        FinderChip() // native-audio: "Looking for: cup" + Stop, while the finder runs
                     }
                     Spacer(minLength: 0)
                     SOSButton()
@@ -46,7 +47,9 @@ struct MainView: View {
         }
         // Light text and glass on top of a camera picture, whatever the phone's appearance.
         .environment(\.colorScheme, .dark)
-        .accessibilityAction(.magicTap) { model.ask.toggle() }
+        .accessibilityAction(.magicTap) {
+            if !model.nativeAudio.handleMagicTap() { model.ask.toggle() } // native-audio: stops the finder first
+        }
         .overlay { DangerOverlay() } // "Are you OK?" / "Family alerted" (Safety/DangerMonitor)
         .sheet(isPresented: $showSettings) {
             SettingsView()

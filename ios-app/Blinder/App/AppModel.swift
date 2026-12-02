@@ -15,6 +15,8 @@ final class AppModel {
     let danger: DangerMonitor
     /// FastVLM on the phone, for questions when the server can't be reached (Ask/Offline/).
     let offline = OfflineDescriber()
+    /// native-audio: sound awareness and the 3D-audio object finder (App/NativeAudio.swift, Sound/, Finder/).
+    let nativeAudio = NativeAudio()
 
     /// The disclaimer is shown once at every app start (rule 7).
     var disclaimerAccepted = false
@@ -93,6 +95,7 @@ final class AppModel {
             say(L10n.string("Your camera lens looks smudged. Wipe it gently for better answers.", settings.language))
         }
         Self.configureAudioSession()
+        nativeAudio.attach(to: self) // native-audio: last, after the danger monitor's hooks
     }
 
     var isSignedIn: Bool { token != nil }

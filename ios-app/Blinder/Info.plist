@@ -42,7 +42,9 @@
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Blinder sends your location to your family only when it alerts them that you may need help.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Blinder listens to your question after you press the Ask button.</string>
+	<string>Blinder listens to your question after you press Ask. While the camera runs, it also recognises sounds such as sirens and car horns on your phone; that audio is never recorded or sent.</string>
+	<key>NSMotionUsageDescription</key>
+	<string>With AirPods that follow your head, Blinder keeps the object finder's sound in place when you turn your head.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Blinder turns your spoken question into text on your phone.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>

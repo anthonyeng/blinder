@@ -36,6 +36,8 @@ final class WatchLink: NSObject {
             previous?(alert)
             self?.doorAhead()
         }
+        // native-audio: sound alerts tap the wrist too (Blinder/Sound/).
+        model.nativeAudio.onWatchSoundAlert = { [weak self] sound in self?.soundHeard(sound) }
     }
 
     func activate() {
@@ -144,6 +146,16 @@ final class WatchLink: NSObject {
         }
     }
 
+    // MARK: - Sound alerts (native-audio)
+
+    /// A sound the phone recognised: the wrist taps at once, even while the phone is answering.
+    private func soundHeard(_ sound: WatchSoundAlert) {
+        guard canTalk, let session, session.isReachable else { return }
+        session.sendMessage(WatchMessage.soundHeard(sound).dictionary, replyHandler: nil) { error in
+            Log.warnings.error("Sound alert not sent to the watch: \(error.localizedDescription, privacy: .public)")
+        }
+    }
+
     // MARK: - Questions from the watch
 
     private func handle(_ message: WatchMessage) {
@@ -179,7 +191,7 @@ final class WatchLink: NSObject {
         case .statusRequest:
             lastAround = nil // send the list again too
             pushStatus(force: true)
-        case .status, .answer, .doorAhead, .around, .objectAhead:
+        case .status, .answer, .doorAhead, .around, .objectAhead, .soundHeard:
             break // phone → watch only
         }
     }

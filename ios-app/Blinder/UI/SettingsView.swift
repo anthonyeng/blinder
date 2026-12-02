@@ -62,6 +62,8 @@ struct SettingsView: View {
                     Text("Recordings are saved in the Files app: On My iPhone › Blinder › Walks. Faces are blurred in recordings too.")
                 }
 
+                NativeAudioSettings() // native-audio: Sound alerts, Find an object
+
                 accountSection
 
                 OfflineSection()

@@ -78,6 +78,8 @@ nonisolated enum WatchMessage: Codable, Equatable, Sendable {
     case around([WatchItem])
     /// Something close and straight ahead: a pattern of taps of its own.
     case objectAhead(WatchObject)
+    /// A sound the phone heard ("Siren."; Blinder/Sound/): taps of its own, stronger for warning sounds.
+    case soundHeard(WatchSoundAlert)
 
     /// The WatchConnectivity dictionary for this message.
     var dictionary: [String: Any] {
@@ -93,6 +95,16 @@ nonisolated enum WatchMessage: Codable, Equatable, Sendable {
     }
 
     private static let key = "blinder"
+}
+
+/// A sound the phone's microphone recognised, as the wrist shows it. `text` is already in the
+/// phone's language ("Sirène.") and checked against the "safe" word lists (Blinder/Sound/SoundText).
+nonisolated struct WatchSoundAlert: Codable, Equatable, Sendable {
+    /// Blinder's sound kind ("siren", "knocking"), stable across languages.
+    let kind: String
+    let text: String
+    /// A warning sound (siren, horn, alarm…) rather than an everyday one (doorbell, dog…).
+    let warning: Bool
 }
 
 /// One thing the camera sees, as the watch reads it out: "person, ahead, close".
