@@ -11,10 +11,16 @@ export const PASSWORD = "blinder-test";
  *  `scenes: false`: no fake Claude scene when the Live page watches an account. */
 export async function resetMock(
   request: APIRequestContext,
-  options: { lite?: boolean; scenes?: boolean } = {},
+  options: { lite?: boolean; cloud?: boolean; scenes?: boolean; familySeenMs?: number } = {},
 ) {
   const res = await request.post(`${MOCK_URL}/__test/reset`, {
-    data: { live: false, lite: options.lite === true, scenes: options.scenes !== false },
+    data: {
+      live: false,
+      lite: options.lite === true,
+      cloud: options.cloud === true,
+      scenes: options.scenes !== false,
+      familySeenMs: options.familySeenMs,
+    },
   });
   expect(res.ok()).toBeTruthy();
 }
@@ -37,6 +43,7 @@ export async function mockState(request: APIRequestContext) {
     watches: (string | null)[];
     tokenRooms: (string | null)[];
     familyTokens: string[];
+    hlsRequests: string[];
   };
 }
 

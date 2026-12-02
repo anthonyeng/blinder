@@ -11,8 +11,10 @@
  * routes /api/family/me, /alerts and /people/<id>/live-token answer for her only (404 otherwise).
  *
  * Test-only control routes (no auth):
- *   POST /__test/reset {live?, lite?, scenes?}  restore the seed data (lite: config says stream
- *                                         "http"; scenes: false = no fake Claude scene after "watch")
+ *   POST /__test/reset {live?, lite?, cloud?, scenes?, familySeenMs?}  restore the seed data (lite: config says stream
+ *                                         "http"; cloud: mode "cloud", stream "livekit+http", tokens with
+ *                                         "hls": false for an unreachable LiveKit; scenes: false = no
+ *                                         fake Claude scene after "watch")
  *   POST /__test/emit  <ws message>       push one message to every dashboard socket
  *   GET  /__test/state                     counters the tests assert on
  *
@@ -293,6 +295,8 @@ interface State {
   tokenRooms: (string | null)[];
   /** The person of every family POST /api/family/people/<id>/live-token, in order. */
   familyTokens: string[];
+  /** Every request for an LL-HLS file (team or family): none may come in cloud mode. */
+  hlsRequests: string[];
   feedback: Json[];
   feedbackPosts: number;
   lastCleanup: { at: string; deleted: number } | null;
@@ -350,6 +354,7 @@ function seed(): State {
     watches: [],
     tokenRooms: [],
     familyTokens: [],
+    hlsRequests: [],
     feedback: [
       {
         id: randomUUID(),
@@ -459,7 +464,7 @@ function familyMe(): Json {
           completed_at: iso(86_400_000),
           updated_at: iso(86_400_000),
         },
-        phone: { devices: 1, last_seen_at: iso(5_000) },
+        phone: { devices: 1, last_seen_at: iso(familySeenMs) },
       },
     ],
     offer: { plan: "sighter_plus", price_cents: 999, currency: "usd", trial_days: 7 },
@@ -520,9 +525,10 @@ function b64url(data: string | Buffer) {
 }
 
 function liveKitToken(identity: string, room: string): string | null {
-  const key = process.env.MOCK_LIVEKIT_KEY;
-  const secret = process.env.MOCK_LIVEKIT_SECRET;
-  if (!process.env.MOCK_LIVEKIT_URL || !key || !secret) return null;
+  const real = Boolean(process.env.MOCK_LIVEKIT_URL);
+  const key = real ? process.env.MOCK_LIVEKIT_KEY : cloud ? CLOUD_LIVEKIT.key : undefined;
+  const secret = real ? process.env.MOCK_LIVEKIT_SECRET : cloud ? CLOUD_LIVEKIT.secret : undefined;
+  if (!key || !secret) return null;
   const now = Math.floor(Date.now() / 1000);
   const header = b64url(JSON.stringify({ alg: "HS256", typ: "JWT" }));
   const payload = b64url(
@@ -536,6 +542,12 @@ function liveKitToken(identity: string, room: string): string | null {
   );
   const sig = createHmac("sha256", secret).update(`${header}.${payload}`).digest("base64url");
   return `${header}.${payload}.${sig}`;
+}
+
+/** The token response (docs/API.md): where to connect, and whether the LL-HLS backup exists. */
+function tokenBody(token: string, room: string, identity: string): Json {
+  const url = process.env.MOCK_LIVEKIT_URL ?? (cloud ? CLOUD_LIVEKIT.url : undefined);
+  return { url, token, room, identity, hls: !cloud };
 }
 
 /** A flat illustration standing in for a camera frame (the real API serves JPEG). */
@@ -620,6 +632,12 @@ setInterval(() => broadcast({ type: "status", ...status() }), 2000);
 let live = process.env.MOCK_LIVE === "1";
 // Lite mode (/__test/reset {lite: true}): the phone uploads frames over HTTP, no LiveKit.
 let lite = false;
+// Cloud mode with LiveKit Cloud (/__test/reset {cloud: true}): "livekit+http", tokens say "hls": false.
+let cloud = false;
+// How long ago the family's person's phone was last seen (/__test/reset {familySeenMs}).
+let familySeenMs = 5_000;
+// Cloud mode's stand-in LiveKit: MOCK_LIVEKIT_URL when given, else a closed port (cannot connect).
+const CLOUD_LIVEKIT = { url: "ws://127.0.0.1:9", key: "APImockcloud", secret: "mock-cloud-secret-0123456789abcdef" };
 // Send a fake Claude scene when a dashboard watches an account (/__test/reset {scenes: false} turns it off).
 let scenes = true;
 let tick = 0;
@@ -699,6 +717,8 @@ const server = createServer(async (req, res) => {
       resetAdmin();
       live = body.live === true;
       lite = body.lite === true;
+      cloud = body.cloud === true;
+      familySeenMs = typeof body.familySeenMs === "number" ? body.familySeenMs : 5_000;
       scenes = body.scenes !== false;
       return send(res, 200, { ok: true });
     }
@@ -722,6 +742,7 @@ const server = createServer(async (req, res) => {
         watches: state.watches,
         tokenRooms: state.tokenRooms,
         familyTokens: state.familyTokens,
+        hlsRequests: state.hlsRequests,
       });
     }
 
@@ -751,6 +772,17 @@ const server = createServer(async (req, res) => {
       return send(res, 201, item);
     }
 
+    // ---- family sign-in / sign-up: the API's own 422 for an address it does not accept
+    if ((path === "/api/family/login" || path === "/api/family/register") && method === "POST") {
+      const body = await readJson(req);
+      const email = typeof body.email === "string" ? body.email : "";
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+        const msg = "Value error, not a valid email address";
+        return send(res, 422, { detail: [{ type: "value_error", loc: ["body", "email"], msg, input: email }] });
+      }
+      return send(res, 401, { detail: "wrong email or password" });
+    }
+
     // ---- the family website (its own cookie; the admin cookie does not open it)
     if (path.startsWith("/api/family/")) {
       if (!familyAuthed(req)) return send(res, 401, { detail: "sign in required" });
@@ -758,17 +790,16 @@ const server = createServer(async (req, res) => {
       if (path === "/api/family/alerts") return send(res, 200, []);
       const live = /^\/api\/family\/people\/([\w-]+)\/(live-token|hls\/.+)$/.exec(path);
       if (live && live[1] !== MAYA.id) return send(res, 404, { detail: "no such person" });
+      if (live && live[2].startsWith("hls/")) {
+        state.hlsRequests.push(path);
+        return send(res, 404, { detail: cloud ? "no replay on this server" : "not streaming" });
+      }
       if (live && live[2] === "live-token" && method === "POST") {
         state.familyTokens.push(live[1]);
         const identity = `family-${randomUUID().slice(0, 6)}`;
         const token = liveKitToken(identity, `person-${live[1]}`);
         if (!token) return send(res, 503, { detail: "LiveKit is not configured on the mock server." });
-        return send(res, 200, {
-          url: process.env.MOCK_LIVEKIT_URL,
-          token,
-          room: `person-${live[1]}`,
-          identity,
-        });
+        return send(res, 200, tokenBody(token, `person-${live[1]}`, identity));
       }
       return send(res, 404, { detail: `No mock route for ${method} ${path}` });
     }
@@ -779,9 +810,9 @@ const server = createServer(async (req, res) => {
     if (path === "/api/auth/me") return send(res, 200, { role: "admin" });
     if (path === "/api/config") {
       return send(res, 200, {
-        mode: lite ? "lite" : "full",
-        stream: lite ? "http" : "livekit",
-        livekit_url: process.env.MOCK_LIVEKIT_URL ?? "ws://localhost:7880",
+        mode: lite ? "lite" : cloud ? "cloud" : "full",
+        stream: lite ? "http" : cloud ? "livekit+http" : "livekit",
+        livekit_url: process.env.MOCK_LIVEKIT_URL ?? (cloud ? CLOUD_LIVEKIT.url : "ws://localhost:7880"),
         room: null,
         languages: ["en", "fr", "ar"],
         retention_seconds: RETENTION_S,
@@ -791,6 +822,10 @@ const server = createServer(async (req, res) => {
       });
     }
     if (path === "/api/status") return send(res, 200, status());
+    if (path.startsWith("/api/live/hls/")) {
+      state.hlsRequests.push(path);
+      return send(res, 404, { detail: cloud ? "no replay on this server" : "not streaming" });
+    }
     if (path === "/api/livekit/token" && method === "POST") {
       // One room per account (docs/STREAMING.md): the dashboard names the account it watches.
       const body = await readJson(req);
@@ -800,7 +835,7 @@ const server = createServer(async (req, res) => {
       const identity = `dashboard-${randomUUID().slice(0, 6)}`;
       const token = liveKitToken(identity, `person-${userId}`);
       if (!token) return send(res, 503, { detail: "LiveKit is not configured on the mock server." });
-      return send(res, 200, { url: process.env.MOCK_LIVEKIT_URL, token, room: `person-${userId}`, identity });
+      return send(res, 200, tokenBody(token, `person-${userId}`, identity));
     }
 
     if (path === "/api/frames" && method === "GET") {

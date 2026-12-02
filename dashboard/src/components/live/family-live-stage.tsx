@@ -16,6 +16,7 @@ import {
 } from "@/components/live/live-video";
 import { Button } from "@/components/ui/button";
 import { ApiError, apiJson } from "@/lib/api";
+import { possessive } from "@/lib/family-panel";
 import type { LiveKitToken } from "@/lib/types";
 
 /** Why there is no live picture, as the family member should read it. */
@@ -47,7 +48,7 @@ function Camera({
       <Placeholder
         icon={RefreshCwIcon}
         title={state === ConnectionState.Reconnecting ? "Reconnecting…" : "Connecting…"}
-        body={`${them}'s camera appears as soon as the connection is ready.`}
+        body={`${possessive(them)} camera appears as soon as the connection is ready.`}
       />
     );
   }
@@ -55,8 +56,8 @@ function Camera({
     return (
       <Placeholder
         icon={SmartphoneIcon}
-        title={`Waiting for ${them}'s iPhone`}
-        body={`The picture appears here as soon as Sighter is open on ${them}'s iPhone.`}
+        title={`Waiting for ${possessive(them)} iPhone`}
+        body={`The picture appears here as soon as Sighter is open on ${possessive(them)} iPhone.`}
       />
     );
   }
@@ -66,7 +67,7 @@ function Camera({
       <VideoTrack
         trackRef={camera}
         className="size-full object-contain"
-        aria-label={`Live camera from ${them}'s iPhone`}
+        aria-label={`Live camera from ${possessive(them)} iPhone`}
       />
       <span className="absolute start-3 top-3">
         <LiveBadge />
@@ -81,7 +82,8 @@ function Camera({
  * The live camera of one person the family member looks after, with the phone's detection boxes
  * tracked over it. The server gives this browser a token for that person's own LiveKit room only
  * (POST /api/family/people/<id>/live-token: subscribe only, hidden), so nothing of anyone else's
- * can arrive here. "Replay last minute" and the backup player use the person's LL-HLS output.
+ * can arrive here. "Replay last minute" and the backup player use the person's LL-HLS output
+ * (full mode only; in cloud mode the token says `hls: false` and the stage has neither).
  */
 export default function FamilyLiveStage({
   personId,
@@ -99,6 +101,9 @@ export default function FamilyLiveStage({
   const [playing, setPlaying] = useState(false);
   const [replay, setReplay] = useState(false);
   const [backupFailed, setBackupFailed] = useState(false);
+  // The LL-HLS backup/replay exists only where the server reads the video: not in cloud mode
+  // (the token says `hls: false`), and not before a token said so.
+  const [hls, setHls] = useState(false);
   const retryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hlsPath = `/api/family/people/${personId}/hls`;
 
@@ -113,6 +118,7 @@ export default function FamilyLiveStage({
       .then((t) => {
         if (!alive) return;
         setToken(t);
+        setHls(t.hls !== false);
         setProblem(null);
         setBackupFailed(false);
       })
@@ -146,7 +152,7 @@ export default function FamilyLiveStage({
   );
   const endReplay = useCallback(() => setReplay(false), []);
   const backupGone = useCallback(() => setBackupFailed(true), []);
-  const backup = problem?.kind === "network" && !backupFailed;
+  const backup = hls && problem?.kind === "network" && !backupFailed;
 
   return (
     <div className={STAGE_SIZE} data-testid="family-live-video">
@@ -154,7 +160,7 @@ export default function FamilyLiveStage({
         <Placeholder
           icon={VideoOffIcon}
           title="The plan has ended"
-          body={`Restart Sighter Plus below to see ${them}'s camera again.`}
+          body={`Restart Sighter Plus below to see ${possessive(them)} camera again.`}
         />
       ) : problem?.kind === "lite" ? (
         <Placeholder
@@ -203,13 +209,13 @@ export default function FamilyLiveStage({
         <Placeholder icon={RefreshCwIcon} title="Preparing live video…" body="One moment." />
       )}
       {!replay && <DetectionsOverlay identity={phone} />}
-      {replay && (
+      {replay && hls && (
         <div className="absolute inset-0 z-10 bg-black">
           <HlsPlayer userId={personId} basePath={hlsPath} rewind onUnavailable={endReplay} />
           <span className={`absolute start-3 top-3 ${CHIP}`}>Replay · last minute</span>
         </div>
       )}
-      {playing && !problem && (
+      {playing && hls && !problem && (
         <Button
           size="sm"
           variant="secondary"

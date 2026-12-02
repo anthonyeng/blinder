@@ -280,8 +280,8 @@ export function DetectionsListener() {
  * Live video of the phone's camera. Every account has its own LiveKit room: this asks the server
  * for a subscribe-only token to the chosen account's room (POST /api/livekit/token, `user_id`),
  * or with every account to the room of the first streaming phone, and joins it; retries if the
- * room drops. When WebRTC can't connect it shows the same camera from the LL-HLS output, and
- * says the video is unavailable when that fails too.
+ * room drops. When WebRTC can't connect it shows the same camera from the LL-HLS output (full
+ * mode only: the token says `hls`), and says the video is unavailable when that fails too.
  */
 export default function LiveVideo() {
   const status = useLiveStatus();
@@ -295,7 +295,10 @@ export default function LiveVideo() {
   const [playing, setPlaying] = useState(false);
   // "replay": the last minute from the LL-HLS output (docs/STREAMING.md); live stays on WebRTC.
   const [replay, setReplay] = useState(false);
-  const hlsUser = shownPhone?.connected ? shownPhone.user_id : null;
+  // The LL-HLS backup/replay exists only where the server reads the video (not in cloud mode, where
+  // the token says `hls: false`); until a token arrives there is no backup player either.
+  const [hls, setHls] = useState(false);
+  const hlsUser = hls && shownPhone?.connected ? shownPhone.user_id : null;
   const endReplay = useCallback(() => setReplay(false), []);
   // The account whose backup (HLS) player failed too: then the stage says the video is unavailable.
   const [backupFailed, setBackupFailed] = useState<string | null>(null);
@@ -318,6 +321,7 @@ export default function LiveVideo() {
       .then((t) => {
         if (!alive) return;
         setToken({ ...t, account: roomAccount });
+        setHls(t.hls !== false);
         setError(null);
         setBackupFailed(null);
       })
