@@ -125,6 +125,9 @@ class FaceBlurrer:
         self._detector = cv2.FaceDetectorYN.create(
             str(model_path), "", (320, 320), score_threshold, 0.3, 5000
         )
+        # One guard is shared by threads (the ingest's worker threads, the API's danger-alert
+        # snapshots): YuNet's setInputSize + detect must run as one step, never interleaved.
+        self._detect_lock = threading.Lock()
         self.animals = animals
 
     @classmethod
@@ -145,8 +148,9 @@ class FaceBlurrer:
         h, w = bgr.shape[:2]
         scale = min(1.0, DETECT_WIDTH / w)
         small = cv2.resize(bgr, (round(w * scale), round(h * scale))) if scale < 1.0 else bgr
-        self._detector.setInputSize((small.shape[1], small.shape[0]))
-        _, faces = self._detector.detect(small)
+        with self._detect_lock:
+            self._detector.setInputSize((small.shape[1], small.shape[0]))
+            _, faces = self._detector.detect(small)
         if faces is None:
             return []
         boxes = []
