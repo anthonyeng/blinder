@@ -28,6 +28,7 @@ from blinder.ask.safety import SafetyFilter, default_filter
 from blinder.config import Settings
 from blinder.logs import get_logger
 from blinder.metrics import LLM_TOKENS
+from blinder.usage import record_ai_usage
 from blinder.verify.boxes import Box, pixel_to_normalized
 
 log = get_logger(__name__)
@@ -416,6 +417,17 @@ class ClaudeVerifier:
         self.gate.succeeded()
         usage, usd, model = self._account(response)
         ms = (time.perf_counter() - started) * 1000
+        record_ai_usage(  # the admin panel's AI cost page (this process writes with its own settings)
+            provider="anthropic",
+            model=model,
+            purpose="verify",
+            input_tokens=usage["input"],
+            output_tokens=usage["output"],
+            cache_read_tokens=usage["cache_read"],
+            cache_write_tokens=usage["cache_write"],
+            latency_ms=ms,
+            settings=self.settings if isinstance(self.client, AsyncAnthropic) else None,  # tests: no row
+        )
         stop = getattr(response, "stop_reason", None)
         verdict = None
         if stop not in ("refusal", "max_tokens"):

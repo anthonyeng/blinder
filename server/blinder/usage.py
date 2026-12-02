@@ -40,7 +40,6 @@ current_user: ContextVar[uuid.UUID | None] = ContextVar("blinder_usage_user", de
 
 _db: Database | None = None
 _settings: Settings | None = None
-_lazy: dict[tuple[str, int], Database] = {}  # (database url, event loop) -> engine, other processes
 _pending: set[asyncio.Task[None]] = set()
 
 
@@ -160,30 +159,39 @@ def record_ai_usage(
 
 
 def _lazy_db(settings: Settings | None) -> Database | None:
-    """A small engine for a process that did not call configure() (only when it passed settings)."""
+    """For a process that did not call configure() (only when it passed settings): a one-row
+    engine, opened and closed by the write itself, so no connection outlives the call."""
     if settings is None:
         return None
-    key = (settings.database_url, id(asyncio.get_running_loop()))
-    if key not in _lazy:
-        _lazy[key] = Database(settings.database_url, pool_size=1)
-    return _lazy[key]
+    return _OneShot(settings.database_url)
+
+
+class _OneShot(Database):
+    def __init__(self, url: str) -> None:
+        super().__init__(url, pool_size=1)
 
 
 async def _write(db: Database, row: dict[str, Any]) -> None:
     try:
-        async with db.session() as s:
-            s.add(AiUsage(**row))
+        await _insert(db, row)
     except Exception as exc:
         # e.g. the account was deleted a moment ago (foreign key): keep the cost, drop the account
         if row.get("user_id") is not None and "foreign key" in str(exc).lower():
             row = {**row, "user_id": None}
             try:
-                async with db.session() as s:
-                    s.add(AiUsage(**row))
+                await _insert(db, row)
                 return
             except Exception as again:
                 exc = again
         log.warning("usage.write_failed", error=str(exc)[:200], provider=row.get("provider"))
+    finally:
+        if isinstance(db, _OneShot):
+            await db.close()
+
+
+async def _insert(db: Database, row: dict[str, Any]) -> None:
+    async with db.session() as s:
+        s.add(AiUsage(**row))
 
 
 async def delete_old_rows(db: Database, now: datetime) -> tuple[int, int]:

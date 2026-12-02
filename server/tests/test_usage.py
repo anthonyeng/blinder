@@ -138,3 +138,20 @@ async def test_claude_and_elevenlabs_calls_land_in_ai_usage(settings: Settings, 
     assert claude_row.cost_usd == Decimal("0.000150")  # 1000 x $0.10 + 4000 x $0.01 + 20 x $0.50 per 1M
     assert rows["tts"].characters == len("Door ahead.") and rows["tts"].ok is True
     assert rows["stt"].audio_seconds == pytest.approx(1.5)
+
+
+@pytest.mark.integration
+async def test_a_process_without_configure_writes_with_its_own_settings(settings: Settings, db: Any) -> None:
+    """The live verifier runs in its own process: its rows go to the database in its settings."""
+    from sqlalchemy import select
+
+    from blinder.db.models import AiUsage
+
+    usage.configure(None)
+    usage.record_ai_usage(
+        provider="anthropic", model="claude-haiku-5-5", purpose="verify", input_tokens=10, settings=settings
+    )
+    await usage.drain()
+    async with db.session() as s:
+        rows = (await s.execute(select(AiUsage))).scalars().all()
+    assert [(r.purpose, r.input_tokens) for r in rows] == [("verify", 10)]
