@@ -1,0 +1,98 @@
+# Render Blueprint: Blinder on Render's FREE plan, in cloud mode (README, "Render (free, cloud mode)").
+#
+#   blinder-db   free Postgres (expires 30 days after creation)
+#   blinder-api  FastAPI, BLINDER_MODE=cloud: base dependencies only, no models, no LiveKit,
+#                no ElevenLabs; the phone uploads frames over HTTPS and speaks with its own voice
+#   blinder-web  the Next.js website; the browser talks to it only (same origin) and it proxies
+#                /api/* to blinder-api, so the session cookies are first-party (Safari/iOS keep them)
+#
+# Secrets marked `sync: false` are asked for once, when the Blueprint is created.
+
+databases:
+  - name: blinder-db
+    plan: free
+    region: frankfurt
+    databaseName: blinder
+    user: blinder
+    ipAllowList: [] # no outside connections: only services in this workspace's region
+
+services:
+  - type: web
+    name: blinder-api
+    runtime: python
+    plan: free
+    region: frankfurt
+    rootDir: server
+    # Base dependencies only (no `vision`/`ocr` extras). OpenCV's GUI build needs libGL, which a
+    # native Render instance may not have: swap in the headless build of the same version.
+    buildCommand: >-
+      pip install --upgrade uv &&
+      uv sync --frozen --no-dev &&
+      uv pip uninstall --python .venv/bin/python opencv-contrib-python &&
+      uv pip install --python .venv/bin/python --no-deps opencv-contrib-python-headless==4.10.0.84
+    # Not `uv run`: it would re-sync (back to the GUI OpenCV) and stay resident next to the API.
+    startCommand: .venv/bin/blinder api --migrate --port $PORT
+    healthCheckPath: /readyz
+    envVars:
+      - key: BLINDER_MODE
+        value: cloud
+      - key: PYTHON_VERSION
+        value: "3.13.16"
+      - key: UV_PYTHON_DOWNLOADS # use Render's Python 3.13 (a downloaded one would not survive the build)
+        value: never
+      - key: UV_LINK_MODE
+        value: copy
+      - key: UV_COMPILE_BYTECODE # 0.1 CPU: compile once at build time, not at every start
+        value: "1"
+      - key: DATABASE_URL # postgresql://... is turned into postgresql+asyncpg:// by the app
+        fromDatabase:
+          name: blinder-db
+          property: connectionString
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: DASHBOARD_PASSWORD
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: LIVEKIT_API_SECRET # LiveKit is off in cloud mode; never the public default
+        generateValue: true
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: BLINDER_DATA_DIR # frames (10 minutes) and nothing else; the disk is ephemeral
+        value: /tmp/blinder-data
+      - key: MAX_KEPT_FPS # the phone uploads one frame every 2 s: 0.1 CPU decodes and blurs them
+        value: "0.5"
+      - key: DASHBOARD_ORIGINS # CORS; the website proxies /api, so only direct callers need it
+        value: https://blinder-web.onrender.com
+      - key: FORWARDED_ALLOW_IPS # Render's proxy and the website: rate limits per real client IP
+        value: "*"
+      - key: LOG_LEVEL
+        value: INFO
+
+  - type: web
+    name: blinder-web
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: dashboard
+    buildCommand: >-
+      npm ci --no-audit --no-fund &&
+      npm run build &&
+      cp -R .next/static .next/standalone/.next/static &&
+      cp -R public .next/standalone/public
+    startCommand: node .next/standalone/server.js
+    healthCheckPath: /login
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+      - key: HOSTNAME # the standalone server binds this address
+        value: 0.0.0.0
+      - key: NEXT_PUBLIC_API_SAME_ORIGIN # build flag: the browser calls /api on this site
+        value: "1"
+      # Where the website forwards /api/* (read at BUILD time: redeploy after changing it). Free
+      # services cannot receive private-network traffic, so this is the API's public address:
+      # https://blinder-api.onrender.com, or the name Render gave blinder-api.
+      - key: API_INTERNAL_URL
+        sync: false
