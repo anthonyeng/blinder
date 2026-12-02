@@ -16,13 +16,13 @@ test("the family home shows the person's live view and asks only for their room"
   await signInFamily(context);
   await page.goto("/home");
   const live = page.getByTestId("family-live");
-  await expect(live.getByRole("heading", { name: "Live from Maya's iPhone" })).toBeVisible();
-  await expect(live).toContainText("only Maya's family on Sighter and the Sighter team can watch");
+  await expect(live.getByRole("heading", { name: "Live from Maya’s iPhone" })).toBeVisible();
+  await expect(live).toContainText("only Maya’s family on Sighter and the Sighter team can watch");
   // No LiveKit in the mock: the token request fails, the backup player has nothing either.
   await expect(page.getByTestId("family-live-video")).toContainText("Live video unavailable");
   await expect(live.getByRole("button", { name: "Retry now" })).toBeVisible();
   await expect(live.getByRole("region", { name: "What the phone sees" })).toContainText(
-    "Shown here while Maya's iPhone is streaming.",
+    "Shown here while Maya’s iPhone is streaming.",
   );
   await expect(page.getByTestId("family-scene")).toContainText("What's around");
   const state = await mockState(request);

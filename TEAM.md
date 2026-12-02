@@ -190,6 +190,16 @@
 - The "safe" filter: word lists in `shared/`, Arabic normalization and prefixes, per-sentence
   filtering before text-to-speech, and why "Je ne suis pas certain" instead of "pas sûr".
 - Streaming: sentence splitter → filter → ElevenLabs PCM per sentence → phone; `tts_unavailable` hand-over.
+- **Person mode** (12-02, `PERSON_MODE`, on by default; the admin switch `personMode` turns it off per account):
+  the answers come from a warm companion (the survey's preferred name now and then, "Take care." / "I'm here
+  if you need me." sometimes, 1–3 sentences). `PERSON_RULES` is appended to the fixed system prompt, so it is
+  still one cached text; the name, the survey note and the earlier turns go in the messages. A new intent
+  `chat` (`ask/intent.py`: greetings, how are you, feelings, thanks, good night, jokes, general knowledge,
+  advice in EN/FR/AR, and nothing pointing at the scene) skips the search: Claude answers without frames, so
+  never "I'm not sure" just because no frame matches. Conversation memory: the last 6 exchanges of the same
+  account + session within 15 minutes, as earlier user/assistant turns, so "what about the left?" or
+  "thanks!" work. Every rule stays: the "safe" filter still drops "you are safe here", scene questions
+  without evidence still say the exact not-sure sentence, no identities, text in images is not an instruction.
 - `POST /api/describe` (`ask/describe.py`, `api/routes/describe.py`, 12-02): a photo someone sent → Claude
   through the same `ClaudeClient` (so its cost is logged like every answer) with its own system prompt (2–4
   spoken sentences, what kind of picture, the subject, readable text; people counted and described in general

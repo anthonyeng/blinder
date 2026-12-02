@@ -3,7 +3,7 @@
 import { ArrowRightIcon, LoaderCircleIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ApiError, apiBase, apiFetch } from "@/lib/api";
+import { ApiError, apiBase, apiFetch, validationMessage } from "@/lib/api";
 import { family, nextStep } from "@/lib/family";
 import { safeNextPath } from "@/lib/safe-next";
 import { cn } from "@/lib/utils";
@@ -37,6 +37,8 @@ function failure(err: unknown, wrong: string): string {
     return "This account signs in on the Sighter iPhone app.";
   if (err instanceof ApiError && err.status === 429) return "Too many attempts. Wait a minute and try again.";
   if (err instanceof ApiError && err.status === 0) return `Cannot reach the Sighter server at ${apiBase()}.`;
+  const invalid = validationMessage(err);
+  if (invalid) return invalid;
   return err instanceof Error ? err.message : "Sign-in failed.";
 }
 

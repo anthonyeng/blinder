@@ -91,8 +91,10 @@ class ClaudeClient:
         result: LLMResult,
         max_tokens: int = 400,
         purpose: str = "answer",
+        history: list[dict[str, Any]] | None = None,
     ) -> None:
-        """Stream Claude's answer, calling `sink(delta)` for every text delta.
+        """Stream Claude's answer, calling `sink(delta)` for every text delta. `history`: earlier
+        user/assistant turns of this conversation (person mode), before the question.
 
         Runs as its own task (the pipeline reads deltas from a queue), so the timeouts
         below only ever cancel this coroutine, never the code that is speaking.
@@ -104,7 +106,7 @@ class ClaudeClient:
             "model": model,
             "max_tokens": max_tokens,
             "system": [{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
-            "messages": [{"role": "user", "content": content}],
+            "messages": [*(history or []), {"role": "user", "content": content}],
             **_request_options(model),
         }
         started = time.perf_counter()

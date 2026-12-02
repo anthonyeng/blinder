@@ -350,7 +350,7 @@ async def test_feature_switches_follow_the_contract(client: httpx.AsyncClient, s
         "/api/admin/features/depth", json={"user_id": None, "state": "default"}
     )  # no-op, not logged
     listing = (await client.get("/api/admin/features")).json()
-    assert len(listing["features"]) == 12 and set(listing["everyone"]) == {"narration"}
+    assert len(listing["features"]) == 13 and set(listing["everyone"]) == {"narration"}  # + personMode
     assert [(a["key"], a["state"]) for a in listing["accounts"]] == [("pointing", "off")]
     assert listing["accounts"][0]["email"] == TEST_EMAIL
     assert [h["details"]["key"] for h in listing["history"]] == [

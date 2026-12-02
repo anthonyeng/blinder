@@ -154,6 +154,12 @@ class Settings(BaseSettings):
     elevenlabs_style: float = 0.25
     elevenlabs_speed: float = 1.0
     elevenlabs_speaker_boost: bool = True
+    # POST /api/tts/say (every line the phone says in the server's voice), per account: requests a
+    # minute, and NEW characters an hour (lines already recorded cost nothing and are not counted).
+    # Over the character budget the phone hears 503 "voice_budget" and speaks with its own voice,
+    # so one long document cannot use up the free plan's 10,000 characters. 0 = no character cap.
+    tts_say_per_minute: int = 60
+    tts_say_chars_per_hour: int = 4000
     dashboard_password: SecretStr = SecretStr("change-me")
     session_secret: SecretStr = SecretStr("dev-session-secret-change-me")
     cookie_secure: bool = False  # True when the dashboard is served over HTTPS
@@ -178,6 +184,10 @@ class Settings(BaseSettings):
     llm_first_token_timeout_seconds: float = 6.0
     # Server-side refusal fallback (beta). Harmless for scene descriptions; on by default.
     claude_refusal_fallback: bool = True
+    # Person mode: answers from a warm companion (the person's name now and then, "take care"),
+    # chat questions answered without frames, and the last turns of the conversation as context.
+    # The admin switch "personMode" can turn it off per account (or for everyone).
+    person_mode: bool = True
 
     # ------------------------------------------------------------------ AI cost (admin panel)
     # USD per million tokens, used by blinder/usage.py to price every Claude/Gemini call it logs
@@ -309,11 +319,10 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _cloud_has_no_models(self) -> Settings:
-        """Cloud mode never loads a model or calls ElevenLabs, whatever else the env says: the
-        phone speaks with its own voice, and every face found is blurred (the dog/cat check of the
-        face guard needs YOLO)."""
+        """Cloud mode never loads a model, whatever else the env says: every face found is blurred
+        (the dog/cat check of the face guard needs YOLO). The ElevenLabs voice stays on when
+        ELEVENLABS_API_KEY is set (an HTTP call, no model); without it the phone speaks itself."""
         if self.mode == "cloud":
-            self.elevenlabs_api_key = None
             self.face_guard_animals = False
             self.qdrant_url = None
         return self
@@ -395,8 +404,9 @@ class Settings(BaseSettings):
 
     @property
     def tts_enabled(self) -> bool:
-        # Lite mode is "Claude only": the phone speaks with its own offline voice.
-        return self.elevenlabs_api_key is not None and not self.is_lite
+        # Lite mode is "Claude only": the phone speaks with its own offline voice. Cloud mode
+        # speaks with ElevenLabs when a key is set (fixed phrases recorded on first use, not at start).
+        return self.elevenlabs_api_key is not None and self.mode != "lite"
 
     @property
     def effective_storage_backend(self) -> Literal["s3", "local"]:

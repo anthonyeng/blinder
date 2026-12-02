@@ -1,7 +1,8 @@
 // Shapes from docs/API.md — the contract shared with the server and the iPhone app.
 
 export type Language = "en" | "fr" | "ar";
-export type Intent = "describe" | "read" | "find";
+/** "chat": person mode, talk not about the camera (answered without frames). */
+export type Intent = "describe" | "read" | "find" | "chat";
 /** Normalized [x1, y1, x2, y2] in 0..1, origin top-left. */
 export type Box = [number, number, number, number];
 
@@ -184,9 +185,10 @@ export interface AccountAdmin extends Account {
 
 export interface PublicConfig {
   mode: "full" | "lite" | "cloud";
-  stream: "livekit" | "http";
+  /** "livekit+http": cloud mode with LiveKit Cloud (live video for this page, frames for answers). */
+  stream: "livekit" | "http" | "livekit+http";
   livekit_url: string;
-  room: string;
+  room: string | null;
   languages: Language[];
   retention_seconds: number;
   max_kept_fps: number;
@@ -197,10 +199,13 @@ export interface PublicConfig {
 }
 
 export interface LiveKitToken {
+  /** Where to connect: the local LiveKit, or LiveKit Cloud's wss:// address in cloud mode. */
   url: string;
   token: string;
   room: string;
   identity: string;
+  /** Whether the LL-HLS backup/replay player exists (false in cloud mode). Older servers: absent. */
+  hls?: boolean;
 }
 
 export type RatingKey = "usefulness" | "speed" | "clarity" | "trust";

@@ -66,6 +66,8 @@ FEATURES: list[dict[str, str]] = [
     {"key": "photoDescribe", "label": "Describe a photo", "group": "Narration + photo"},
     {"key": "locationSharing", "label": "Share my location with my family", "group": "Family link"},
     {"key": "familyMessages", "label": "Family messages", "group": "Family link"},
+    # Server side (blinder/ask/pipeline.py): off = plain answers, no chat, no conversation memory.
+    {"key": "personMode", "label": "Person mode (warm companion, chat)", "group": "Answers"},
 ]
 FEATURE_KEYS = frozenset(f["key"] for f in FEATURES)
 

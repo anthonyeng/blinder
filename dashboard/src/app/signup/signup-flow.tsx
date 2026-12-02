@@ -24,7 +24,7 @@ import {
 import { Survey } from "@/components/family/survey";
 import { Chip, FamilyBar, Field, FormError, Group, PrimaryButton } from "@/components/family/ui";
 import { AppIcon } from "@/components/shell/brand-mark";
-import { ApiError } from "@/lib/api";
+import { ApiError, validationMessage } from "@/lib/api";
 import {
   RELATIONSHIPS,
   family,
@@ -37,6 +37,7 @@ import {
   type Relationship,
   type SignupStep,
 } from "@/lib/family";
+import { possessive } from "@/lib/family-panel";
 import { cn } from "@/lib/utils";
 
 const STEPS: { key: SignupStep; label: (name: string) => string }[] = [
@@ -51,7 +52,7 @@ function message(err: unknown, fallback: string): string {
   if (err instanceof ApiError && err.status === 409) return "An account with this email already exists.";
   if (err instanceof ApiError && err.status === 0)
     return "Cannot reach the Sighter server. Check your connection.";
-  return err instanceof Error ? err.message : fallback;
+  return validationMessage(err) ?? (err instanceof Error ? err.message : fallback);
 }
 
 export function SignupFlow() {
@@ -384,7 +385,7 @@ function PlanStep({ me, onDone }: { me: FamilyMe; onDone: (me: FamilyMe) => void
 
   return (
     <Title
-      title={`Start ${them}'s free week`}
+      title={`Start ${possessive(them)} free week`}
       lead={`Try everything for ${trial_days} days. You won't be charged today, and you can cancel any time before ${longDate(firstCharge)}.`}
     >
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
@@ -498,7 +499,7 @@ function DoneStep({ me }: { me: FamilyMe }) {
   const person = me.people[0];
   const them = firstName(person.profile?.preferred_name ?? person.name);
   const steps = [
-    { title: `On ${them}'s iPhone, get Sighter`, detail: "Search for Sighter in the App Store." },
+    { title: `On ${possessive(them)} iPhone, get Sighter`, detail: "Search for Sighter in the App Store." },
     {
       title: "Sign in once",
       detail: (

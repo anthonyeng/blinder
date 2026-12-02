@@ -93,7 +93,9 @@ class RateLimiter:
     def __init__(self) -> None:
         self._buckets: dict[tuple[str, str], _Bucket] = {}
 
-    def allow(self, rule: str, key: str, *, per_minute: float, burst: float | None = None) -> bool:
+    def allow(
+        self, rule: str, key: str, *, per_minute: float, burst: float | None = None, cost: float = 1.0
+    ) -> bool:
         capacity = burst if burst is not None else max(1.0, per_minute)
         rate = per_minute / 60.0
         now = time.monotonic()
@@ -102,9 +104,9 @@ class RateLimiter:
             bucket = self._buckets[(rule, key)] = _Bucket(capacity, now)
         bucket.tokens = min(capacity, bucket.tokens + (now - bucket.updated) * rate)
         bucket.updated = now
-        if bucket.tokens < 1.0:
+        if bucket.tokens < cost:
             return False
-        bucket.tokens -= 1.0
+        bucket.tokens -= cost
         if len(self._buckets) > 10_000:  # forget idle keys
             self._buckets = {k: b for k, b in self._buckets.items() if now - b.updated < 3600}
         return True

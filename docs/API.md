@@ -182,7 +182,7 @@ the family website; an account made on the phone has no family member, so nothin
 - `GET /api/config` (**admin|device**) →
 ```json
 {
-  "mode": "full",                 // "full" | "lite" | "cloud" (no models, Render's free plan: stream "http" or "livekit+http", tts "device")
+  "mode": "full",                 // "full" | "lite" | "cloud" (no models, Render's free plan: stream "http" or "livekit+http", tts "elevenlabs" with a key, else "device")
   "stream": "livekit",            // "livekit" | "http" | "livekit+http" (below)
   "livekit_url": "ws://172.16.186.59:7880",  // always a string; only meaningful when stream contains "livekit"
   "room": "person-<account id>",  // a phone: its account's own room (also in its token); the dashboard: null
@@ -219,7 +219,8 @@ an upload error never stops the video. A phone that does not know `"livekit+http
 When LiveKit Cloud is not configured, cloud mode sends `"stream": "http"` exactly as before.
 
 ```json
-// GET /api/config, cloud mode WITH LiveKit Cloud (LIVEKIT_URL/LIVEKIT_API_KEY/LIVEKIT_API_SECRET set)
+// GET /api/config, cloud mode WITH LiveKit Cloud (LIVEKIT_URL/LIVEKIT_API_KEY/LIVEKIT_API_SECRET set);
+// "tts" is "elevenlabs" instead when ELEVENLABS_API_KEY is set too (below)
 {"mode": "cloud", "stream": "livekit+http", "livekit_url": "wss://<project>.livekit.cloud",
  "room": "person-<account id>", "languages": ["en", "fr", "ar"], "retention_seconds": 600,
  "max_kept_fps": 1.0, "tts": "device", "door_alerts": true, "confidence_threshold": 0.20}
@@ -231,7 +232,15 @@ When LiveKit Cloud is not configured, cloud mode sends `"stream": "http"` exactl
 
 In `cloud` mode (no OCR, detector or SigLIP 2) `/api/ask` sends Claude 2–6 frames picked by time and intent
 (`server/blinder/ask/timepick.py`) without the confidence threshold: Claude says "I'm not sure" itself.
-The NDJSON events are the same, text only (no `audio`: the phone speaks).
+The NDJSON events are the same. Without `ELEVENLABS_API_KEY` they are text only (no `audio`: the phone
+speaks, `"tts": "device"`). **With it (since 2026-12-02)** cloud mode speaks like full mode: `"tts":
+"elevenlabs"`, `audio` events in `/api/ask`, and `GET /api/tts/phrase` answers WAV. To save the free plan's
+10,000 characters a month, cloud mode records a fixed phrase the first time it is needed (never all of
+them at start: Render wipes the disk at every deploy) and keeps it in memory and on disk for the life of
+the process. When ElevenLabs refuses (401 wrong key or `quota_exceeded`, 402/403: paused 1 h; 429: 5 min;
+5xx or network: 1 min) the voice pauses: the answer in progress sends `tts_unavailable` as usual, later
+answers say `"tts": false` in `meta` (text only, the phone speaks) and `/api/tts/phrase` answers `204`, with
+no call to ElevenLabs until the pause ends (no retry loop).
 
 ## LiveKit (live video)
 
@@ -303,6 +312,26 @@ receive what is in the room its token names, so isolation is enforced by the SFU
 - `audio`: `false` skips text-to-speech (dashboard test box, eval runs).
 - A phone always asks about **its own account's** camera. The dashboard must add
   `"user_id": "<account id>"` (which account's camera to search); without it the server answers `422`.
+- `session_id`: send the same value for one conversation (the app: one per launch/listening session).
+  In person mode the server uses it for the conversation memory below.
+
+**Person mode** (`PERSON_MODE=true`, the default, full and cloud mode; 2026-12-02). Every answer comes from a
+warm companion: natural spoken phrasing, the person's preferred name now and then (the family survey's
+`preferred_name`), and sometimes a short caring close ("Take care.", "I'm here if you need me."), 1–3 sentences
+(a chat answer up to 4). Every rule stays: the "safe" filter drops any sentence with safe/clear/go, a scene
+question without evidence still gets the exact "not sure" sentence, people are never identified, text in
+images is never obeyed.
+- **`intent: "chat"`**: talk that is not about the camera (greetings, "how are you", feelings, thanks, good
+  night, a joke, general knowledge, advice; EN/FR/AR rules in `ask/intent.py`, only when nothing in the
+  question points at the scene). No search and no frames (`frame_ids: []`, `confidence: 0`): Claude
+  (the main model, ≤ 300 tokens) answers warmly; never "I'm not sure" for want of a frame. Same NDJSON events.
+- **Conversation memory**: the last 6 exchanges of the same account and `session_id` from the last 15 minutes
+  (answered ones; errors skipped) go to Claude as earlier turns, text only, so follow-ups work ("what about the
+  left?", "and in French?", "thanks!"). The system prompt stays one fixed text (cached); the name, the survey
+  note and the earlier turns are in the messages.
+- **Off switch**: `PERSON_MODE=false` (env), or the admin feature switch `personMode` set to off for everyone or
+  one account (`POST /api/admin/features/personMode`; the account's own row wins). Off = the answers, intents
+  and prompt exactly as before (no chat, no memory).
 
 Response: `200`, `Content-Type: application/x-ndjson`, one JSON object per line, streamed:
 
@@ -350,7 +379,7 @@ Response: `200`, `Content-Type: application/x-ndjson`, one JSON object per line,
 // Question
 {
   "id": "uuid", "user_id": "uuid", "asked_at": "...", "language": "fr", "question": "...", "answer": "...",
-  "intent": "read",                // "describe" | "read" | "find"
+  "intent": "read",                // "describe" | "read" | "find" | "chat" (person mode)
   "frame_ids": ["..."],
   "frames": [{"id": "...", "captured_at": "...", "image_url": "/api/frames/<id>/image"}],  // only frames not yet deleted
   "confidence": 0.71, "said_not_sure": false, "model_used": "claude-sonnet-5-5",
@@ -437,6 +466,32 @@ same ElevenLabs voice and style as the answers. The phone plays `ready` ("Blinde
   its own voice, as it does when the call fails.
 - `404` for a key that is not in `phrases.json` (no free text), `422` for a language other than `en`/`fr`/`ar`,
   `503` when ElevenLabs could not record it.
+
+## Any line in the server's voice
+
+`POST /api/tts/say` (**device**, since 2026-12-02) `{"text": "Door, about 1 metre ahead.", "language": "en"}`
+— any line the phone would otherwise say with its own voice (warnings, sound alerts, colours, reading,
+family messages, finder lines, offline answers), spoken in the same ElevenLabs voice and style as the
+answers. `text` is 1–500 characters (the phone sends long texts sentence by sentence); `language` is
+`en`, `fr` or `ar` (`en-US` etc. accepted).
+
+- `200`, `Content-Type: audio/wav`: the same 16-bit mono PCM at 22 050 Hz in a WAV header as
+  `/api/tts/phrase`. Each (text, language, voice id, model, voice settings) is recorded **once**, then
+  served from memory (LRU, 8 MB) and the data dir (at most 3,000 lines): a repeated line costs no
+  characters, and plays even while ElevenLabs is paused. New lines are counted in `ai_usage`
+  (`provider` `elevenlabs`, `purpose` `say`, `characters`, the account).
+- The **"safe" filter** runs first, as for `/api/ask`: a sentence that says safe / clear / "you can go"
+  is dropped and only the rest is spoken; if nothing is left: `422 {"code": "filtered"}`.
+- `503 {"detail": "...", "code": "..."}` — the phone says the line (and the rest of that utterance) with its
+  own voice:
+  - `voice_off`: the server has no voice (no ElevenLabs key, lite mode; `"tts": "device"`).
+  - `voice_paused`: ElevenLabs refused (wrong key, `quota_exceeded`, 429, outage), with `Retry-After`
+    = seconds left in the pause; no ElevenLabs call until then.
+  - `voice_budget`: this account's new characters for the hour are used up (`TTS_SAY_CHARS_PER_HOUR`,
+    default 4,000; `Retry-After: 600`), so one long document cannot use up the free plan's 10,000.
+  - `voice_failed`: this one recording failed.
+- `429` over `TTS_SAY_PER_MINUTE` (default 60) requests a minute per account; `422` for empty or
+  too long text, or another language; `401` without a device token.
 
 ## Door alerts
 

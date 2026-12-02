@@ -134,13 +134,13 @@ def test_no_frames_no_pick() -> None:
 
 # ---------------------------------------------------------------- settings
 def cloud_settings(tmp_path: Path, **kw: Any) -> Settings:
+    kw.setdefault("elevenlabs_api_key", None)  # no voice unless a test gives a key
     return Settings(
         _env_file=None,  # type: ignore[call-arg]
         mode="cloud",
         database_url=_test_url(),
         data_dir=tmp_path,
         anthropic_api_key=SecretStr("test-key"),
-        elevenlabs_api_key=SecretStr("must-be-dropped"),
         qdrant_url="http://localhost:6333",
         dashboard_password=SecretStr("pw-for-tests"),
         session_secret=SecretStr("s" * 64),
@@ -151,10 +151,14 @@ def cloud_settings(tmp_path: Path, **kw: Any) -> Settings:
     )
 
 
-def test_cloud_settings_turn_every_model_and_elevenlabs_off(tmp_path: Path) -> None:
+def test_cloud_settings_turn_every_model_off_and_the_voice_follows_the_key(tmp_path: Path) -> None:
     s = cloud_settings(tmp_path, storage_backend="s3")
     assert s.models_off and s.is_lite
-    assert s.elevenlabs_api_key is None and not s.tts_enabled  # the phone speaks itself
+    assert s.elevenlabs_api_key is None and not s.tts_enabled  # no key: the phone speaks itself
+    voiced = cloud_settings(tmp_path, elevenlabs_api_key=SecretStr("el-test-key"))
+    assert voiced.elevenlabs_api_key is not None and voiced.tts_enabled  # ElevenLabs is an HTTP call
+    lite = Settings(_env_file=None, mode="lite", elevenlabs_api_key=SecretStr("k"))  # type: ignore[call-arg]
+    assert not lite.tts_enabled  # lite mode stays "Claude only"
     assert s.qdrant_url is None and not s.face_guard_animals  # every face found is blurred
     assert s.effective_storage_backend == "local"
     lite = Settings(_env_file=None, mode="lite")  # type: ignore[call-arg]
@@ -186,6 +190,8 @@ def test_cloud_start_path_imports_no_model_library(tmp_path: Path) -> None:
         "svc = build_services(s)\n"
         "create_app(s)\n"
         "assert svc.vectors is None and type(svc.retriever).__name__ == 'TimeRetriever'\n"
+        "from blinder.api.routes.streaming import livekit_token\n"  # signing a token needs no LiveKit SDK
+        "livekit_token(s, 'phone-x', 'person-x', publish=True)\n"
         "heavy = ('torch', 'transformers', 'ultralytics', 'paddle', 'paddleocr', 'qdrant_client',\n"
         "         'aiokafka', 'livekit', 'minio')\n"
         "print(','.join(m for m in heavy if m in sys.modules))\n"

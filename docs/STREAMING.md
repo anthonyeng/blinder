@@ -61,6 +61,18 @@ MediaMTX listens on 127.0.0.1 only; the ways in are `GET /api/live/hls/<user_id>
 session) and `GET /api/family/people/<id>/hls/<file>` (a family member linked to that person),
 with strict file names. Every frame is face-blurred on the phone before it is encoded.
 
+## Cloud mode with LiveKit Cloud (Render, 2026-12-02)
+
+On Render's free plan (0.5 CPU, 512 MB, no UDP) there is no LiveKit server, ingest, verifier or HLS
+bridge. With `LIVEKIT_URL=wss://<project>.livekit.cloud`, `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET`
+set, `/api/config` says `"stream": "livekit+http"` (docs/API.md): the phone publishes the same
+`camera` track and `detections`/`stats` packets into `person-<account>` **on LiveKit Cloud**, and at the
+same time uploads its kept frames to `POST /api/frames`, which is what Claude answers from. The API
+only signs the three kinds of token above with the cloud key (PyJWT, the same claims; it never imports
+the LiveKit SDK or joins a room), so the room isolation is the same: enforced by LiveKit Cloud's SFU.
+No `verified` packets (no verifier), no LL-HLS replay or backup player (`"hls": false` in the token
+responses; the HLS routes answer 404). Without the three variables cloud mode stays `"stream": "http"`.
+
 ## One room per person (2026-12-02)
 
 The family website shows the person's camera live, the same view as the team's Live page. Until

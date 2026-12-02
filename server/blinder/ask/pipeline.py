@@ -28,7 +28,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from PIL import Image
-from sqlalchemy import select
+from sqlalchemy import or_, select
 
 from blinder.ask.confidence import Confidence, compute_confidence
 from blinder.ask.intent import (
@@ -39,7 +39,13 @@ from blinder.ask.intent import (
     with_understanding,
 )
 from blinder.ask.llm import ClaudeClient, LLMRefused, LLMResult, LLMUnavailable
-from blinder.ask.prompt import SYSTEM_PROMPT, SYSTEM_PROMPT_CLOUD, build_user_content, profile_note
+from blinder.ask.prompt import (
+    build_chat_content,
+    build_user_content,
+    history_messages,
+    profile_note,
+    system_prompt,
+)
 from blinder.ask.safety import SafetyFilter
 from blinder.ask.search import FrameSearch, RankedFrame, SearchResult
 from blinder.ask.sentences import SentenceSplitter
@@ -47,7 +53,7 @@ from blinder.ask.textnorm import normalize_for_rules
 from blinder.ask.timewords import TimeWindow, parse_time_window, window_from_seconds
 from blinder.bus import QA, Bus
 from blinder.config import Language, Settings
-from blinder.db.models import PersonProfile, Question
+from blinder.db.models import FeatureFlag, PersonProfile, Question
 from blinder.db.session import Database
 from blinder.i18n import detect_language, phrase
 from blinder.logs import get_logger
@@ -60,8 +66,15 @@ log = get_logger(__name__)
 
 Event = dict[str, Any]
 AUDIO_EVENT_BYTES = 16_384  # ~0.37 s of 22.05 kHz 16-bit mono per audio event
+# With a voice, a sentence's text waits at most this long for its first audio chunk.
+TEXT_WAIT_FOR_AUDIO_S = 3.0
 CLAUDE_IMAGE_WIDTH = 768  # ~440 image tokens per frame: plenty for signs, fast to upload
 REPEAT_WINDOW = timedelta(seconds=60)
+# Person mode: the conversation so far (same account and session) goes to Claude as earlier turns.
+HISTORY_TURNS = 6
+HISTORY_WINDOW = timedelta(minutes=15)
+PERSON_MODE_FLAG = "personMode"  # admin switch (feature_flags): false = off for that account / everyone
+CHAT_MAX_TOKENS = 300
 WIDEN_NOW_SECONDS = 30.0
 UNDERSTAND_TIME_LIMIT = 1.5  # seconds Claude Haiku may take to name an unknown object word
 UNDERSTAND_CACHE = 512
@@ -102,6 +115,7 @@ class _Outcome:
     latency_ms: dict[str, float] = field(default_factory=dict)
     error: str | None = None
     saved: bool = False
+    person: bool = False  # person mode for this answer (PERSON_MODE and the account's switch)
 
 
 class AskPipeline:
@@ -151,9 +165,17 @@ class AskPipeline:
 
             # 2. what is being asked, about which moment (both may need Claude Haiku: in parallel)
             # (Cloud mode skips Haiku's object names: they only steer the detectors and SigLIP 2.)
-            first = analyze_question(req.question, out.language)
+            # Person mode: talk that is not about the camera ("how are you?") is answered without frames.
+            out.person = await self._person_mode(req)
+            first = analyze_question(req.question, out.language, chat=out.person)
+            if first.intent == "chat":
+                async for event in self._chat(req, out, first):
+                    yield event
+                return
             understand = _as_is(first) if self.settings.models_off else self._understand(req, first)
-            analysis, window = await asyncio.gather(understand, self._window(req, out.language))
+            analysis, window, history = await asyncio.gather(
+                understand, self._window(req, out.language), self._history(req, out.person)
+            )
             out.analysis = analysis
             out.window = window
             out.latency_ms["parse"] = _ms(t)
@@ -220,17 +242,43 @@ class AskPipeline:
                 async for event in self._speak_fixed(req, out, key):
                     yield event
             else:
-                async for event in self._answer_with_claude(req, out):
+                async for event in self._answer_with_claude(req, out, history):
                     yield event
 
             out.latency_ms["total"] = _ms(req.started)
             await self._save(req, out)
-            yield {
-                "type": "done",
-                "answer": " ".join(out.spoken),
-                "latency_ms": out.latency_ms,
-                "safety_hits": out.safety_hits,
-            }
+            yield _done_event(out)
+
+    async def _chat(self, req: AskRequest, out: _Outcome, analysis: QuestionAnalysis) -> AsyncIterator[Event]:
+        """Person mode, a chat question (greeting, feelings, thanks, a joke, general knowledge):
+        no search and no frames, so never "I'm not sure" for want of a frame. Claude answers in
+        the companion's voice with the conversation so far; the safety filter still runs."""
+        t = time.perf_counter()
+        out.analysis = analysis
+        retention = float(self.settings.retention_seconds)
+        out.window = parse_time_window(req.question, out.language, req.received_at, retention)
+        out.search = SearchResult([], 0)
+        out.confidence = compute_confidence("describe", None)
+        history, profile = await asyncio.gather(self._history(req, True), self._profile(req, name=True))
+        out.latency_ms["parse"] = _ms(t)
+        if not self.llm.available:
+            out.error = "ANTHROPIC_API_KEY is not set"
+        else:
+            out.model_used = self.settings.claude_model_main
+        yield self._meta_event(req, out)
+        if out.error is not None:
+            async for event in self._speak_fixed(req, out, "error", event_type="error"):
+                yield event
+        else:
+            content = build_chat_content(req.question, out.language, profile)
+            system = system_prompt(models=not self.settings.models_off, person=True)
+            async for event in self._stream_claude(
+                req, out, system, content, history, frames=0, max_tokens=CHAT_MAX_TOKENS
+            ):
+                yield event
+        out.latency_ms["total"] = _ms(req.started)
+        await self._save(req, out)
+        yield _done_event(out)
 
     # ------------------------------------------------------------------ steps
     async def _language(self, req: AskRequest) -> Language:
@@ -370,12 +418,16 @@ class AskPipeline:
                 for seq, start in enumerate(range(0, len(audio), AUDIO_EVENT_BYTES)):
                     yield _audio_event(seq, audio[start : start + AUDIO_EVENT_BYTES])
 
-    async def _answer_with_claude(self, req: AskRequest, out: _Outcome) -> AsyncIterator[Event]:
+    async def _answer_with_claude(
+        self, req: AskRequest, out: _Outcome, history: list[dict[str, Any]] | None = None
+    ) -> AsyncIterator[Event]:
         assert out.search is not None and out.model_used is not None
         # Frames go to Claude oldest first, so "earlier" and "now" read naturally.
         chosen = sorted(out.search.frames, key=lambda r: r.frame.captured_at)
         t = time.perf_counter()
-        profile, *images = await asyncio.gather(self._profile(req), *(self._image_b64(r) for r in chosen))
+        profile, *images = await asyncio.gather(
+            self._profile(req, name=out.person), *(self._image_b64(r) for r in chosen)
+        )
         frames = [(r, img) for r, img in zip(chosen, images, strict=True) if img is not None]
         out.latency_ms["images"] = _ms(t)
         if not frames:
@@ -388,21 +440,44 @@ class AskPipeline:
         content = build_user_content(
             req.question, out.language, frames, req.received_at, profile=profile, models=models
         )
+        system = system_prompt(models=models, person=out.person)
+        async for event in self._stream_claude(req, out, system, content, history, frames=len(frames)):
+            yield event
+
+    async def _stream_claude(
+        self,
+        req: AskRequest,
+        out: _Outcome,
+        system: str,
+        content: list[dict[str, Any]],
+        history: list[dict[str, Any]] | None,
+        frames: int,
+        max_tokens: int = 400,
+    ) -> AsyncIterator[Event]:
+        """Claude streams -> sentences -> "safe" filter -> text events (+ ElevenLabs audio)."""
+        assert out.model_used is not None
         events: asyncio.Queue[Event | None] = asyncio.Queue()
-        sentences: asyncio.Queue[str | None] = asyncio.Queue()
+        # (sentence, send its text event): with a voice, each sentence's text goes out together with
+        # its first audio chunk, so the phone (which falls back to its own voice when no audio follows a
+        # sentence within ~1.2 s) never gives up on ElevenLabs audio that is merely a little late.
+        sentences: asyncio.Queue[tuple[str, bool] | None] = asyncio.Queue()
         deltas: asyncio.Queue[str | None] = asyncio.Queue()
         llm_result = LLMResult(model=out.model_used)
         llm_started = time.perf_counter()
 
         async def run_llm() -> None:
             try:
-                with span("ask.claude", model=out.model_used, frames=len(frames)):
+                with span("ask.claude", model=out.model_used, frames=frames):
+                    kwargs: dict[str, Any] = {"history": history} if history else {}
+                    if max_tokens != 400:
+                        kwargs["max_tokens"] = max_tokens
                     await self.llm.produce_answer(
                         model=out.model_used or self.settings.claude_model_main,
-                        system=SYSTEM_PROMPT if models else SYSTEM_PROMPT_CLOUD,
+                        system=system,
                         content=content,
                         sink=deltas.put_nowait,
                         result=llm_result,
+                        **kwargs,
                     )
             finally:
                 deltas.put_nowait(None)
@@ -411,29 +486,47 @@ class AskPipeline:
             """Speak sentences one after another; audio chunks go out as soon as they arrive."""
             seq = 0
 
-            async def speak(sentence: str) -> None:
+            async def speak(sentence: str, text_sent: list[bool]) -> None:
                 nonlocal seq
                 assert self.tts is not None
                 started = time.perf_counter()
-                with span("ask.tts", language=out.language, chars=len(sentence)):
-                    async for pcm in self.tts.stream_pcm(sentence, out.language):
-                        if "first_audio" not in out.latency_ms:
-                            out.latency_ms["tts_first_audio"] = _ms(started)
-                            out.latency_ms["first_audio"] = _ms(req.started)
-                        for start in range(0, len(pcm), AUDIO_EVENT_BYTES):
-                            events.put_nowait(_audio_event(seq, pcm[start : start + AUDIO_EVENT_BYTES]))
-                            seq += 1
+                send_text = lambda: _send_text_once(sentence, text_sent)  # noqa: E731
+                # ElevenLabs slower than TEXT_WAIT_FOR_AUDIO_S: the text goes out anyway.
+                watchdog = asyncio.get_running_loop().call_later(TEXT_WAIT_FOR_AUDIO_S, send_text)
+                try:
+                    with span("ask.tts", language=out.language, chars=len(sentence)):
+                        async for pcm in self.tts.stream_pcm(sentence, out.language):
+                            send_text()
+                            if "first_audio" not in out.latency_ms:
+                                out.latency_ms["tts_first_audio"] = _ms(started)
+                                out.latency_ms["first_audio"] = _ms(req.started)
+                            for start in range(0, len(pcm), AUDIO_EVENT_BYTES):
+                                events.put_nowait(_audio_event(seq, pcm[start : start + AUDIO_EVENT_BYTES]))
+                                seq += 1
+                finally:
+                    watchdog.cancel()
+                    send_text()  # no audio at all for this sentence: the text still goes out
+
+            def _send_text_once(sentence: str, text_sent: list[bool]) -> None:
+                if not text_sent[0]:
+                    text_sent[0] = True
+                    events.put_nowait({"type": "text", "text": sentence})
 
             text_index = 0
             failed = False
-            while (sentence := await sentences.get()) is not None:
+            while (item := await sentences.get()) is not None:
+                sentence, with_text = item
+                text_sent = [not with_text]
                 if not failed and self.tts is not None:
                     try:
-                        await speak(sentence)
+                        await speak(sentence, text_sent)
                     except Exception as exc:
                         log.warning("ask.tts_failed", error=str(exc)[:200])
                         failed = True  # the phone speaks this sentence and the rest itself
+                        _send_text_once(sentence, text_sent)
                         events.put_nowait({"type": "tts_unavailable", "from_text_index": text_index})
+                else:
+                    _send_text_once(sentence, text_sent)
                 text_index += 1
 
         llm_task = asyncio.create_task(run_llm())
@@ -450,9 +543,10 @@ class AskPipeline:
             if not out.spoken:
                 out.latency_ms["first_sentence"] = _ms(req.started)
             out.spoken.append(sentence)
-            events.put_nowait({"type": "text", "text": sentence})
             if tts_task is not None:
-                sentences.put_nowait(sentence)
+                sentences.put_nowait((sentence, True))  # run_tts sends the text with its audio
+            else:
+                events.put_nowait({"type": "text", "text": sentence})
 
         async def pump() -> None:
             """Turn Claude deltas into filtered sentences, then close the queues."""
@@ -482,9 +576,12 @@ class AskPipeline:
                     event: Event = {"type": "error" if out.error else "text", "text": text}
                     if out.error:
                         event["code"] = "llm_unavailable"
-                    events.put_nowait(event)
-                    if tts_task is not None:
-                        sentences.put_nowait(text)
+                    if tts_task is not None and not out.error:
+                        sentences.put_nowait((text, True))  # the text goes out with its audio
+                    else:
+                        events.put_nowait(event)
+                        if tts_task is not None:
+                            sentences.put_nowait((text, False))
                 if tts_task is not None:
                     sentences.put_nowait(None)
                     await tts_task
@@ -515,8 +612,55 @@ class AskPipeline:
             safety_hits=out.safety_hits,
         )
 
-    async def _profile(self, req: AskRequest) -> str | None:
-        """The family's setup survey about this person, as a note for Claude (None if there is none)."""
+    async def _person_mode(self, req: AskRequest) -> bool:
+        """PERSON_MODE, unless the admin switch "personMode" is off for this account (its own row
+        wins over the everyone-row). A failed lookup keeps the setting."""
+        if not self.settings.person_mode:
+            return False
+        if req.user_id is None:
+            return True
+        try:
+            async with self.db.session() as s:
+                rows = (
+                    await s.execute(
+                        select(FeatureFlag.user_id, FeatureFlag.enabled).where(
+                            FeatureFlag.key == PERSON_MODE_FLAG,
+                            or_(FeatureFlag.user_id.is_(None), FeatureFlag.user_id == req.user_id),
+                        )
+                    )
+                ).all()
+        except Exception as exc:
+            log.warning("ask.person_mode_lookup_failed", error=str(exc)[:200])
+            return True
+        own = [bool(enabled) for user_id, enabled in rows if user_id is not None]
+        everyone = [bool(enabled) for user_id, enabled in rows if user_id is None]
+        return (own or everyone or [True])[0]
+
+    async def _history(self, req: AskRequest, person: bool) -> list[dict[str, Any]]:
+        """Person mode: the last HISTORY_TURNS exchanges of this account and session within
+        HISTORY_WINDOW, oldest first, as earlier user/assistant turns (text only)."""
+        if not person or req.user_id is None:
+            return []
+        query = select(Question.question, Question.answer).where(
+            Question.user_id == req.user_id,
+            Question.asked_at >= req.received_at - HISTORY_WINDOW,
+            Question.asked_at < req.received_at,
+            Question.error.is_(None),
+            Question.answer != "",
+        )
+        if req.session_id:
+            query = query.where(Question.session_id == req.session_id)
+        try:
+            async with self.db.session() as s:
+                rows = (await s.execute(query.order_by(Question.asked_at.desc()).limit(HISTORY_TURNS))).all()
+        except Exception as exc:  # no memory is better than no answer
+            log.warning("ask.history_load_failed", error=str(exc)[:200])
+            return []
+        return history_messages([(r.question, r.answer) for r in reversed(rows)])
+
+    async def _profile(self, req: AskRequest, name: bool = False) -> str | None:
+        """The family's setup survey about this person, as a note for Claude (None if there is none).
+        `name` (person mode): with the name they like to be called."""
         if req.user_id is None:
             return None
         try:
@@ -525,7 +669,7 @@ class AskPipeline:
         except Exception as exc:  # a missing survey must never cost the person their answer
             log.warning("ask.profile_load_failed", error=str(exc)[:200])
             return None
-        return profile_note(profile)
+        return profile_note(profile, name=name)
 
     async def _image_b64(self, ranked: RankedFrame) -> str | None:
         data = await self.images.get(ranked.frame.image_key)
@@ -603,6 +747,15 @@ def shrink_jpeg_b64(data: bytes) -> str:
 
 async def _as_is(analysis: QuestionAnalysis) -> QuestionAnalysis:
     return analysis
+
+
+def _done_event(out: _Outcome) -> Event:
+    return {
+        "type": "done",
+        "answer": " ".join(out.spoken),
+        "latency_ms": out.latency_ms,
+        "safety_hits": out.safety_hits,
+    }
 
 
 def _audio_event(seq: int, pcm: bytes) -> Event:

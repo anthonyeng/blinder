@@ -54,8 +54,19 @@ services:
         sync: false
       - key: SESSION_SECRET
         generateValue: true
-      - key: LIVEKIT_API_SECRET # LiveKit is off in cloud mode; never the public default
+      # LiveKit Cloud (optional): all three set -> /api/config says "livekit+http" (live video on the
+      # website); the API only signs tokens. Unset -> "http" only. Replace the generated secret with
+      # the LiveKit Cloud project's secret (README "Render (free, cloud mode)").
+      - key: LIVEKIT_URL # wss://<project>.livekit.cloud
+        sync: false
+      - key: LIVEKIT_API_KEY
+        sync: false
+      - key: LIVEKIT_API_SECRET # never the public default
         generateValue: true
+      # The ElevenLabs voice (optional): with a key the API speaks like on the Mac; phrases are
+      # recorded on first use (not at start). Unset: the phone speaks with its own voice.
+      - key: ELEVENLABS_API_KEY
+        sync: false
       - key: COOKIE_SECURE
         value: "true"
       - key: BLINDER_DATA_DIR # frames (10 minutes) and nothing else; the disk is ephemeral
