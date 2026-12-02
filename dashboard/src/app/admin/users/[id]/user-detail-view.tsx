@@ -98,7 +98,7 @@ function Fact({ label, children, testId }: { label: string; children: ReactNode;
       className="flex items-baseline justify-between gap-3 border-b border-border/60 pb-1.5"
       data-testid={testId}
     >
-      <dt className="text-sm text-muted-foreground">{label}</dt>
+      <dt className="text-sm whitespace-nowrap text-muted-foreground">{label}</dt>
       <dd className="tabular min-w-0 text-end text-sm [overflow-wrap:anywhere]">{children}</dd>
     </div>
   );
@@ -406,9 +406,13 @@ export function UserDetailView() {
                 <Facts>
                   <Fact label="Created">{dateTime(u.created_at)}</Fact>
                   <Fact label="Last sign-in" testId="last-login">
-                    {u.last_login_at
-                      ? `${dateTime(u.last_login_at)} (${now ? ago(u.last_login_at, now) : "—"})`
-                      : "never"}
+                    <span title={dateTime(u.last_login_at)}>
+                      {u.last_login_at
+                        ? now
+                          ? ago(u.last_login_at, now)
+                          : dateTime(u.last_login_at)
+                        : "never"}
+                    </span>
                   </Fact>
                   <Fact label="Signs in with">
                     {u.sign_in.length
@@ -498,7 +502,7 @@ export function UserDetailView() {
                         <XCircleIcon /> Cancel plan
                       </Button>
                     )}
-                    {p && (p.status !== "active" || !p.allows_use) && (
+                    {p && (p.status === "canceled" || p.status === "past_due" || !p.allows_use) && (
                       <Button size="sm" variant="outline" onClick={() => setPending("reactivate")}>
                         <RotateCcwIcon /> Reactivate
                       </Button>
