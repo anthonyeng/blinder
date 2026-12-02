@@ -152,7 +152,7 @@ async def phone(client: httpx.AsyncClient) -> dict[str, str]:
 
 @pytest.mark.integration
 async def test_say_answers_a_wav_and_records_each_line_once(
-    client: httpx.AsyncClient, api: FakeApi, usage: list[dict[str, Any]]
+    client: httpx.AsyncClient, services: Any, api: FakeApi, usage: list[dict[str, Any]]
 ) -> None:
     headers = await phone(client)
     assert (await client.post("/api/tts/say", json={"text": "Car."})).status_code == 401
@@ -160,6 +160,9 @@ async def test_say_answers_a_wav_and_records_each_line_once(
         r = await client.post("/api/tts/say", json={"text": "Siren.", "language": language}, headers=headers)
         assert r.status_code == 200, r.text
         assert r.headers["content-type"] == "audio/wav"
+        assert (
+            r.headers["x-blinder-voice"] == services.tts.voice_tag and len(r.headers["x-blinder-voice"]) == 12
+        )
         shape, pcm = read_wav(r.content)
         assert shape == (1, 2, SAMPLE_RATE) and pcm
         assert expected in [body["language_code"] for body in api.sent]
