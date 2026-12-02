@@ -23,6 +23,7 @@ from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from blinder import usage
 from blinder.ask.llm import LLMRefused, LLMResult, LLMUnavailable
 from blinder.db.models import (
     Alert,
@@ -308,10 +309,13 @@ def template_summary(facts: dict[str, Any]) -> str:
     return " ".join(parts[:5])
 
 
-async def _claude_text(llm: Any, model: str, facts: dict[str, Any], language: str) -> tuple[str, str] | None:
+async def _claude_text(
+    llm: Any, model: str, facts: dict[str, Any], language: str, person_id: uuid.UUID
+) -> tuple[str, str] | None:
     if llm is None or not getattr(llm, "available", False):
         return None
     result = LLMResult(model=model)
+    account = usage.current_user.set(person_id)  # the AI cost row (admin panel) is this person's
     try:
         await llm.produce_answer(
             model=model,
@@ -327,6 +331,8 @@ async def _claude_text(llm: Any, model: str, facts: dict[str, Any], language: st
     except Exception:  # never let the summary break the request or the loop
         log.exception("family_panel.summary_llm_error")
         return None
+    finally:
+        usage.current_user.reset(account)
     text = strip_safe(result.text)
     if not text:
         return None
@@ -355,7 +361,7 @@ async def write_summary(
             lang = next((x for x in languages if x in LANGUAGES), "en")
         facts = await gather_facts(s, person, day, zone)
 
-    written = await _claude_text(llm, model, facts, lang) if has_activity(facts) else None
+    written = await _claude_text(llm, model, facts, lang, person_id) if has_activity(facts) else None
     if written is None:
         text, used, lang = template_summary(facts), TEMPLATE_MODEL, "en"
     else:
