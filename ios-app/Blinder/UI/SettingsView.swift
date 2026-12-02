@@ -51,6 +51,8 @@ struct SettingsView: View {
                 }
 
                 NativeVisionSection() // native-color: colours, light, traffic lights on the phone
+                NarrationSection() // feat/native-narration
+                PhotoSection() // feat/native-narration
 
                 Section {
                     Toggle(isOn: $settings.recordWalks) {

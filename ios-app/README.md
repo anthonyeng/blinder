@@ -185,6 +185,79 @@ switch takes effect at once; missing = on) and `nativeVision.lightChangeAlert` (
 filter catches; with VoiceOver on it is announced instead. The pipeline hooks are two lines in
 `FramePipeline` (`NativeVisionTap.shared.cameraFrame` / `.detections`).
 
+## Live narration (Narration/) — walking mode
+
+"Start narrating" / "Commence à décrire" / "ابدأ الوصف" (asked through the Ask button), or the
+**Narrate** button above Ask, starts a mode that says only what **changed**, every few seconds, from
+the detections that already run — **no extra model inference**:
+
+- **New things** with their side (left / ahead / right from the box centre, or clock positions,
+  11–1 o'clock being all the iPhone 15's camera sees) and a rough distance (`Detection/Distance.swift`,
+  the pinhole estimate the watch alerts use: metres for people, doors, vehicles, bicycles; "close" for a
+  big box of anything else): "Chair on your left, close." "Car ahead, about 6 metres."
+- **People as counts and motion only**, never faces or who: "Two people ahead, one coming towards you."
+  Coming closer = the person's box grew ≥ 1.3× within the last ~2 s (`NarrationMotion`).
+- **New places** from Apple Vision's scene labels (supermarket, crosswalk, parking, elevator…), seen on
+  two packets in a row: "You're entering a shop."
+- **Repeats are suppressed** (`NarrationTracker`): boxes are joined into tracks from packet to packet,
+  a thing must be seen twice before it is said, and a per-object memory (id + side, 15–45 s by
+  verbosity) stops a thing the detector lost for a moment from being said again, unless it came two
+  distance steps nearer. People have their own cooldowns, places once a minute.
+- **Verbosity** (Settings → Live narration): *calm* (only what is within ~3 m, people coming towards
+  you, new places; every 5 s), *normal* (every 3 s), *detailed* (far things, people moving away, signs
+  read aloud; every 2 s).
+- **It always gives way** (`Speech/SpeechPriority.swift`): narration is the lowest voice. It speaks
+  only when nothing else does (no question being heard or answered, no danger flow, no photo being
+  described: `NarrationGate`), is dropped rather than queued, and a door / car / stairs warning, an
+  answer or an SOS line cuts its sentence off at once. After a warning it is quiet for 4 s and counts
+  what is in view as already said.
+- **Ending it**: "stop" / "arrête" / "توقف" (only while narrating; otherwise "stop" goes to the server
+  as before), the button, or the magic tap (two-finger double tap) — which asks a question when
+  narration is off.
+- **On/off**: the `feature.narration` UserDefaults key (Settings → Live narration, and the family's
+  remote switch), read at every packet: switching it off stops narration at once.
+
+Sentences are in `NarrationText` (EN/FR/AR, Arabic dual and plural forms), not in the string
+catalog, like the watch's `WatchText`; tests check all three languages and the "safe" filter.
+
+## Describe a photo someone sent (Photos/)
+
+Blind people get photos in WhatsApp. Three ways in, no extra app target:
+
+1. **"Describe my last photo"** / "Décris ma dernière photo" / "صف آخر صورة": the newest image in the
+   photo library (WhatsApp saves received photos there). The first time, Blinder says why it needs
+   the library **before** iOS asks (full or limited access both work; read-only use;
+   `NSPhotoLibraryUsageDescription` in EN/FR/AR).
+2. **"Describe what I copied"** / "Décris ce que j'ai copié" / "صف ما نسخته": an image on the
+   clipboard (WhatsApp → touch and hold the photo → Copy). iOS shows its "Allow Paste" prompt.
+3. The **Describe a photo** button (PhotosPicker, no library permission needed). VoiceOver users also
+   find "Describe my last photo" and "Describe what I copied" as actions on it.
+
+The photo is shrunk to ≤ 1600 px and re-encoded from its pixels (`PhotoImage`: EXIF and GPS never
+leave the phone), sent to `POST /api/describe` (docs/API.md), and the answer is played exactly like an
+answer to a question: the route speaks `/api/ask`'s NDJSON, so `AnswerPlayback` plays the server's
+voice first and the phone's voice as backup. Offline, server unreachable, a server without the
+route yet (404), or Claude unavailable (`llm_unavailable` before any text): FastVLM describes it on the phone (`OfflineDescriber.describePhoto`,
+the same `OfflineFallback` rules as questions). Nothing is stored on the server. On/off:
+`feature.photoDescribe` (Settings → Photo descriptions, and the remote switch). A new question stops a
+description being spoken (`AskCoordinator.onInterrupt`).
+
+Both features are whole-utterance commands, intercepted after the SOS words
+(`App/AppModel+WalkAndPhotos.swift`, `App/SpokenCommand.swift`): "describe my last photo of the beach"
+is still a question for the server.
+
+### Share → Blinder (stretch, NOT in the normal build)
+
+`project-share.tmp.yml` adds a Share extension (`BlinderShare/`) on top of `project.yml`
+(`xcodegen generate --spec project-share.tmp.yml`; plain `xcodegen generate` goes back). It describes
+a photo right in the share sheet: same `PhotoImage`, `POST /api/describe` with `audio=false`, large
+text plus the phone's voice after the "safe" filter, no FastVLM (an extension has ~120 MB). It uses the
+account the app shares with it (`ShareBridge`: the token in the Keychain group
+`$(AppIdentifierPrefix)$(BLINDER_BUNDLE_ID).shared`, the server address and language in the App Group
+`group.$(BLINDER_BUNDLE_ID)`). Before it can be installed: a new App ID `$(BLINDER_BUNDLE_ID).share` with
+the App Groups capability (that group), the same capability on the phone app's App ID, a new Ad Hoc
+profile for the extension and the phone app's profile regenerated (its entitlements change).
+
 ## Apple Watch (BlinderWatch/, BlinderWatchWidgets/, Shared/, Watch/)
 
 The watch is a remote for the phone, not a second client: it has no camera, no account and
@@ -236,6 +309,8 @@ iPhone paired with a watch (Developer Mode on) installs it on the watch too.
 | `NativeVision/` | Colours (k-means in CIELAB, 25 names EN/FR/AR), light level and the light detector tone, traffic lights (lamp colour, position, figure shape, 3 frames in a row), the whole-utterance intents and their Settings switches |
 | `Watch/` | `WatchLink`: the phone's side of the Apple Watch app (status, questions from the wrist, door warnings) |
 | `Intents/` | Siri: "Open Blinder", "Ask Blinder" (Siri then asks "What's your question?" — D6) |
+| `Narration/` | Live narration: `NarrationTracker` (tracks, per-object memory, cooldowns), `NarrationGeometry` (side, clock, distance, approach), `Narrator` + `NarrationGate`, `NarrationText` (EN/FR/AR), the start/stop commands |
+| `Photos/` | Describe a photo: `PhotoDescriber`, `PhotoSources` (PhotoKit, clipboard), `PhotoImage` (shrink + strip metadata), `PhotoText`, the commands |
 | `Account/` | Sign in with Apple (nonce + SHA-256), the email form's checks and messages, the phone's model name |
 | `UI/` | SwiftUI screens: disclaimer, sign in / create account, main (Ask button), settings |
 | `Resources/` | String catalogs (en/fr/ar), assets, and the door model `DoorYOLO.mlpackage` once added |
@@ -297,6 +372,17 @@ copied into the app: `project.yml` bundles `../shared/phrases.json` and
   green bottom, amber, a green lamp in the red's place rejected, stick figures) and 5 real crops (LED red
   figure, Vienna's green figures, an over-exposed red figure, a 41 x 79 px green figure, an unlit housing),
   leaves and sky never read as a lamp, 3 frames in a row, disagreeing or slow frames → unsure, the change alert.
+
+- `NarrationTests`: start/stop commands in EN/FR/AR (and questions that are not commands), sides,
+  clock positions, distances, approach from box growth, confirmation, the per-object memory and
+  cooldowns, verbosity, people counts and motion, places, a warning marking things as said, the
+  sentences in three languages (Arabic plurals) through the "safe" filter, the gate, the speech
+  priority, the live feature switch.
+- `PhotoDescribeTests`: the photo commands in EN/FR/AR, shrinking and GPS stripping, and the whole
+  path with a fake library, clipboard, server and on-phone model: permission denied / first time
+  (reason said before iOS asks) / empty limited library, empty clipboard (no paste prompt), a copied
+  photo sent and spoken, server unreachable and Claude down → on-phone model, no offline model, not
+  a picture, switched off.
 - UI tests: the notice is the first screen, mentions the white cane, has a ≥ 60 pt button, and
   follows the language setting; then a signed-out phone gets Sign in with Apple and the email
   form, and a bad email is caught on the phone.
@@ -305,7 +391,9 @@ Lint: `swiftlint --strict` from this folder.
 
 ## Only on a real device
 
-Camera capture, the Metal 4 code path, Vision face detection on real faces, LiveKit/WebRTC
+Live narration while walking (real detections, timing of the cooldowns, how it sounds with
+VoiceOver), the photo library permission prompt and the clipboard's "Allow Paste" prompt, PhotosPicker,
+FastVLM describing a photo, and: camera capture, the Metal 4 code path, Vision face detection on real faces, LiveKit/WebRTC
 streaming, on-device speech recognition per language (Arabic availability included), the
 door model on the Neural Engine, haptics, Siri, Sign in with Apple (needs an Apple ID on the
 phone), the Apple Watch link (watch recording, wrist haptics, the complication), sound alerts on

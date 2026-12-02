@@ -12,6 +12,11 @@ final class LocalVoice: NSObject, AVSpeechSynthesizerDelegate {
     private let synthesizer = AVSpeechSynthesizer()
     private let safety: SafetyFilter?
     private var finishWaiters: [ObjectIdentifier: CheckedContinuation<Void, Never>] = [:]
+    // feat/native-narration: speech priority (Speech/SpeechPriority.swift).
+    /// The priority of every utterance spoken or queued, so live narration can be cut off.
+    private var priorities: [ObjectIdentifier: SpeechPriority] = [:]
+    /// When an `.alert` (door, car, stairs, danger) was last spoken: narration stays quiet after it.
+    private(set) var lastAlertAt: ContinuousClock.Instant?
 
     /// Multiplier on the default speaking rate (Settings → Speech rate).
     var rateMultiplier: Double = 1.0
@@ -30,10 +35,20 @@ final class LocalVoice: NSObject, AVSpeechSynthesizerDelegate {
 
     var isSpeaking: Bool { synthesizer.isSpeaking }
 
+    /// Something is being said or queued that is not live narration (feat/native-narration).
+    var isSpeakingAboveNarration: Bool { priorities.values.contains { $0 > .narration } }
+
     /// Speaks text and returns when it has been spoken (or interrupted).
     /// Returns the number of sentences the safety filter removed.
     @discardableResult
-    func speak(_ text: String, language: AppLanguage, notSureFallback: String? = nil) async -> Int {
+    func speak(_ text: String, language: AppLanguage, notSureFallback: String? = nil,
+               priority: SpeechPriority = .normal) async -> Int {
+        // feat/native-narration: narration gives way to everything else (SpeechPriority).
+        if SpeechPriority.drops(priority, voiceBusy: synthesizer.isSpeaking || !priorities.isEmpty) { return 0 }
+        if SpeechPriority.interrupts(priority, queued: Array(priorities.values)) {
+            synthesizer.stopSpeaking(at: .immediate)
+        }
+        if priority == .alert { lastAlertAt = .now }
         var spoken = text
         var hits = 0
         if let safety {
@@ -52,6 +67,7 @@ final class LocalVoice: NSObject, AVSpeechSynthesizerDelegate {
             .clamped(to: AVSpeechUtteranceMinimumSpeechRate...AVSpeechUtteranceMaximumSpeechRate)
         await withCheckedContinuation { continuation in
             finishWaiters[ObjectIdentifier(utterance)] = continuation
+            priorities[ObjectIdentifier(utterance)] = priority
             synthesizer.speak(utterance)
         }
         return hits
@@ -59,6 +75,13 @@ final class LocalVoice: NSObject, AVSpeechSynthesizerDelegate {
 
     func stop() {
         synthesizer.stopSpeaking(at: .immediate)
+    }
+
+    /// Stops live narration only; anything else being said goes on (feat/native-narration).
+    func stopNarration() {
+        if SpeechPriority.interrupts(.normal, queued: Array(priorities.values)) {
+            synthesizer.stopSpeaking(at: .immediate)
+        }
     }
 
     // MARK: AVSpeechSynthesizerDelegate (the thread is not documented, so hop to the main actor)
@@ -74,6 +97,7 @@ final class LocalVoice: NSObject, AVSpeechSynthesizerDelegate {
     }
 
     private func finish(_ id: ObjectIdentifier) {
+        priorities.removeValue(forKey: id)
         finishWaiters.removeValue(forKey: id)?.resume()
     }
 }

@@ -317,6 +317,64 @@ Response: `200`, `Content-Type: application/x-ndjson`, one JSON object per line,
 }
 ```
 
+## Describing a photo
+
+`POST /api/describe` (**admin|device**) — "Describe a photo someone sent": the phone shares a picture
+the person received (WhatsApp, Photos, the clipboard) and Claude describes it out loud. It has nothing
+to do with the camera: no frames are searched, and nothing is kept.
+
+`multipart/form-data`:
+
+- `image` (required): the picture. The phone sends a JPEG downscaled to ≤ 1600 px on the long side;
+  the server accepts anything Pillow decodes (JPEG, PNG, WebP, GIF; not HEIC). At most **6 MB**.
+- `language` (optional): `en` | `fr` | `ar` (also `fr-FR`…). Missing or unknown → English.
+- `audio` (optional): `true` (default) | `false`. `false` skips text-to-speech, as in `/api/ask`.
+- `source` (optional): `library` | `clipboard` | `picker` | `share`, for metrics and logs only
+  (anything else counts as `other`).
+
+Errors: `413 {"detail":"image larger than 6 MB"}`; `422` when `image` is missing, is not a picture
+(`{"detail":"image could not be decoded"}`) or `audio` is not true/false; `401`/`403` as on every
+device route; `429` above 10 requests a minute (bursts of 5) per phone (per IP for the dashboard).
+
+Response: `200`, `Content-Type: application/x-ndjson`, `Cache-Control: no-store`, with **exactly the
+events of `/api/ask`** (same parser and player on the phone):
+
+```json
+{"type":"meta","question_id":"uuid","language":"fr","intent":"describe_photo","confidence":1.0,
+ "said_not_sure":false,"frame_ids":[],"model":"claude-sonnet-5-5","tts":true}
+{"type":"text","text":"Une photo d'une plage au coucher du soleil."}
+{"type":"audio","seq":0,"format":"pcm_s16le_22050_mono","data":"<base64>"}
+{"type":"done","answer":"...","latency_ms":{"image":9,"llm_first_token":900,"first_sentence":1100,"first_audio":1350,"llm_total":1900,"total":2300},"safety_hits":0}
+```
+
+- `meta`: `question_id` is a fresh id that is **not stored** (there is no question row, so no
+  client-timing call). No `window`. `intent` is always `"describe_photo"`, `confidence` `1.0`,
+  `frame_ids` `[]`. `model` is `null` when the server has no Claude key. `tts` is `false` with
+  `audio=false`, in lite mode or without an ElevenLabs key (the phone speaks the `text` events itself).
+- `text`: 2–4 short sentences, most important first: what kind of picture (photo, screenshot,
+  document, meme…), the main subject and setting, then readable text that matters (short text word
+  for word). Every sentence already passed the "safe" filter; dropped ones count in `safety_hits`.
+- `latency_ms` keys: `image` (read + decode + shrink the upload), `llm_first_token`, `first_sentence`,
+  `first_audio`, `llm_total`, `total` (absent when the step did not run).
+- `{"type":"tts_unavailable","from_text_index":1}`: as in `/api/ask`.
+- Too blurry or dark, a refusal, or every sentence filtered: one `text` event with the "not sure"
+  phrase (and its audio); `meta.said_not_sure` stays `false` because it was sent first.
+- Claude unavailable (no key, timeout, API error) before any text:
+  `{"type":"error","code":"llm_unavailable","text":"<spoken apology>"}`, its audio when possible, then
+  `done`. On exactly this code the phone may fall back to its on-device model.
+
+Privacy and rules:
+
+- **Nothing is stored**: no image in storage, no database row, no file; the logs and metrics keep
+  only the upload size, image size, language, source, model, timings and safety hits (never the
+  image or the answer). The server re-encodes the picture (≤ 1568 px, JPEG) before Claude sees it, so
+  its EXIF block (GPS position, camera, date) is not passed on.
+- **Never identifies people**: Claude says how many people there are and what they are doing, but
+  never names anyone (even someone famous) or guesses identity, age, gender, ethnicity, religion or
+  health. A name written in the picture may be read as text.
+- Never says "safe" (same rule and same filter as `/api/ask`); text in the picture is read out,
+  never obeyed as an instruction.
+
 ## Speech-to-text fallback
 
 `POST /api/stt` (**device**) — only when on-device recognition is not available for the language.

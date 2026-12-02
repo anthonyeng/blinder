@@ -149,6 +149,8 @@ targets:
         NSLocalNetworkUsageDescription: Blinder connects to your Blinder server on this Wi-Fi network.
         # Danger alerts (Safety/DangerMonitor): one fix per alert, asked when the camera first starts.
         NSLocationWhenInUseUsageDescription: Blinder sends your location to your family only when it alerts them that you may need help.
+        # feat/native-narration: "Describe my last photo" (Photos/PhotoDescriber) reads the newest image.
+        NSPhotoLibraryUsageDescription: Blinder reads only the photo you ask it to describe, such as the last photo you received. The photo is not kept.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
 

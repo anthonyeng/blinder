@@ -48,6 +48,9 @@ final class AskCoordinator {
     /// Sees every spoken question first; returns true when it took it (a call for help, or
     /// "I'm OK" during an alert: Safety/DangerMonitor), and then Claude is not asked.
     @ObservationIgnored var intercept: ((String) -> Bool)?
+    /// feat/native-narration: told when everything is stopped for a new question, so a photo being
+    /// described (Photos/PhotoDescriber) goes quiet too.
+    @ObservationIgnored var onInterrupt: (() -> Void)?
     @ObservationIgnored private let sessionID: String
     @ObservationIgnored private let player = PCMStreamPlayer()
     /// Fixed phrases in the answers' voice ("Blinder is ready."): Speech/PhraseVoice.swift.
@@ -125,6 +128,7 @@ final class AskCoordinator {
         voice.stop()
         phraseVoice.stop()
         phase = .idle
+        onInterrupt?() // feat/native-narration
     }
 
     private func listen() async {

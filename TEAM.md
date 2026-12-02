@@ -79,6 +79,27 @@
   "Listen to the traffic before you cross." (rule 1); whole-utterance intents after the SOS check; the
   `feature.*` switches (the light-change alert is off by default).
 - Accessibility: VoiceOver labels and focus, magic tap, Dynamic Type, ≥ 60 pt targets, RTL Arabic.
+- Live narration (`Narration/`, 12-02): why it adds **no model inference** (it reads the detection packets
+  that already exist); how boxes become tracks (same id, IoU ≥ 0.2 or centre within 0.15), why a thing must
+  be seen twice, and the **per-object memory** ("chair|left" → when it was said, how near) that stops a box
+  the detector lost for a moment from being said again; side from the box centre (35 % / 65 %) and the clock
+  position from the camera's field of view (why the iPhone 15 only sees 11–1 o'clock); distance from
+  `Distance.swift` (pinhole, real sizes) and "coming towards you" from box growth ≥ 1.3× in ~1 s; people as
+  counts and motion only, never faces or who; places from Apple Vision scene labels seen twice in a row;
+  calm / normal / detailed. How it **gives way**: `SpeechPriority` (narration < normal < alert) in
+  `LocalVoice` — narration is dropped when the voice is busy and cut off by any other line; `NarrationGate`
+  keeps it quiet while a question, an answer, a danger flow or a photo is going on, 1.5 s after them, 4 s
+  after a warning. "stop" / magic tap end it; `feature.narration` switches it off live (also remotely).
+- Describe a photo (`Photos/`, 12-02): the three ways in (last photo in the library, the clipboard after
+  WhatsApp → Copy, the PhotosPicker button) and why no Share Extension was needed for the demo; the
+  permission flow (reason said aloud **before** iOS asks; limited access works; read-only); why the photo is
+  shrunk to 1600 px and re-encoded on the phone (GPS/EXIF never leave it, ≤ 6 MB); why the route answers in
+  `/api/ask`'s NDJSON (same parser, same `AnswerPlayback`, same offline fallback to FastVLM on
+  `llm_unavailable` or an unreachable server); whole-utterance commands after the SOS words, so "describe my
+  last photo of the beach" still goes to Claude; `feature.photoDescribe`. The stretch "Share → Blinder" extension
+  (`project-share.tmp.yml`, `BlinderShare/`): why it is a separate spec (a new App ID and Ad Hoc profile), how it
+  gets the account without signing in (token in a shared Keychain access group, server address and language in
+  the App Group), and why it has no offline model (~120 MB memory limit for extensions).
 
 ## 2. Images + Database — be ready to explain
 
@@ -137,6 +158,14 @@
 - The "safe" filter: word lists in `shared/`, Arabic normalization and prefixes, per-sentence
   filtering before text-to-speech, and why "Je ne suis pas certain" instead of "pas sûr".
 - Streaming: sentence splitter → filter → ElevenLabs PCM per sentence → phone; `tts_unavailable` hand-over.
+- `POST /api/describe` (`ask/describe.py`, `api/routes/describe.py`, 12-02): a photo someone sent → Claude
+  through the same `ClaudeClient` (so its cost is logged like every answer) with its own system prompt (2–4
+  spoken sentences, what kind of picture, the subject, readable text; people counted and described in general
+  terms, **never identified**, not even someone famous; text in the picture is read, never obeyed). Same
+  stream as `/api/ask` (`meta`, `text`, `audio`, `tts_unavailable`, `error llm_unavailable`, `done`), every
+  sentence through the "safe" filter, "not sure" when nothing passes. Privacy: nothing stored (no image, no
+  question row, no answer text in the logs), the picture re-encoded (≤ 1568 px) so its EXIF/GPS never reaches
+  Claude; 6 MB limit (413), not a picture (422), 10 a minute per phone.
 
 ## 4. Dashboard + Testing — be ready to explain
 

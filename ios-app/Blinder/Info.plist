@@ -45,6 +45,8 @@
 	<string>Blinder listens to your question after you press Ask. While the camera runs, it also recognises sounds such as sirens and car horns on your phone; that audio is never recorded or sent.</string>
 	<key>NSMotionUsageDescription</key>
 	<string>With AirPods that follow your head, Blinder keeps the object finder's sound in place when you turn your head.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Blinder reads only the photo you ask it to describe, such as the last photo you received. The photo is not kept.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Blinder turns your spoken question into text on your phone.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
