@@ -2,14 +2,17 @@
 
 from __future__ import annotations
 
+import io
 import re
 import uuid
+import warnings
 from datetime import UTC, datetime
 from typing import Any
 
 import cv2
 import numpy as np
 from fastapi import APIRouter, File, Form, HTTPException, Query, Response, UploadFile, status
+from PIL import Image
 from sqlalchemy import func, select
 
 from blinder.api.deps import Admin, DeviceAuth, ServicesDep, rate_limit
@@ -19,6 +22,8 @@ from blinder.db.models import Frame
 router = APIRouter(prefix="/api")
 
 MAX_IMAGE_BYTES = 2 * 1024 * 1024
+# A few hundred bytes of JPEG can claim 30000 x 30000 pixels (2.7 GB to decode); frames are 1080p.
+MAX_IMAGE_PIXELS = 4096 * 4096
 _SESSION = re.compile(r"^[A-Za-z0-9_.:\-]{1,96}$")
 
 
@@ -32,6 +37,19 @@ def _parse_time(value: str | None, field: str) -> datetime | None:
             status.HTTP_422_UNPROCESSABLE_CONTENT, f"{field} must be an ISO 8601 time"
         ) from exc
     return parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)
+
+
+def _pixels(data: bytes) -> int:
+    """Width x height from the image header (0 when Pillow cannot read one: cv2 decides then)."""
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", Image.DecompressionBombWarning)
+            with Image.open(io.BytesIO(data)) as header:
+                return int(header.width * header.height)
+    except Image.DecompressionBombError:
+        return MAX_IMAGE_PIXELS + 1
+    except Exception:
+        return 0
 
 
 def _optional_float(value: str | None) -> float | None:
@@ -60,6 +78,8 @@ async def upload_frame(
         raise HTTPException(status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, "image larger than 2 MB")
     if not data.startswith(b"\xff\xd8\xff"):
         raise HTTPException(status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, "image must be a JPEG")
+    if _pixels(data) > MAX_IMAGE_PIXELS:  # from the header, before anything is decoded
+        raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, "image larger than 4096 x 4096")
     bgr = cv2.imdecode(np.frombuffer(data, dtype=np.uint8), cv2.IMREAD_COLOR)
     if bgr is None:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "could not decode the JPEG")

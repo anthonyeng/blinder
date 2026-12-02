@@ -441,6 +441,26 @@ async def test_frame_upload_and_timeline(client: httpx.AsyncClient) -> None:
     assert [p["user_id"] for p in phones] == [str(TEST_ACCOUNT)]
 
 
+async def test_a_frame_claiming_a_huge_size_is_refused_before_decoding(client: httpx.AsyncClient) -> None:
+    """A few hundred bytes of JPEG can claim 30000 x 30000 pixels: decoding it in full takes
+    2.7 GB and blocks the API's event loop. The phone sends camera frames (1080p at most)."""
+    import struct
+
+    from tests.conftest import _tiny_jpeg
+
+    headers = await phone(client)
+    data = bytearray(_tiny_jpeg())
+    sof = data.index(b"\xff\xc0")  # baseline frame header: length, precision, height, width
+    struct.pack_into(">HH", data, sof + 5, 12000, 12000)
+    r = await client.post(
+        "/api/frames",
+        headers=headers,
+        files={"image": ("f.jpg", bytes(data), "image/jpeg")},
+        data={"session_id": "s-test"},
+    )
+    assert r.status_code == 413, r.text
+
+
 async def test_alerts(client: httpx.AsyncClient) -> None:
     headers = await phone(client)
     r = await client.post(
