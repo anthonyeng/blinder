@@ -38,6 +38,12 @@ final class WatchLink: NSObject {
         }
         // native-audio: sound alerts tap the wrist too (Blinder/Sound/).
         model.nativeAudio.onWatchSoundAlert = { [weak self] sound in self?.soundHeard(sound) }
+        // Depth warnings tap the wrist through the existing categories (Depth/DepthWarnings.swift).
+        let previousDepth = model.stream.onDepthWarning
+        model.stream.onDepthWarning = { [weak self] warning in
+            previousDepth?(warning)
+            self?.depthAhead(warning)
+        }
     }
 
     func activate() {
@@ -132,7 +138,8 @@ final class WatchLink: NSObject {
             session.sendMessage(WatchMessage.around(items).dictionary, replyHandler: nil, errorHandler: nil)
         }
         objectAlerts.optics = CameraOptics.current // distances from box sizes need the camera's view
-        for object in objectAlerts.update(result.packet.items, at: Date()) {
+        let depth = model.stream.lastDepth.flatMap { $0.packetTime == result.packet.t ? $0 : nil } // Depth/: same frame
+        for object in objectAlerts.update(result.packet.items, at: Date(), depthMetres: { depth?.metres(to: $0) }) {
             session.sendMessage(WatchMessage.objectAhead(object).dictionary, replyHandler: nil, errorHandler: nil)
         }
     }
@@ -154,6 +161,14 @@ final class WatchLink: NSObject {
         session.sendMessage(WatchMessage.soundHeard(sound).dictionary, replyHandler: nil) { error in
             Log.warnings.error("Sound alert not sent to the watch: \(error.localizedDescription, privacy: .public)")
         }
+        }
+    }
+
+    // MARK: - Depth warnings (native-vision)
+
+    private func depthAhead(_ warning: DepthWarning) {
+        guard canTalk, let session, session.isReachable else { return }
+        session.sendMessage(WatchMessage.objectAhead(DepthWarnings.watchObject(for: warning)).dictionary, replyHandler: nil, errorHandler: nil)
     }
 
     // MARK: - Questions from the watch

@@ -1,0 +1,20 @@
+{
+  "method": "How to fit the phone's portrait frame into the model's landscape input.\n\nReference: the model on the WHOLE landscape photo (it sees the portrait strip's real surroundings),\ncut to the middle 9:16 strip. Then the strip alone, three ways: black bars, the strip's edge pixels\nstretched outwards (the app's choice), or stretched to the full input. Each is compared with the\nreference on the strip (aligned abs-rel, Pearson r): closer = the model saw the strip more as it is.",
+  "result": {
+    "black": {
+      "abs_rel": 0.21,
+      "pearson_r": 0.9816,
+      "photos": 7
+    },
+    "edge": {
+      "abs_rel": 0.5793,
+      "pearson_r": 0.9482,
+      "photos": 7
+    },
+    "stretch": {
+      "abs_rel": 0.1663,
+      "pearson_r": 0.9886,
+      "photos": 7
+    }
+  }
+}

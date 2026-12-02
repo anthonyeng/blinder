@@ -216,6 +216,57 @@ Reproduce: see the top of `yoloe_blinder.py` (`vocab`, `export`, `bench --pick y
 the door-yolo env plus `clip`, scikit-learn, pycocotools and lvis, and `data/lvis_v1_val.json` from
 dl.fbaipublicfiles.com/LVIS/lvis_v1_val.json.zip).
 
+## Depth Anything V2 Small: distances, step down, head height (2026-12-02)
+
+Apple's Core ML conversion of **Depth Anything V2 Small** ([huggingface.co/apple/coreml-depth-anything-v2-small](https://huggingface.co/apple/coreml-depth-anything-v2-small),
+revision `cfef6f6`) gives *relative* depth from the normal camera; the iPhone 15 has no LiDAR. **Licence:
+Apache-2.0** — the model card says so and the package's own metadata says "Apache 2"; upstream, only the
+*Small* model is Apache-2.0 (Base, Large and Giant are CC-BY-NC-4.0 and must not be swapped in).
+
+In the app: `export/DepthAnything.mlpackage` (the **F16P8** variant, 25.2 MB), bundled by `ios-app/project.yml`
+like Everyday and loaded by name in `ios-app/Blinder/Depth/DepthEstimator.swift` — only once the Settings switch
+`feature.depth` is on (it is **off** by default until it has been measured on the phone).
+
+Input `image` 518 x 392 (landscape, fixed), output `depth` 518 x 392 Float16, **normalised to 0…1 in every frame**
+(1 = nearest), i.e. relative inverse depth. The phone's portrait frame is **stretched** over the landscape input.
+`depth_anything.py padding` compared three ways on 7 landscape photos (the app's room photo + 6 COCO val2017
+photos), each against the model's own upright view of the same 9:16 strip (`export/depth_padding.json`):
+stretched abs-rel 0.166 / Pearson r 0.989, black bars 0.210 / 0.982, edge pixels repeated 0.579 / 0.948 (two
+photos went badly wrong). Black bars also read as a near wall (0.73–0.86) and squeeze the frame's 0…1 range.
+
+**Speed and error on this Mac** (M5, macOS 26.6, coremltools 9.0, `depth_anything.py bench`: one letterboxed
+portrait photo per call, 8 warm-up + 60 runs over the app's 4 test photos; error = abs-rel against the F32
+model after a scale+shift fit, so only what the app uses counts):
+
+| Variant | MB | ms CPU_AND_NE (median / p90) | ms ALL | abs-rel vs F32 |
+|---|---:|---:|---:|---:|
+| F32 | 99.2 | 98.9 / 119.2 (no Neural Engine for F32: CPU) | 38.0 | — |
+| F16 | 49.8 | 21.3 / 21.9 | 21.1 | 0.0079 |
+| **F16P8** (8-bit palettized) | **25.2** | **18.5 / 18.8** | 22.4 | **0.012** |
+| F16INT8 | 25.4 | 21.1 / 21.7 | 20.9 | 5.74 (broken output) |
+| F16P6 | 19.0 | 18.4 / 18.7 | 21.6 | 0.079 |
+
+**Choice: F16P8** — half the size of F16, the fastest on the Neural Engine, 1.2 % from F32 (F16: 0.8 %); P6 is no
+faster and 6.6 times further off, INT8 activations break the output. Apple's card measured F16 at 33.9 ms on an
+iPhone 15 Pro Max (A17 Pro); the iPhone 15's A16 has the Neural Engine of the generation before, so a guess is
+35–45 ms until `-depthBenchmark` measures it. At ≤ 2.5 runs a second (slow frames only) that is about 100 ms of Neural Engine time per
+second, next to YOLO11, Everyday, YOLOE and MobileCLIP — hence the switch, off by default, and the DEBUG
+benchmark on the phone (`-depthBenchmark`, see ios-app/README.md) before turning it on for a demo.
+
+**Limits:** relative depth (metres only when a door, person, car… of known size is in the same frame); measured
+on a Mac, not on the phone; the warnings were tested on synthetic depth maps (BlinderTests/DepthTests), not on
+recorded walks.
+
+Reproduce:
+
+```bash
+uv sync
+uv run python depth_anything.py fetch                 # 5 variants -> weights/depth/ (gitignored)
+uv run python depth_anything.py bench                 # -> export/depth_bench.json
+uv run python depth_anything.py padding --images <landscape photos>   # -> export/depth_padding.json
+uv run python depth_anything.py export --pick DepthAnythingV2SmallF16P8   # -> export/DepthAnything.mlpackage
+```
+
 ## Reproduce
 
 ```bash

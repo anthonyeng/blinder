@@ -17,6 +17,7 @@ final class MotionWatcher {
             let user = motion.userAcceleration
             let gravity = motion.gravity
             let rotation = motion.rotationRate
+            CameraAttitude.publish(CameraAttitude(gravityX: gravity.x, y: gravity.y, z: gravity.z)) // Depth/: rows vs the horizon
             let sample = MotionSample(
                 t: motion.timestamp,
                 userG: (user.x * user.x + user.y * user.y + user.z * user.z).squareRoot(),

@@ -73,6 +73,8 @@ struct SettingsView: View {
 
                 accountSection
 
+                OnPhoneVisionSection() // native-vision: documents, pointing, depth switches
+
                 OfflineSection()
 
                 ServerAddressSection { model.restartStream() }

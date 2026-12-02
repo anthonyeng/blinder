@@ -25,6 +25,9 @@ final class AppModel {
     /// feat/native-family: status, location sharing and messages for the family panel, and Blinder
     /// support's remote switches (Family/FamilyLink.swift).
     let family = FamilyLink()
+    /// native-vision: "What am I pointing at?", "Read this", barcodes, answered on the phone
+    /// (NativeVision/NativeVisionAnswers.swift; named onPhoneVision next to native-color's nativeVision).
+    let onPhoneVision: NativeVisionAnswers
 
     /// The disclaimer is shown once at every app start (rule 7).
     var disclaimerAccepted = false
@@ -73,6 +76,7 @@ final class AppModel {
             disclaimerAccepted = true
         }
         UITestHooks.listenForDoorAlerts(stream)
+        DepthBenchmark.runIfAsked() // `-depthBenchmark`: ms per depth inference to the console (Depth/)
         #endif
         token = keychain.read(Self.tokenAccount)
         #if DEBUG
@@ -91,6 +95,7 @@ final class AppModel {
         ask = AskCoordinator(settings: settings, phrases: phrases, voice: voice, feedback: feedback,
                              sessionID: stream.sessionID)
         nativeVision = NativeVision(settings: settings, phrases: phrases, voice: voice) // native-color
+        onPhoneVision = NativeVisionAnswers(pipeline: stream.pipeline, sessionID: stream.sessionID) // native-vision
         // The coordinator asks for the API client each time, so a new sign-in applies at once.
         ask.apiProvider = { [weak self] in self?.api }
         ask.offline = offline
@@ -112,15 +117,9 @@ final class AppModel {
                 || nativeVision.handleSpokenQuestion(question)
                 || handleWalkAndPhotoCommand(question)
         }
-        // native-color: wiring for the on-phone answers.
-        nativeVision.isCameraRunning = { [weak stream] in stream?.isRunning ?? false }
-        nativeVision.isAskBusy = { [weak self] in self?.ask.isBusy ?? false }
-        nativeVision.showAnswer = { [weak self] question, answer in self?.ask.showLocalAnswer(answer, for: question) }
-        stream.onDetections = { [weak self] result in
-            self?.danger.handle(detections: result)
-            self?.narrator.handle(result) // feat/native-narration
-        }
+        wireOnPhoneAnswers() // native-color + native-vision, and the detections hand-off (AppModel+OnPhoneAnswers.swift)
         stream.onDoorAlert = { [weak self] alert in self?.handleDoorAlert(alert) }
+        stream.onDepthWarning = { [weak self] warning in self?.handleDepthWarning(warning) } // Depth/DepthWarnings.swift
         stream.onLensDirty = { [weak self] in
             guard let self else { return }
             say(L10n.string("Your camera lens looks smudged. Wipe it gently for better answers.", settings.language))

@@ -10,6 +10,7 @@ Machine-learning models used by Blinder and the scripts that produce them.
 | PaddleOCR (PP-OCRv5) | Server OCR worker | Reads text in EN / FR / AR | PaddleOCR model zoo, downloaded on first use |
 | YuNet | Server face guard | Finds faces so they can be blurred (detection only, never identity) | OpenCV model zoo |
 | **YOLO11m, YOLOE-Blinder, MobileCLIP** (`apple-detection/`) | iPhone (Core ML) | Item detection: COCO items, 1,360 open-vocabulary names, focus items | Ultralytics / Apple release weights, exported and evaluated here (YOLO11m vs Apple’s YOLOv3: mAP@.5:.95 50.0 vs 32.8 on held-out COCO photos) |
+| **Depth Anything V2 Small** (`apple-detection/`, `depth_anything.py`) | iPhone (Core ML, Neural Engine), only when `feature.depth` is on | Relative depth for "Step down ahead", "Obstacle at head height" and distances in metres | Apple's Core ML conversion (Apache-2.0), 8-bit palettized variant chosen on this Mac: 18.5 ms, 1.2 % from F32 |
 | **Everyday** (`everyday/`) | iPhone (Core ML) and server object worker | 80 everyday classes: doors, stairs, windows, cars, chairs… | Ultralytics YOLOv8m pre-trained on Open Images V7, cut here to our 80 classes; per-class routing with YOLO11 and YOLOE in `everyday/results/routing.md` |
 
 The door detector is the only model fine-tuned here and shipped. The Everyday detector was fine-tuned too

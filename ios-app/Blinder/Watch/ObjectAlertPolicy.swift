@@ -36,10 +36,18 @@ nonisolated struct ObjectAlertPolicy: Sendable {
     }
 
     /// Near enough to tap the wrist: within `alertDistance` when the thing has a known real size,
-    /// otherwise `isClose`.
-    func isNear(_ id: String, box: CGRect, as object: WatchObject) -> Bool {
-        guard let limit = Self.alertDistance(object), let size = RealSize.of(id) else { return Self.isClose(box) }
+    /// otherwise within `depthDistance` when the depth model measured it (Depth/), else `isClose`.
+    func isNear(_ id: String, box: CGRect, as object: WatchObject, depthMetres: Double? = nil) -> Bool {
+        guard let limit = Self.alertDistance(object), let size = RealSize.of(id) else {
+            if let depthMetres { return depthMetres <= Self.depthDistance(object) }
+            return Self.isClose(box)
+        }
         return Distance.metres(to: box, size: size, optics: optics) <= limit
+    }
+
+    /// For the kinds without a known size, measured by depth: steps 2 m, the rest 1.5 m.
+    static func depthDistance(_ object: WatchObject) -> Double {
+        object == .stairs ? 2.0 : 1.5
     }
 
     /// Straight ahead: the middle of the box is in the middle of the picture.
@@ -47,12 +55,14 @@ nonisolated struct ObjectAlertPolicy: Sendable {
         (0.3...0.7).contains(box.midX)
     }
 
-    /// Feeds one detection packet; returns the things to alert about now.
-    mutating func update(_ items: [DetectionPacket.Item], at now: Date) -> [WatchObject] {
+    /// Feeds one detection packet; returns the things to alert about now. `depthMetres`: the depth
+    /// model's distance to an item, when it measured one in this frame (Depth/).
+    mutating func update(_ items: [DetectionPacket.Item], at now: Date,
+                         depthMetres: (DetectionPacket.Item) -> Double? = { _ in nil }) -> [WatchObject] {
         var seen = Set<WatchObject>()
         for item in items where item.conf >= minimumConfidence {
             guard let box = item.box, let object = WatchObject.matching(item.id), Self.isCentred(box),
-                  isNear(item.id, box: box, as: object) else { continue }
+                  isNear(item.id, box: box, as: object, depthMetres: depthMetres(item)) else { continue }
             seen.insert(object)
         }
         var alerts: [WatchObject] = []

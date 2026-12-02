@@ -1,0 +1,102 @@
+{
+  "machine": "arm64 macOS 26.6",
+  "coremltools": "9.0",
+  "photos": [
+    "ios-app/BlinderTests/Resources/door-sample.jpg",
+    "ios-app/BlinderTests/Resources/room-sample.jpg",
+    "ios-app/BlinderTests/Resources/sign-sample.jpg",
+    "ios-app/Blinder/Resources/DemoScene.jpg"
+  ],
+  "timing": "MLModel.predict on one letterboxed portrait photo, 8 warm-up then 60 runs (the photos in turn); the reference for abs-rel is F32 with CPU_AND_NE",
+  "variants": {
+    "DepthAnythingV2SmallF32": {
+      "size_mb": 99.2,
+      "CPU_AND_NE": {
+        "load_ms": 681,
+        "mean_ms": 105.26,
+        "median_ms": 98.93,
+        "p90_ms": 119.24
+      },
+      "input": "image 518x392",
+      "output": "depth [392, 518]",
+      "ALL": {
+        "load_ms": 607,
+        "mean_ms": 38.24,
+        "median_ms": 37.95,
+        "p90_ms": 39.37
+      }
+    },
+    "DepthAnythingV2SmallF16": {
+      "size_mb": 49.8,
+      "CPU_AND_NE": {
+        "load_ms": 6488,
+        "mean_ms": 21.44,
+        "median_ms": 21.34,
+        "p90_ms": 21.89
+      },
+      "input": "image 518x392",
+      "output": "depth [392, 518]",
+      "abs_rel_vs_f32": 0.0079,
+      "ALL": {
+        "load_ms": 6157,
+        "mean_ms": 21.13,
+        "median_ms": 21.1,
+        "p90_ms": 21.23
+      }
+    },
+    "DepthAnythingV2SmallF16P8": {
+      "size_mb": 25.2,
+      "CPU_AND_NE": {
+        "load_ms": 2707,
+        "mean_ms": 18.54,
+        "median_ms": 18.46,
+        "p90_ms": 18.83
+      },
+      "input": "image 518x392",
+      "output": "depth [392, 518]",
+      "abs_rel_vs_f32": 0.012,
+      "ALL": {
+        "load_ms": 2701,
+        "mean_ms": 22.66,
+        "median_ms": 22.38,
+        "p90_ms": 23.88
+      }
+    },
+    "DepthAnythingV2SmallF16INT8": {
+      "size_mb": 25.4,
+      "CPU_AND_NE": {
+        "load_ms": 6991,
+        "mean_ms": 21.23,
+        "median_ms": 21.13,
+        "p90_ms": 21.73
+      },
+      "input": "image 518x392",
+      "output": "depth [392, 518]",
+      "abs_rel_vs_f32": 5.7395,
+      "ALL": {
+        "load_ms": 7099,
+        "mean_ms": 20.89,
+        "median_ms": 20.89,
+        "p90_ms": 21.02
+      }
+    },
+    "DepthAnythingV2SmallF16P6": {
+      "size_mb": 19.0,
+      "CPU_AND_NE": {
+        "load_ms": 3145,
+        "mean_ms": 18.47,
+        "median_ms": 18.42,
+        "p90_ms": 18.67
+      },
+      "input": "image 518x392",
+      "output": "depth [392, 518]",
+      "abs_rel_vs_f32": 0.0788,
+      "ALL": {
+        "load_ms": 2877,
+        "mean_ms": 21.69,
+        "median_ms": 21.63,
+        "p90_ms": 21.89
+      }
+    }
+  }
+}
