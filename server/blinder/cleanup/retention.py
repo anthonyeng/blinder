@@ -26,6 +26,7 @@ from blinder.bus import FRAMES_DELETED, Bus
 from blinder.config import REPO_ROOT, Settings
 from blinder.db.models import Alert, DangerAlert, Frame, Question
 from blinder.db.session import Database
+from blinder.familypanel.jobs import family_panel_retention
 from blinder.logs import get_logger
 from blinder.metrics import CLEANUP_DELETED, CLEANUP_SECONDS, OLDEST_FRAME_AGE, STORED_FRAMES
 from blinder.storage.images import ImageStore
@@ -118,6 +119,7 @@ class RetentionJob:
 
         await self.delete_old_danger_snapshots(now)
         await self.delete_old_danger_alerts(now)
+        await family_panel_retention(self.db, now)  # locations 48 h, the rest 30 days
         if self.runs % ORPHAN_SWEEP_EVERY == 1 and (
             removed := await asyncio.to_thread(delete_old_live_corrections, now)
         ):
