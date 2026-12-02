@@ -41,9 +41,9 @@
     "ar": "أنا أستمع."
   },
   "disclaimer": {
-    "en": "Blinder can make mistakes. Always rely on your own judgment before you move. Press Continue to start.",
-    "fr": "Blinder peut se tromper. Fiez-vous toujours à votre propre jugement avant d'avancer. Appuyez sur Continuer pour commencer.",
-    "ar": "قد يخطئ بليندر. اعتمد دائمًا على تقديرك الخاص قبل أن تتحرك. اضغط على متابعة للبدء."
+    "en": "Press Continue to start.",
+    "fr": "Appuyez sur Continuer pour commencer.",
+    "ar": "اضغط على متابعة للبدء."
   },
   "ready": {
     "en": "Blinder is ready.",
