@@ -29,7 +29,8 @@ struct DisclaimerView: View {
             Button(action: accept) {
                 Text("Continue")
             }
-            .buttonStyle(PrimaryButtonStyle())
+            // A big target that is easy to find without sight: a third of the screen's height.
+            .buttonStyle(PrimaryButtonStyle(minHeight: 180, font: .system(size: 40, weight: .bold), cornerRadius: 32))
             .accessibilityHint(model.isSignedIn
                 ? Text("Starts the camera and the Ask button.")
                 : Text("Then sign in or create your account."))

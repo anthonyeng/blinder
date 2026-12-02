@@ -48,6 +48,10 @@ struct OnboardingHeader: View {
 /// The one filled button of a screen: blue, white semibold label, 56 pt tall, presses in.
 struct PrimaryButtonStyle: ButtonStyle {
     var working = false
+    /// Taller and bigger text for the buttons a blind user must find first (the disclaimer's Continue).
+    var minHeight: CGFloat = 56
+    var font: Font = .headline
+    var cornerRadius: CGFloat = 14
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
@@ -58,12 +62,12 @@ struct PrimaryButtonStyle: ButtonStyle {
             }
             configuration.label
         }
-        .font(.headline)
+        .font(font)
         .foregroundStyle(.white)
-        .frame(maxWidth: .infinity, minHeight: 56)
+        .frame(maxWidth: .infinity, minHeight: minHeight)
         .background(Color.accentColor.opacity(isEnabled || working ? 1 : 0.4),
-                    in: .rect(cornerRadius: 14, style: .continuous))
-        .contentShape(.rect(cornerRadius: 14, style: .continuous))
+                    in: .rect(cornerRadius: cornerRadius, style: .continuous))
+        .contentShape(.rect(cornerRadius: cornerRadius, style: .continuous))
         .scaleEffect(configuration.isPressed ? 0.97 : 1)
         .opacity(configuration.isPressed ? 0.85 : 1)
         .animation(.spring(response: 0.3, dampingFraction: 0.8), value: configuration.isPressed)
