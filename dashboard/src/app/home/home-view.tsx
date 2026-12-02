@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { BRAND_LABEL } from "@/components/family/card";
 import { ActiveAlerts, AlertHistory } from "@/components/family/danger-alerts";
+import { FamilyPanel } from "@/components/family/family-panel";
 import { Survey } from "@/components/family/survey";
 import { FamilyBar, Group, SecondaryButton } from "@/components/family/ui";
 import { FamilyLive } from "@/components/live/family-live";
@@ -117,6 +118,7 @@ export function HomeView() {
                 <PersonSection key={p.id} person={p} onChange={setMe} />
               ))}
             </div>
+            <FamilyPanel me={me} />
           </>
         )}
       </main>
