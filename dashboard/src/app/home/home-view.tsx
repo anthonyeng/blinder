@@ -256,6 +256,8 @@ function PlanCard({ person, onChange }: { person: CaredPerson; onChange: (me: Fa
   const sub = person.subscription;
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
+  // Read once when the card mounts (the page reloads its data every few seconds anyway).
+  const [now] = useState(() => Date.now());
   if (!sub) {
     return (
       <Card icon={<CreditCardIcon className="size-5" />} title="Plan">
@@ -266,12 +268,23 @@ function PlanCard({ person, onChange }: { person: CaredPerson; onChange: (me: Fa
       </Card>
     );
   }
-  const canceled = sub.status === "canceled";
-  const status =
+  // The date the plan stops working, by the server's rule (family/service.py subscription_allows_use):
+  // a trial at its end, an active plan at the end of its period, a canceled one at the end of what was paid.
+  const endsAt =
     sub.status === "trialing"
+      ? sub.trial_ends_at
+      : sub.status === "canceled"
+        ? (sub.current_period_end ?? sub.trial_ends_at)
+        : sub.current_period_end;
+  const ended = endsAt !== null && new Date(endsAt).getTime() <= now;
+  // An ended plan (trial over, period over, or canceled and over) is restarted, never canceled again.
+  const canceled = sub.status === "canceled" || ended;
+  const status = ended
+    ? `Plan ended on ${longDate(endsAt)} · the phone is paused`
+    : sub.status === "trialing"
       ? `Free trial until ${longDate(sub.trial_ends_at)}`
-      : canceled
-        ? `Canceled · works until ${longDate(sub.current_period_end ?? sub.trial_ends_at)}`
+      : sub.status === "canceled"
+        ? `Canceled · works until ${longDate(endsAt)}`
         : `Renews ${longDate(sub.current_period_end)}`;
 
   async function act(kind: "cancel" | "restart") {
