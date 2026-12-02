@@ -637,7 +637,11 @@ let cloud = false;
 // How long ago the family's person's phone was last seen (/__test/reset {familySeenMs}).
 let familySeenMs = 5_000;
 // Cloud mode's stand-in LiveKit: MOCK_LIVEKIT_URL when given, else a closed port (cannot connect).
-const CLOUD_LIVEKIT = { url: "ws://127.0.0.1:9", key: "APImockcloud", secret: "mock-cloud-secret-0123456789abcdef" };
+const CLOUD_LIVEKIT = {
+  url: "ws://127.0.0.1:9",
+  key: "APImockcloud",
+  secret: "mock-cloud-secret-0123456789abcdef",
+};
 // Send a fake Claude scene when a dashboard watches an account (/__test/reset {scenes: false} turns it off).
 let scenes = true;
 let tick = 0;
@@ -778,7 +782,9 @@ const server = createServer(async (req, res) => {
       const email = typeof body.email === "string" ? body.email : "";
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
         const msg = "Value error, not a valid email address";
-        return send(res, 422, { detail: [{ type: "value_error", loc: ["body", "email"], msg, input: email }] });
+        return send(res, 422, {
+          detail: [{ type: "value_error", loc: ["body", "email"], msg, input: email }],
+        });
       }
       return send(res, 401, { detail: "wrong email or password" });
     }
