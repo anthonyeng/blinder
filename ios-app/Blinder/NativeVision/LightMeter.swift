@@ -57,7 +57,7 @@ nonisolated struct LightSample: Sendable, Equatable {
 /// alone cannot tell a dim room from a bright one; the exposure it needed can. With f-number N, shutter t
 /// and ISO S, EV₁₀₀ = log₂(N²/t) − log₂(S/100); when the camera runs out of exposure (the 1/60 s cap,
 /// maximum ISO) the picture gets darker, so the mean luminance corrects it:
-/// scene EV = EV₁₀₀ + log₂(linear mean / 0.18). Roughly, lux ≈ 2.5 × 2^EV: EV 5.5 ≈ 110 lux, EV 2.5 ≈ 15 lux.
+/// scene EV = EV₁₀₀ + log₂(linear mean / 0.18). Roughly, lux ≈ 2.5 × 2^EV: EV 5.5 ≈ 110 lux, EV 1.5 ≈ 7 lux.
 nonisolated enum LightMeter {
     enum Level: Sendable, Equatable {
         case bright, dim, dark, veryDark
@@ -73,9 +73,12 @@ nonisolated enum LightMeter {
         let sceneEV: Double?
     }
 
-    /// At or above: "bright" (≈ 110 lux, a lit room). Below `darkEV` (≈ 15 lux): "dark".
+    /// At or above: "bright" (≈ 110 lux, a lit room). Below `darkEV` (≈ 7 lux): "dark".
+    /// Checked on 25 real photos' EXIF (tools/native-eval, 2026-12-02): every lit room and street was ≥ EV 6.3 and
+    /// every dim or dark scene ≤ 4.5, so 5.5 stays; restaurants and corridors with their lamps on measured EV 1.6–4.4,
+    /// so "dark" ("the lights seem to be off") starts at 1.5, not 2.5 (dim 4/8 → 6/8 right, dark unchanged 7/8).
     static let brightEV = 5.5
-    static let darkEV = 2.5
+    static let darkEV = 1.5
     /// Below this with a nearly black picture: "very dark, or the camera is covered".
     static let veryDarkEV = 0.5
     /// A third of the frame holds a bright light when ≥ 2 % of it is clipped white and it has at

@@ -1,0 +1,582 @@
+[
+  {
+    "acceptable" : [
+      "magenta"
+    ],
+    "castCorrected" : false,
+    "centreOnly" : "dark pink",
+    "correct" : false,
+    "expected" : "pink",
+    "family" : true,
+    "file" : "colors/bag_pink_1.jpg",
+    "light" : "normal",
+    "poorLight" : false,
+    "primary" : "dark pink",
+    "said" : "Dark pink, with some burgundy.",
+    "secondary" : "burgundy"
+  },
+  {
+    "acceptable" : [
+      "magenta",
+      "coral"
+    ],
+    "castCorrected" : false,
+    "centreOnly" : "dark pink",
+    "correct" : false,
+    "expected" : "pink",
+    "family" : true,
+    "file" : "colors/bag_pink_2.jpg",
+    "light" : "normal",
+    "poorLight" : false,
+    "primary" : "dark pink",
+    "said" : "Dark pink."
+  },
+  {
+    "acceptable" : [
+      "burgundy",
+      "dark red"
+    ],
+    "castCorrected" : false,
+    "centreOnly" : "burgundy",
+    "correct" : true,
+    "expected" : "red",
+    "family" : true,
+    "file" : "colors/car_red_1.jpg",
+    "light" : "normal",
+    "poorLight" : false,
+    "primary" : "burgundy",
+    "said" : "Burgundy, with some grey.",
+    "secondary" : "grey"
+  },
+  {
+    "acceptable" : [
+      "burgundy",
+      "dark red"
+    ],
+    "castCorrected" : false,
+    "centreOnly" : "black",
+    "correct" : true,
+    "expected" : "red",
+    "family" : true,
+    "file" : "colors/car_red_night_1.jpg",
+    "light" : "dim",
+    "poorLight" : false,
+    "primary" : "burgundy",
+    "said" : "Burgundy."
+  },
+  {
+    "acceptable" : [
+
+    ],
+    "castCorrected" : false,
+    "centreOnly" : "burgundy",
+    "correct" : false,
+    "expected" : "red",
+    "family" : true,
+    "file" : "colors/car_red_night_2.jpg",
+    "light" : "dim",
+    "poorLight" : false,
+    "primary" : "burgundy",
+    "said" : "Burgundy."
+  },
+  {
+    "acceptable" : [
+      "light grey"
+    ],
+    "castCorrected" : false,
+    "centreOnly" : "white",
+    "correct" : true,
+    "expected" : "white",
+    "family" : true,
+    "file" : "colors/car_white_cast_1.jpg",
+    "light" : "cast",
+    "poorLight" : false,
+    "primary" : "white",
+    "said" : "White."
+  },
+  {
+    "acceptable" : [
+      "light grey",
+      "cream"
+    ],
+    "castCorrected" : true,
+    "centreOnly" : "light grey",
+    "correct" : true,
+    "expected" : "white",
+    "family" : true,
+    "file" : "colors/car_white_dim_1.jpg",
+    "light" : "dim",
+    "poorLight" : false,
+    "primary" : "light grey",
+    "said" : "Light grey, with some black.",
+    "secondary" : "black"
+  },
+  {
+    "acceptable" : [
+      "purple",
+      "dark red"
+    ],
+    "castCorrected" : false,
+    "centreOnly" : "burgundy",
+    "correct" : true,
+    "expected" : "burgundy",
+    "family" : true,
+    "file" : "colors/cardigan_burgundy_1.jpg",
+    "light" : "normal",
+    "poorLight" : false,
+    "primary" : "burgundy",
+    "said" : "Burgundy, with some dark grey.",
+    "secondary" : "dark grey"
+  },
+  {
+    "acceptable" : [
+      "black",
+      "grey"
+    ],
+    "castCorrected" : false,
+    "centreOnly" : "black",
+    "correct" : true,
+    "expected" : "dark grey",
+    "family" : true,
+    "file" : "colors/cardigan_darkgrey_1.jpg",
+    "light" : "normal",
+    "poorLight" : false,
+    "primary" : "black",
+    "said" : "Black."
+  },
+  {
+    "acceptable" : [
+      "light blue",
+      "turquoise",
+      "teal"
+    ],
+    "castCorrected" : false,
+    "centreOnly" : "light teal",
+    "correct" : false,
+    "expected" : "blue",
+    "family" : true,
+    "file" : "colors/door_blue_1.jpg",
+    "light" : "normal",
+    "poorLight" : false,
+    "primary" : "light teal",
+    "said" : "Light teal, with some dark blue.",
+    "secondary" : "dark blue"
+  },
+  {
+    "acceptable" : [
+      "teal"
+    ],
+    "castCorrected" : false,
+    "centreOnly" : "teal",
+    "correct" : true,
+    "expected" : "green",
+    "family" : true,
+    "file" : "colors/door_green_2.jpg",
+    "light" : "normal",
+    "poorLight" : false,
+    "primary" : "teal",
+    "said" : "Teal."
+  },
+  {
+    "acceptable" : [
+      "green",
+      "khaki"
+    ],
+    "castCorrected" : false,
+    "centreOnly" : "olive",
+    "correct" : true,
+    "expected" : "olive",
+    "family" : true,
+    "file" : "colors/door_olive_1.jpg",
+    "light" : "normal",
+    "poorLight" : false,
+    "primary" : "olive",
+    "said" : "Olive."
+  },
+  {
+    "acceptable" : [
+      "turquoise",
+      "green"
+    ],
+    "castCorrected" : false,
+    "centreOnly" : "turquoise",
+    "correct" : false,
+    "expected" : "teal",
+    "family" : true,
+    "file" : "colors/door_teal_1.jpg",
+    "light" : "normal",
+    "poorLight" : false,
+    "primary" : "light teal",
+    "said" : "Light teal and turquoise.",
+    "secondary" : "turquoise"
+  },
+  {
+    "acceptable" : [
+      "teal",
+      "light blue"
+    ],
+    "castCorrected" : false,
+    "centreOnly" : "turquoise",
+    "correct" : true,
+    "expected" : "turquoise",
+    "family" : true,
+    "file" : "colors/door_turquoise_1.jpg",
+    "light" : "normal",
+    "poorLight" : false,
+    "primary" : "turquoise",
+    "said" : "Turquoise."
+  },
+  {
+    "acceptable" : [
+      "dark grey"
+    ],
+    "castCorrected" : false,
+    "centreOnly" : "black",
+    "correct" : true,
+    "expected" : "black",
+    "family" : true,
+    "file" : "colors/dress_black_1.jpg",
+    "light" : "normal",
+    "poorLight" : false,
+    "primary" : "black",
+    "said" : "Black, with some dark grey.",
+    "secondary" : "dark grey"
+  },
+  {
+    "acceptable" : [
+      "white",
+      "beige"
+    ],
+    "castCorrected" : false,
+    "centreOnly" : "white",
+    "correct" : true,
+    "expected" : "cream",
+    "family" : true,
+    "file" : "colors/dress_cream_1.jpg",
+    "light" : "normal",
+    "poorLight" : false,
+    "primary" : "white",
+    "said" : "White."
+  },
+  {
+    "acceptable" : [
+      "pink",
+      "burgundy"
+    ],
+    "castCorrected" : false,
+    "centreOnly" : "burgundy",
+    "correct" : true,
+    "expected" : "magenta",
+    "family" : false,
+    "file" : "colors/dress_magenta_1.jpg",
+    "light" : "normal",
+    "poorLight" : false,
+    "primary" : "burgundy",
+    "said" : "Burgundy and dark pink.",
+    "secondary" : "dark pink"
+  },
+  {
+    "acceptable" : [
+      "beige",
+      "coral",
+      "cream",
+      "tan"
+    ],
+    "castCorrected" : false,
+    "centreOnly" : "light tan",
+    "correct" : true,
+    "expected" : "pink",
+    "family" : true,
+    "file" : "colors/dress_pink_dim_1.jpg",
+    "light" : "dim",
+    "poorLight" : false,
+    "primary" : "tan",
+    "said" : "Tan, with some light brown.",
+    "secondary" : "light brown"
+  },
+  {
+    "acceptable" : [
+      "teal",
+      "light blue"
+    ],
+    "castCorrected" : false,
+    "centreOnly" : "turquoise",
+    "correct" : true,
+    "expected" : "turquoise",
+    "family" : true,
+    "file" : "colors/dress_turquoise_1.jpg",
+    "light" : "normal",
+    "poorLight" : false,
+    "primary" : "turquoise",
+    "said" : "Turquoise."
+  },
+  {
+    "acceptable" : [
+      "tan",
+      "orange"
+    ],
+    "castCorrected" : false,
+    "centreOnly" : "light brown",
+    "correct" : false,
+    "expected" : "brown",
+    "family" : true,
+    "file" : "colors/jacket_brown_1.jpg",
+    "light" : "normal",
+    "poorLight" : false,
+    "primary" : "light brown",
+    "said" : "Light brown, with some brown.",
+    "secondary" : "brown"
+  },
+  {
+    "acceptable" : [
+      "light blue",
+      "turquoise"
+    ],
+    "castCorrected" : false,
+    "centreOnly" : "blue",
+    "correct" : true,
+    "expected" : "blue",
+    "family" : true,
+    "file" : "colors/mug_blue_1.jpg",
+    "light" : "normal",
+    "poorLight" : false,
+    "primary" : "blue",
+    "said" : "Blue, with some light grey.",
+    "secondary" : "light grey"
+  },
+  {
+    "acceptable" : [
+      "turquoise",
+      "green"
+    ],
+    "castCorrected" : false,
+    "centreOnly" : "dark teal",
+    "correct" : false,
+    "expected" : "teal",
+    "family" : true,
+    "file" : "colors/mug_teal_1.jpg",
+    "light" : "normal",
+    "poorLight" : false,
+    "primary" : "dark teal",
+    "said" : "Dark teal."
+  },
+  {
+    "acceptable" : [
+      "cream",
+      "beige"
+    ],
+    "castCorrected" : false,
+    "centreOnly" : "tan",
+    "correct" : true,
+    "expected" : "white",
+    "family" : true,
+    "file" : "colors/mug_white_dim_1.jpg",
+    "light" : "dim",
+    "poorLight" : false,
+    "primary" : "beige",
+    "said" : "Beige and brown.",
+    "secondary" : "brown"
+  },
+  {
+    "acceptable" : [
+
+    ],
+    "castCorrected" : false,
+    "centreOnly" : "yellow",
+    "correct" : false,
+    "expected" : "yellow",
+    "family" : true,
+    "file" : "colors/raincoat_yellow_1.jpg",
+    "light" : "normal",
+    "poorLight" : false,
+    "primary" : "dark yellow",
+    "said" : "Dark yellow, with some dark grey.",
+    "secondary" : "dark grey"
+  },
+  {
+    "acceptable" : [
+      "cream",
+      "beige",
+      "light grey"
+    ],
+    "castCorrected" : true,
+    "centreOnly" : "light grey",
+    "correct" : true,
+    "expected" : "white",
+    "family" : true,
+    "file" : "colors/shirt_white_dim_1.jpg",
+    "light" : "dim",
+    "poorLight" : false,
+    "primary" : "light grey",
+    "said" : "Light grey, with some grey.",
+    "secondary" : "grey"
+  },
+  {
+    "acceptable" : [
+      "light grey"
+    ],
+    "castCorrected" : false,
+    "centreOnly" : "brown",
+    "correct" : false,
+    "expected" : "white",
+    "family" : false,
+    "file" : "colors/snow_white_cast_1.jpg",
+    "light" : "cast",
+    "poorLight" : false,
+    "primary" : "brown",
+    "said" : "Brown and orange.",
+    "secondary" : "orange"
+  },
+  {
+    "acceptable" : [
+      "grey",
+      "beige"
+    ],
+    "castCorrected" : false,
+    "centreOnly" : "light grey",
+    "correct" : true,
+    "expected" : "light grey",
+    "family" : true,
+    "file" : "colors/sweater_lightgrey_1.jpg",
+    "light" : "normal",
+    "poorLight" : false,
+    "primary" : "light grey",
+    "said" : "Light grey, with some grey.",
+    "secondary" : "grey"
+  },
+  {
+    "acceptable" : [
+      "black"
+    ],
+    "castCorrected" : false,
+    "centreOnly" : "black",
+    "correct" : true,
+    "expected" : "dark blue",
+    "family" : true,
+    "file" : "colors/sweater_navy_1.jpg",
+    "light" : "normal",
+    "poorLight" : false,
+    "primary" : "black",
+    "said" : "Black."
+  },
+  {
+    "acceptable" : [
+      "khaki",
+      "green"
+    ],
+    "castCorrected" : false,
+    "centreOnly" : "olive",
+    "correct" : true,
+    "expected" : "olive",
+    "family" : true,
+    "file" : "colors/sweater_olive_1.jpg",
+    "light" : "normal",
+    "poorLight" : false,
+    "primary" : "olive",
+    "said" : "Olive and dark olive.",
+    "secondary" : "dark olive"
+  },
+  {
+    "acceptable" : [
+      "lavender",
+      "grey"
+    ],
+    "castCorrected" : false,
+    "centreOnly" : "white",
+    "correct" : true,
+    "expected" : "purple",
+    "family" : true,
+    "file" : "colors/towel_purple_1.jpg",
+    "light" : "normal",
+    "poorLight" : false,
+    "primary" : "lavender",
+    "said" : "Lavender, with some dark blue.",
+    "secondary" : "dark blue"
+  },
+  {
+    "acceptable" : [
+      "olive",
+      "grey",
+      "dark grey"
+    ],
+    "castCorrected" : false,
+    "centreOnly" : "grey",
+    "correct" : true,
+    "expected" : "khaki",
+    "family" : true,
+    "file" : "colors/trousers_khaki_1.jpg",
+    "light" : "normal",
+    "poorLight" : false,
+    "primary" : "grey",
+    "said" : "Grey, with some dark grey.",
+    "secondary" : "dark grey"
+  },
+  {
+    "acceptable" : [
+      "tan",
+      "khaki",
+      "cream",
+      "yellow"
+    ],
+    "castCorrected" : false,
+    "centreOnly" : "beige",
+    "correct" : true,
+    "expected" : "beige",
+    "family" : true,
+    "file" : "colors/umbrella_beige_1.jpg",
+    "light" : "normal",
+    "poorLight" : false,
+    "primary" : "beige",
+    "said" : "Beige, with some tan.",
+    "secondary" : "tan"
+  },
+  {
+    "acceptable" : [
+      "coral",
+      "red"
+    ],
+    "castCorrected" : false,
+    "centreOnly" : "coral",
+    "correct" : true,
+    "expected" : "orange",
+    "family" : true,
+    "file" : "colors/umbrella_orange_1.jpg",
+    "light" : "normal",
+    "poorLight" : false,
+    "primary" : "coral",
+    "said" : "Coral, with some dark coral.",
+    "secondary" : "dark coral"
+  },
+  {
+    "acceptable" : [
+
+    ],
+    "castCorrected" : false,
+    "centreOnly" : "red",
+    "correct" : true,
+    "expected" : "red",
+    "family" : true,
+    "file" : "colors/umbrella_red_1.jpg",
+    "light" : "normal",
+    "poorLight" : false,
+    "primary" : "red",
+    "said" : "Red."
+  },
+  {
+    "acceptable" : [
+      "blue",
+      "grey"
+    ],
+    "castCorrected" : false,
+    "centreOnly" : "blue",
+    "correct" : true,
+    "expected" : "light blue",
+    "family" : true,
+    "file" : "colors/van_lightblue_1.jpg",
+    "light" : "normal",
+    "poorLight" : false,
+    "primary" : "light blue",
+    "said" : "Light blue and blue.",
+    "secondary" : "blue"
+  }
+]

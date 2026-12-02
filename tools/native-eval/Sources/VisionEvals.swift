@@ -30,9 +30,10 @@ enum ColorEval {
     static func run(media: URL) -> [Row] {
         Manifest.entries(media, feature: "color").compactMap { entry in
             let url = Manifest.url(media, entry)
-            guard let image = Images.load(url), let pixels = PixelImage(cgImage: image) else { print("cannot load \(entry.file)"); return nil }
-            let aspect = Double(image.width) / Double(image.height)
-            let objectBox = box(entry.label["box"])
+            guard let image = Images.load(url), let whole = PixelImage(cgImage: image) else { print("cannot load \(entry.file)"); return nil }
+            // The person aims the phone at the thing: the frame is centred on the object's box.
+            let (pixels, objectBox) = aimed(whole, at: box(entry.label["box"]))
+            let aspect = Double(pixels.width) / Double(pixels.height)
             let boxes: [(id: String, box: CGRect)] = objectBox.map { [("object", $0)] } ?? []
             let region = ColorAnalyzer.region(boxes: boxes, frameAspect: aspect)
             let sceneEV = Images.exif(url).flatMap(CameraExposure.init(exif:)).flatMap { exposure in
@@ -43,7 +44,7 @@ enum ColorEval {
             let primary = reading.primary?.color.text(.english) ?? "-"
             let expected = entry.label["expected"]?.string ?? "?"
             let acceptable = entry.label["acceptable"]?.strings ?? []
-            let base = reading.primary?.color.name.en ?? "-"
+            let base = reading.primary.map { $0.color.name.base.map { ColorNames.entry($0).en } ?? $0.color.name.en } ?? "-"
             let family = [expected] + acceptable
             return Row(file: entry.file, light: entry.label["light"]?.string ?? "normal", expected: expected, acceptable: acceptable,
                        said: NativeVisionText.colors(reading, language: .english, notSure: "I'm not sure."),
@@ -52,6 +53,18 @@ enum ColorEval {
                        family: family.contains(base) || family.contains { $0.hasSuffix(base) || base.hasSuffix($0) },
                        centreOnly: centre.primary?.color.text(.english) ?? "-")
         }
+    }
+
+    /// The largest part of the photo centred on the box (as if the camera were aimed at it), and the box in it.
+    static func aimed(_ image: PixelImage, at target: CGRect?) -> (PixelImage, CGRect?) {
+        guard let target else { return (image, nil) }
+        let halfWidth = min(target.midX, 1 - target.midX), halfHeight = min(target.midY, 1 - target.midY)
+        let crop = CGRect(x: target.midX - halfWidth, y: target.midY - halfHeight, width: 2 * halfWidth, height: 2 * halfHeight)
+        guard crop.width > 0.05, crop.height > 0.05, let part = image.cropped(crop) else { return (image, target) }
+        let inside = target.intersection(crop)
+        let moved = CGRect(x: (inside.minX - crop.minX) / crop.width, y: (inside.minY - crop.minY) / crop.height,
+                           width: inside.width / crop.width, height: inside.height / crop.height)
+        return (part, moved)
     }
 
     static func report(_ rows: [Row]) -> String {

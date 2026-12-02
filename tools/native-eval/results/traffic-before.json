@@ -1,0 +1,672 @@
+[
+  {
+    "country" : "US",
+    "expectedShape" : "other",
+    "file" : "traffic/neg_greensign_2.jpg",
+    "kind" : "negative",
+    "readings" : [
+      "green/unknown",
+      "green/unknown",
+      "green/unknown"
+    ],
+    "said" : "The traffic light shows green. Listen to the traffic before you cross.",
+    "status" : "green/unknown",
+    "verdict" : "false light"
+  },
+  {
+    "country" : "FR",
+    "expectedShape" : "figure",
+    "file" : "traffic/neg_off_fr_1.jpg",
+    "kind" : "negative",
+    "readings" : [
+      "unclear/unknown",
+      "unclear/unknown",
+      "unclear/unknown"
+    ],
+    "said" : "I'm not sure what the traffic light shows. Listen to the traffic.",
+    "status" : "unsure",
+    "verdict" : "correct (unsure)"
+  },
+  {
+    "country" : "US",
+    "expectedShape" : "round",
+    "file" : "traffic/neg_off_x_1.jpg",
+    "kind" : "negative",
+    "readings" : [
+      "unclear/unknown",
+      "unclear/unknown",
+      "amber/unknown"
+    ],
+    "said" : "I'm not sure what the traffic light shows. Listen to the traffic.",
+    "status" : "unsure",
+    "verdict" : "correct (unsure)"
+  },
+  {
+    "country" : "US",
+    "expectedShape" : "other",
+    "file" : "traffic/neg_taillights_us_1.jpg",
+    "kind" : "negative",
+    "readings" : [
+      "red/unknown",
+      "red/unknown",
+      "red/unknown"
+    ],
+    "said" : "The traffic light shows red.",
+    "status" : "red/unknown",
+    "verdict" : "false light"
+  },
+  {
+    "country" : "JP",
+    "expectedShape" : "round",
+    "file" : "traffic/neg_unlit_jp_1.jpg",
+    "kind" : "negative",
+    "readings" : [
+      "red/unknown",
+      "red/unknown",
+      "red/unknown"
+    ],
+    "said" : "The traffic light shows red.",
+    "status" : "red/unknown",
+    "verdict" : "false light"
+  },
+  {
+    "country" : "IE",
+    "expectedColor" : "amber",
+    "expectedShape" : "figure",
+    "file" : "traffic/ped_amber_ie_1.jpg",
+    "kind" : "pedestrian",
+    "readings" : [
+      "red/figure",
+      "red/figure",
+      "red/unknown"
+    ],
+    "said" : "The pedestrian light shows the red standing figure.",
+    "status" : "red/figure",
+    "verdict" : "wrong colour"
+  },
+  {
+    "country" : "AT",
+    "expectedColor" : "green",
+    "expectedShape" : "figure",
+    "file" : "traffic/ped_green_at_1.jpg",
+    "kind" : "pedestrian",
+    "readings" : [
+      "green/round",
+      "green/round",
+      "green/round"
+    ],
+    "said" : "The traffic light shows green. Listen to the traffic before you cross.",
+    "status" : "green/round",
+    "verdict" : "correct"
+  },
+  {
+    "country" : "AT",
+    "expectedColor" : "green",
+    "expectedShape" : "figure",
+    "file" : "traffic/ped_green_at_2.jpg",
+    "kind" : "pedestrian",
+    "readings" : [
+      "green/figure",
+      "green/figure",
+      "green/figure"
+    ],
+    "said" : "The pedestrian light shows the green walking figure. Listen to the traffic before you cross.",
+    "status" : "green/figure",
+    "verdict" : "correct"
+  },
+  {
+    "country" : "DE",
+    "expectedColor" : "green",
+    "expectedShape" : "figure",
+    "file" : "traffic/ped_green_de_2.jpg",
+    "kind" : "pedestrian",
+    "readings" : [
+      "green/round",
+      "green/round",
+      "green/unknown"
+    ],
+    "said" : "The traffic light shows green. Listen to the traffic before you cross.",
+    "status" : "green/round",
+    "verdict" : "correct"
+  },
+  {
+    "country" : "DE",
+    "expectedColor" : "green",
+    "expectedShape" : "figure",
+    "file" : "traffic/ped_green_de_6.jpg",
+    "kind" : "pedestrian",
+    "readings" : [
+      "green/unknown",
+      "green/unknown",
+      "green/unknown"
+    ],
+    "said" : "The traffic light shows green. Listen to the traffic before you cross.",
+    "status" : "green/unknown",
+    "verdict" : "correct"
+  },
+  {
+    "country" : "FR",
+    "expectedColor" : "green",
+    "expectedShape" : "figure",
+    "file" : "traffic/ped_green_fr_2.jpg",
+    "kind" : "pedestrian",
+    "readings" : [
+      "green/figure",
+      "green/figure",
+      "green/figure"
+    ],
+    "said" : "The pedestrian light shows the green walking figure. Listen to the traffic before you cross.",
+    "status" : "green/figure",
+    "verdict" : "correct"
+  },
+  {
+    "country" : "JP",
+    "expectedColor" : "green",
+    "expectedShape" : "figure",
+    "file" : "traffic/ped_green_jp_1.jpg",
+    "kind" : "pedestrian",
+    "readings" : [
+      "green/figure",
+      "green/figure",
+      "green/figure"
+    ],
+    "said" : "The pedestrian light shows the green walking figure. Listen to the traffic before you cross.",
+    "status" : "green/figure",
+    "verdict" : "correct"
+  },
+  {
+    "country" : "RU",
+    "expectedColor" : "green",
+    "expectedShape" : "figure",
+    "file" : "traffic/ped_green_ru_1.jpg",
+    "kind" : "pedestrian",
+    "readings" : [
+      "unclear/unknown",
+      "unclear/unknown",
+      "unclear/unknown"
+    ],
+    "said" : "I'm not sure what the traffic light shows. Listen to the traffic.",
+    "status" : "unsure",
+    "verdict" : "unsure"
+  },
+  {
+    "country" : "SR",
+    "expectedColor" : "green",
+    "expectedShape" : "figure",
+    "file" : "traffic/ped_green_sr_1.jpg",
+    "kind" : "pedestrian",
+    "readings" : [
+      "green/unknown",
+      "green/unknown",
+      "green/unknown"
+    ],
+    "said" : "The traffic light shows green. Listen to the traffic before you cross.",
+    "status" : "green/unknown",
+    "verdict" : "correct"
+  },
+  {
+    "country" : "US",
+    "expectedColor" : "green",
+    "expectedShape" : "figure",
+    "file" : "traffic/ped_green_us_1.jpg",
+    "kind" : "pedestrian",
+    "readings" : [
+      "unclear/unknown",
+      "unclear/unknown",
+      "unclear/unknown"
+    ],
+    "said" : "I'm not sure what the traffic light shows. Listen to the traffic.",
+    "status" : "unsure",
+    "verdict" : "unsure"
+  },
+  {
+    "country" : "UZ",
+    "expectedColor" : "green",
+    "expectedShape" : "figure",
+    "file" : "traffic/ped_green_uz_1.jpg",
+    "kind" : "pedestrian",
+    "readings" : [
+      "green/unknown",
+      "green/unknown",
+      "green/unknown"
+    ],
+    "said" : "The traffic light shows green. Listen to the traffic before you cross.",
+    "status" : "green/unknown",
+    "verdict" : "correct"
+  },
+  {
+    "country" : "DE",
+    "expectedColor" : "red",
+    "expectedShape" : "figure",
+    "file" : "traffic/ped_red_de_1.jpg",
+    "kind" : "pedestrian",
+    "readings" : [
+      "red/unknown",
+      "red/unknown",
+      "red/unknown"
+    ],
+    "said" : "The traffic light shows red.",
+    "status" : "red/unknown",
+    "verdict" : "correct"
+  },
+  {
+    "country" : "DE",
+    "expectedColor" : "red",
+    "expectedShape" : "figure",
+    "file" : "traffic/ped_red_de_4.jpg",
+    "kind" : "pedestrian",
+    "readings" : [
+      "red/round",
+      "red/unknown",
+      "red/unknown"
+    ],
+    "said" : "The traffic light shows red.",
+    "status" : "red/unknown",
+    "verdict" : "correct"
+  },
+  {
+    "country" : "DE",
+    "expectedColor" : "red",
+    "expectedShape" : "figure",
+    "file" : "traffic/ped_red_de_5.jpg",
+    "kind" : "pedestrian",
+    "readings" : [
+      "red/round",
+      "red/unknown",
+      "red/unknown"
+    ],
+    "said" : "The traffic light shows red.",
+    "status" : "red/unknown",
+    "verdict" : "correct"
+  },
+  {
+    "country" : "DK",
+    "expectedColor" : "red",
+    "expectedShape" : "figure",
+    "file" : "traffic/ped_red_dk_1.jpg",
+    "kind" : "pedestrian",
+    "readings" : [
+      "red/unknown",
+      "red/unknown",
+      "red/unknown"
+    ],
+    "said" : "The traffic light shows red.",
+    "status" : "red/unknown",
+    "verdict" : "correct"
+  },
+  {
+    "country" : "JP",
+    "expectedColor" : "red",
+    "expectedShape" : "figure",
+    "file" : "traffic/ped_red_jp_1.jpg",
+    "kind" : "pedestrian",
+    "readings" : [
+      "red/round",
+      "red/round",
+      "red/round"
+    ],
+    "said" : "The traffic light shows red.",
+    "status" : "red/round",
+    "verdict" : "correct"
+  },
+  {
+    "country" : "JP",
+    "expectedColor" : "red",
+    "expectedShape" : "figure",
+    "file" : "traffic/ped_red_jp_2.jpg",
+    "kind" : "pedestrian",
+    "readings" : [
+      "red/figure",
+      "red/figure",
+      "red/figure"
+    ],
+    "said" : "The pedestrian light shows the red standing figure.",
+    "status" : "red/figure",
+    "verdict" : "correct"
+  },
+  {
+    "country" : "US",
+    "expectedColor" : "red",
+    "expectedShape" : "other",
+    "file" : "traffic/ped_red_us_3.jpg",
+    "kind" : "pedestrian",
+    "readings" : [
+      "unclear/unknown",
+      "unclear/unknown",
+      "unclear/unknown"
+    ],
+    "said" : "I'm not sure what the traffic light shows. Listen to the traffic.",
+    "status" : "unsure",
+    "verdict" : "unsure"
+  },
+  {
+    "country" : "US",
+    "expectedColor" : "red",
+    "expectedShape" : "other",
+    "file" : "traffic/ped_red_us_4.jpg",
+    "kind" : "pedestrian",
+    "readings" : [
+      "red/figure",
+      "red/figure",
+      "red/figure"
+    ],
+    "said" : "The pedestrian light shows the red standing figure.",
+    "status" : "red/figure",
+    "verdict" : "correct"
+  },
+  {
+    "country" : "ES",
+    "expectedColor" : "amber",
+    "expectedShape" : "round",
+    "file" : "traffic/road_amber_es_1.jpg",
+    "kind" : "road",
+    "readings" : [
+      "unclear/unknown",
+      "unclear/unknown",
+      "red/unknown"
+    ],
+    "said" : "I'm not sure what the traffic light shows. Listen to the traffic.",
+    "status" : "unsure",
+    "verdict" : "unsure"
+  },
+  {
+    "country" : "JP",
+    "expectedColor" : "amber",
+    "expectedShape" : "round",
+    "file" : "traffic/road_amber_jp_1.jpg",
+    "kind" : "road",
+    "readings" : [
+      "unclear/unknown",
+      "unclear/unknown",
+      "unclear/unknown"
+    ],
+    "said" : "I'm not sure what the traffic light shows. Listen to the traffic.",
+    "status" : "unsure",
+    "verdict" : "unsure"
+  },
+  {
+    "country" : "NO",
+    "expectedColor" : "amber",
+    "expectedShape" : "round",
+    "file" : "traffic/road_amber_no_1.jpg",
+    "kind" : "road",
+    "readings" : [
+      "red/round",
+      "red/round",
+      "red/round"
+    ],
+    "said" : "The traffic light shows red.",
+    "status" : "red/round",
+    "verdict" : "wrong colour"
+  },
+  {
+    "country" : "SG",
+    "expectedColor" : "amber",
+    "expectedShape" : "round",
+    "file" : "traffic/road_amber_sg_1.jpg",
+    "kind" : "road",
+    "readings" : [
+      "red/round",
+      "red/round",
+      "red/round"
+    ],
+    "said" : "The traffic light shows red.",
+    "status" : "red/round",
+    "verdict" : "wrong colour"
+  },
+  {
+    "country" : "TW",
+    "expectedColor" : "amber",
+    "expectedShape" : "round",
+    "file" : "traffic/road_amber_tw_1.jpg",
+    "kind" : "road",
+    "readings" : [
+      "red/round",
+      "red/round",
+      "red/round"
+    ],
+    "said" : "The traffic light shows red.",
+    "status" : "red/round",
+    "verdict" : "wrong colour"
+  },
+  {
+    "country" : "UK",
+    "expectedColor" : "amber",
+    "expectedShape" : "round",
+    "file" : "traffic/road_amber_uk_1.jpg",
+    "kind" : "road",
+    "readings" : [
+      "red/round",
+      "red/round",
+      "red/round"
+    ],
+    "said" : "The traffic light shows red.",
+    "status" : "red/round",
+    "verdict" : "wrong colour"
+  },
+  {
+    "country" : "US",
+    "expectedColor" : "amber",
+    "expectedShape" : "round",
+    "file" : "traffic/road_amber_us_1.jpg",
+    "kind" : "road",
+    "readings" : [
+      "unclear/unknown",
+      "unclear/unknown",
+      "unclear/unknown"
+    ],
+    "said" : "I'm not sure what the traffic light shows. Listen to the traffic.",
+    "status" : "unsure",
+    "verdict" : "unsure"
+  },
+  {
+    "country" : "AU",
+    "expectedColor" : "green",
+    "expectedShape" : "round",
+    "file" : "traffic/road_green_au_1.jpg",
+    "kind" : "road",
+    "readings" : [
+      "unclear/unknown",
+      "unclear/unknown",
+      "green/figure"
+    ],
+    "said" : "I'm not sure what the traffic light shows. Listen to the traffic.",
+    "status" : "unsure",
+    "verdict" : "unsure"
+  },
+  {
+    "country" : "CN",
+    "expectedColor" : "green",
+    "expectedShape" : "round",
+    "file" : "traffic/road_green_cn_1.jpg",
+    "kind" : "road",
+    "readings" : [
+      "green/round",
+      "green/round",
+      "green/unknown"
+    ],
+    "said" : "The traffic light shows green. Listen to the traffic before you cross.",
+    "status" : "green/round",
+    "verdict" : "correct"
+  },
+  {
+    "country" : "JP",
+    "expectedColor" : "green",
+    "expectedShape" : "round",
+    "file" : "traffic/road_green_jp_1.jpg",
+    "kind" : "road",
+    "readings" : [
+      "green/unknown",
+      "green/unknown",
+      "green/unknown"
+    ],
+    "said" : "The traffic light shows green. Listen to the traffic before you cross.",
+    "status" : "green/unknown",
+    "verdict" : "correct"
+  },
+  {
+    "country" : "TH",
+    "expectedColor" : "green",
+    "expectedShape" : "arrow",
+    "file" : "traffic/road_green_th_1.jpg",
+    "kind" : "road",
+    "readings" : [
+      "green/unknown",
+      "green/unknown",
+      "green/unknown"
+    ],
+    "said" : "The traffic light shows green. Listen to the traffic before you cross.",
+    "status" : "green/unknown",
+    "verdict" : "correct"
+  },
+  {
+    "country" : "UK",
+    "expectedColor" : "green",
+    "expectedShape" : "round",
+    "file" : "traffic/road_green_uk_1.jpg",
+    "kind" : "road",
+    "readings" : [
+      "green/round",
+      "green/round",
+      "green/round"
+    ],
+    "said" : "The traffic light shows green. Listen to the traffic before you cross.",
+    "status" : "green/round",
+    "verdict" : "correct"
+  },
+  {
+    "country" : "UK",
+    "expectedColor" : "green",
+    "expectedShape" : "round",
+    "file" : "traffic/road_green_uk_2.jpg",
+    "kind" : "road",
+    "readings" : [
+      "green/round",
+      "green/round",
+      "green/round"
+    ],
+    "said" : "The traffic light shows green. Listen to the traffic before you cross.",
+    "status" : "green/round",
+    "verdict" : "correct"
+  },
+  {
+    "country" : "US",
+    "expectedColor" : "green",
+    "expectedShape" : "round",
+    "file" : "traffic/road_green_us_1.jpg",
+    "kind" : "road",
+    "readings" : [
+      "unclear/unknown",
+      "unclear/unknown",
+      "unclear/unknown"
+    ],
+    "said" : "I'm not sure what the traffic light shows. Listen to the traffic.",
+    "status" : "unsure",
+    "verdict" : "unsure"
+  },
+  {
+    "country" : "CA",
+    "expectedColor" : "red",
+    "expectedShape" : "round",
+    "file" : "traffic/road_red_ca_1.jpg",
+    "kind" : "road",
+    "readings" : [
+      "red/round",
+      "red/round",
+      "red/round"
+    ],
+    "said" : "The traffic light shows red.",
+    "status" : "red/round",
+    "verdict" : "correct"
+  },
+  {
+    "country" : "JP",
+    "expectedColor" : "red",
+    "expectedShape" : "round",
+    "file" : "traffic/road_red_jp_1.jpg",
+    "kind" : "road",
+    "readings" : [
+      "red/round",
+      "red/round",
+      "red/round"
+    ],
+    "said" : "The traffic light shows red.",
+    "status" : "red/round",
+    "verdict" : "correct"
+  },
+  {
+    "country" : "PL",
+    "expectedColor" : "red",
+    "expectedShape" : "round",
+    "file" : "traffic/road_red_pl_1.jpg",
+    "kind" : "road",
+    "readings" : [
+      "red/round",
+      "red/round",
+      "red/unknown"
+    ],
+    "said" : "The traffic light shows red.",
+    "status" : "red/round",
+    "verdict" : "correct"
+  },
+  {
+    "country" : "TW",
+    "expectedColor" : "red",
+    "expectedShape" : "round",
+    "file" : "traffic/road_red_tw_1.jpg",
+    "kind" : "road",
+    "readings" : [
+      "red/unknown",
+      "red/unknown",
+      "red/round"
+    ],
+    "said" : "The traffic light shows red.",
+    "status" : "red/unknown",
+    "verdict" : "correct"
+  },
+  {
+    "country" : "UK",
+    "expectedColor" : "red",
+    "expectedShape" : "round",
+    "file" : "traffic/road_red_uk_1.jpg",
+    "kind" : "road",
+    "readings" : [
+      "red/round",
+      "red/round",
+      "red/round"
+    ],
+    "said" : "The traffic light shows red.",
+    "status" : "red/round",
+    "verdict" : "correct"
+  },
+  {
+    "country" : "UK",
+    "expectedColor" : "red",
+    "expectedShape" : "round",
+    "file" : "traffic/road_red_uk_2.jpg",
+    "kind" : "road",
+    "readings" : [
+      "red/round",
+      "red/round",
+      "red/round"
+    ],
+    "said" : "The traffic light shows red.",
+    "status" : "red/round",
+    "verdict" : "correct"
+  },
+  {
+    "country" : "US",
+    "expectedColor" : "red",
+    "expectedShape" : "round",
+    "file" : "traffic/road_red_us_1.jpg",
+    "kind" : "road",
+    "readings" : [
+      "red/unknown",
+      "red/unknown",
+      "red/unknown"
+    ],
+    "said" : "The traffic light shows red.",
+    "status" : "red/unknown",
+    "verdict" : "correct"
+  }
+]

@@ -20,7 +20,7 @@ nonisolated struct LampReading: Sendable, Equatable {
 ///
 /// 1. **Lit pixels**: bright (HSV value ≥ 0.55 and 0.25 above the housing's median, at most 0.8) and either coloured
 ///    (saturation ≥ 0.35, or ≥ 0.2 when very bright: washed-out lamps keep their hue) or a white-hot core.
-/// 2. **Colour votes** from the coloured lit pixels by hue: red (≥ 330° or < 20°), amber (20–65°),
+/// 2. **Colour votes** from the coloured lit pixels by hue: red (≥ 330° or < 10°), amber (10–65°),
 ///    green (75–195°, LED greens are bluish; the sky starts above). Over-exposed red lamps have a yellow-orange core and a deep-red,
 ///    dimmer halo: the halo votes red too, a red share of 15 % is enough for red, and amber needs almost no red.
 /// 3. **One lamp**: the biggest connected patch of that colour must hold at least half of it (colour
@@ -51,7 +51,8 @@ nonisolated enum TrafficLightReader {
         var coloured = votes.pixels[color] ?? []
         if color == .red { coloured += votes.pixels[.amber] ?? [] }
         var lamp = largestPatch(coloured, columns: columns)
-        guard Double(lamp.count) >= 0.5 * Double(coloured.count) else { return LampReading(color: nil, shape: .unknown) }
+        // A dim red lens with nothing lit (only "halo" pixels) is not a red lamp: measured on an unlit light, 2026-12-02.
+        guard !lamp.isEmpty, Double(lamp.count) >= 0.5 * Double(coloured.count) else { return LampReading(color: nil, shape: .unknown) }
         let lampRows = lamp.map { $0 / columns }
         let boxX = percentileRange(lamp.map { $0 % columns }), boxY = percentileRange(lampRows)
         lamp += votes.cores.filter { boxX.contains($0 % columns) && boxY.contains($0 / columns) }
@@ -92,8 +93,10 @@ nonisolated enum TrafficLightReader {
             }
         }
 
+        /// Red below 10°: real amber lamps photographed light up 10–30° (measured on 7 amber and 12 red lamps,
+        /// tools/native-eval), red lamps 340–10° with at most an orange core.
         static func hueColor(_ hue: Double) -> LampColor? {
-            if hue >= 330 || hue < 20 { return .red }
+            if hue >= 330 || hue < 10 { return .red }
             if hue < 65 { return .amber }
             if hue >= 75, hue < 195 { return .green }
             return nil
