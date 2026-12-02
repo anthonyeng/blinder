@@ -12,13 +12,16 @@ from __future__ import annotations
 import asyncio
 import base64
 import binascii
+import io
 import uuid
+import warnings
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import cv2
 import numpy as np
 from fastapi import APIRouter, HTTPException, Query, Response, status
+from PIL import Image
 from sqlalchemy import Select, func, select
 from sqlalchemy.orm import aliased
 
@@ -39,6 +42,7 @@ log = get_logger(__name__)
 DUPLICATE_WINDOW = timedelta(seconds=60)
 
 _AckedBy = aliased(User)
+SNAPSHOT_MAX_PIXELS = 4096 * 4096  # the phone sends one camera frame (1080p at most)
 
 
 # ---------------------------------------------------------------------- helpers
@@ -64,9 +68,17 @@ def _decode_snapshot(value: str) -> bytes:
 def _guard_faces(guard: Any, data: bytes) -> bytes | None:
     """The server's face guard on the snapshot, like on every kept frame (the phone already blurred
     it; this is the second pass). Unchanged bytes when no face is found, a re-encoded JPEG when one
-    was blurred, None (no picture) when there is no guard on this server: fail closed."""
+    was blurred, None (no picture) when there is no guard on this server: fail closed.
+    A picture whose header claims more than SNAPSHOT_MAX_PIXELS raises before anything is decoded
+    (a 300-byte JPEG can claim 30000 x 30000: 2.7 GB to decode in full)."""
     if guard is None:
         return None
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", Image.DecompressionBombWarning)
+        with Image.open(io.BytesIO(data)) as header:  # reads the header only
+            width, height = header.size
+    if width * height > SNAPSHOT_MAX_PIXELS:
+        raise ValueError(f"snapshot claims {width}x{height} pixels")
     image = cv2.imdecode(np.frombuffer(data, dtype=np.uint8), cv2.IMREAD_COLOR)
     if image is None:
         return None
