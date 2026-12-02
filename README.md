@@ -217,7 +217,7 @@ instead of WebRTC, and speaks answers with its own voice. Everything else (searc
 The whole system stays on the Mac — live video, the family website, `/admin` — and the iPhone (or a
 laptop) reaches it from any network through [Tailscale](https://tailscale.com) (a private WireGuard
 network; nothing is uploaded to a cloud). Render's free plan cannot do this: 512 MB cannot hold the
-vision models, and no Render plan carries LiveKit's UDP.
+vision models, and no Render plan carries LiveKit's UDP (its cloud mode, below, runs without both).
 
 1. Mac (once per boot): `sudo brew services start tailscale && sudo tailscale up` (brew formula, the
    daemon keeps running with the lid shut). iPhone: the Tailscale app, same account, VPN on.
@@ -244,6 +244,39 @@ make aws-bootstrap && make aws-apply # state bucket, then the infrastructure (~4
 make aws-secrets && make aws-build && make aws-deploy   # keys, images, run -> prints the app URL
 make aws-stop / make aws-start / make aws-destroy
 ```
+
+## Render (free, cloud mode)
+
+[`render.yaml`](render.yaml) is a Render Blueprint (region frankfurt, plan free): `blinder-db` (free
+Postgres), `blinder-api` with `BLINDER_MODE=cloud`, and `blinder-web`. Cloud mode is one process on the
+base dependencies only (no `vision`/`ocr` extras). Measured on the Mac (12-02, RSS): about 180 MB at rest and
+at most 245 MB while frames come in and Claude answers, of the plan's 512 MB; the website (Next standalone) about 75 MB.
+
+- **Works:** accounts and sign-in, the phone's frames over HTTPS (`/api/config` says `"stream": "http"`,
+  one frame every 2 s: `MAX_KEPT_FPS=0.5` for the 0.1 CPU), face blur (YuNet; every face found, no dog/cat
+  exception), questions answered by Claude from 2–6 frames picked by time and intent
+  ([`blinder/ask/timepick.py`](server/blinder/ask/timepick.py): "now" = the newest seconds, "earlier" =
+  spread over the 10 minutes, "2 minutes ago" = around then; Claude reads the signs itself), every answer
+  rule ("I'm not sure", never "safe", never who a person is, the family survey), describe a photo, danger
+  alerts, the family website and `/admin`, and deletion of frames after 10 minutes.
+- **Does not:** live video and the family's live view (no UDP, so no LiveKit), the server's vision models
+  (no OCR, YOLO or SigLIP search: no confidence score, so Claude itself says "I'm not sure"), the
+  ElevenLabs voice (the phone speaks with its own voice), and the Claude live verifier.
+- **Free-plan limits:** each service sleeps after 15 minutes without traffic (the first request then
+  takes about a minute), the disk is wiped at every restart (frames only live 10 minutes anyway), and
+  the free database expires 30 days after it was created.
+- **The website talks to the API through itself:** it is built with `NEXT_PUBLIC_API_SAME_ORIGIN=1`, so the
+  browser only calls `https://blinder-web.onrender.com/api/...` and Next forwards `/api/*` to
+  `API_INTERNAL_URL`. `onrender.com` is a public suffix: a cookie set by the API's own host would be
+  third-party there, and Safari/iOS drop it. Free services cannot receive private-network traffic, so
+  `API_INTERNAL_URL` is the API's public address, read when the website is built (redeploy after
+  changing it). The WebSockets pass through the rewrite too (checked with the standalone server); when
+  one does not get through, the console polls `GET /api/status`.
+- **Set by hand** when the Blueprint is created: `ANTHROPIC_API_KEY`, `DASHBOARD_PASSWORD`
+  (`/admin`), and `API_INTERNAL_URL` (e.g. `https://blinder-api.onrender.com`, the name Render gave
+  `blinder-api`). If the API's address is not `blinder-api.onrender.com`, change `DASHBOARD_ORIGINS` too.
+- **iPhone app:** Settings → Advanced → Server address → `https://blinder-api.onrender.com` (the API's
+  address: https, no port, no path), then sign in again. Accounts live in the Render database, not on the Mac.
 
 ## Test it
 
@@ -327,7 +360,7 @@ official release from source.
 Everything is an environment variable; see [`.env.example`](.env.example). The ones you will touch:
 `ANTHROPIC_API_KEY`, `ELEVENLABS_API_KEY`, `PUBLIC_HOST` (`auto` = the Mac's current LAN IP at every start), `RETENTION_SECONDS`,
 `CONFIDENCE_THRESHOLD` (0.20, calibrated in the report), `CLAUDE_MODEL_MAIN/FAST/HARD`, `BLINDER_MODE`
-(`full` / `lite`), and `VERIFY_MAX_USD_PER_HOUR` for the live verifier's budget.
+(`full` / `lite` / `cloud`: no models, for Render's free plan), and `VERIFY_MAX_USD_PER_HOUR` for the live verifier's budget.
 
 ## Known limits
 
