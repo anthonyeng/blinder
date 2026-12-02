@@ -119,7 +119,9 @@ A family member only ever reaches the people linked to them (404 otherwise).
 - `POST /api/family/people` `{name, relationship?, email, password(>=8)}` → 201 `{id, ...FamilyMe}`: creates the
   person's account (role `person`, signs in on the iPhone with this email/password or Apple) and the care link
 - `POST /api/family/people/{id}/checkout` `{card_brand, card_last4}` → `FamilyMe`. **Demo checkout**: never
-  charges; the browser validates the card and sends only brand + last 4. First time: 7-day `trialing`.
+  charges; the browser validates the card and sends only brand + last 4. First time: 7-day `trialing`
+  (a trial the phone already started keeps its end date). A plan that has run out (trial over, month
+  over, or canceled) starts again as `active` for 30 days: there is no second trial.
 - `POST /api/family/people/{id}/cancel` → `FamilyMe` (`canceled`; the phone works until the period/trial ends)
 - `PATCH /api/family/people/{id}/profile` the setup survey, every field optional: `preferred_name, vision
   (no_light|light_only|low_vision), mobility_aid (white_cane|guide_dog|both|none), languages [en|fr|ar],
@@ -132,8 +134,21 @@ A family member only ever reaches the people linked to them (404 otherwise).
 
 `Person` = `{id, name, email, created_at, relationship, subscription|null, profile|null, phone: {devices, last_seen_at}}`.
 
-The phone: a family account cannot sign in on the iPhone (403). A person whose plan was canceled and has run
-out gets **402** on every phone call. A person with no plan (made by the team) keeps working.
+The phone: a family account cannot sign in on the iPhone (403). Since 2026-12-02 every plan ends:
+
+| `status` | the phone works until |
+|---|---|
+| `trialing` | `trial_ends_at` |
+| `active` | `current_period_end` (no date: no end) |
+| `canceled` | `current_period_end`, else `trial_ends_at` |
+| `past_due` | never |
+
+After that the phone gets **402** `{"detail":"the plan for this account has ended"}` on every call except
+`GET /api/account`, `POST /api/account/signout` and `DELETE /api/account` (signing out and deleting the
+account always work). An account **without a plan** (made with the phone's own "Create account", or before
+the family website existed) gets a 7-day `trialing` plan the first time one of its phones calls the server
+(the row is created then, with no card and no payer). A person added by a family member is restarted from
+the family website; an account made on the phone has no family member, so nothing restarts its plan yet.
 
 ## Config
 

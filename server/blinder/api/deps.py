@@ -19,8 +19,8 @@ from blinder.api.security import (
     verify_session,
 )
 from blinder.api.services import Services
-from blinder.db.models import Device, Subscription, User
-from blinder.family.service import subscription_allows_use
+from blinder.db.models import Device, User
+from blinder.family.service import plan_for_phone, subscription_allows_use
 
 
 @dataclass(frozen=True)
@@ -53,8 +53,10 @@ def _is_admin(request: Request, services: Services) -> bool:
     )
 
 
-async def _device(request: Request, services: Services) -> Principal | None:
-    """The signed-in phone behind a Bearer token, or None. A disabled account gets a 403."""
+async def _device(request: Request, services: Services, *, check_plan: bool = True) -> Principal | None:
+    """The signed-in phone behind a Bearer token, or None. A disabled account gets a 403, an
+    account whose plan has ended a 402 (unless `check_plan` is False: signing out and deleting
+    the account always work). The first call of an account without a plan starts its trial."""
     header = request.headers.get("authorization", "")
     if not header.lower().startswith("bearer "):
         return None
@@ -75,11 +77,10 @@ async def _device(request: Request, services: Services) -> Principal | None:
         if not can_use(user):
             raise HTTPException(status.HTTP_403_FORBIDDEN, "account disabled")
         now = datetime.now(UTC)
-        plan = (
-            await s.execute(select(Subscription).where(Subscription.person_user_id == user.id))
-        ).scalar_one_or_none()
-        if not subscription_allows_use(plan, now):
-            raise HTTPException(status.HTTP_402_PAYMENT_REQUIRED, "the plan for this account has ended")
+        if check_plan:
+            plan = await plan_for_phone(s, user.id, now)
+            if not subscription_allows_use(plan, now):
+                raise HTTPException(status.HTTP_402_PAYMENT_REQUIRED, "the plan for this account has ended")
         if now - _last_seen_cache.get(device.id, datetime.min.replace(tzinfo=UTC)) > _LAST_SEEN_EVERY:
             _last_seen_cache[device.id] = now
             await s.execute(update(Device).where(Device.id == device.id).values(last_seen_at=now))
@@ -94,6 +95,13 @@ async def require_admin(request: Request, services: ServicesDep) -> Principal:
 
 async def require_device(request: Request, services: ServicesDep) -> Principal:
     if (phone := await _device(request, services)) is not None:
+        return phone
+    raise HTTPException(status.HTTP_401_UNAUTHORIZED, "sign in required")
+
+
+async def require_device_any_plan(request: Request, services: ServicesDep) -> Principal:
+    """A signed-in phone, whatever its plan: for signing out and deleting the account."""
+    if (phone := await _device(request, services, check_plan=False)) is not None:
         return phone
     raise HTTPException(status.HTTP_401_UNAUTHORIZED, "sign in required")
 
@@ -119,6 +127,7 @@ async def require_family(request: Request, services: ServicesDep) -> uuid.UUID:
 Admin = Annotated[Principal, Depends(require_admin)]
 FamilyAuth = Annotated[uuid.UUID, Depends(require_family)]
 DeviceAuth = Annotated[Principal, Depends(require_device)]
+DeviceAuthAnyPlan = Annotated[Principal, Depends(require_device_any_plan)]
 AnyAuth = Annotated[Principal, Depends(require_any)]
 
 

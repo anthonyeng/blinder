@@ -17,7 +17,7 @@ from sqlalchemy import func, select
 
 from blinder.accounts.apple import AppleTokenError
 from blinder.accounts.service import AccountError, SignedIn
-from blinder.api.deps import Admin, DeviceAuth, Principal, ServicesDep, client_ip, rate_limit
+from blinder.api.deps import Admin, DeviceAuthAnyPlan, Principal, ServicesDep, client_ip, rate_limit
 from blinder.api.livekit_rooms import remove_phones
 from blinder.api.schemas import (
     AccountPatchBody,
@@ -90,12 +90,12 @@ async def sign_in_with_apple(
 
 
 @router.get("/account")
-async def my_account(who: DeviceAuth, services: ServicesDep) -> dict[str, Any]:
+async def my_account(who: DeviceAuthAnyPlan, services: ServicesDep) -> dict[str, Any]:
     return account_json(await services.accounts.get(_account_of(who)))
 
 
 @router.post("/account/signout", status_code=status.HTTP_204_NO_CONTENT)
-async def sign_out(who: DeviceAuth, services: ServicesDep) -> Response:
+async def sign_out(who: DeviceAuthAnyPlan, services: ServicesDep) -> Response:
     assert who.device_id is not None
     await services.accounts.sign_out_device(who.device_id)
     await remove_phones(services.settings, [who.device_id])
@@ -103,7 +103,7 @@ async def sign_out(who: DeviceAuth, services: ServicesDep) -> Response:
 
 
 @router.delete("/account", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_my_account(who: DeviceAuth, services: ServicesDep) -> Response:
+async def delete_my_account(who: DeviceAuthAnyPlan, services: ServicesDep) -> Response:
     _deleted, phones = await services.accounts.delete(_account_of(who))
     await remove_phones(services.settings, phones)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

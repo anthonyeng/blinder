@@ -15,7 +15,9 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from sqlalchemy import func, select
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from blinder.accounts.passwords import burn_time, hash_password, verify_password
 from blinder.accounts.service import AccountError
@@ -169,7 +171,8 @@ class FamilyService:
                     created_at=now,
                 )
                 s.add(sub)
-            elif sub.status == "canceled":  # coming back: no second trial
+            elif sub.status == "canceled" or not subscription_allows_use(sub, now):
+                # Coming back, or the trial / paid month has run out: no second trial.
                 sub.status = "active"
                 sub.canceled_at = None
                 sub.current_period_end = now + timedelta(days=30)
@@ -219,11 +222,60 @@ class FamilyService:
 
 
 def subscription_allows_use(sub: Subscription | None, now: datetime) -> bool:
-    """A person without a plan (made by the team, or before sign-up existed) keeps working.
-    A canceled plan works until the end of the period already paid (or of the trial)."""
-    if sub is None or sub.status in ("trialing", "active"):
+    """May the phone of the person with this plan be used right now?
+
+    - trialing: until `trial_ends_at`;
+    - active: until `current_period_end` (no end date: no end);
+    - canceled: until the end of the period already paid, or of the trial;
+    - anything else (past_due): no.
+
+    `None` (no plan row yet) is allowed: the caller starts the automatic trial right away
+    (`plan_for_phone`), so no account runs without an end date for long."""
+    if sub is None:
         return True
+    if sub.status == "trialing":
+        end = sub.trial_ends_at or sub.current_period_end
+        return end is not None and now < end
+    if sub.status == "active":
+        return sub.current_period_end is None or now < sub.current_period_end
     if sub.status == "canceled":
         end = sub.current_period_end or sub.trial_ends_at
-        return end is not None and end > now
+        return end is not None and now < end
     return False
+
+
+async def plan_for_phone(s: AsyncSession, person_id: uuid.UUID, now: datetime) -> Subscription:
+    """The person's plan; the first time an account without one is seen (the phone's own "Create
+    an account", accounts from before the family website), a TRIAL_DAYS free trial starts now.
+    Safe when two requests race: the unique person_user_id keeps one row."""
+    sub = (
+        await s.execute(select(Subscription).where(Subscription.person_user_id == person_id))
+    ).scalar_one_or_none()
+    if sub is not None:
+        return sub
+    ends = now + timedelta(days=TRIAL_DAYS)
+    started = await s.execute(
+        pg_insert(Subscription)
+        .values(
+            id=uuid.uuid4(),
+            person_user_id=person_id,
+            status="trialing",
+            plan=PLAN,
+            price_cents=PRICE_CENTS,
+            trial_ends_at=ends,
+            current_period_end=ends,
+            demo=True,
+            created_at=now,
+        )
+        .on_conflict_do_nothing(index_elements=[Subscription.person_user_id])
+        .returning(Subscription.id)
+    )
+    if started.first() is not None:
+        log.info("plan.trial_started", person_id=str(person_id), trial_ends_at=ends.isoformat(), auto=True)
+    return (
+        await s.execute(
+            select(Subscription)
+            .where(Subscription.person_user_id == person_id)
+            .execution_options(populate_existing=True)
+        )
+    ).scalar_one()
