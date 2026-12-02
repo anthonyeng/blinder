@@ -76,19 +76,19 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يرسل بليندر موقعك إلى عائلتك فقط عندما ينبّهها بأنك قد تحتاج إلى مساعدة."
+            "value": "يرسل بليندر موقعك إلى عائلتك عندما ينبّهها بأنك قد تحتاج إلى مساعدة، وكذلك ما دام بليندر مفتوحًا إذا فعّلت مشاركة الموقع."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Blinder sends your location to your family only when it alerts them that you may need help."
+            "value": "Blinder sends your location to your family when it alerts them that you may need help, and, if you turn on location sharing, while Blinder is open."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Blinder envoie votre position à votre famille uniquement lorsqu'il l'alerte que vous avez peut-être besoin d'aide."
+            "value": "Blinder envoie votre position à votre famille lorsqu'il l'alerte que vous avez peut-être besoin d'aide et, si vous activez le partage de position, tant que Blinder est ouvert."
           }
         }
       }

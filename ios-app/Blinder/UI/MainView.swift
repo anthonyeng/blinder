@@ -27,6 +27,7 @@ struct MainView: View {
                 HStack(alignment: .top, spacing: 12) {
                     VStack(alignment: .leading, spacing: 8) {
                         StatusLine()
+                        FamilyMessagesButton() // feat/native-family: shown once the family has written
                         if CameraBadge(model.stream.state) == .live {
                             PrivacyNote()
                             SceneChip()
@@ -48,6 +49,7 @@ struct MainView: View {
         .environment(\.colorScheme, .dark)
         .accessibilityAction(.magicTap) { model.ask.toggle() }
         .overlay { DangerOverlay() } // "Are you OK?" / "Family alerted" (Safety/DangerMonitor)
+        .familyLinkPrompts() // feat/native-family: "Share your location with your family?", asked once
         .sheet(isPresented: $showSettings) {
             SettingsView()
                 .environment(model)

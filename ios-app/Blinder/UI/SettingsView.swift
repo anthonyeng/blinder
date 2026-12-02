@@ -50,6 +50,10 @@ struct SettingsView: View {
                     }
                 }
 
+                // feat/native-family: location sharing, family messages, Blinder support's remote switches
+                FamilySettingsSection()
+                ForcedFeaturesSection()
+
                 Section {
                     Toggle(isOn: $settings.recordWalks) {
                         Text("Record walks for the test set")
