@@ -50,6 +50,10 @@
   transfer) and gets transcribed there; status as "application context"; the complication.
   Wrist alerts per category (furniture added on 12-01: chairs, tables, couches, cabinets…):
   close (box ≥ 40 % tall or ≥ 12 % of the frame), centred, 3 packets in a row, 8 s cooldown.
+  Why the wrist stayed quiet on 12-02 and what changed: `sendMessage` needs the watch app running (open, or kept
+  alive by its extended runtime session); the phone dropped every alert silently otherwise. `WatchAlertRoute` now
+  sends, falls back to a phone notification (mirrored to the watch when the phone is locked) or a queue, and logs
+  each case; the watch restarts its runtime session; Settings → Apple Watch shows whether taps will arrive.
 - Sound alerts (`Sound/`): Apple's SoundAnalysis classifier (`.version1`, 303 classes, on device) on its own
   AVAudioEngine tap; 1.5 s windows at 50 % overlap (none when hot: the heat ladder); ten kinds (warning: siren, horn,
   smoke alarm, reversing, glass, bicycle bell; everyday: knock, doorbell, dog, baby) from the classes that matter,

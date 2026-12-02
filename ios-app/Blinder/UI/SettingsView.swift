@@ -50,6 +50,7 @@ struct SettingsView: View {
                     }
                 }
 
+                WatchSection() // feat/phone-door-watch: "Watch app open — alerts on" or what to do
                 NativeVisionSection() // native-color: colours, light, traffic lights on the phone
                 NarrationSection() // feat/native-narration
                 PhotoSection() // feat/native-narration

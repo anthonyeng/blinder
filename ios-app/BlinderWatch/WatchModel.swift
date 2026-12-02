@@ -96,11 +96,12 @@ final class WatchModel: NSObject {
         session.activate()
     }
 
-    /// The app came to the front: ask the phone for fresh news, keep door alerts coming.
+    /// The app came to the front: ask the phone for fresh news, keep wrist alerts coming with the
+    /// wrist down (AlertRuntime: started again every time, it lasts at most an hour).
     func becameActive() {
         activate()
         send(.statusRequest)
-        alerts.start()
+        alerts.start(appIsActive: true)
         #if DEBUG
         runUITestHooks()
         #endif
@@ -272,7 +273,9 @@ final class WatchModel: NSObject {
 
     // MARK: - From the phone
 
-    private func handle(_ message: WatchMessage) {
+    /// `queued`: it came through the transfer queue (sent while this app was not running), so it
+    /// is old news: shown, but the wrist does not tap for it.
+    private func handle(_ message: WatchMessage, queued: Bool = false) {
         switch message {
         case let .status(status):
             apply(status)
@@ -280,17 +283,20 @@ final class WatchModel: NSObject {
             received(answer, question: question, for: id)
         case .doorAhead:
             alert(Banner(text: text(.doorAhead), symbol: "door.left.hand.open", at: Date()),
-                  taps: Array(repeating: .notification, count: 3), announce: false) // the phone says it aloud
+                  taps: queued ? [] : WatchHapticPattern.door, announce: false, kind: "door") // the phone says it aloud
         case let .around(items):
             around = items
         case let .objectAhead(object):
-            guard wristAlerts.contains(object) else { return }
+            guard wristAlerts.contains(object) else {
+                Self.log.notice("watch.alert_ignored kind=\(object.rawValue, privacy: .public) reason=off_in_settings")
+                return
+            }
             alert(Banner(text: text(WatchText.alert(object)), symbol: Self.symbol(object), at: Date()),
-                  taps: Self.taps(object), announce: true) // the phone stays quiet for these
+                  taps: queued ? [] : Self.taps(object), announce: true, kind: object.rawValue) // the phone stays quiet for these
         case let .soundHeard(sound):
             // The phone says it aloud (when it is not answering): the wrist taps and shows it.
             alert(Banner(text: sound.text, symbol: sound.warning ? "exclamationmark.triangle.fill" : "ear", at: Date()),
-                  taps: sound.warning ? [.notification, .retry, .notification] : [.click, .click], announce: false)
+                  taps: queued ? [] : WatchHapticPattern.sound(warning: sound.warning), announce: false, kind: "sound.\(sound.kind)")
         case .askText, .askQuick, .repeatLast, .setLanguage, .setDoorWarnings, .cancel, .statusRequest:
             break // watch → phone only
         }
@@ -300,6 +306,9 @@ final class WatchModel: NSObject {
         let old = status
         status = new
         WatchStatusStore.save(new)
+        // The phone streams: keep the app running with the wrist down so its alerts can tap
+        // (only possible while this app is in front; AlertRuntime checks).
+        if new.camera == .live { alerts.start() }
         // The complication only changes with the state; time stamps alone don't need a reload.
         if old.map({ !$0.sameState(as: new) }) ?? true {
             WidgetCenter.shared.reloadAllTimelines()
@@ -327,30 +336,26 @@ final class WatchModel: NSObject {
     }
 
     /// A banner for a few seconds and a pattern of taps. Each thing has its own pattern, so it
-    /// can be told apart without looking: door = 3 strong taps, vehicle = 3 fast urgent ones...
-    private func alert(_ new: Banner, taps: [WKHapticType], announce: Bool) {
+    /// can be told apart without looking (Shared/WatchHaptics.swift): door = 3 strong taps,
+    /// vehicle = 4 alternating strong ones...
+    private func alert(_ new: Banner, taps: [WatchHaptic], announce: Bool, kind: String) {
         banner = new
+        let state = WKApplication.shared().applicationState.rawValue // 0 active, 1 inactive, 2 background
+        let line = "kind=\(kind) taps=\(taps.count) app_state=\(state) runtime=\(alerts.isRunning ? "on" : "off")"
+        Self.log.notice("watch.alert_received \(line, privacy: .public)")
         if announce { AccessibilityNotification.Announcement(new.text).post() }
         Task { [weak self] in
             for (index, tap) in taps.enumerated() {
-                if index > 0 { try? await Task.sleep(for: .milliseconds(300)) }
-                WKInterfaceDevice.current().play(tap)
+                if index > 0 { try? await Task.sleep(for: .milliseconds(WatchHapticPattern.gapMilliseconds)) }
+                WKInterfaceDevice.current().play(tap.type)
             }
             try? await Task.sleep(for: .seconds(4))
             if self?.banner == new { self?.banner = nil }
         }
     }
 
-    static func taps(_ object: WatchObject) -> [WKHapticType] {
-        switch object {
-        case .person: [.directionUp, .directionUp]
-        case .car: [.retry, .retry, .retry]
-        case .bicycle: [.retry, .retry]
-        case .stairs: [.directionDown, .directionDown]
-        case .pole: [.click, .click, .click]
-        case .obstacle: [.failure]
-        case .furniture: [.click, .click]
-        }
+    static func taps(_ object: WatchObject) -> [WatchHaptic] {
+        WatchHapticPattern.object(object)
     }
 
     static func symbol(_ object: WatchObject) -> String {
@@ -398,7 +403,7 @@ extension WatchModel: WCSessionDelegate {
 
     nonisolated func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any] = [:]) {
         guard let decoded = WatchMessage(dictionary: userInfo) else { return }
-        Task { @MainActor in self.handle(decoded) }
+        Task { @MainActor in self.handle(decoded, queued: true) }
     }
 
     nonisolated func session(_ session: WCSession, didFinish fileTransfer: WCSessionFileTransfer, error: (any Error)?) {
@@ -408,5 +413,22 @@ extension WatchModel: WCSessionDelegate {
     nonisolated func sessionReachabilityDidChange(_ session: WCSession) {
         guard session.isReachable else { return }
         Task { @MainActor in self.send(.statusRequest) }
+    }
+}
+
+/// The named taps of Shared/WatchHaptics.swift as the watch plays them.
+extension WatchHaptic {
+    var type: WKHapticType {
+        switch self {
+        case .notification: .notification
+        case .directionUp: .directionUp
+        case .directionDown: .directionDown
+        case .success: .success
+        case .failure: .failure
+        case .retry: .retry
+        case .start: .start
+        case .stop: .stop
+        case .click: .click
+        }
     }
 }
