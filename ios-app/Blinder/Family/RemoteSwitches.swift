@@ -93,10 +93,12 @@ nonisolated struct RemoteSwitches {
             let name = Self.defaultsKey(key)
             let value = defaults.object(forKey: name) as? Bool
             guard value != false else { continue }
+            // False first: every write is announced at once (UserDefaults.didChangeNotification), and
+            // whoever listens must already find the switch off.
+            defaults.set(false, forKey: name)
             if value == true {
                 defaults.set(true, forKey: Self.ownValueKey(key))
             }
-            defaults.set(false, forKey: name)
         }
     }
 
@@ -189,7 +191,9 @@ final class FeatureSwitchBoard {
     }
 
     private func defaultsChanged() {
-        guard !applying else { return }
+        guard !applying else { return } // our own writes (they announce themselves synchronously)
+        applying = true
+        defer { applying = false }
         switches.reassert()
         let now = switches.forcedKeys
         if now != forced { forced = now }
