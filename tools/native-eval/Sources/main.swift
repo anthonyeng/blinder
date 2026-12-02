@@ -27,6 +27,7 @@ do {
     case "selftest":
         selftest()
         documentSelfTest()
+        voiceSelfTest()
     case "classes":
         print(SoundEval.knownClasses().joined(separator: "\n"))
     case "sweep":

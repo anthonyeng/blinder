@@ -27,3 +27,12 @@ func documentSelfTest() {
     )
     print("title once:", DocumentScript.units(content, language: .french))
 }
+
+/// The new voice-language test cases (OnPhoneVisionTests.testPageLanguageChoosesTheVoice), checked here.
+func voiceSelfTest() {
+    print("voice fr page:", DocumentScript.spokenLanguage(for: "Bienvenue dans notre petit café, ouvert tous les jours.", fallback: .english))
+    print("voice ar page:", DocumentScript.spokenLanguage(for: "مرحبا بكم في مقهانا الصغير المفتوح كل يوم", fallback: .english))
+    print("voice OK:", DocumentScript.spokenLanguage(for: "OK", fallback: .french))
+    print("voice bilingual sign:", DocumentScript.spokenLanguage(for: "Information استعلامات. Informaffon الاتعالمات.", fallback: .english))
+    print("voice english + few arabic:", DocumentScript.spokenLanguage(for: "Welcome to the Airport Hotel, all lounges and gates 3-8. فندق", fallback: .french))
+}

@@ -235,8 +235,13 @@ nonisolated enum DocumentScript {
     }
 
     /// The language to read the page in: the page's own when it is one of ours (a French menu in a
-    /// French voice), else the app's.
+    /// French voice), else the app's. A page at least 40 % in Arabic letters is read in Arabic: an English or
+    /// French voice cannot say Arabic letters at all, an Arabic voice can read the Latin words (a real bilingual
+    /// "Information استعلامات" sign was read in French, tools/native-eval).
     static func spokenLanguage(for text: String, fallback: AppLanguage) -> AppLanguage {
+        let letters = text.unicodeScalars.filter { CharacterSet.letters.contains($0) }
+        let arabic = letters.filter { (0x0600...0x06FF).contains($0.value) || (0xFB50...0xFEFF).contains($0.value) }
+        if letters.count >= 4, Double(arabic.count) >= 0.4 * Double(letters.count) { return .arabic }
         guard text.count >= 12, let guess = NLLanguageRecognizer.dominantLanguage(for: text) else { return fallback }
         return switch guess {
         case .english: .english

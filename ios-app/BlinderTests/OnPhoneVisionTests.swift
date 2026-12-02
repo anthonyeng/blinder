@@ -162,6 +162,10 @@ final class DocumentScriptTests: XCTestCase {
         XCTAssertEqual(DocumentScript.spokenLanguage(for: "Bienvenue dans notre petit café, ouvert tous les jours.", fallback: .english), .french)
         XCTAssertEqual(DocumentScript.spokenLanguage(for: "مرحبا بكم في مقهانا الصغير المفتوح كل يوم", fallback: .english), .arabic)
         XCTAssertEqual(DocumentScript.spokenLanguage(for: "OK", fallback: .french), .french)
+        // A bilingual sign (measured, tools/native-eval): the Arabic voice reads both halves, a French one only one.
+        XCTAssertEqual(DocumentScript.spokenLanguage(for: "Information استعلامات. Informaffon الاتعالمات.", fallback: .english), .arabic)
+        XCTAssertEqual(DocumentScript.spokenLanguage(for: "Welcome to the Airport Hotel, all lounges and gates 3-8. فندق", fallback: .french),
+                       .english, "a few Arabic letters on an English page")
     }
 
     func testFramingAdvice() {
