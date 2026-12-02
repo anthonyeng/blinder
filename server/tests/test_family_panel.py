@@ -188,6 +188,10 @@ async def test_left_and_arrived_once_per_crossing(
     person_id, phone = await family_with_person(nadia, NADIA, GEORGES)
     base = f"/api/family/people/{person_id}"
 
+    # Earlier today, before the place existed, Georges went out and came back: never announced.
+    old = [point(900, 14), point(900, 13), point(10, 12), point(10, 11)]
+    assert (await nadia.post("/api/device/location", json={"points": old}, headers=phone)).status_code == 204
+
     r = await nadia.post(
         f"{base}/places",
         json={"name": "Home", "kind": "home", "latitude": HOME[0], "longitude": HOME[1], "radius_m": 150},
@@ -196,22 +200,24 @@ async def test_left_and_arrived_once_per_crossing(
     home = r.json()
     assert home["is_inside"] is None and home["notify_leave"] and home["notify_arrive"]
 
+    # The place was drawn with no recent fix: only fixes from now on count (the phone's clock may be
+    # a little ahead, up to 2 minutes is kept as sent).
     async def send(*points: dict[str, Any]) -> None:
         r = await nadia.post("/api/device/location", json={"points": list(points)}, headers=phone)
         assert r.status_code == 204, r.text
 
-    await send(point(20, 9))  # first clear fix: learns "inside", silently
+    await send(point(20, -0.1))  # first clear fix: learns "inside", silently
     places = (await nadia.get(f"{base}/places")).json()["places"]
     assert places[0]["is_inside"] is True and await kinds(services) == []
 
-    await send(point(600, 8.5))  # one fix outside: not yet
-    await send(point(160, 8))  # near the edge: says nothing
+    await send(point(600, -0.2))  # one fix outside: not yet
+    await send(point(160, -0.3))  # near the edge: says nothing
     assert await kinds(services) == []
-    await send(point(650, 7.5))  # second clear fix outside: left, once
-    await send(point(700, 7), point(800, 6.5))
+    await send(point(650, -0.4))  # second clear fix outside: left, once
+    await send(point(700, -0.5), point(800, -0.6))
     assert await kinds(services) == ["left_place"]
 
-    await send(point(30, 6), point(10, 5.5))  # two fixes inside in one batch: arrived
+    await send(point(30, -0.7), point(10, -0.8))  # two fixes inside in one batch: arrived
     assert await kinds(services) == ["left_place", "arrived_place"]
     notes = (await nadia.get("/api/family/notifications")).json()
     assert [n["kind"] for n in notes] == ["arrived_place", "left_place"]
@@ -220,13 +226,14 @@ async def test_left_and_arrived_once_per_crossing(
     # Arrivals off: the state still follows, without a notice.
     r = await nadia.patch(f"{base}/places/{home['id']}", json={"notify_arrive": False})
     assert r.status_code == 200 and r.json()["notify_arrive"] is False and r.json()["is_inside"] is True
-    await send(point(900, 5), point(900, 4.5))
-    await send(point(5, 4), point(5, 3.5))
+    await send(point(900, -0.9), point(900, -1.0))
+    await send(point(5, -1.1), point(5, -1.2))
     assert await kinds(services) == ["left_place", "arrived_place", "left_place"]
 
     # Today's trail and the latest fix
-    trail = (await nadia.get(f"{base}/locations")).json()
-    assert len(trail["points"]) == 12
+    since = (datetime.now(UTC) - timedelta(minutes=20)).isoformat()
+    trail = (await nadia.get(f"{base}/locations", params={"since": since})).json()
+    assert len(trail["points"]) == 16
     assert trail["latest"]["recorded_at"] == trail["points"][-1]["recorded_at"]
     assert trail["latest"]["accuracy_m"] == 10.0
 

@@ -333,9 +333,10 @@ def _advance_place(place: FamilyPlace, recent: Sequence[Fix], now: datetime) -> 
 
 async def learn_place_state(s: AsyncSession, place: FamilyPlace, now: datetime) -> None:
     """A new (or moved) place takes its state from the latest recent fix, silently, so the next
-    crossing is the first alert. Stays unknown when there is no clear recent fix."""
+    crossing is the first alert. Without a clear recent fix it stays unknown, and only fixes from
+    now on count (older ones never announce anything about a place drawn after them)."""
     place.is_inside = None
-    place.state_changed_at = None
+    place.state_changed_at = now
     latest = (
         await s.execute(
             select(

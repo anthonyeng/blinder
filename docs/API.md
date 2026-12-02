@@ -504,7 +504,9 @@ nothing (fixes without an accuracy count as 25 m). A crossing needs **2 clear fi
 new side; it is written once and the place keeps `is_inside` and `state_changed_at` (only the fixes
 after that are replayed, so it does not matter how the phone batches them). A new place, or one that
 was moved or resized, learns its state silently from the latest fix of the last 10 minutes, so
-"Save where Georges is now" never says "arrived". With an alert switched off, the state still follows.
+"Save where Georges is now" never says "arrived"; without such a fix only later fixes count (nothing
+is ever announced about a place from fixes older than the place). With an alert switched off, the
+state still follows.
 
 **Offline and the daily summary run in the API process** (`familypanel/jobs.py`, every 30 s; nothing
 for the first 3 minutes after a start, while the phones report again; silences older than 6 h are
