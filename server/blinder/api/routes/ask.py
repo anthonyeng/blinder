@@ -13,6 +13,7 @@ from fastapi import APIRouter, File, Form, HTTPException, Query, Request, Respon
 from fastapi.responses import StreamingResponse
 from sqlalchemy import select, update
 
+from blinder import usage
 from blinder.api.deps import Admin, AnyAuth, DeviceAuth, ServicesDep, client_ip, rate_limit
 from blinder.api.schemas import AskBody, ClientTimingBody
 from blinder.api.serialize import iso, question_json
@@ -56,6 +57,7 @@ async def ask(body: AskBody, who: AnyAuth, request: Request, services: ServicesD
     )
 
     async def ndjson() -> AsyncIterator[bytes]:
+        usage.current_user.set(user_id)  # the AI calls of this answer are this account's (admin panel)
         async for event in services.pipeline.run(req):
             yield (json.dumps(event, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
 
@@ -129,6 +131,7 @@ async def speech_to_text(
     if len(data) > MAX_AUDIO_BYTES:
         raise HTTPException(status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, "audio larger than 5 MB")
     lang = normalize_language(language)
+    usage.current_user.set(who.user_id)
     try:
         text = await services.tts.transcribe(
             data, audio.filename or "question.m4a", audio.content_type or "audio/mp4", lang

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import hashlib
 import io
+import time
 import wave
 from collections.abc import AsyncIterator
 from pathlib import Path
@@ -21,6 +22,7 @@ import httpx
 from blinder.config import LANGUAGES, Language, Settings
 from blinder.i18n import phrase
 from blinder.logs import get_logger
+from blinder.usage import record_ai_usage
 
 log = get_logger(__name__)
 
@@ -73,10 +75,28 @@ class ElevenLabs:
         assert self._key is not None
         return {"xi-api-key": self._key}
 
-    async def stream_pcm(self, text: str, language: Language) -> AsyncIterator[bytes]:
+    async def stream_pcm(self, text: str, language: Language, purpose: str = "tts") -> AsyncIterator[bytes]:
         """Yield PCM chunks (always an even number of bytes = whole 16-bit samples)."""
         if not self.available:
             raise TTSError("ELEVENLABS_API_KEY is not set")
+        started = time.perf_counter()
+        ok = False
+        try:
+            async for chunk in self._stream_pcm(text, language):
+                yield chunk
+            ok = True
+        finally:
+            # ElevenLabs bills characters: the admin panel counts them against the plan's allowance.
+            record_ai_usage(
+                provider="elevenlabs",
+                model=self.model_id,
+                purpose=purpose,
+                characters=len(text),
+                latency_ms=(time.perf_counter() - started) * 1000,
+                ok=ok,
+            )
+
+    async def _stream_pcm(self, text: str, language: Language) -> AsyncIterator[bytes]:
         body = {
             "text": text,
             "model_id": self.model_id,
@@ -101,8 +121,8 @@ class ElevenLabs:
                 if cut:
                     yield data[:cut]
 
-    async def synthesize(self, text: str, language: Language) -> bytes:
-        return b"".join([chunk async for chunk in self.stream_pcm(text, language)])
+    async def synthesize(self, text: str, language: Language, purpose: str = "tts") -> bytes:
+        return b"".join([chunk async for chunk in self.stream_pcm(text, language, purpose)])
 
     def _cache_path(self, text: str, language: Language) -> Path:
         # The style is part of the key, so a new style re-records the fixed phrases.
@@ -124,7 +144,7 @@ class ElevenLabs:
         if not self.available:
             return None
         try:
-            audio = await self.synthesize(text, language)
+            audio = await self.synthesize(text, language, purpose="phrase")
         except (TTSError, httpx.HTTPError) as exc:
             log.warning("tts.cache_fill_failed", key=key, language=language, error=str(exc)[:200])
             return None
@@ -146,6 +166,7 @@ class ElevenLabs:
         data = {"model_id": self.stt_model_id}
         if language:
             data["language_code"] = language
+        started = time.perf_counter()
         response = await self._http.post(
             "/v1/speech-to-text",
             data=data,
@@ -153,9 +174,27 @@ class ElevenLabs:
             headers=self._headers(),
             timeout=30.0,
         )
+        latency_ms = (time.perf_counter() - started) * 1000
         if response.status_code != 200:
+            record_ai_usage(
+                provider="elevenlabs", model=self.stt_model_id, purpose="stt", latency_ms=latency_ms, ok=False
+            )
             raise TTSError(f"ElevenLabs STT {response.status_code}: {response.text[:300]}")
-        return str(response.json().get("text", "")).strip()
+        result = response.json()
+        words = result.get("words") if isinstance(result, dict) else None
+        ends = [
+            float(w["end"])
+            for w in words or []
+            if isinstance(w, dict) and isinstance(w.get("end"), int | float)
+        ]
+        record_ai_usage(
+            provider="elevenlabs",
+            model=self.stt_model_id,
+            purpose="stt",
+            audio_seconds=max(ends) if ends else None,
+            latency_ms=latency_ms,
+        )
+        return str(result.get("text", "")).strip()
 
     async def ping(self) -> bool:
         return self.available

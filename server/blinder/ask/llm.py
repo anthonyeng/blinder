@@ -27,6 +27,7 @@ from anthropic import AsyncAnthropic
 from blinder.config import Settings
 from blinder.logs import get_logger
 from blinder.metrics import LLM_TOKENS
+from blinder.usage import record_ai_usage
 
 log = get_logger(__name__)
 
@@ -89,6 +90,7 @@ class ClaudeClient:
         sink: Callable[[str], None],
         result: LLMResult,
         max_tokens: int = 400,
+        purpose: str = "answer",
     ) -> None:
         """Stream Claude's answer, calling `sink(delta)` for every text delta.
 
@@ -106,24 +108,38 @@ class ClaudeClient:
             **_request_options(model),
         }
         started = time.perf_counter()
+
+        def failed() -> None:  # a failed call is logged too (admin panel, AI cost)
+            record_ai_usage(
+                provider="anthropic",
+                model=model,
+                purpose=purpose,
+                latency_ms=(time.perf_counter() - started) * 1000,
+                ok=False,
+            )
+
         try:
             async with asyncio.timeout(self.settings.llm_timeout_seconds):
                 try:
-                    await self._stream(params, sink, result, started)
+                    await self._stream(params, sink, result, started, purpose=purpose)
                 except anthropic.BadRequestError as exc:
                     if result.text:
                         raise
                     # Defensive: if this API version rejects an optional setting, retry once without them.
                     log.warning("llm.bad_request_retry_plain", error=str(exc)[:300])
                     plain = {k: v for k, v in params.items() if k not in ("thinking", "output_config")}
-                    await self._stream(plain, sink, result, started, use_fallback=False)
+                    await self._stream(plain, sink, result, started, use_fallback=False, purpose=purpose)
         except TimeoutError as exc:
+            failed()
             raise LLMUnavailable("Claude timed out") from exc
         except anthropic.APIConnectionError as exc:
+            failed()
             raise LLMUnavailable(f"network error: {exc}") from exc
         except anthropic.RateLimitError as exc:
+            failed()
             raise LLMUnavailable("rate limited") from exc
         except anthropic.APIStatusError as exc:
+            failed()
             raise LLMUnavailable(f"API error {exc.status_code}") from exc
 
     async def _stream(
@@ -133,6 +149,7 @@ class ClaudeClient:
         result: LLMResult,
         started: float,
         use_fallback: bool = True,
+        purpose: str = "answer",
     ) -> None:
         assert self.client is not None
         if use_fallback and self.settings.claude_refusal_fallback:
@@ -170,6 +187,16 @@ class ClaudeClient:
         }
         for kind, count in result.usage.items():
             LLM_TOKENS.labels(model=result.model, kind=kind).inc(count)
+        record_ai_usage(  # what it cost (admin panel); a refusal is billed too
+            provider="anthropic",
+            model=result.model,
+            purpose=purpose,
+            input_tokens=result.usage["input"],
+            output_tokens=result.usage["output"],
+            cache_read_tokens=result.usage["cache_read"],
+            cache_write_tokens=result.usage["cache_write"],
+            latency_ms=result.total_ms,
+        )
         if final.stop_reason == "refusal":
             raise LLMRefused(str(getattr(final, "stop_details", "")))
 
@@ -182,6 +209,7 @@ class ClaudeClient:
         max_tokens: int = 200,
         image_b64: str | None = None,
         time_limit: float = 4.0,
+        purpose: str = "understand",
     ) -> dict[str, Any] | None:
         """Small structured task on the fast model (Haiku), optionally about one JPEG image.
         Returns None on any failure (callers carry on without it)."""
@@ -208,12 +236,31 @@ class ClaudeClient:
             **params.get("output_config", {}),
             "format": {"type": "json_schema", "schema": schema},
         }
+        started = time.perf_counter()
         try:
             async with asyncio.timeout(time_limit):
                 response = await self.client.messages.create(**params)
         except (TimeoutError, anthropic.APIError) as exc:
             log.warning("llm.json_task_failed", error=str(exc)[:200])
+            record_ai_usage(
+                provider="anthropic",
+                model=params["model"],
+                purpose=purpose,
+                latency_ms=(time.perf_counter() - started) * 1000,
+                ok=False,
+            )
             return None
+        usage = response.usage
+        record_ai_usage(
+            provider="anthropic",
+            model=getattr(response, "model", None) or params["model"],
+            purpose=purpose,
+            input_tokens=int(usage.input_tokens or 0),
+            output_tokens=int(usage.output_tokens or 0),
+            cache_read_tokens=int(getattr(usage, "cache_read_input_tokens", 0) or 0),
+            cache_write_tokens=int(getattr(usage, "cache_creation_input_tokens", 0) or 0),
+            latency_ms=(time.perf_counter() - started) * 1000,
+        )
         text = next((b.text for b in response.content if b.type == "text"), "")
         try:
             data = json.loads(text)

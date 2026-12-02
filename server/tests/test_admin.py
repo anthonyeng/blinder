@@ -87,7 +87,7 @@ async def test_every_admin_route_needs_the_team_session(client: httpx.AsyncClien
         ("GET", "/api/admin/usage"),
         ("GET", "/api/admin/health"),
         ("GET", "/api/admin/features"),
-        ("PUT", "/api/admin/features/depth"),
+        ("POST", "/api/admin/features/depth"),
         ("GET", "/api/admin/audit"),
     ]
     for method, path in calls:
@@ -295,16 +295,18 @@ async def test_feature_switches_follow_the_contract(client: httpx.AsyncClient, s
     assert (await client.get("/api/device/features")).status_code == 401
 
     await login(client)
-    r = await client.put("/api/admin/features/depth", json={"user_id": None, "state": "off", "note": "demo"})
+    r = await client.post("/api/admin/features/depth", json={"user_id": None, "state": "off", "note": "demo"})
     assert r.json()["everyone"]["depth"]["enabled"] is False
-    await client.put("/api/admin/features/narration", json={"user_id": None, "state": "off"})
-    await client.put("/api/admin/features/narration", json={"user_id": str(TEST_ACCOUNT), "state": "allowed"})
-    await client.put("/api/admin/features/pointing", json={"user_id": str(TEST_ACCOUNT), "state": "off"})
-    assert (await client.put("/api/admin/features/nope", json={"state": "off"})).status_code == 404
-    assert (await client.put("/api/admin/features/depth", json={"state": "maybe"})).status_code == 422
+    await client.post("/api/admin/features/narration", json={"user_id": None, "state": "off"})
+    await client.post(
+        "/api/admin/features/narration", json={"user_id": str(TEST_ACCOUNT), "state": "allowed"}
+    )
+    await client.post("/api/admin/features/pointing", json={"user_id": str(TEST_ACCOUNT), "state": "off"})
+    assert (await client.post("/api/admin/features/nope", json={"state": "off"})).status_code == 404
+    assert (await client.post("/api/admin/features/depth", json={"state": "maybe"})).status_code == 422
     other = str(uuid.uuid4())
     assert (
-        await client.put("/api/admin/features/depth", json={"user_id": other, "state": "off"})
+        await client.post("/api/admin/features/depth", json={"user_id": other, "state": "off"})
     ).status_code == 404
 
     client.cookies.clear()
@@ -313,9 +315,11 @@ async def test_feature_switches_follow_the_contract(client: httpx.AsyncClient, s
     assert got == {"features": {"depth": False, "narration": True, "pointing": False}}
 
     await login(client)
-    await client.put("/api/admin/features/narration", json={"user_id": str(TEST_ACCOUNT), "state": "default"})
-    await client.put("/api/admin/features/depth", json={"user_id": None, "state": "default"})
-    await client.put(
+    await client.post(
+        "/api/admin/features/narration", json={"user_id": str(TEST_ACCOUNT), "state": "default"}
+    )
+    await client.post("/api/admin/features/depth", json={"user_id": None, "state": "default"})
+    await client.post(
         "/api/admin/features/depth", json={"user_id": None, "state": "default"}
     )  # no-op, not logged
     listing = (await client.get("/api/admin/features")).json()

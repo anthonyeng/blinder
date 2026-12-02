@@ -173,6 +173,7 @@ class SceneWatcher:
             max_tokens=400,
             image_b64=image,
             time_limit=8.0,
+            purpose="scene",
         )
         if data_out is None:
             return None

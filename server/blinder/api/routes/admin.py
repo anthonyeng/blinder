@@ -954,7 +954,7 @@ class FeatureBody(BaseModel):
     note: str | None = Field(None, max_length=200)
 
 
-@router.put("/features/{key}")
+@router.post("/features/{key}")
 async def set_feature(key: str, body: FeatureBody, _: Admin, services: ServicesDep) -> dict[str, Any]:
     """default = no switch row (the phone decides, or the everyone-row for an account);
     off = forced off on the phone; allowed = the phone's own switch decides (overrides an
