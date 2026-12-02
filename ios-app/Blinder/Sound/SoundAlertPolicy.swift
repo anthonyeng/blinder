@@ -32,7 +32,8 @@ nonisolated struct SoundEvent: Sendable, Equatable {
 /// - Windows heard while the phone itself is talking or beeping on its speaker are thrown away
 ///   (`suppressed`), streaks included, so Blinder never alerts about its own voice.
 /// - A confidence between `weakThreshold` and the kind's threshold is logged once per streak as a
-///   weak hint, never told.
+///   weak hint, never told. So is a strong sound that stops before enough windows in a row (one knock
+///   heard in a single window): "What did I just hear?" then says "I'm not sure" instead of nothing.
 ///
 /// Pure value type: fed with windows and a clock, fully unit-tested.
 nonisolated struct SoundAlertPolicy: Sendable {
@@ -61,23 +62,26 @@ nonisolated struct SoundAlertPolicy: Sendable {
         for kind in SoundKind.allCases {
             let confidence = window.confidence(of: kind)
             let rule = kind.rule
+            let needed = Self.required(kind, overlapping: overlapping)
             guard confidence >= weakThreshold else {
+                if let hint = unfinishedStreak(kind, needed: needed, at: time) { events.append(hint) }
                 endStreak(kind)
                 continue
             }
             guard confidence >= rule.threshold else {
                 // A hint: logged once until the sound stops, never told.
+                let unfinished = unfinishedStreak(kind, needed: needed, at: time)
                 streaks[kind] = 0
                 best[kind] = nil
                 if weakLogged.insert(kind).inserted {
-                    events.append(SoundEvent(kind: kind, confidence: confidence, time: time, confident: false, alert: false))
+                    events.append(unfinished
+                        ?? SoundEvent(kind: kind, confidence: confidence, time: time, confident: false, alert: false))
                 }
                 continue
             }
             let streak = (streaks[kind] ?? 0) + 1
             streaks[kind] = streak
             best[kind] = max(best[kind] ?? 0, confidence)
-            let needed = Self.required(kind, overlapping: overlapping)
             guard streak >= needed else { continue }
             let rested = lastAlert[kind].map { time - $0 >= rule.cooldown } ?? true
             let alert = rested && !disabled.contains(kind)
@@ -94,6 +98,14 @@ nonisolated struct SoundAlertPolicy: Sendable {
         streaks.removeAll()
         best.removeAll()
         weakLogged.removeAll()
+    }
+
+    /// A streak above the threshold that ended before it was long enough: a hint (its best confidence),
+    /// once per streak, never told.
+    private func unfinishedStreak(_ kind: SoundKind, needed: Int, at time: Double) -> SoundEvent? {
+        guard let streak = streaks[kind], streak > 0, streak < needed, let peak = best[kind], !weakLogged.contains(kind)
+        else { return nil }
+        return SoundEvent(kind: kind, confidence: peak, time: time, confident: false, alert: false)
     }
 
     private mutating func endStreak(_ kind: SoundKind) {

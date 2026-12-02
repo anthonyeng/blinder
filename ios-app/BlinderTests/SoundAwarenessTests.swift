@@ -65,10 +65,37 @@ final class SoundAlertPolicyTests: XCTestCase {
         var policy = SoundAlertPolicy()
         let knock = window(["knock": 0.9])
         _ = policy.update(knock, at: 0)
-        XCTAssertEqual(policy.update(window([:]), at: 0.75), [])
+        // One strong window is not an alert: only a hint for "What did I just hear?".
+        XCTAssertEqual(policy.update(window([:]), at: 0.75),
+                       [SoundEvent(kind: .knocking, confidence: 0.9, time: 0.75, confident: false, alert: false)])
         XCTAssertEqual(policy.streaks[.knocking], 0)
         XCTAssertEqual(policy.update(knock, at: 1.5), [])
         XCTAssertEqual(policy.update(knock, at: 2.25).map(\.alert), [true])
+    }
+
+    func testAStrongSoundTooShortForAnAlertIsAHintOnce() {
+        var policy = SoundAlertPolicy()
+        let siren = window(["police_siren": 0.9])
+        _ = policy.update(siren, at: 0)
+        _ = policy.update(siren, at: 0.75)
+        // Two of the three windows a siren needs, then it fades to a weak window: one hint, its best confidence.
+        XCTAssertEqual(policy.update(window(["police_siren": 0.4]), at: 1.5),
+                       [SoundEvent(kind: .siren, confidence: 0.9, time: 1.5, confident: false, alert: false)])
+        XCTAssertEqual(policy.update(window([:]), at: 2.25), [], "once per streak")
+        // A streak that made its alert leaves no hint when it ends.
+        _ = policy.update(siren, at: 3)
+        _ = policy.update(siren, at: 3.75)
+        XCTAssertEqual(policy.update(siren, at: 4.5).map(\.alert), [true])
+        XCTAssertEqual(policy.update(window([:]), at: 5.25), [])
+    }
+
+    func testABabyCryingInBurstsNeedsTwoWindows() {
+        // Measured on real recordings (tools/native-eval): a cry with breaths in between rarely fills three.
+        XCTAssertEqual(SoundKind.babyCrying.rule.windows, 2)
+        var policy = SoundAlertPolicy()
+        let cry = window(["baby_crying": 0.9])
+        XCTAssertEqual(policy.update(cry, at: 0), [])
+        XCTAssertEqual(policy.update(cry, at: 0.75).map(\.alert), [true])
     }
 
     func testCooldownLogsButDoesNotRepeat() {

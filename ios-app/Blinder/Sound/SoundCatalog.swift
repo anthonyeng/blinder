@@ -51,7 +51,9 @@ nonisolated enum SoundKind: String, CaseIterable, Codable, Sendable {
     }
 
     /// Long sounds (sirens, alarms, beeping) must last; short ones (a horn, glass, a knock) are in two
-    /// overlapping windows at most, so two is the most they can be asked for.
+    /// overlapping windows at most, so two is the most they can be asked for. A baby cries in bursts with
+    /// breaths between them: two windows, not three (measured on 20 real recordings, tools/native-eval:
+    /// 15/20 heard with three, 18/20 with two, and no other recording alerted either way).
     var rule: Rule {
         switch self {
         case .siren: Rule(threshold: 0.5, windows: 3, cooldown: 30)
@@ -63,7 +65,7 @@ nonisolated enum SoundKind: String, CaseIterable, Codable, Sendable {
         case .knocking: Rule(threshold: 0.6, windows: 2, cooldown: 20)
         case .doorbell: Rule(threshold: 0.55, windows: 2, cooldown: 20)
         case .dogBarking: Rule(threshold: 0.6, windows: 2, cooldown: 60)
-        case .babyCrying: Rule(threshold: 0.6, windows: 3, cooldown: 60)
+        case .babyCrying: Rule(threshold: 0.6, windows: 2, cooldown: 60)
         }
     }
 
