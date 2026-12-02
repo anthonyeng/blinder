@@ -151,6 +151,12 @@ detection boxes and Claude's "what's around" (only that person's LiveKit room: [
 the plan, the editable survey and the danger alerts. Family accounts cannot sign in on the phone; the
 dashboard is for the Blinder team.
 
+**The admin panel** (`/admin`, team sign-in; "Admin" in the console's sidebar): families, people, demo plans
+and demo revenue (never charged), phones live now; each account's phones, care links and plan, with extend /
+end trial, cancel, reactivate, disable, a new password shown once, sign out everywhere and delete with all
+its data; what every Claude and ElevenLabs call cost (and the free 10,000 ElevenLabs characters a month);
+service heartbeats, disk and database size; remote switches for the phone's features; an audit log.
+
 ## Run it (5 commands)
 
 Requirements: Docker (Compose v2), [uv](https://docs.astral.sh/uv/), Node 22, Xcode 26+ for the app.

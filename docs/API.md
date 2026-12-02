@@ -106,6 +106,9 @@ private relay address, or none at all on later sign-ins).
 - `POST /api/accounts/{id}/signout` (**admin**) → `204` — signs out every phone of that account.
 - `DELETE /api/accounts/{id}` (**admin**) → `204` — the same full deletion as `DELETE /api/account`.
 
+The admin panel (`/admin`, below) has the same actions with plans, a generated password shown once,
+an audit log and a typed-email confirmation for deleting: see "Admin panel".
+
 ## Family (the website)
 
 A family member signs up on the website for the blind person they help. Session: the
@@ -523,6 +526,109 @@ with nothing, or Claude failing, gets a plain summary from the numbers (`"model"
 **Retention** (the cleanup job, `familypanel/service.py` → `delete_old_rows`, every 10 minutes):
 locations after **48 hours**; notifications, messages and daily summaries after **30 days**;
 `device_status` keeps only each phone's latest report.
+
+## Remote feature switches (the phone)
+
+The team can turn a phone feature off remotely, for everyone or for one account (admin panel,
+`/admin/features`). Table `feature_flags` (migration 0005). Server: `server/blinder/api/routes/features.py`.
+Phone side contract: `.run/contracts/family-admin-contract.md`.
+
+- `GET /api/device/features` (**device**) → `{"features": {"depth": false, "narration": true}}`.
+  Only keys that have a switch row; the account's own row wins over the everyone-row.
+  `false` = forced **off** on the phone; `true` = the phone's own Settings switch decides; a missing
+  key = the phone decides. The phone asks at start and every 60 s. `402` when the plan has ended (like
+  every device route that needs a plan). Rate limit 30/min per phone (burst 10).
+- Keys (the phone's UserDefaults Bool `feature.<key>`): `soundAlerts`, `objectFinder` (sound + 3D-audio
+  finder); `depth`, `pointing`, `documents` (vision); `colors`, `light`, `pedestrianLight` (image);
+  `narration`, `photoDescribe` (narration + photo); `locationSharing`, `familyMessages` (family link).
+
+## Admin panel (dashboard admin)
+
+The website's `/admin` area (team sign-in, the same `blinder_session` cookie as the console).
+Server: `server/blinder/api/routes/admin.py`. Every write is logged to `admin_audit` (actor `admin`:
+the team session has no per-person identity). Plans are the family website's demo plans: nothing is
+ever charged. All routes are **admin**; anything else gets `401`.
+
+```json
+// AdminPlan (a person's subscription row)
+{"id": "uuid", "plan": "sighter_plus", "status": "trialing",   // trialing | active | canceled | past_due
+ "price_cents": 999, "currency": "usd", "trial_ends_at": "...", "current_period_end": "...",
+ "canceled_at": null, "created_at": "...", "card_brand": "visa", "card_last4": "4242", "demo": true,
+ "payer_user_id": "uuid", "allows_use": true}                 // subscription_allows_use(now)
+// plan_state: none | trialing | active | canceled | past_due | ended (a trial or paid month that ran out)
+```
+
+- `GET /api/admin/overview` → `{"families", "people", "plans": {plan_state: count},
+  "demo_revenue": {"mrr_cents", "currency", "note"}` (active and trialing plans at `price_cents`,
+  **demo, never charged**)`, "signups_per_day": [{"day", "families", "people"}] (14 UTC days),
+  "questions_per_day": [{"day", "count"}], "danger_alerts_per_day": [...], "answers_last_7_days",
+  "median_answer_ms", "median_first_sentence_ms", "phones_live": {"count", "streaming",
+  "publishing_video", "phones": [{"device_id", "device_name", "user_id", "email", "name",
+  "last_seen_at", "streaming", "camera_on", "battery_level"}]}}`. A phone is live when it called the
+  server (`devices.last_seen_at`) or reported its status (`device_status`) in the last 2 minutes;
+  `streaming` also when the ingest's heartbeat lists it.
+- `GET /api/admin/users?q=&role=person|family&limit=50&offset=0` → `{"total", "items": [{"id", "email",
+  "name", "role", "created_at", "last_login_at", "last_seen_at", "disabled", "devices", "plan_state",
+  "plan": AdminPlan|null}]}`, newest first; `q` matches part of the email or the name.
+- `GET /api/admin/users/{id}` → `AdminUserDetail`: `{"user": {..., "sign_in": ["apple","password"],
+  "disabled_at"}, "plan_state", "plan", "devices": [{"id", "name", "created_at", "last_seen_at",
+  "revoked_at", "live", "status": device_status|null}], "cares_for": [link], "cared_for_by": [link]`
+  (link = `{"id", "email", "name", "role", "relationship", "since"}`)`, "paying_for": [{"id", "email",
+  "name", "plan"}], "counts": {"frames", "questions", "door_alerts", "danger_alerts", "ai_calls",
+  "ai_cost_usd"}, "features": [FeatureFlag], "audit": [AuditEntry] (20 newest)}`.
+- `POST /api/admin/users/{id}/plan` `{"action": "extend_trial", "days": 7|30}` | `{"action": "end_trial"}`
+  | `{"action": "cancel"}` | `{"action": "reactivate"}` → `AdminUserDetail`. Person accounts only (`409`
+  for a family account). `extend_trial`: a trial ending `days` after its current end (or after now if it
+  ended or was not a trial; creates the plan if there is none). `end_trial`: the trial ends now (`409`
+  if not a trial). `cancel`: canceled, the phone stops at once (`402`). `reactivate`: active for 30 days
+  from now (demo). `409` when there is no plan for the last three.
+- `PATCH /api/admin/users/{id}` `{"disabled": true|false}` → `AdminUserDetail`. Disabling signs out
+  every phone; sign-ins and every phone route answer `403` until enabled.
+- `POST /api/admin/users/{id}/password` → `{"password": "abcd-efgh-jkmn", "phones_signed_out": 1}`. A new
+  random password, returned **once** (only its scrypt hash is stored; never logged); every phone is
+  signed out. `409` for an account without an email (Apple, email hidden).
+- `POST /api/admin/users/{id}/signout` → `{"phones_signed_out": n}`.
+- `DELETE /api/admin/users/{id}?confirm=<the account's email, or "delete" if it has none>` → `204`;
+  `422` when `confirm` does not match. Deletes like `DELETE /api/account`: frames (Qdrant vectors →
+  stored images → rows), danger-alert snapshots, then the account row (questions, alerts, danger alerts,
+  phones, plan, care links, survey, family-panel data and feature switches cascade). Its `ai_usage` rows
+  stay without the account; the audit entry keeps the email.
+- `GET /api/admin/usage` → AI cost from `ai_usage`: `{"totals": {"today_usd", "week_usd", "month_usd"},
+  "by_provider": [...], "by_purpose": [{"provider", "purpose", "today_usd", "week_usd", "month_usd",
+  "calls_today", "calls_week", "calls_month", "failed_week"}], "daily": [{"day", "anthropic",
+  "elevenlabs", "gemini"}] (14 days), "per_question": {"questions_week", "answers_week",
+  "claude_usd_per_answer", "all_usd_per_question"}, "claude_tokens_month": {"input", "output"},
+  "elevenlabs": {"characters_month", "monthly_limit": 10000, "share", "warning"` (≥ 80 %)`, "over",
+  "plan": "free"}, "latency": [{"provider", "purpose", "p50_ms", "p90_ms", "calls"}], "prices": AI_PRICES}`.
+  Month = since the 1st (UTC). ElevenLabs characters are counted by our server (successful calls); the
+  key has no `user_read` permission, so `/v1/user` is never called.
+- `GET /api/admin/health` → `{"api": {"status": "ok"|"degraded", "checks": {"db", "qdrant", "storage",
+  "bus"}}, "embedder", "services": [{"name", "last_seen_at", "age_seconds", "up"` (heartbeat < 90 s)`,
+  "info"}], "disk": {"total_bytes", "used_bytes", "free_bytes", "free_share"}, "load": [1, 5, 15 min],
+  "cpus", "db_size_bytes", "frames_stored", "oldest_frame_at", "retention_seconds"}`.
+- `GET /api/admin/features` → `{"features": [{"key", "label", "group"}] (the 12), "everyone": {key:
+  FeatureFlag}, "accounts": [FeatureFlag + "email", "name"], "history": [AuditEntry] (30 newest switch
+  changes)}`. FeatureFlag = `{"key", "user_id"|null, "enabled", "state": "off"|"allowed", "note",
+  "updated_by", "updated_at"}`.
+- `POST /api/admin/features/{key}` `{"user_id": "uuid"|null, "state": "default"|"off"|"allowed", "note"?}`
+  → the same as `GET /api/admin/features`. `default` removes the row (the phone decides, or the account
+  follows everyone); `off` = forced off; `allowed` = the phone's own switch decides (an account's
+  `allowed` overrides an everyone `off`). `404` for an unknown key or account.
+- `GET /api/admin/audit?action=&user=&limit=50&before_id=` → `{"items": [AuditEntry], "actions":
+  [distinct actions], "next_before_id"}`, newest first. `action` is exact, or a prefix ending in `.`
+  (`plan.`); `user` is an account id or part of an email. AuditEntry = `{"id", "at", "actor", "action",
+  "target_user_id", "target_email", "details"}`. Actions: `plan.extend_trial`, `plan.end_trial`,
+  `plan.cancel`, `plan.reactivate`, `account.disable`, `account.enable`, `account.password_reset`,
+  `account.signout_all`, `account.delete`, `feature.set`.
+
+**AI cost logging** (`server/blinder/usage.py`): `record_ai_usage(provider, model, purpose, user_id?,
+tokens | characters | audio_seconds, latency_ms, ok)` writes one `ai_usage` row per call in the
+background and never fails the caller. Cost = the price table `AI_PRICES` in config (USD per million
+tokens: input, output, cache read, cache write; ElevenLabs `ELEVENLABS_USD_PER_1K_CHARACTERS`, 0 on the
+free plan). Logged: Claude answers (`answer`), question understanding (`understand`), the Live scene
+(`scene`), the live verifier (`verify`, from its own process); ElevenLabs voice (`tts`), fixed phrases
+(`phrase`), speech-to-text (`stt`). The account is the one asking (`/api/ask`, `/api/stt`).
+Retention (cleanup job): `ai_usage` 90 days, `admin_audit` 180 days.
 
 ## Live status
 
