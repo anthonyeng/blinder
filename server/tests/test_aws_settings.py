@@ -41,8 +41,11 @@ def test_s3_uses_the_container_role_on_aws() -> None:
 
     from blinder.storage.images import MinioImageStore, create_image_store
 
+    # Explicit backend and mode: CI exports STORAGE_BACKEND=local, which Settings() would read.
     store = create_image_store(
         _settings(
+            mode="full",
+            storage_backend="s3",
             s3_endpoint="https://s3.eu-central-1.amazonaws.com",
             s3_region="eu-central-1",
             s3_credentials="iam",
