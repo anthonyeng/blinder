@@ -11,21 +11,30 @@ from typing import Any
 
 import httpx
 from fastapi import APIRouter, HTTPException, Request, Response
+from pydantic import BaseModel
+from sqlalchemy import select
 
 from blinder.api.deps import Admin, AnyAuth, ServicesDep
-from blinder.config import LANGUAGES
+from blinder.config import LANGUAGES, Settings
+from blinder.db.models import User
+from blinder.ingest.rooms import person_room
 
 router = APIRouter(prefix="/api")
 
+PHONE_TOKEN_TTL = timedelta(hours=6)
+VIEWER_TOKEN_TTL = timedelta(hours=6)
+
 
 @router.get("/config")
-async def config(_: AnyAuth, services: ServicesDep) -> dict[str, Any]:
+async def config(who: AnyAuth, services: ServicesDep) -> dict[str, Any]:
     s = services.settings
     return {
         "mode": s.mode,
         "stream": "http" if s.is_lite else "livekit",
         "livekit_url": s.livekit_url_for_clients,
-        "room": s.livekit_room,
+        # A phone publishes into its own account's room (the token names it too); the dashboard
+        # asks for one account's room when it watches it.
+        "room": person_room(who.user_id) if who.user_id is not None else None,
         "languages": list(LANGUAGES),
         "retention_seconds": s.retention_seconds,
         "max_kept_fps": s.max_kept_fps,
@@ -35,36 +44,73 @@ async def config(_: AnyAuth, services: ServicesDep) -> dict[str, Any]:
     }
 
 
-@router.post("/livekit/token")
-async def livekit_token(who: AnyAuth, services: ServicesDep) -> dict[str, str]:
+def livekit_token(
+    settings: Settings,
+    identity: str,
+    room: str,
+    *,
+    publish: bool,
+    hidden: bool = False,
+    ttl: timedelta = VIEWER_TOKEN_TTL,
+) -> dict[str, str]:
+    """A LiveKit token for ONE person room: a phone publishes (video + data, cannot subscribe), a
+    viewer only subscribes (cannot publish anything). The room is in the signed token, so the
+    holder can join that room and no other."""
     from livekit import api
 
-    s = services.settings
-    if who.kind == "device":
-        identity = f"phone-{who.device_id}"
-        grants = api.VideoGrants(
-            room_join=True, room=s.livekit_room, can_publish=True, can_publish_data=True, can_subscribe=False
-        )
-    else:
-        identity = f"dashboard-{secrets.token_hex(4)}"
-        grants = api.VideoGrants(
-            room_join=True, room=s.livekit_room, can_publish=False, can_publish_data=False, can_subscribe=True
-        )
+    grants = api.VideoGrants(
+        room_join=True,
+        room=room,
+        can_publish=publish,
+        can_publish_data=publish,
+        can_subscribe=not publish,
+        can_update_own_metadata=False,
+        hidden=hidden,
+    )
     token = (
-        api.AccessToken(s.livekit_api_key, s.livekit_api_secret.get_secret_value())
+        api.AccessToken(settings.livekit_api_key, settings.livekit_api_secret.get_secret_value())
         .with_identity(identity)
         .with_name(identity)
         .with_grants(grants)
-        .with_ttl(timedelta(hours=6))
+        .with_ttl(ttl)
         .to_jwt()
     )
-    return {"url": s.livekit_url_for_clients, "token": token, "room": s.livekit_room, "identity": identity}
+    return {"url": settings.livekit_url_for_clients, "token": token, "room": room, "identity": identity}
+
+
+class TokenBody(BaseModel):
+    user_id: uuid.UUID | None = None  # the dashboard: which account's room to watch
+
+
+@router.post("/livekit/token")
+async def phone_or_team_token(
+    who: AnyAuth,
+    services: ServicesDep,
+    user_id: uuid.UUID | None = None,
+    body: TokenBody | None = None,
+) -> dict[str, str]:
+    """A phone: publish into its own account's room. The dashboard (admin): watch the room of the
+    account `user_id` (query or JSON body), which must exist."""
+    s = services.settings
+    if who.kind == "device":
+        assert who.user_id is not None
+        return livekit_token(
+            s, f"phone-{who.device_id}", person_room(who.user_id), publish=True, ttl=PHONE_TOKEN_TTL
+        )
+    user_id = user_id or (body.user_id if body is not None else None)
+    if user_id is None:
+        raise HTTPException(422, "user_id is required: which account's camera to watch")
+    async with services.db.session() as db:
+        if (await db.execute(select(User.id).where(User.id == user_id))).scalar_one_or_none() is None:
+            raise HTTPException(404, "no such account")
+    return livekit_token(s, f"dashboard-{secrets.token_hex(4)}", person_room(user_id), publish=False)
 
 
 # --- LL-HLS replay / fallback (MediaMTX, fed by blinder.ingest.hls_bridge) -------------------------
-# MediaMTX listens on 127.0.0.1 only, so this admin-only route is the one way a browser reaches an
-# account's HLS stream. MediaMTX opens a session on each master playlist (a cookie check, then an
-# hlsSession cookie) and puts ?session=<id> on the media URLs; we hold that session here.
+# MediaMTX listens on 127.0.0.1 only, so these routes are the one way a browser reaches an
+# account's HLS stream: this admin-only one, and the family one (routes/family.py, linked people).
+# MediaMTX opens a session on each master playlist (a cookie check, then an hlsSession cookie)
+# and puts ?session=<id> on the media URLs; we hold that session here.
 
 MEDIAMTX_HLS = "http://127.0.0.1:8888"
 _HLS_NAME = re.compile(r"^[A-Za-z0-9_.-]{1,96}\.(m3u8|mp4|m4s)$")
@@ -96,7 +142,11 @@ async def _open_hls(user_id: uuid.UUID) -> httpx.Response:
 async def live_hls(user_id: uuid.UUID, name: str, request: Request, _: Admin) -> Response:
     """An account's LL-HLS playlist or media segment (60-second window), for replay and as the
     fallback player when WebRTC can't connect. 404 while that account's phone is not streaming."""
-    query = request.url.query
+    return await proxy_hls(user_id, name, request.url.query)
+
+
+async def proxy_hls(user_id: uuid.UUID, name: str, query: str) -> Response:
+    """One account's playlist or segment from MediaMTX. The caller has checked who may see it."""
     if not _HLS_NAME.match(name) or not _HLS_QUERY.match(query):
         raise HTTPException(404, "not found")
     url = f"{MEDIAMTX_HLS}/live/{user_id}/{name}" + (f"?{query}" if query else "")

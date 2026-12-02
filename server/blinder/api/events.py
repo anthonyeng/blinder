@@ -1,8 +1,11 @@
-"""Live updates for the dashboard over WebSocket.
+"""Live updates for the dashboard and the family website over WebSocket.
 
 The API process listens to the Kafka topics with its own consumer group (starting at
-"latest"), turns each message into the event shape of docs/API.md, and broadcasts it
-to every connected browser. A status snapshot goes out every 2 seconds.
+"latest"), turns each message into the event shape of docs/API.md, and hands it to every
+connected browser that may see it: the team dashboard (admin) gets everything, a family member
+only the FAMILY_EVENTS of the people linked to them (filtered here, on the server; an event whose
+account cannot be told is never sent to a family member). A status snapshot (every account's
+phones) goes out every 2 seconds, to the team dashboard only.
 """
 
 from __future__ import annotations
@@ -35,30 +38,78 @@ from blinder.metrics import WS_CLIENTS
 log = get_logger(__name__)
 
 Event = dict[str, Any]
+Scope = frozenset[uuid.UUID]
+
+# What a family member's socket may receive, always about one of their linked people only.
+FAMILY_EVENTS = frozenset({"scene", "danger_alert"})
+
+
+def event_account(event: Event) -> uuid.UUID | None:
+    """The account (person) an event is about, or None when it has none (status, deletions)."""
+    kind = event.get("type")
+    body, key = {
+        "frame.kept": ("frame", "user_id"),
+        "frame.ready": ("frame", "user_id"),
+        "alert": ("alert", "user_id"),
+        "danger_alert": ("alert", "person_user_id"),
+        "question": ("question", "user_id"),
+        "scene": ("scene", "user_id"),
+    }.get(str(kind), ("", ""))
+    inner = event.get(body) if body else None
+    value = inner.get(key) if isinstance(inner, dict) else None
+    try:
+        return uuid.UUID(str(value)) if value else None
+    except ValueError:
+        return None
 
 
 class EventHub:
     def __init__(self) -> None:
         self._clients: set[asyncio.Queue[Event]] = set()
+        # Family clients: the people they may hear about. Team dashboards are not in here.
+        self._scopes: dict[asyncio.Queue[Event], Scope] = {}
         self._watching: dict[asyncio.Queue[Event], uuid.UUID] = {}  # client -> account it shows
 
-    def subscribe(self) -> asyncio.Queue[Event]:
+    def subscribe(self, scope: Scope | None = None) -> asyncio.Queue[Event]:
+        """A new browser. `scope` None = the team dashboard (every event); a set of account ids =
+        a family member, who only gets FAMILY_EVENTS about those people."""
         queue: asyncio.Queue[Event] = asyncio.Queue(maxsize=200)
         self._clients.add(queue)
+        if scope is not None:
+            self._scopes[queue] = scope
         WS_CLIENTS.set(len(self._clients))
         return queue
 
+    def rescope(self, queue: asyncio.Queue[Event], scope: Scope) -> None:
+        """A family member's links changed: from now on only these people."""
+        self._scopes[queue] = scope
+        if (watched := self._watching.get(queue)) is not None and watched not in scope:
+            self._watching.pop(queue, None)
+
     def unsubscribe(self, queue: asyncio.Queue[Event]) -> None:
         self._clients.discard(queue)
+        self._scopes.pop(queue, None)
         self._watching.pop(queue, None)
         WS_CLIENTS.set(len(self._clients))
 
-    def watch(self, queue: asyncio.Queue[Event], user_id: uuid.UUID | None) -> None:
-        """The dashboard behind `queue` now shows this account (None: no single account)."""
+    def may_receive(self, queue: asyncio.Queue[Event], event: Event) -> bool:
+        scope = self._scopes.get(queue)
+        if scope is None:
+            return True  # the team dashboard
+        owner = event_account(event)
+        return event.get("type") in FAMILY_EVENTS and owner is not None and owner in scope
+
+    def watch(self, queue: asyncio.Queue[Event], user_id: uuid.UUID | None) -> bool:
+        """The browser behind `queue` now shows this account (None: no single account). A family
+        member can only watch their own people; anything else is ignored (False)."""
+        scope = self._scopes.get(queue)
+        if user_id is not None and scope is not None and user_id not in scope:
+            return False
         if user_id is None:
             self._watching.pop(queue, None)
         else:
             self._watching[queue] = user_id
+        return True
 
     def watched_accounts(self) -> set[uuid.UUID]:
         """Accounts some dashboard is looking at right now: only these get Claude's scene check."""
@@ -68,8 +119,14 @@ class EventHub:
     def has_clients(self) -> bool:
         return bool(self._clients)
 
+    @property
+    def has_team_clients(self) -> bool:
+        return any(queue not in self._scopes for queue in self._clients)
+
     def broadcast(self, event: Event) -> None:
         for queue in list(self._clients):
+            if not self.may_receive(queue, event):
+                continue
             if queue.full():
                 with contextlib.suppress(asyncio.QueueEmpty):
                     queue.get_nowait()  # a slow browser loses old events, never blocks the server
@@ -114,11 +171,11 @@ def start_bridges(services: Services, hub: EventHub) -> list[asyncio.Task[None]]
     group = f"api-{uuid.uuid4().hex[:8]}"  # every API process gets every event
 
     async def on_kept(msg: Message) -> None:
-        if hub.has_clients and (event := await frame_event(services, msg["frame_id"], "frame.kept")):
+        if hub.has_team_clients and (event := await frame_event(services, msg["frame_id"], "frame.kept")):
             hub.broadcast(event)
 
     async def on_ready(msg: Message) -> None:
-        if hub.has_clients and (event := await frame_event(services, msg["frame_id"], "frame.ready")):
+        if hub.has_team_clients and (event := await frame_event(services, msg["frame_id"], "frame.ready")):
             hub.broadcast(event)
 
     async def on_deleted(msg: Message) -> None:
@@ -138,7 +195,7 @@ def start_bridges(services: Services, hub: EventHub) -> list[asyncio.Task[None]]
         hub.broadcast({"type": "danger_alert", "alert": {k: msg.get(k) for k in keys}})
 
     async def on_qa(msg: Message) -> None:
-        if hub.has_clients and (event := await question_event(services, msg["question_id"])):
+        if hub.has_team_clients and (event := await question_event(services, msg["question_id"])):
             hub.broadcast(event)
 
     async def on_detections(msg: Message) -> None:
@@ -151,7 +208,7 @@ def start_bridges(services: Services, hub: EventHub) -> list[asyncio.Task[None]]
     async def status_loop() -> None:
         while True:
             await asyncio.sleep(2)
-            if not hub.has_clients:
+            if not hub.has_team_clients:
                 continue
             try:
                 hub.broadcast({"type": "status", **(await build_status(services))})

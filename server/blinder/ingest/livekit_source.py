@@ -1,10 +1,13 @@
 """Pull the phones' live video from LiveKit (WebRTC) and feed frames to the ingest service.
 
-The server joins the room as a hidden participant ("blinder-ingest") and subscribes to every
-phone's `camera` track. A phone joins as `phone-<device_id>`; before reading its video we look
-that device up: it must be signed in to an account that may use Blinder, and every frame is
-stored under that account. Unknown phones are ignored, and a phone that signs out (or whose
-account is disabled or deleted) stops being read within RECHECK_SECONDS.
+Every account's phones publish into that account's own room, `person-<account id>`
+(blinder/ingest/rooms.py). The ingest joins each person room that has a phone publishing as a
+hidden participant ("blinder-ingest") and subscribes to its phones' `camera` tracks. A phone joins
+as `phone-<device_id>`; before reading its video we look that device up: it must be signed in to
+the room's account, that account may use Blinder (not disabled) and its plan has not ended, and
+every frame is stored under that account. Other phones are ignored, and a phone that signs out
+(or whose account is disabled or deleted, or whose plan ends) stops being read within
+RECHECK_SECONDS.
 For each phone we look at up to INGEST_SAMPLE_FPS frames per second and keep its latest
 `stats` data packet (Metal filter numbers, fps, faces blurred).
 If the connection drops, it reconnects with backoff.
@@ -21,20 +24,25 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import numpy as np
-from sqlalchemy import select
 
-from blinder.accounts.service import can_use
 from blinder.bus import DETECTIONS
 from blinder.config import Settings
-from blinder.db.models import Device, User
 from blinder.db.session import Database
+from blinder.ingest.rooms import (
+    PHONE_PREFIX,
+    PhonePresence,
+    RoomFollower,
+    phone_account,
+    reader_token,
+    stay_while_phones,
+)
 from blinder.ingest.service import IngestService
 from blinder.logs import get_logger
 
 log = get_logger(__name__)
 
 INGEST_IDENTITY = "blinder-ingest"
-PHONE_PREFIX = "phone-"
+__all__ = ["PHONE_PREFIX", "LiveKitSource", "PhoneLink"]
 RECHECK_SECONDS = 15.0  # how quickly a signed-out phone stops being recorded
 FORGET_AFTER = timedelta(minutes=5)  # drop a disconnected phone from the status page
 MAX_PACKET = 16_384  # bytes; stats and detection packets are far smaller
@@ -54,26 +62,8 @@ class PhoneLink:
     detections_sent_at: float = 0.0  # monotonic time the last detections went to Kafka
 
 
-def ingest_token(settings: Settings) -> str:
-    from livekit import api
-
-    return (
-        api.AccessToken(settings.livekit_api_key, settings.livekit_api_secret.get_secret_value())
-        .with_identity(INGEST_IDENTITY)
-        .with_name("Blinder ingest")
-        .with_grants(
-            api.VideoGrants(
-                room_join=True,
-                room=settings.livekit_room,
-                can_subscribe=True,
-                can_publish=False,
-                can_publish_data=False,
-                hidden=True,
-            )
-        )
-        .with_ttl(timedelta(hours=24))
-        .to_jwt()
-    )
+def ingest_token(settings: Settings, room: str) -> str:
+    return reader_token(settings, INGEST_IDENTITY, "Blinder ingest", room)
 
 
 def _rotate(image: np.ndarray, rotation: Any) -> np.ndarray:
@@ -98,25 +88,16 @@ class LiveKitSource:
         self._min_interval = 1.0 / max(0.5, settings.ingest_sample_fps)
 
     async def run(self) -> None:
-        backoff = 1.0
-        while True:
-            try:
-                await self._run_once()
-                backoff = 1.0
-            except asyncio.CancelledError:
-                raise
-            except Exception:
-                log.exception("livekit.connection_failed", retry_in=backoff)
-            for phone in self.phones.values():
-                phone.connected = False
-            await asyncio.sleep(backoff)
-            backoff = min(backoff * 2, 30.0)
+        """Join every person room with a phone publishing in it (one session per room)."""
+        await RoomFollower(self.settings, self._room_session, "ingest").run()
 
-    async def _run_once(self) -> None:
+    async def _room_session(self, room_name: str) -> None:
         from livekit import rtc
 
         room = rtc.Room()
         disconnected = asyncio.Event()
+        presence = PhonePresence()
+        presence.watch(room)
         tasks: set[asyncio.Task[None]] = set()
 
         @room.on("track_subscribed")
@@ -131,7 +112,7 @@ class LiveKitSource:
                         publication.set_video_quality(rtc.VideoQuality.VIDEO_QUALITY_HIGH)
                     except ValueError:
                         log.warning("livekit.quality_request_failed", sid=getattr(publication, "sid", None))
-                task = asyncio.create_task(self._consume(rtc, track, participant.identity))
+                task = asyncio.create_task(self._consume(rtc, track, participant.identity, room_name))
                 tasks.add(task)
                 task.add_done_callback(tasks.discard)
 
@@ -164,15 +145,18 @@ class LiveKitSource:
 
         await room.connect(
             self.settings.livekit_url,
-            ingest_token(self.settings),
+            ingest_token(self.settings, room_name),
             options=rtc.RoomOptions(auto_subscribe=True),
         )
-        log.info("livekit.connected", room=self.settings.livekit_room)
+        log.info("livekit.connected", room=room_name)
         try:
-            await disconnected.wait()
+            await stay_while_phones(room, presence, disconnected)
         finally:
             for task in tasks:
                 task.cancel()
+            for identity in presence.seen:
+                if (phone := self.phones.get(identity)) is not None:
+                    phone.connected = False
             await room.disconnect()
 
     def _forward_detections(self, phone: PhoneLink, packet: dict[str, Any]) -> None:
@@ -195,29 +179,16 @@ class LiveKitSource:
         self._background.add(task)
         task.add_done_callback(self._background.discard)
 
-    async def account_for(self, identity: str) -> tuple[uuid.UUID, uuid.UUID] | None:
-        """(device id, account id) when `identity` is a phone signed in to an account that may
-        use Blinder right now; None otherwise (unknown, signed out, disabled or deleted)."""
-        if not identity.startswith(PHONE_PREFIX):
-            return None
-        try:
-            device_id = uuid.UUID(identity.removeprefix(PHONE_PREFIX))
-        except ValueError:
-            return None
-        async with self.db.session() as s:
-            user = (
-                await s.execute(
-                    select(User)
-                    .join(Device, Device.user_id == User.id)
-                    .where(Device.id == device_id, Device.revoked_at.is_(None))
-                )
-            ).scalar_one_or_none()
-        return (device_id, user.id) if user is not None and can_use(user) else None
+    async def account_for(self, identity: str, room: str | None = None) -> tuple[uuid.UUID, uuid.UUID] | None:
+        """(device id, account id) when `identity` is a phone of `room`'s account that may be
+        recorded right now (rooms.phone_account); None otherwise."""
+        return await phone_account(self.db, identity, room)
 
-    async def _consume(self, rtc: Any, track: Any, identity: str) -> None:
-        account = await self.account_for(identity)
+    async def _consume(self, rtc: Any, track: Any, identity: str, room: str) -> None:
+        account = await self.account_for(identity, room)
         if account is None:
-            log.warning("livekit.unknown_phone", identity=identity)  # not signed in: never recorded
+            # not signed in to this room's account, or its plan ended: never recorded
+            log.warning("livekit.unknown_phone", identity=identity, room=room)
             return
         device_id, user_id = account
         phone = self.phones.setdefault(identity, PhoneLink(identity))
@@ -235,7 +206,7 @@ class LiveKitSource:
                 last = now
                 if now >= next_check:
                     next_check = now + RECHECK_SECONDS
-                    if await self.account_for(identity) is None:
+                    if await self.account_for(identity, room) is None:
                         log.info("livekit.phone_signed_out", identity=identity)
                         break
                 frame = event.frame

@@ -340,9 +340,10 @@ async def test_config_and_livekit_token_for_the_phone(client: httpx.AsyncClient)
     token = (await client.post("/api/livekit/token", headers=headers)).json()
     assert (
         token["identity"].startswith("phone-")
-        and token["room"] == "blinder"
+        and token["room"] == f"person-{TEST_ACCOUNT}"  # its own account's room, never a shared one
         and token["token"].count(".") == 2
     )
+    assert config["room"] == token["room"]
     assert "api_key" not in json.dumps(config).lower()
 
 

@@ -98,14 +98,15 @@ async def my_account(who: DeviceAuthAnyPlan, services: ServicesDep) -> dict[str,
 async def sign_out(who: DeviceAuthAnyPlan, services: ServicesDep) -> Response:
     assert who.device_id is not None
     await services.accounts.sign_out_device(who.device_id)
-    await remove_phones(services.settings, [who.device_id])
+    await remove_phones(services.settings, _account_of(who), [who.device_id])
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.delete("/account", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_my_account(who: DeviceAuthAnyPlan, services: ServicesDep) -> Response:
-    _deleted, phones = await services.accounts.delete(_account_of(who))
-    await remove_phones(services.settings, phones)
+    user_id = _account_of(who)
+    _deleted, phones = await services.accounts.delete(user_id)
+    await remove_phones(services.settings, user_id, phones)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
@@ -181,7 +182,7 @@ async def update_account(
         _updated, signed_out = await services.accounts.set_disabled(user_id, body.disabled)
     except AccountError as exc:
         raise HTTPException(exc.status, exc.detail) from exc
-    await remove_phones(services.settings, signed_out)
+    await remove_phones(services.settings, user_id, signed_out)
     log.info("account.disabled" if body.disabled else "account.enabled", user_id=str(user_id))
     return (await _admin_rows(services, [user_id]))[0]
 
@@ -194,7 +195,7 @@ async def reset_password(
         signed_out = await services.accounts.set_password(user_id, body.password)
     except AccountError as exc:
         raise HTTPException(exc.status, exc.detail) from exc
-    await remove_phones(services.settings, signed_out)
+    await remove_phones(services.settings, user_id, signed_out)
     log.info("account.password_reset", user_id=str(user_id))
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
@@ -205,7 +206,7 @@ async def sign_out_account(user_id: uuid.UUID, _: Admin, services: ServicesDep) 
         await services.accounts.get(user_id)
     except AccountError as exc:
         raise HTTPException(exc.status, exc.detail) from exc
-    await remove_phones(services.settings, await services.accounts.sign_out_everywhere(user_id))
+    await remove_phones(services.settings, user_id, await services.accounts.sign_out_everywhere(user_id))
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
@@ -215,5 +216,5 @@ async def delete_account(user_id: uuid.UUID, _: Admin, services: ServicesDep) ->
         _deleted, phones = await services.accounts.delete(user_id)
     except AccountError as exc:
         raise HTTPException(exc.status, exc.detail) from exc
-    await remove_phones(services.settings, phones)
+    await remove_phones(services.settings, user_id, phones)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

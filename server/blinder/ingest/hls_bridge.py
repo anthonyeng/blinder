@@ -4,13 +4,15 @@ The live helper view is WebRTC through LiveKit (a fraction of a second behind). 
 Twitch and YouTube use for many viewers and for rewinding: it is 2-4 s behind, so here it is the
 "replay the last minute" player and the fallback when WebRTC can't connect.
 
-This process joins the LiveKit room as a hidden subscriber ("blinder-hls"), and for every phone
-that is signed in to an account that may use Blinder (the same check as the ingest), pipes its
+This process joins every person room with a phone publishing in it (`person-<account id>`,
+blinder/ingest/rooms.py) as a hidden subscriber ("blinder-hls"), and for every phone signed in to
+that room's account, which may use Blinder (the same check as the ingest), pipes its
 decoded video (≤ 15 fps) into ffmpeg, which re-encodes it on the Mac's hardware H.264 encoder and
 publishes it to the local MediaMTX as rtsp://127.0.0.1:8554/live/<user_id>. MediaMTX packages it
 as LL-HLS with a 60-second window. MediaMTX listens on 127.0.0.1 only; browsers reach it through
-the API (GET /api/live/hls/<user_id>/..., admin session), so per-account privacy is unchanged:
-the frames are the phone's, already face-blurred, and only the dashboard can watch them.
+the API (GET /api/live/hls/<user_id>/... with the admin session, or
+GET /api/family/people/<user_id>/hls/... for a family member linked to that person), so
+per-account privacy is unchanged: the frames are the phone's, already face-blurred.
 
 Run: `uv run python -m blinder.ingest.hls_bridge` (scripts/dev.sh starts it as "hls" when
 MediaMTX is installed). It is separate from the ingest on purpose: if it fails, the ≤ 1 fps
@@ -24,22 +26,24 @@ import contextlib
 import shutil
 import time
 import uuid
-from datetime import timedelta
 from typing import Any
 
 import numpy as np
-from sqlalchemy import select
 
-from blinder.accounts.service import can_use
 from blinder.config import Settings, get_settings
-from blinder.db.models import Device, User
 from blinder.db.session import Database
+from blinder.ingest.rooms import (
+    PhonePresence,
+    RoomFollower,
+    phone_account,
+    reader_token,
+    stay_while_phones,
+)
 from blinder.logs import get_logger, setup_logging
 
 log = get_logger(__name__)
 
 HLS_IDENTITY = "blinder-hls"
-PHONE_PREFIX = "phone-"
 RTSP_BASE = "rtsp://127.0.0.1:8554/live"
 WIDTH, HEIGHT = 720, 1280  # the phone's portrait frame; other sizes are scaled to it
 MAX_FPS = 15.0
@@ -47,45 +51,14 @@ RECHECK_SECONDS = 15.0  # a phone that signs out stops being packaged within thi
 MAX_QUEUED_FRAMES = 3  # ffmpeg behind by more than this: drop frames, never block
 
 
-def hls_token(settings: Settings) -> str:
-    from livekit import api
-
-    return (
-        api.AccessToken(settings.livekit_api_key, settings.livekit_api_secret.get_secret_value())
-        .with_identity(HLS_IDENTITY)
-        .with_name("Blinder HLS")
-        .with_grants(
-            api.VideoGrants(
-                room_join=True,
-                room=settings.livekit_room,
-                can_subscribe=True,
-                can_publish=False,
-                can_publish_data=False,
-                hidden=True,
-            )
-        )
-        .with_ttl(timedelta(hours=24))
-        .to_jwt()
-    )
+def hls_token(settings: Settings, room: str) -> str:
+    return reader_token(settings, HLS_IDENTITY, "Blinder HLS", room)
 
 
-async def account_for(db: Database, identity: str) -> uuid.UUID | None:
-    """The account of a phone signed in to an account that may use Blinder, else None."""
-    if not identity.startswith(PHONE_PREFIX):
-        return None
-    try:
-        device_id = uuid.UUID(identity.removeprefix(PHONE_PREFIX))
-    except ValueError:
-        return None
-    async with db.session() as s:
-        user = (
-            await s.execute(
-                select(User)
-                .join(Device, Device.user_id == User.id)
-                .where(Device.id == device_id, Device.revoked_at.is_(None))
-            )
-        ).scalar_one_or_none()
-    return user.id if user is not None and can_use(user) else None
+async def account_for(db: Database, identity: str, room: str) -> uuid.UUID | None:
+    """The account of a phone of `room`'s account that may use Blinder now, else None."""
+    account = await phone_account(db, identity, room)
+    return account[1] if account else None
 
 
 def ffmpeg_command(user_id: uuid.UUID) -> list[str]:
@@ -136,32 +109,28 @@ class HlsBridge:
         self.db = db
 
     async def run(self) -> None:
-        backoff = 1.0
-        while True:
-            try:
-                await self._run_once()
-                backoff = 1.0
-            except asyncio.CancelledError:
-                raise
-            except Exception:
-                log.exception("hls.connection_failed", retry_in=backoff)
-            await asyncio.sleep(backoff)
-            backoff = min(backoff * 2, 30.0)
+        """Join every person room with a phone publishing in it (one session per room)."""
+        await RoomFollower(self.settings, self._room_session, "hls").run()
 
-    async def _run_once(self) -> None:
+    async def _room_session(self, room_name: str) -> None:
         from livekit import rtc
 
         room = rtc.Room()
         disconnected = asyncio.Event()
+        presence = PhonePresence()
+        presence.watch(room)
         tasks: set[asyncio.Task[None]] = set()
 
         @room.on("track_subscribed")
         def _on_track(track: Any, publication: Any, participant: Any) -> None:
             if track.kind == rtc.TrackKind.KIND_VIDEO:
                 # Ask for the top simulcast layer, like the dashboard: then the phone encodes only
-                # that one (dynacast).
-                publication.set_video_quality(rtc.VideoQuality.VIDEO_QUALITY_HIGH)
-                task = asyncio.create_task(self._package(rtc, track, participant.identity))
+                # that one (dynacast). The phone sends one layer since 5c54ebb, and the SDK raises
+                # on a non-simulcast publication: never let that stop the packaging.
+                if getattr(publication, "simulcasted", False):
+                    with contextlib.suppress(ValueError):
+                        publication.set_video_quality(rtc.VideoQuality.VIDEO_QUALITY_HIGH)
+                task = asyncio.create_task(self._package(rtc, track, participant.identity, room_name))
                 tasks.add(task)
                 task.add_done_callback(tasks.discard)
 
@@ -170,18 +139,20 @@ class HlsBridge:
             disconnected.set()
 
         await room.connect(
-            self.settings.livekit_url, hls_token(self.settings), options=rtc.RoomOptions(auto_subscribe=True)
+            self.settings.livekit_url,
+            hls_token(self.settings, room_name),
+            options=rtc.RoomOptions(auto_subscribe=True),
         )
-        log.info("hls.connected", room=self.settings.livekit_room)
+        log.info("hls.connected", room=room_name)
         try:
-            await disconnected.wait()
+            await stay_while_phones(room, presence, disconnected)
         finally:
             for task in tasks:
                 task.cancel()
             await room.disconnect()
 
-    async def _package(self, rtc: Any, track: Any, identity: str) -> None:
-        user_id = await account_for(self.db, identity)
+    async def _package(self, rtc: Any, track: Any, identity: str, room: str) -> None:
+        user_id = await account_for(self.db, identity, room)
         if user_id is None:
             log.warning("hls.unknown_phone", identity=identity)  # not signed in: never packaged
             return
@@ -203,7 +174,7 @@ class HlsBridge:
                     break
                 if now >= next_check:
                     next_check = now + RECHECK_SECONDS
-                    if await account_for(self.db, identity) is None:
+                    if await account_for(self.db, identity, room) is None:
                         log.info("hls.phone_signed_out", identity=identity)
                         break
                 last = now

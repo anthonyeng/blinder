@@ -1,18 +1,20 @@
 """`blinder verify`: Claude checks the phones' detection boxes against their live video.
 
-The process joins the LiveKit room as a hidden participant ("blinder-verify"), subscribes to every
-signed-in phone's camera and listens to its `detections` packets. About every
+The process joins every person room with a phone publishing in it (`person-<account id>`,
+blinder/ingest/rooms.py) as a hidden participant ("blinder-verify"), subscribes to its signed-in
+phones' cameras and listens to their `detections` packets. About every
 VERIFY_INTERVAL_SECONDS per phone, right after a packet arrives (so the video frame matches it),
 it draws the packet's boxes with numbers on the newest frame (at most 1024 px), asks Claude once
 what each box really is and what clearly visible things no box covers, and:
 
-- publishes the answer on the data topic "verified" to the phone and every dashboard in the room
-  (docs/API.md, "Claude's verified labels");
+- publishes the answer on the data topic "verified" into that person's room: their phone, the team
+  dashboards and their family watching it (docs/API.md, "Claude's verified labels");
 - appends one line per box / missed object to models/claude-teacher/data/live_corrections/
   <date>.jsonl (gitignored): future fine-tune data, e.g. the hard "wallet, not phone" cases.
 
 Nothing runs for a phone that sends no packets (not streaming), with VERIFY_WATCHED_ONLY=1
-nothing runs while no dashboard is in the room, and spend is capped per hour (verify/claude.py).
+nothing runs while nobody (team dashboard or family) watches that person's room, and spend is
+capped per hour (verify/claude.py).
 """
 
 from __future__ import annotations
@@ -23,19 +25,24 @@ import shutil
 import time
 import uuid
 from dataclasses import dataclass, field
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 from PIL import Image
-from sqlalchemy import select
 
-from blinder.accounts.service import can_use
 from blinder.config import REPO_ROOT, SHARED_DIR, Settings
-from blinder.db.models import Device, User
 from blinder.db.session import Database
 from blinder.ingest.livekit_source import MAX_PACKET, PHONE_PREFIX, RECHECK_SECONDS, _rotate
+from blinder.ingest.rooms import (
+    PhonePresence,
+    RoomFollower,
+    http_url,
+    phone_account,
+    reader_token,
+    stay_while_phones,
+)
 from blinder.logs import get_logger
 from blinder.verify.boxes import (
     clean_box,
@@ -52,6 +59,8 @@ log = get_logger(__name__)
 
 VERIFY_IDENTITY = "blinder-verify"
 DASHBOARD_PREFIX = "dashboard-"
+VIEWER_PREFIXES = (DASHBOARD_PREFIX, "family-")  # the team's Live page, a family member's /home
+WATCHERS_CACHE_SECONDS = 5.0
 TOPIC_IN = "detections"
 TOPIC_OUT = "verified"
 MAX_BOXES = 12  # the phone sends at most 12 boxes
@@ -178,31 +187,14 @@ def log_records(
     return records
 
 
-def verify_token(settings: Settings) -> str:
-    from livekit import api
-
-    return (
-        api.AccessToken(settings.livekit_api_key, settings.livekit_api_secret.get_secret_value())
-        .with_identity(VERIFY_IDENTITY)
-        .with_name("Blinder verifier")
-        .with_grants(
-            api.VideoGrants(
-                room_join=True,
-                room=settings.livekit_room,
-                can_subscribe=True,
-                can_publish=False,
-                can_publish_data=True,
-                hidden=True,
-            )
-        )
-        .with_ttl(timedelta(hours=24))
-        .to_jwt()
-    )
+def verify_token(settings: Settings, room: str) -> str:
+    return reader_token(settings, VERIFY_IDENTITY, "Blinder verifier", room, publish_data=True)
 
 
 @dataclass
 class Phone:
     identity: str
+    room: str = ""  # the person room it publishes in
     device_id: uuid.UUID | None = None
     user_id: uuid.UUID | None = None
     checked_at: float = -1e9  # monotonic time of the last account check
@@ -236,7 +228,8 @@ class VerifyService:
         self.log_dir = log_dir
         self.phones: dict[str, Phone] = {}
         self.stats = Stats()
-        self.room: Any = None
+        self.rooms: dict[str, Any] = {}  # person room -> our connected rtc.Room
+        self._watchers: dict[str, tuple[float, int]] = {}  # room -> (checked at, viewers)
         self._tasks: set[asyncio.Task[Any]] = set()
         self._last_cost_log = time.monotonic()
         self._low_disk_logged = False
@@ -245,28 +238,26 @@ class VerifyService:
     async def run(self) -> None:
         if not self.verifier.available:
             log.warning("verify.no_key", hint="ANTHROPIC_API_KEY is not set: the verifier stays idle")
-        backoff = 1.0
-        while True:
-            try:
-                await self._run_once()
-                backoff = 1.0
-            except asyncio.CancelledError:
-                raise
-            except Exception:
-                log.exception("verify.connection_failed", retry_in=backoff)
-            await asyncio.sleep(backoff)
-            backoff = min(backoff * 2, 30.0)
+        log.info(
+            "verify.started",
+            model=self.verifier.model,
+            max_usd_per_hour=self.settings.verify_max_usd_per_hour,
+        )
+        await RoomFollower(self.settings, self._room_session, "verify").run()
 
-    async def _run_once(self) -> None:
+    async def _room_session(self, room_name: str) -> None:
         from livekit import rtc
 
         room = rtc.Room()
         disconnected = asyncio.Event()
+        presence = PhonePresence()
+        presence.watch(room)
+        tasks: set[asyncio.Task[Any]] = set()
 
         @room.on("track_subscribed")
         def _on_track(track: Any, publication: Any, participant: Any) -> None:
             if track.kind == rtc.TrackKind.KIND_VIDEO and participant.identity.startswith(PHONE_PREFIX):
-                self._spawn(self._consume(rtc, track, participant.identity))
+                tasks.add(self._spawn(self._consume(rtc, track, participant.identity, room_name)))
 
         @room.on("data_received")
         def _on_data(packet: Any) -> None:
@@ -283,15 +274,13 @@ class VerifyService:
             now = time.monotonic()
             if phone.busy or now - phone.last_cycle < self.settings.verify_interval_seconds:
                 return
-            if self.settings.verify_watched_only and not self.dashboards():
-                return
             try:
                 data = json.loads(bytes(packet.data).decode())
             except (ValueError, UnicodeDecodeError):
                 return
             if isinstance(data, dict):
                 phone.busy, phone.last_cycle = True, now
-                self._spawn(self._cycle(rtc, phone, data))
+                tasks.add(self._spawn(self._cycle(rtc, phone, data)))
 
         @room.on("participant_disconnected")
         def _on_left(participant: Any) -> None:
@@ -303,51 +292,77 @@ class VerifyService:
 
         await room.connect(
             self.settings.livekit_url,
-            verify_token(self.settings),
+            verify_token(self.settings, room_name),
             options=rtc.RoomOptions(auto_subscribe=True),
         )
-        self.room = room
-        log.info(
-            "verify.connected",
-            room=self.settings.livekit_room,
-            model=self.verifier.model,
-            max_usd_per_hour=self.settings.verify_max_usd_per_hour,
-        )
+        self.rooms[room_name] = room
+        log.info("verify.connected", room=room_name)
         try:
-            await disconnected.wait()
+            await stay_while_phones(room, presence, disconnected)
         finally:
-            self.room = None
-            for task in list(self._tasks):
+            self.rooms.pop(room_name, None)
+            self._watchers.pop(room_name, None)
+            for task in list(tasks):
                 task.cancel()
-            self.phones.clear()
+            for identity in presence.seen:
+                if (phone := self.phones.get(identity)) is not None and phone.room == room_name:
+                    del self.phones[identity]
             await room.disconnect()
 
-    def _spawn(self, coro: Any) -> None:
+    def _spawn(self, coro: Any) -> asyncio.Task[Any]:
         task = asyncio.get_running_loop().create_task(coro)
         self._tasks.add(task)
         task.add_done_callback(self._tasks.discard)
+        return task
 
     def dashboards(self) -> list[str]:
-        if self.room is None:
-            return []
+        """Team dashboards in any person room (family viewers are hidden: see _watched)."""
         return [
             p.identity
-            for p in self.room.remote_participants.values()
+            for room in self.rooms.values()
+            for p in room.remote_participants.values()
             if p.identity.startswith(DASHBOARD_PREFIX)
         ]
 
+    async def _watched(self, room_name: str) -> bool:
+        """Someone watches this person's room: a team dashboard or a family member. Family viewers
+        join hidden, so they are counted from the server's participant list (cached a few s)."""
+        now = time.monotonic()
+        checked_at, viewers = self._watchers.get(room_name, (-1e9, 0))
+        if now - checked_at < WATCHERS_CACHE_SECONDS:
+            return viewers > 0
+        from livekit import api
+
+        lk = api.LiveKitAPI(
+            http_url(self.settings.livekit_url),
+            self.settings.livekit_api_key,
+            self.settings.livekit_api_secret.get_secret_value(),
+        )
+        try:
+            listed = await lk.room.list_participants(api.ListParticipantsRequest(room=room_name))
+            viewers = sum(1 for p in listed.participants if p.identity.startswith(VIEWER_PREFIXES))
+        except Exception:
+            viewers = 0  # cannot tell: spend nothing
+        finally:
+            await lk.aclose()
+        self._watchers[room_name] = (now, viewers)
+        return viewers > 0
+
     async def _allowed(self, phone: Phone) -> bool:
-        """Signed in to an account that may use Blinder (checked every RECHECK_SECONDS)."""
+        """Signed in to the room's account, which may use Blinder and whose plan has not ended
+        (checked every RECHECK_SECONDS)."""
         now = time.monotonic()
         if now - phone.checked_at < RECHECK_SECONDS:
             return phone.user_id is not None
         phone.checked_at = now
-        account = await account_for(self.db, phone.identity)
+        account = await phone_account(self.db, phone.identity, phone.room)
         phone.device_id, phone.user_id = account if account else (None, None)
         return account is not None
 
-    async def _consume(self, rtc: Any, track: Any, identity: str) -> None:
-        phone = self.phones.setdefault(identity, Phone(identity))
+    async def _consume(self, rtc: Any, track: Any, identity: str, room: str) -> None:
+        phone = self.phones.setdefault(identity, Phone(identity, room))
+        if phone.room != room:  # the same phone in a new session (or another room): check again
+            self.phones[identity] = phone = Phone(identity, room)
         if not await self._allowed(phone):
             log.info("verify.phone_ignored", identity=identity)  # not signed in: never looked at
             return
@@ -365,6 +380,8 @@ class VerifyService:
         try:
             await asyncio.sleep(VIDEO_LAG)  # let the video catch up with the packet
             if not await self._allowed(phone):
+                return
+            if self.settings.verify_watched_only and not await self._watched(phone.room):
                 return
             frame = phone.frame
             if frame is None or time.monotonic() - phone.frame_at > FRESH_FRAME:
@@ -390,13 +407,14 @@ class VerifyService:
             phone.busy = False
 
     async def _publish(self, phone: Phone, packet: dict[str, Any]) -> None:
-        if self.room is None:
+        """Into the phone's own person room only: its phone, the team dashboards and its family
+        watching it. Nobody in another person's room ever receives it."""
+        room = self.rooms.get(phone.room)
+        if room is None:
             return
-        destinations = [phone.identity, *self.dashboards()]
-        await self.room.local_participant.publish_data(
+        await room.local_participant.publish_data(
             json.dumps(packet, separators=(",", ":")),
             reliable=True,
-            destination_identities=destinations,
             topic=TOPIC_OUT,
         )
 
@@ -487,26 +505,6 @@ def prepare_image(
     small = full.resize((width, height), Image.Resampling.BILINEAR)
     drawn = draw_numbered(small, [(b.n, b.box) for b in numbered])
     return jpeg_b64(drawn), width, height, full
-
-
-async def account_for(db: Database | None, identity: str) -> tuple[uuid.UUID, uuid.UUID] | None:
-    """(device id, account id) for a phone signed in to an account that may use Blinder; the
-    same rule as the ingest's LiveKitSource.account_for."""
-    if db is None or not identity.startswith(PHONE_PREFIX):
-        return None
-    try:
-        device_id = uuid.UUID(identity.removeprefix(PHONE_PREFIX))
-    except ValueError:
-        return None
-    async with db.session() as s:
-        user = (
-            await s.execute(
-                select(User)
-                .join(Device, Device.user_id == User.id)
-                .where(Device.id == device_id, Device.revoked_at.is_(None))
-            )
-        ).scalar_one_or_none()
-    return (device_id, user.id) if user is not None and can_use(user) else None
 
 
 async def run_verify(settings: Settings) -> None:
