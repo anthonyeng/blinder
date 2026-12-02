@@ -263,7 +263,9 @@ async def services(
     bus = MemoryBus()
     retriever = Retriever(db, vectors, fake_embedder)
     pipeline = AskPipeline(settings, db, retriever, images, fake_llm, fake_tts, bus, default_filter())  # type: ignore[arg-type]
-    ingest = IngestService(settings, db, images, bus, None)
+    from blinder.vision.faces import FaceBlurrer
+
+    ingest = IngestService(settings, db, images, bus, FaceBlurrer())  # YuNet, no animal check
     svc = Services(
         settings,
         db,

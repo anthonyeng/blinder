@@ -117,7 +117,7 @@
   charges, survey, get the app) and `/home`; the family session cookie vs the team login; why a family
   account sees only the people linked by `care_links`, gets 403 on the phone, and what 402 (plan ended) does.
 - Danger alert endpoints (`api/routes/danger.py`): phone-only `POST` with a snapshot (≤ 600 KB, must decode
-  as a JPEG) and latitude/longitude together; one open alert per kind per person per 60 s (advisory lock);
+  as a JPEG, blurred again by the server's face guard, stored without it when the guard fails) and latitude/longitude together; one open alert per kind per person per 60 s (advisory lock);
   ack by a linked family member, cancel by the person; the `danger` bus topic → WebSocket for the team list.
 - The family alert UI: polling every 5 s, a beep made with WebAudio (no audio file) that needs one click to
   unlock, browser notifications, `aria-live` for screen readers, "I'm on it".

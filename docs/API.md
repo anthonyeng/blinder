@@ -343,6 +343,9 @@ person said "I'm OK"; this also works on an acknowledged alert, and the family t
   retention: the cleanup job deletes it after **7 days** and clears it (the alert row stays). The row
   itself, with its position, is deleted after **30 days** (`DANGER_ALERT_RETENTION_DAYS`).
   If storing the picture fails, the alert is still created, without it.
+  Before it is stored, the server's face guard (YuNet, the second pass every kept frame gets) blurs any
+  face it finds in the snapshot; no face = the phone's bytes unchanged. When that guard is missing on the
+  server or fails, the alert is created without the picture (fail closed; still `201`).
 - `POST /api/danger-alerts/{id}/cancel` → `{"id", "status": "cancelled"}`. Only the person's own
   alerts (`404` otherwise). Cancelling twice changes nothing.
 

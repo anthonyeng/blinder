@@ -253,7 +253,7 @@ make report         # calibrate the threshold on half the walks, report on the o
    survey note, marked as information, not instructions); the prompt forbids outside knowledge. The live
    verifier sends Claude one face-blurred frame about every 2 s per streaming phone, under an hourly budget.
 4. **No face recognition, ever** — faces are blurred on the phone before frames leave it, and blurred again on the
-   server (YuNet detector). Nothing computes face embeddings or identities; the prompt forbids identifying people.
+   server (YuNet detector), danger-alert snapshots included. Nothing computes face embeddings or identities; the prompt forbids identifying people.
 5. **Old frames are deleted automatically** — default 10 minutes (`RETENTION_SECONDS`), from PostgreSQL, Qdrant and
    MinIO together, every 30 s, plus orphan sweeps. Question history (text only) is kept 30 days (`QUESTION_RETENTION_DAYS`).
    A danger alert's snapshot (already face-blurred) is kept 7 days for the family, then deleted; the alert itself,

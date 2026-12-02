@@ -9,6 +9,7 @@ dashboard lists them all. Not the `alerts` routes, which carry the phone's "Door
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import binascii
 import uuid
@@ -58,6 +59,24 @@ def _decode_snapshot(value: str) -> bytes:
     if image is None:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "snapshot_jpeg could not be decoded")
     return data
+
+
+def _guard_faces(guard: Any, data: bytes) -> bytes | None:
+    """The server's face guard on the snapshot, like on every kept frame (the phone already blurred
+    it; this is the second pass). Unchanged bytes when no face is found, a re-encoded JPEG when one
+    was blurred, None (no picture) when there is no guard on this server: fail closed."""
+    if guard is None:
+        return None
+    image = cv2.imdecode(np.frombuffer(data, dtype=np.uint8), cv2.IMREAD_COLOR)
+    if image is None:
+        return None
+    blurred, faces = guard.blur(image)
+    if not faces:
+        return data
+    ok, buffer = cv2.imencode(".jpg", blurred, [cv2.IMWRITE_JPEG_QUALITY, 85])
+    if not ok:
+        raise RuntimeError("JPEG encoding failed")
+    return bytes(buffer.tobytes())
 
 
 def _maps_url(alert: DangerAlert) -> str | None:
@@ -153,6 +172,15 @@ async def create_danger_alert(
     rate_limit(services, "danger", str(who.device_id), per_minute=30, burst=10)
     assert who.user_id is not None
     snapshot = _decode_snapshot(body.snapshot_jpeg) if body.snapshot_jpeg else None
+    if snapshot is not None:
+        try:
+            snapshot = await asyncio.to_thread(_guard_faces, services.ingest.faces, snapshot)
+        except Exception:  # the alert matters more than its picture: keep it, without the picture
+            log.exception("danger.snapshot_guard_failed", person_id=str(who.user_id))
+            snapshot = None
+        else:
+            if snapshot is None:
+                log.warning("danger.snapshot_dropped", person_id=str(who.user_id), reason="no face guard")
     now = datetime.now(UTC)
     async with services.db.session() as s:
         # One request at a time per (person, kind): two quick presses make one alert.

@@ -385,3 +385,49 @@ async def test_deleting_the_account_deletes_its_alerts_and_snapshots(
     assert await count_alerts(services) == 0
     assert await services.images.get(row.snapshot_key) is None
     assert (await nadia.get("/api/family/alerts")).json() == []
+
+
+# ---------------------------------------------------------------------- the server's face guard
+async def test_the_server_blurs_faces_in_the_snapshot_before_storing_it(
+    new_client: Callable[[], httpx.AsyncClient], services: Any
+) -> None:
+    """Defence in depth, as for frames: the phone blurs faces, then the server's YuNet guard
+    looks again. (YuNet takes the test set's dog for a face, which makes a real-detector test.)"""
+    from pathlib import Path
+
+    import cv2
+    import numpy as np
+
+    nadia = new_client()
+    _, phone = await family_with_person(nadia, NADIA, GEORGES)
+    picture = (Path(__file__).parent / "assets" / "proxy-08-ar-dog.jpg").read_bytes()
+    sent = cv2.imdecode(np.frombuffer(picture, np.uint8), cv2.IMREAD_COLOR)
+    (x, y, w, h) = services.ingest.faces.detect(sent)[0]
+
+    alert_id = (await raise_alert(nadia, phone, snapshot_jpeg=b64(picture))).json()["id"]
+    stored = (await nadia.get(f"/api/family/alerts/{alert_id}/snapshot")).content
+    assert stored != picture
+    kept = cv2.imdecode(np.frombuffer(stored, np.uint8), cv2.IMREAD_COLOR)
+    face = (slice(y, y + h), slice(x, x + w))
+    assert np.abs(kept[face].astype(int) - sent[face].astype(int)).mean() > 10  # the face is gone
+    corner = (slice(0, 60), slice(870, 960))
+    assert np.abs(kept[corner].astype(int) - sent[corner].astype(int)).mean() < 6  # the rest is not
+
+
+async def test_without_a_working_face_guard_the_alert_is_kept_without_its_picture(
+    new_client: Callable[[], httpx.AsyncClient], services: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    nadia = new_client()
+    _, phone = await family_with_person(nadia, NADIA, GEORGES)
+
+    def broken(_image: Any) -> Any:
+        raise RuntimeError("YuNet crashed")
+
+    monkeypatch.setattr(services.ingest.faces, "blur", broken)
+    r = await raise_alert(nadia, phone, snapshot_jpeg=b64(_tiny_jpeg()))
+    assert r.status_code == 201  # fail closed for the picture, never for the alert
+    monkeypatch.setattr(services.ingest, "faces", None)  # a server without the guard at all
+    r2 = await raise_alert(nadia, phone, kind="fall", snapshot_jpeg=b64(_tiny_jpeg()))
+    assert r2.status_code == 201
+    alerts = (await nadia.get("/api/family/alerts")).json()
+    assert [a["has_snapshot"] for a in alerts] == [False, False]
