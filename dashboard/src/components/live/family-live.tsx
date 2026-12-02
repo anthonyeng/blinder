@@ -7,6 +7,7 @@ import { DetectedNowList } from "@/components/live/detected-now";
 import { STAGE_SIZE } from "@/components/live/live-badge";
 import { itemName, useItemNameLanguage } from "@/lib/detections";
 import { firstName, type CaredPerson } from "@/lib/family";
+import { possessive } from "@/lib/family-panel";
 import { useFamilyScene } from "@/lib/family-ws";
 import type { Scene } from "@/lib/types";
 
@@ -45,8 +46,8 @@ function AroundNow({ scene, them }: { scene: Scene | null; them: string }) {
         </>
       ) : (
         <p className="text-sm text-muted-foreground">
-          A short description of {them}&apos;s surroundings appears here every few seconds while {them}
-          &apos;s iPhone is streaming.
+          A short description of {possessive(them)} surroundings appears here every few seconds while{" "}
+          {possessive(them)} iPhone is streaming.
         </p>
       )}
     </section>
@@ -76,10 +77,10 @@ export function FamilyLive({ person }: { person: CaredPerson }) {
           <span className="text-primary">
             <VideoIcon className="size-5" />
           </span>
-          Live from {them}&apos;s iPhone
+          Live from {possessive(them)} iPhone
         </h3>
         <p className="text-sm text-muted-foreground">
-          Private: only {them}&apos;s family on Sighter and the Sighter team can watch.
+          Private: only {possessive(them)} family on Sighter and the Sighter team can watch.
         </p>
       </div>
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:items-start">
@@ -89,7 +90,9 @@ export function FamilyLive({ person }: { person: CaredPerson }) {
             identity={phone}
             title="What the phone sees"
             className="bg-background shadow-none"
-            empty={phone ? "Nothing named right now." : `Shown here while ${them}'s iPhone is streaming.`}
+            empty={
+              phone ? "Nothing named right now." : `Shown here while ${possessive(them)} iPhone is streaming.`
+            }
           />
           <AroundNow scene={scene} them={them} />
         </div>

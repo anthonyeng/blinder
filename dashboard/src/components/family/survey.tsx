@@ -19,7 +19,7 @@ import {
   type Priority,
   type Vision,
 } from "@/lib/family";
-import { ChoiceCard, Chip, FormError, Group, PrimaryButton, SectionTitle } from "./ui";
+import { ChoiceCard, Chip, FormError, Group, PrimaryButton, SecondaryButton, SectionTitle } from "./ui";
 
 const SPEEDS = [
   { value: 0.8, label: "Slower" },
@@ -37,10 +37,13 @@ export function Survey({
   person,
   submitLabel,
   onSaved,
+  onCancel,
 }: {
   person: CaredPerson;
   submitLabel: string;
   onSaved: (me: FamilyMe) => void;
+  /** Editing answers already given: a Cancel button that leaves them as they were (nothing is saved). */
+  onCancel?: () => void;
 }) {
   const p = person.profile;
   const fresh = !p?.completed_at; // first time: start from sensible answers
@@ -291,9 +294,21 @@ export function Survey({
       </section>
 
       <div>
-        <PrimaryButton type="submit" busy={busy} className="w-full sm:w-auto sm:min-w-56">
-          {submitLabel}
-        </PrimaryButton>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <PrimaryButton type="submit" busy={busy} className="w-full sm:w-auto sm:min-w-56">
+            {submitLabel}
+          </PrimaryButton>
+          {onCancel && (
+            <SecondaryButton
+              type="button"
+              onClick={onCancel}
+              disabled={busy}
+              className="h-12 w-full sm:w-auto"
+            >
+              Cancel
+            </SecondaryButton>
+          )}
+        </div>
         <FormError>{error}</FormError>
       </div>
     </form>

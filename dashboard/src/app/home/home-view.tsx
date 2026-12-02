@@ -2,7 +2,7 @@
 
 import { ChevronRightIcon, CreditCardIcon, SlidersHorizontalIcon, SmartphoneIcon } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { BRAND_LABEL } from "@/components/family/card";
 import { ActiveAlerts, AlertHistory } from "@/components/family/danger-alerts";
 import { FamilyPanel } from "@/components/family/family-panel";
@@ -27,6 +27,8 @@ import {
   type FamilyMe,
 } from "@/lib/family";
 import { useFamilyAlerts } from "@/lib/danger";
+import { panel, usePolled } from "@/lib/family-panel";
+import { useNow } from "@/lib/use-now";
 import { cn } from "@/lib/utils";
 
 function greeting(now: Date): string {
@@ -148,18 +150,7 @@ function PersonSection({ person, onChange }: { person: CaredPerson; onChange: (m
             {relation ? `Your ${relation.toLowerCase()}` : person.email}
           </p>
         </div>
-        <div className="flex basis-full items-center gap-3 rounded-2xl bg-background px-4 py-3 sm:basis-auto">
-          <span
-            className={cn("size-2.5 rounded-full", signedIn ? "bg-[#34c759]" : "bg-[#ff9500]")}
-            aria-hidden="true"
-          />
-          <div className="text-sm">
-            <p className="font-medium">{signedIn ? "iPhone connected" : "Not on the iPhone yet"}</p>
-            <p className="text-muted-foreground">
-              {signedIn ? `Last seen ${ago(person.phone.last_seen_at)}` : `Sign in with ${person.email}`}
-            </p>
-          </div>
-        </div>
+        <PhoneLine person={person} />
       </div>
 
       {/* Their iPhone's camera, live, with what it detects (only this person's room). */}
@@ -205,6 +196,8 @@ function PersonSection({ person, onChange }: { person: CaredPerson; onChange: (m
                 onChange(me);
                 setEditing(false);
               }}
+              // Answers already given: Cancel brings the summary back as it was, without saving.
+              onCancel={person.profile?.completed_at ? () => setEditing(false) : undefined}
             />
           ) : (
             <ProfileSummary person={person} />
@@ -212,6 +205,59 @@ function PersonSection({ person, onChange }: { person: CaredPerson; onChange: (m
         </Card>
       </div>
     </section>
+  );
+}
+
+/** "Connected" only while the phone is really there: seen in the last 2 minutes. */
+const CONNECTED_MS = 2 * 60_000;
+
+/**
+ * The person's iPhone in one line: "iPhone connected" while it was seen in the last 2 minutes
+ * (or its status report, polled here, is fresh), else only when it was last seen.
+ */
+function PhoneLine({ person }: { person: CaredPerson }) {
+  const signedIn = person.phone.devices > 0;
+  const fetcher = useCallback(() => panel.status(person.id), [person.id]);
+  const status = usePolled(fetcher, 30_000, signedIn);
+  const now = useNow();
+  const reports = status.data?.devices ?? [];
+  // The newest sign of life: the account's last request, or the newest status report.
+  const seen = [person.phone.last_seen_at, ...reports.map((d) => d.reported_at)]
+    .filter((t): t is string => Boolean(t))
+    .reduce<string | null>((a, b) => (a === null || Date.parse(b) > Date.parse(a) ? b : a), null);
+  const connected =
+    signedIn &&
+    now > 0 &&
+    ((seen !== null && now - Date.parse(seen) < CONNECTED_MS) ||
+      reports.some((d) => d.online && now - Date.parse(d.reported_at) < CONNECTED_MS));
+  return (
+    <div
+      className="flex basis-full items-center gap-3 rounded-2xl bg-background px-4 py-3 sm:basis-auto"
+      data-testid="person-phone-line"
+    >
+      <span
+        className={cn(
+          "size-2.5 rounded-full",
+          connected ? "bg-[#34c759]" : signedIn ? "bg-[#8e8e93]" : "bg-[#ff9500]",
+        )}
+        aria-hidden="true"
+      />
+      <div className="text-sm">
+        {connected ? (
+          <>
+            <p className="font-medium">iPhone connected</p>
+            <p className="text-muted-foreground">Last seen {ago(seen)}</p>
+          </>
+        ) : signedIn ? (
+          <p className="font-medium">{seen ? `Last seen ${ago(seen)}` : "Signed in, not seen yet"}</p>
+        ) : (
+          <>
+            <p className="font-medium">Not on the iPhone yet</p>
+            <p className="text-muted-foreground">Sign in with {person.email}</p>
+          </>
+        )}
+      </div>
+    </div>
   );
 }
 

@@ -4,7 +4,7 @@ import { ArrowUpIcon, CheckCheckIcon, CheckIcon, ClockIcon, MessageCircleIcon } 
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { PanelCard, Quiet } from "@/components/family/panel-card";
 import { FormError } from "@/components/family/ui";
-import { MESSAGE_MAX, panel, usePolled, type Message } from "@/lib/family-panel";
+import { MESSAGE_MAX, panel, possessive, usePolled, type Message } from "@/lib/family-panel";
 import { firstName } from "@/lib/family";
 import { cn } from "@/lib/utils";
 
@@ -151,7 +151,7 @@ export function MessagesCard({ personId, name }: { personId: string; name: strin
   return (
     <PanelCard icon={<MessageCircleIcon className="size-5" />} title={`Talk to ${name}`} labelledBy={id}>
       <p className="-mt-2 mb-4 text-[0.9375rem] text-muted-foreground">
-        {name}’s iPhone reads your message out loud; {name} can answer by voice.
+        {possessive(name)} iPhone reads your message out loud; {name} can answer by voice.
       </p>
       {messages === null ? (
         thread.error ? (

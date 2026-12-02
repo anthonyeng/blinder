@@ -11,6 +11,23 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * A 422 (the server's input validation) in words for a person: "Value error, not a valid email
+ * address" becomes "Enter a valid email address."; anything else loses pydantic's "Value error, "
+ * prefix and reads as a sentence. Null for any other error.
+ */
+export function validationMessage(err: unknown): string | null {
+  if (!(err instanceof ApiError) || err.status !== 422) return null;
+  if (/e-?mail/i.test(err.message)) return "Enter a valid email address.";
+  const text = err.message
+    .split("; ")[0]!
+    .replace(/^(value|assertion) error,\s*/i, "")
+    .trim();
+  if (!text) return "Check what you entered and try again.";
+  const sentence = text[0]!.toUpperCase() + text.slice(1);
+  return /[.!?]$/.test(sentence) ? sentence : `${sentence}.`;
+}
+
 declare global {
   interface Window {
     /** Set by /runtime-config.js before the app hydrates. */
