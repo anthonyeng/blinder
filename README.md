@@ -253,13 +253,24 @@ base dependencies only (no `vision`/`ocr` extras). Measured on the Mac (12-02, R
 at most 245 MB while frames come in and Claude answers, of the plan's 512 MB; the website (Next standalone) about 75 MB.
 
 - **Works:** accounts and sign-in, the phone's frames over HTTPS (`/api/config` says `"stream": "http"`,
-  one frame every 2 s: `MAX_KEPT_FPS=0.5` for the 0.1 CPU), face blur (YuNet; every face found, no dog/cat
+  or `"livekit+http"` with LiveKit Cloud, below; one frame every 2 s: `MAX_KEPT_FPS=0.5` for the 0.1 CPU), face blur (YuNet; every face found, no dog/cat
   exception), questions answered by Claude from 2–6 frames picked by time and intent
   ([`blinder/ask/timepick.py`](server/blinder/ask/timepick.py): "now" = the newest seconds, "earlier" =
   spread over the 10 minutes, "2 minutes ago" = around then; Claude reads the signs itself), every answer
   rule ("I'm not sure", never "safe", never who a person is, the family survey), describe a photo, danger
   alerts, the family website and `/admin`, and deletion of frames after 10 minutes.
-- **Does not:** live video and the family's live view (no UDP, so no LiveKit), the server's vision models
+- **Live video through LiveKit Cloud (optional):** set `LIVEKIT_URL=wss://<project>.livekit.cloud`,
+  `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET` (that project's key; replace the secret the Blueprint
+  generated) on `blinder-api`. `/api/config` then says `"stream": "livekit+http"`: the phone publishes its
+  camera to LiveKit Cloud (room `person-<account id>`, as on the Mac) **and** keeps uploading its kept frames
+  to `POST /api/frames` for memory and answers (0.5 CPU cannot decode video). The API only signs tokens
+  with that key (PyJWT; it never joins a room: no ingest, Claude verifier or HLS bridge, and `/readyz` does
+  not look at LiveKit). The team's `/live` and the family's live card connect to the URL in the token and
+  draw the boxes from the phone's data packets; there is no "Replay last minute" or backup player (no
+  LL-HLS in cloud mode). Without the three variables nothing changes (`"stream": "http"`, tokens `409`).
+  Known limit: signing a phone out does not kick it out of the LiveKit Cloud room (its token lasts 6 h;
+  the app leaves the room itself).
+- **Does not:** live video and the family's live view without LiveKit Cloud (no UDP, so no LiveKit server on Render), the server's vision models
   (no OCR, YOLO or SigLIP search: no confidence score, so Claude itself says "I'm not sure"), the
   ElevenLabs voice (the phone speaks with its own voice), and the Claude live verifier.
 - **Free-plan limits:** each service sleeps after 15 minutes without traffic (the first request then
@@ -273,7 +284,7 @@ at most 245 MB while frames come in and Claude answers, of the plan's 512 MB; th
   changing it). The WebSockets pass through the rewrite too (checked with the standalone server); when
   one does not get through, the console polls `GET /api/status`.
 - **Set by hand** when the Blueprint is created: `ANTHROPIC_API_KEY`, `DASHBOARD_PASSWORD`
-  (`/admin`), and `API_INTERNAL_URL` (e.g. `https://blinder-api.onrender.com`, the name Render gave
+  (`/admin`), optionally `LIVEKIT_URL` / `LIVEKIT_API_KEY` / `LIVEKIT_API_SECRET` (LiveKit Cloud), and `API_INTERNAL_URL` (e.g. `https://blinder-api.onrender.com`, the name Render gave
   `blinder-api`). If the API's address is not `blinder-api.onrender.com`, change `DASHBOARD_ORIGINS` too.
 - **iPhone app:** Settings → Advanced → Server address → `https://blinder-api.onrender.com` (the API's
   address: https, no port, no path), then sign in again. Accounts live in the Render database, not on the Mac.

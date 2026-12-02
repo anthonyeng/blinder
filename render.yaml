@@ -54,7 +54,14 @@ services:
         sync: false
       - key: SESSION_SECRET
         generateValue: true
-      - key: LIVEKIT_API_SECRET # LiveKit is off in cloud mode; never the public default
+      # LiveKit Cloud (optional): all three set -> /api/config says "livekit+http" (live video on the
+      # website); the API only signs tokens. Unset -> "http" only. Replace the generated secret with
+      # the LiveKit Cloud project's secret (README "Render (free, cloud mode)").
+      - key: LIVEKIT_URL # wss://<project>.livekit.cloud
+        sync: false
+      - key: LIVEKIT_API_KEY
+        sync: false
+      - key: LIVEKIT_API_SECRET # never the public default
         generateValue: true
       - key: COOKIE_SECURE
         value: "true"
