@@ -118,4 +118,5 @@ async def tts_say(body: SayBody, who: DeviceAuth, services: ServicesDep) -> Resp
             if tts.paused:
                 return _no_voice("voice_paused", "the ElevenLabs voice is paused", tts.paused_seconds or 60)
             return _no_voice("voice_failed", "the server voice could not say it")
-    return Response(wav_bytes(audio), media_type="audio/wav", headers={"Cache-Control": "no-store"})
+    headers = {"Cache-Control": "no-store", "X-Blinder-Voice": tts.voice_tag}
+    return Response(wav_bytes(audio), media_type="audio/wav", headers=headers)

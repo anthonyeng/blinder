@@ -476,7 +476,8 @@ answers. `text` is 1–500 characters (the phone sends long texts sentence by se
 `en`, `fr` or `ar` (`en-US` etc. accepted).
 
 - `200`, `Content-Type: audio/wav`: the same 16-bit mono PCM at 22 050 Hz in a WAV header as
-  `/api/tts/phrase`. Each (text, language, voice id, model, voice settings) is recorded **once**, then
+  `/api/tts/phrase`, with `X-Blinder-Voice: <12 hex>` naming the voice, model and style (the phone keys
+  its clip cache on it). Each (text, language, voice id, model, voice settings) is recorded **once**, then
   served from memory (LRU, 8 MB) and the data dir (at most 3,000 lines): a repeated line costs no
   characters, and plays even while ElevenLabs is paused. New lines are counted in `ai_usage`
   (`provider` `elevenlabs`, `purpose` `say`, `characters`, the account).

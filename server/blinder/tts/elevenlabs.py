@@ -112,6 +112,13 @@ class ElevenLabs:
         return self._key is not None and time.monotonic() < self._paused_until
 
     @property
+    def voice_tag(self) -> str:
+        """Names the voice, model and style (X-Blinder-Voice): the phone keys its clip cache on it, so a
+        new voice or style is not mixed with clips recorded in the old one."""
+        style = "|".join(f"{k}={v}" for k, v in sorted(self.voice_settings.items()))
+        return hashlib.sha256(f"{self.voice_id}|{self.model_id}|{style}".encode()).hexdigest()[:12]
+
+    @property
     def paused_seconds(self) -> int:
         """Seconds left in the current pause (0 when not paused), for Retry-After."""
         return max(0, int(self._paused_until - time.monotonic() + 0.999)) if self.paused else 0
