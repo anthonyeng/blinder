@@ -7,6 +7,8 @@
  *
  * Two accounts (e2e/fixtures.ts): Maya (email + Apple, her phone is streaming) and Karim
  * (Apple, email hidden). Frames, questions and alerts carry their account's user_id.
+ * One family member (the `blinder_family=mock-family-session` cookie) looks after Maya: the family
+ * routes /api/family/me, /alerts and /people/<id>/live-token answer for her only (404 otherwise).
  *
  * Test-only control routes (no auth):
  *   POST /__test/reset {live?, lite?, scenes?}  restore the seed data (lite: config says stream
@@ -285,6 +287,10 @@ interface State {
   passwordResets: number;
   /** Every {"type":"watch"} a dashboard sent, in order. */
   watches: (string | null)[];
+  /** The account (room) of every POST /api/livekit/token, in order. */
+  tokenRooms: (string | null)[];
+  /** The person of every family POST /api/family/people/<id>/live-token, in order. */
+  familyTokens: string[];
   feedback: Json[];
   feedbackPosts: number;
   lastCleanup: { at: string; deleted: number } | null;
@@ -340,6 +346,8 @@ function seed(): State {
     ],
     passwordResets: 0,
     watches: [],
+    tokenRooms: [],
+    familyTokens: [],
     feedback: [
       {
         id: randomUUID(),
@@ -404,6 +412,56 @@ function send(res: ServerResponse, status: number, body?: unknown) {
 
 function authed(req: IncomingMessage): boolean {
   return (req.headers.cookie ?? "").split(/;\s*/).includes(`blinder_session=${SESSION}`);
+}
+
+const FAMILY_SESSION = "mock-family-session";
+
+function familyAuthed(req: IncomingMessage): boolean {
+  return (req.headers.cookie ?? "").split(/;\s*/).includes(`blinder_family=${FAMILY_SESSION}`);
+}
+
+/** FamilyMe (docs/API.md): Nadia looks after Maya, plan on trial, survey done. */
+function familyMe(): Json {
+  const soon = new Date(Date.now() + 6 * 86_400_000).toISOString();
+  return {
+    user: { id: "f0f0f0f0-0000-4000-8000-00000000f001", name: "Nadia Haddad", email: "nadia@example.com" },
+    people: [
+      {
+        id: MAYA.id,
+        name: "Maya Haddad",
+        email: MAYA.email,
+        created_at: iso(86_400_000),
+        relationship: "parent",
+        subscription: {
+          plan: "sighter_plus",
+          status: "trialing",
+          price_cents: 999,
+          currency: "usd",
+          trial_ends_at: soon,
+          current_period_end: soon,
+          card_brand: "visa",
+          card_last4: "4242",
+          demo: true,
+          canceled_at: null,
+        },
+        profile: {
+          preferred_name: "Maya",
+          vision: "light_only",
+          mobility_aid: "white_cane",
+          languages: ["en"],
+          voice_speed: 1,
+          detail_level: "normal",
+          priorities: [],
+          usual_places: [],
+          notes: null,
+          completed_at: iso(86_400_000),
+          updated_at: iso(86_400_000),
+        },
+        phone: { devices: 1, last_seen_at: iso(5_000) },
+      },
+    ],
+    offer: { plan: "sighter_plus", price_cents: 999, currency: "usd", trial_days: 7 },
+  };
 }
 
 async function readJson(req: IncomingMessage): Promise<Json> {
@@ -653,6 +711,8 @@ const server = createServer(async (req, res) => {
         frames: state.frames.map((f) => f.id),
         passwordResets: state.passwordResets,
         watches: state.watches,
+        tokenRooms: state.tokenRooms,
+        familyTokens: state.familyTokens,
       });
     }
 
@@ -682,6 +742,28 @@ const server = createServer(async (req, res) => {
       return send(res, 201, item);
     }
 
+    // ---- the family website (its own cookie; the admin cookie does not open it)
+    if (path.startsWith("/api/family/")) {
+      if (!familyAuthed(req)) return send(res, 401, { detail: "sign in required" });
+      if (path === "/api/family/me") return send(res, 200, familyMe());
+      if (path === "/api/family/alerts") return send(res, 200, []);
+      const live = /^\/api\/family\/people\/([\w-]+)\/(live-token|hls\/.+)$/.exec(path);
+      if (live && live[1] !== MAYA.id) return send(res, 404, { detail: "no such person" });
+      if (live && live[2] === "live-token" && method === "POST") {
+        state.familyTokens.push(live[1]);
+        const identity = `family-${randomUUID().slice(0, 6)}`;
+        const token = liveKitToken(identity, `person-${live[1]}`);
+        if (!token) return send(res, 503, { detail: "LiveKit is not configured on the mock server." });
+        return send(res, 200, {
+          url: process.env.MOCK_LIVEKIT_URL,
+          token,
+          room: `person-${live[1]}`,
+          identity,
+        });
+      }
+      return send(res, 404, { detail: `No mock route for ${method} ${path}` });
+    }
+
     // ---- everything else needs the admin cookie
     if (!authed(req)) return send(res, 401, { detail: "Not signed in" });
 
@@ -691,7 +773,7 @@ const server = createServer(async (req, res) => {
         mode: lite ? "lite" : "full",
         stream: lite ? "http" : "livekit",
         livekit_url: process.env.MOCK_LIVEKIT_URL ?? "ws://localhost:7880",
-        room: "blinder",
+        room: null,
         languages: ["en", "fr", "ar"],
         retention_seconds: RETENTION_S,
         max_kept_fps: 1,
@@ -701,10 +783,15 @@ const server = createServer(async (req, res) => {
     }
     if (path === "/api/status") return send(res, 200, status());
     if (path === "/api/livekit/token" && method === "POST") {
+      // One room per account (docs/STREAMING.md): the dashboard names the account it watches.
+      const body = await readJson(req);
+      const userId = typeof body.user_id === "string" ? body.user_id : url.searchParams.get("user_id");
+      state.tokenRooms.push(userId);
+      if (!userId) return send(res, 422, { detail: "user_id is required: which account's camera to watch" });
       const identity = `dashboard-${randomUUID().slice(0, 6)}`;
-      const token = liveKitToken(identity, "blinder");
+      const token = liveKitToken(identity, `person-${userId}`);
       if (!token) return send(res, 503, { detail: "LiveKit is not configured on the mock server." });
-      return send(res, 200, { url: process.env.MOCK_LIVEKIT_URL, token, room: "blinder", identity });
+      return send(res, 200, { url: process.env.MOCK_LIVEKIT_URL, token, room: `person-${userId}`, identity });
     }
 
     if (path === "/api/frames" && method === "GET") {

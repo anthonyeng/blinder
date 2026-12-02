@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { pickPhone, useAccounts } from "@/lib/accounts";
 import {
   FADE_MS,
@@ -35,8 +35,34 @@ export function DetectedNow() {
   const status = useLiveStatus();
   const { accountId } = useAccounts();
   const phone = pickPhone(status?.phones, accountId);
-  const received = useDetections(phone?.identity);
+  return (
+    <DetectedNowList
+      identity={phone?.identity ?? null}
+      empty={
+        phone
+          ? "Nothing detected right now. The phone names everyday objects and the items in Sighter's list as it sees them."
+          : "No phone is streaming for this view."
+      }
+    />
+  );
+}
+
+/** The list for one phone (LiveKit identity), with the item-name language switch. */
+export function DetectedNowList({
+  identity,
+  empty,
+  title = "Detected now",
+  className,
+}: {
+  identity: string | null;
+  /** Shown while nothing is detected. */
+  empty: ReactNode;
+  title?: string;
+  className?: string;
+}) {
+  const received = useDetections(identity);
   const lang = useItemNameLanguage();
+  const titleId = useId();
   const [expired, setExpired] = useState<typeof received>(null);
 
   // Re-render once the packet has faded, so the list empties when the phone goes quiet.
@@ -56,7 +82,7 @@ export function DetectedNow() {
   const lastAt = useRef(0);
   const lastText = useRef("");
   useEffect(() => {
-    const text = spoken ? `Detected now: ${spoken}.` : "";
+    const text = spoken ? `${title}: ${spoken}.` : "";
     if (!text || text === lastText.current) return;
     const wait = Math.max(0, lastAt.current + ANNOUNCE_EVERY_MS - Date.now());
     const t = setTimeout(() => {
@@ -65,13 +91,13 @@ export function DetectedNow() {
       setAnnouncement(text);
     }, wait);
     return () => clearTimeout(t);
-  }, [spoken]);
+  }, [spoken, title]);
 
   return (
-    <section className="rounded-2xl bg-card p-5 shadow-card" aria-labelledby="detected-title">
+    <section className={cn("rounded-2xl bg-card p-5 shadow-card", className)} aria-labelledby={titleId}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 id="detected-title" className="font-semibold">
-          Detected now
+        <h2 id={titleId} className="font-semibold">
+          {title}
         </h2>
         <fieldset className="flex items-center gap-1">
           <legend className="sr-only">Item names in</legend>
@@ -87,7 +113,7 @@ export function DetectedNow() {
             >
               <input
                 type="radio"
-                name="item-names"
+                name={`item-names-${titleId}`}
                 value={l.value}
                 checked={lang === l.value}
                 onChange={() => setItemNameLanguage(l.value)}
@@ -100,11 +126,7 @@ export function DetectedNow() {
         </fieldset>
       </div>
       {items.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          {phone
-            ? "Nothing detected right now. The phone names everyday objects and the items in Sighter's list as it sees them."
-            : "No phone is streaming for this view."}
-        </p>
+        <p className="text-sm text-muted-foreground">{empty}</p>
       ) : (
         <ul className="space-y-1.5" data-testid="detected-now">
           {items.map((i, k) => (

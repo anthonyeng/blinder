@@ -7,6 +7,7 @@ import { BRAND_LABEL } from "@/components/family/card";
 import { ActiveAlerts, AlertHistory } from "@/components/family/danger-alerts";
 import { Survey } from "@/components/family/survey";
 import { FamilyBar, Group, SecondaryButton } from "@/components/family/ui";
+import { FamilyLive } from "@/components/live/family-live";
 import {
   DETAIL,
   LANGUAGES,
@@ -157,6 +158,9 @@ function PersonSection({ person, onChange }: { person: CaredPerson; onChange: (m
           </div>
         </div>
       </div>
+
+      {/* Their iPhone's camera, live, with what it detects (only this person's room). */}
+      <FamilyLive person={person} />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
         <div className="space-y-6">

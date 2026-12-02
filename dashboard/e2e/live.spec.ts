@@ -1,5 +1,15 @@
 import { expect, test } from "@playwright/test";
-import { emit, KARIM, makeFrame, MAYA, pickAccount, resetMock, signIn, waitForSocket } from "./helpers";
+import {
+  emit,
+  KARIM,
+  makeFrame,
+  MAYA,
+  mockState,
+  pickAccount,
+  resetMock,
+  signIn,
+  waitForSocket,
+} from "./helpers";
 
 test.beforeEach(async ({ request, context }) => {
   await resetMock(request);
@@ -119,11 +129,25 @@ test("a test question streams its answer as NDJSON", async ({ page }) => {
   await expect(result).toContainText("not sure · no model call");
 });
 
-test("live video explains when the video server is unavailable", async ({ page }) => {
+test("live video explains when the video server is unavailable", async ({ page, request }) => {
   await page.goto("/live");
-  // The mock has no LiveKit, so the token request fails and the panel says so.
+  // The mock has no LiveKit, so the token request fails; the backup player (LL-HLS) has nothing
+  // either, and the panel says so.
   await expect(page.getByTestId("live-video")).toContainText("Live video unavailable");
   await expect(page.getByRole("button", { name: "Retry now" })).toBeVisible();
+  // With every account shown, the token asked for is the streaming phone's own room (Maya's).
+  expect((await mockState(request)).tokenRooms).toContain(MAYA.id);
+});
+
+test("the live video asks for the chosen account's room only", async ({ page, request }) => {
+  await page.goto("/live");
+  await waitForSocket(page);
+  await pickAccount(page, "Karim (Apple ID, email hidden)");
+  await expect.poll(async () => (await mockState(request)).tokenRooms.at(-1)).toBe(KARIM.id);
+  await pickAccount(page, "Maya · maya@example.com");
+  await expect.poll(async () => (await mockState(request)).tokenRooms.at(-1)).toBe(MAYA.id);
+  // Never a token without an account (the server would refuse it: one room per account).
+  expect((await mockState(request)).tokenRooms).not.toContain(null);
 });
 
 test("lite mode shows the newest uploaded frame instead of a video", async ({ page, request }) => {

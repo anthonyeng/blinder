@@ -6,7 +6,8 @@ import { apiUrl } from "@/lib/api";
 /**
  * The account's video as LL-HLS (docs/STREAMING.md): the "replay the last minute" player and the
  * fallback when WebRTC can't connect. It is 2-4 s behind live, so the live view stays on WebRTC.
- * The API proxies it (admin session) from MediaMTX. hls.js (vendored in public/vendor, so the demo
+ * The API proxies it from MediaMTX: /api/live/hls/<account> for the team (admin session),
+ * /api/family/people/<person>/hls for a family member linked to that person. hls.js (vendored in public/vendor, so the demo
  * works offline) plays LL-HLS wherever Media Source Extensions exist; Chrome's own HLS player
  * cannot parse LL-HLS parts, so it is only the fallback where MSE is missing (iPhone Safari).
  */
@@ -48,15 +49,18 @@ export function HlsPlayer({
   userId,
   rewind,
   onUnavailable,
+  basePath,
 }: {
   userId: string;
   /** Start at the oldest second of the 60-second window instead of the live edge. */
   rewind: boolean;
   onUnavailable?: () => void;
+  /** Where the playlist lives; the team's route by default. */
+  basePath?: string;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [failed, setFailed] = useState(false);
-  const src = apiUrl(`/api/live/hls/${userId}/index.m3u8`);
+  const src = apiUrl(`${basePath ?? `/api/live/hls/${userId}`}/index.m3u8`);
 
   useEffect(() => {
     const video = ref.current;
@@ -68,7 +72,7 @@ export function HlsPlayer({
       if (Hls?.isSupported()) {
         hls = new Hls({
           lowLatencyMode: true,
-          // The API checks the dashboard's session cookie on every playlist and segment.
+          // The API checks the session cookie (team or family) on every playlist and segment.
           xhrSetup: (xhr: XMLHttpRequest) => {
             xhr.withCredentials = true;
           },

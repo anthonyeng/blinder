@@ -32,7 +32,7 @@ import type { LiveKitToken } from "@/lib/types";
 import { useLiveStatus } from "@/lib/ws";
 
 /** Shown on the stage when there is no live picture: a card over the newest kept frame. */
-function Placeholder({
+export function Placeholder({
   icon: Icon,
   title,
   body,
@@ -73,42 +73,23 @@ function Poster() {
   );
 }
 
-const CHIP = "rounded-full bg-black/55 px-2.5 py-1 text-xs font-medium text-white/90 backdrop-blur-sm";
+export const CHIP = "rounded-full bg-black/55 px-2.5 py-1 text-xs font-medium text-white/90 backdrop-blur-sm";
 
-function PhoneCamera({ onPlaying }: { onPlaying: (playing: boolean) => void }) {
-  const state = useConnectionState();
+/**
+ * The phone's camera in the room this browser joined. Every account has its own LiveKit room
+ * (`person-<account id>`, docs/STREAMING.md), so every phone in it is that account's: the one
+ * the status names (`preferred`) when it streams, else the first. Each phone publishes one video
+ * track named "camera" (docs/API.md).
+ */
+export function usePhoneCamera(preferred: string | null | undefined) {
   const tracks = useTracks([Track.Source.Camera], { onlySubscribed: true });
-  const status = useLiveStatus();
-  const { accountId, accountById } = useAccounts();
-  const phones = status?.phones ?? [];
-  // Every phone publishes one video track named "camera" (docs/API.md) into the same room;
-  // status.phones says which account each phone (identity phone-<device_id>) belongs to.
   const refs = tracks
     .filter(isTrackReference)
+    .filter((t) => t.participant.identity.startsWith("phone-"))
     .sort(
       (a, b) => Number(b.publication.trackName === "camera") - Number(a.publication.trackName === "camera"),
     );
-  // The same phone as the status panel and the detection boxes (pickPhone), when it streams.
-  const preferred = pickPhone(phones, accountId);
-  let camera = preferred ? refs.find((t) => t.participant.identity === preferred.identity) : undefined;
-  if (!camera && accountId) {
-    const mine = new Set(phones.filter((p) => p.user_id === accountId).map((p) => p.identity));
-    camera = refs.find((t) => mine.has(t.participant.identity));
-  } else if (!camera) {
-    camera = refs[0];
-  }
-  const ownerId = camera
-    ? phones.find((p) => p.identity === camera.participant.identity)?.user_id
-    : accountId;
-  const owner = ownerId ? accountById(ownerId) : undefined;
-  const ownerLabel = owner
-    ? accountLabel(owner)
-    : ownerId
-      ? `Account ${ownerId.slice(0, 8)}`
-      : "Unknown account";
-
-  const playing = state === ConnectionState.Connected && Boolean(camera);
-  useEffect(() => onPlaying(playing), [playing, onPlaying]);
+  const camera = (preferred && refs.find((t) => t.participant.identity === preferred)) || refs[0];
 
   // Lowest latency: no extra playout delay on top of Chrome's own adaptive jitter buffer
   // (docs/STREAMING.md). The phone paces its frames evenly, so there is little to smooth.
@@ -122,6 +103,28 @@ function PhoneCamera({ onPlaying }: { onPlaying: (playing: boolean) => void }) {
   useEffect(() => {
     if (publication instanceof RemoteTrackPublication) publication.setVideoQuality(VideoQuality.HIGH);
   }, [publication]);
+  return camera;
+}
+
+function PhoneCamera({
+  roomAccount,
+  onPlaying,
+}: {
+  /** The account whose room this is. */
+  roomAccount: string;
+  onPlaying: (playing: boolean) => void;
+}) {
+  const state = useConnectionState();
+  const status = useLiveStatus();
+  const { accountId, accountById } = useAccounts();
+  // The same phone as the status panel and the detection boxes (pickPhone), when it streams.
+  const preferred = pickPhone(status?.phones, roomAccount);
+  const camera = usePhoneCamera(preferred?.identity);
+  const owner = accountById(roomAccount);
+  const ownerLabel = owner ? accountLabel(owner) : `Account ${roomAccount.slice(0, 8)}`;
+
+  const playing = state === ConnectionState.Connected && Boolean(camera);
+  useEffect(() => onPlaying(playing), [playing, onPlaying]);
 
   if (state !== ConnectionState.Connected) {
     return (
@@ -163,7 +166,9 @@ function PhoneCamera({ onPlaying }: { onPlaying: (playing: boolean) => void }) {
         <LiveBadge />
       </span>
       <span className={`absolute start-3 bottom-3 ${CHIP}`}>Faces blurred on the phone</span>
-      {track instanceof RemoteVideoTrack && <StreamHealth track={track} />}
+      {camera.publication.track instanceof RemoteVideoTrack && (
+        <StreamHealth track={camera.publication.track} />
+      )}
     </>
   );
 }
@@ -182,7 +187,7 @@ interface Health {
  * A small chip with what this browser receives (resolution, frame rate, buffer delay), from
  * WebRTC's own statistics every 2 s: the numbers docs/STREAMING.md was measured with.
  */
-function StreamHealth({ track }: { track: RemoteVideoTrack }) {
+export function StreamHealth({ track }: { track: RemoteVideoTrack }) {
   const [health, setHealth] = useState<Health | null>(null);
   useEffect(() => {
     let prev: { at: number; frames: number; bytes: number; jb: number; emitted: number; dec: number } | null =
@@ -240,8 +245,9 @@ function StreamHealth({ track }: { track: RemoteVideoTrack }) {
 }
 
 /** Feeds the phones' `detections` data packets (docs/API.md, "Item detection") and Claude's
- * `verified` packets from the server's live verifier to the overlay. */
-function DetectionsListener() {
+ * `verified` packets from the server's live verifier to the overlay. The room is one person's,
+ * so every packet in it is about that person. */
+export function DetectionsListener() {
   const room = useRoomContext();
   useEffect(() => {
     const decoder = new TextDecoder();
@@ -271,15 +277,19 @@ function DetectionsListener() {
 }
 
 /**
- * Live video of the phone's camera. Mints a subscribe-only token from the server
- * (POST /api/livekit/token) and joins the room; retries if the room drops.
+ * Live video of the phone's camera. Every account has its own LiveKit room: this asks the server
+ * for a subscribe-only token to the chosen account's room (POST /api/livekit/token, `user_id`),
+ * or with every account to the room of the first streaming phone, and joins it; retries if the
+ * room drops. When WebRTC can't connect it shows the same camera from the LL-HLS output, and
+ * says the video is unavailable when that fails too.
  */
 export default function LiveVideo() {
   const status = useLiveStatus();
   const { accountId } = useAccounts();
   // Boxes come from the phone shown: the chosen account's (or the first streaming one).
   const shownPhone = pickPhone(status?.phones, accountId);
-  const [token, setToken] = useState<LiveKitToken | null>(null);
+  const roomAccount = accountId ?? shownPhone?.user_id ?? null;
+  const [token, setToken] = useState<(LiveKitToken & { account: string }) | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -287,7 +297,13 @@ export default function LiveVideo() {
   const [replay, setReplay] = useState(false);
   const hlsUser = shownPhone?.connected ? shownPhone.user_id : null;
   const endReplay = useCallback(() => setReplay(false), []);
+  // The account whose backup (HLS) player failed too: then the stage says the video is unavailable.
+  const [backupFailed, setBackupFailed] = useState<string | null>(null);
+  const onBackupUnavailable = useCallback(() => setBackupFailed(hlsUser), [hlsUser]);
+  const backup = Boolean(error && hlsUser && backupFailed !== hlsUser);
   const retryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Only the token of the room shown now (switching accounts never shows the previous room).
+  const current = token && token.account === roomAccount ? token : null;
 
   // Reconnect fast: the phone side also reconnects within a second or two (docs/STREAMING.md).
   const retrySoon = useCallback((delay = 3000) => {
@@ -296,12 +312,14 @@ export default function LiveVideo() {
   }, []);
 
   useEffect(() => {
+    if (!roomAccount) return;
     let alive = true;
-    apiJson<LiveKitToken>("/api/livekit/token", { method: "POST" })
+    apiJson<LiveKitToken>("/api/livekit/token", { method: "POST", json: { user_id: roomAccount } })
       .then((t) => {
         if (!alive) return;
-        setToken(t);
+        setToken({ ...t, account: roomAccount });
         setError(null);
+        setBackupFailed(null);
       })
       .catch((err: unknown) => {
         if (!alive) return;
@@ -313,7 +331,7 @@ export default function LiveVideo() {
     return () => {
       alive = false;
     };
-  }, [attempt, retrySoon]);
+  }, [attempt, retrySoon, roomAccount]);
 
   useEffect(
     () => () => {
@@ -324,12 +342,18 @@ export default function LiveVideo() {
 
   return (
     <div className={STAGE_SIZE} data-testid="live-video">
-      {!playing && !(error && hlsUser) && <Poster />}
-      {error && hlsUser ? (
+      {!playing && !backup && <Poster />}
+      {!roomAccount ? (
+        <Placeholder
+          icon={SmartphoneIcon}
+          title="Waiting for a phone"
+          body="Open Sighter on an iPhone signed in to an account. Its camera appears here as soon as it starts streaming."
+        />
+      ) : backup && hlsUser ? (
         // WebRTC can't connect: show the same camera from the HLS output (a few seconds behind)
         // while the live connection keeps retrying in the background.
         <>
-          <HlsPlayer userId={hlsUser} rewind={false} />
+          <HlsPlayer userId={hlsUser} rewind={false} onUnavailable={onBackupUnavailable} />
           <span className={`absolute start-3 top-3 ${CHIP}`}>Backup player · a few seconds behind</span>
         </>
       ) : error ? (
@@ -343,11 +367,11 @@ export default function LiveVideo() {
             </Button>
           }
         />
-      ) : token ? (
+      ) : current ? (
         <LiveKitRoom
-          key={`${token.token}-${attempt}`}
-          serverUrl={token.url}
-          token={token.token}
+          key={`${current.token}-${attempt}`}
+          serverUrl={current.url}
+          token={current.token}
           connect
           audio={false}
           video={false}
@@ -362,13 +386,14 @@ export default function LiveVideo() {
           onDisconnected={() => retrySoon(1000)}
           className="size-full"
         >
-          <PhoneCamera onPlaying={setPlaying} />
+          <PhoneCamera roomAccount={current.account} onPlaying={setPlaying} />
           <DetectionsListener />
         </LiveKitRoom>
       ) : (
         <Placeholder icon={RefreshCwIcon} title="Preparing live video…" body="Requesting a viewing token." />
       )}
-      {!replay && !error && <DetectionsOverlay identity={shownPhone?.identity ?? null} />}
+      {/* The boxes stay on the stage on the backup player too, whenever packets arrive. */}
+      {!replay && <DetectionsOverlay identity={shownPhone?.identity ?? null} />}
       {replay && hlsUser && (
         <div className="absolute inset-0 z-10 bg-black">
           <HlsPlayer userId={hlsUser} rewind onUnavailable={endReplay} />

@@ -35,6 +35,8 @@ export async function mockState(request: APIRequestContext) {
     frames: string[];
     passwordResets: number;
     watches: (string | null)[];
+    tokenRooms: (string | null)[];
+    familyTokens: string[];
   };
 }
 
@@ -53,6 +55,20 @@ export async function signIn(context: BrowserContext) {
     {
       name: "blinder_session",
       value: "mock-admin-session",
+      domain: "localhost",
+      path: "/",
+      httpOnly: true,
+      sameSite: "Lax",
+    },
+  ]);
+}
+
+/** Sign in to the family website without the form (the mock's family member looks after Maya). */
+export async function signInFamily(context: BrowserContext) {
+  await context.addCookies([
+    {
+      name: "blinder_family",
+      value: "mock-family-session",
       domain: "localhost",
       path: "/",
       httpOnly: true,
