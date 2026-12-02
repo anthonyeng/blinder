@@ -31,6 +31,7 @@ from blinder.logs import get_logger
 from blinder.metrics import CLEANUP_DELETED, CLEANUP_SECONDS, OLDEST_FRAME_AGE, STORED_FRAMES
 from blinder.storage.images import ImageStore
 from blinder.storage.vectors import VectorStore
+from blinder.usage import delete_old_rows as delete_old_ai_usage_and_audit
 
 log = get_logger(__name__)
 
@@ -120,6 +121,7 @@ class RetentionJob:
         await self.delete_old_danger_snapshots(now)
         await self.delete_old_danger_alerts(now)
         await family_panel_retention(self.db, now)  # locations 48 h, the rest 30 days
+        await delete_old_ai_usage_and_audit(self.db, now)  # AI usage 90 days, admin audit 180 days
         if self.runs % ORPHAN_SWEEP_EVERY == 1 and (
             removed := await asyncio.to_thread(delete_old_live_corrections, now)
         ):
