@@ -1,0 +1,305 @@
+[
+  {
+    "advice" : "none",
+    "duplicateUnits" : 3,
+    "file" : "documents/menu_ar_1.jpg",
+    "firstPart" : "PIZZA. مارينارا. م 45.00. صلصة - زيت زيتون - زعتر - ثوم. مرجريتا. ح→ 50.00 م. صلصة - موتزاريلا - طماطم. لصل - فلفل. مرجريتا سادة حم 50.00 م. صلصة - متزاريلا. مشكل جبن مم 75.00 م. صلصة - موتزاريلا - تركي - شيدر. ريكفورد. مشكل لحوم حم 80.00 م. صلصة - موتزاريلا - سدق - فراخ. سطرمة. نونة بالبصل حم 65.00 م. صلصة - موتزاريلا - تونه - بصل.",
+    "found" : 10,
+    "kind" : "menu",
+    "language" : "ar",
+    "missing" : [
+
+    ],
+    "order" : 1,
+    "parts" : 5,
+    "phrases" : 10,
+    "seconds" : 19.953006982803345,
+    "spokenLanguage" : "ar",
+    "titleOK" : true,
+    "words" : 330
+  },
+  {
+    "advice" : "moveBack",
+    "duplicateUnits" : 1,
+    "file" : "documents/menu_en_1.jpg",
+    "firstPart" : "Linda's. OF 1125 FOURTEENTH ST. N.W. airconditioned for your comfort. A table with 24 rows. Row 1: Home Baked Va. Ham Sandwich .., 30¢. Row 2: Roast Beet, 25¢. Row 3: Home Corned Tongue, 25¢. Row 4: Chopped Liver ...., 25¢. Row 5: Salami (N. Y. Style), 25¢. Row 6: Sardine (Imported - Bermuda Onions), 25¢. Row 7: Chicken Salad...., 25¢. Row 8: Barbecue on Roll, 25¢.",
+    "found" : 10,
+    "kind" : "menu",
+    "language" : "en",
+    "missing" : [
+
+    ],
+    "order" : 0.9333333333333333,
+    "parts" : 7,
+    "phrases" : 10,
+    "seconds" : 3.8231430053710938,
+    "spokenLanguage" : "en",
+    "titleOK" : true,
+    "words" : 467
+  },
+  {
+    "advice" : "none",
+    "duplicateUnits" : 0,
+    "file" : "documents/menu_en_2.jpg",
+    "firstPart" : "A table with 7 rows. Row 1: CHEEZBORGER, 599. Row 2: DOUBLE, 799. Row 3: HAM OR SAUSAGE& EGG 849. Row 4: BACON & EGG, 849. Row 5: EGG SANDWICH, 599. Row 6: EGGCHEESE, 699. Row 7: GRILLED, CHEESE, 549. RIBEVE TRIPLE ROAST. SLEAK. CHEETBORGE. 1489. 119. 1099. HAM HAM. SANDWICH 64g. HAMBURGER. CHEESE. 74g. DOUBLE. 499. PWS TAX. 699.",
+    "found" : 9,
+    "kind" : "menu",
+    "language" : "en",
+    "missing" : [
+
+    ],
+    "order" : 1,
+    "parts" : 1,
+    "phrases" : 9,
+    "seconds" : 0.23915696144104004,
+    "spokenLanguage" : "en",
+    "words" : 60
+  },
+  {
+    "advice" : "moveBack",
+    "duplicateUnits" : 0,
+    "file" : "documents/menu_en_3.jpg",
+    "firstPart" : "Breakfast. Mott. o Chef's Omelette - roast pumpkin, cherry tomato, pinenut + red brion $18. @Housemade oven baked bean's, smoked ham hock, egg. & Sourdagh toast 1/6 lunch. at lat saablant. & chilli cora. • Husemade. Mull PIER. 15% Public Holiday surcharge applies on. Anzac Day. 25th April. Thank you for your. understanding and support. LAPHRO. Dates: 1/6 lunch, 25th April. Prices: $18.",
+    "found" : 6,
+    "kind" : "sign",
+    "language" : "en",
+    "missing" : [
+      "Malt PIER"
+    ],
+    "order" : 1,
+    "parts" : 1,
+    "phrases" : 7,
+    "seconds" : 0.20180892944335938,
+    "spokenLanguage" : "en",
+    "titleOK" : false,
+    "words" : 63
+  },
+  {
+    "advice" : "none",
+    "duplicateUnits" : 0,
+    "file" : "documents/menu_fr_1.jpg",
+    "firstPart" : "SPECIAL MIDI - LUNCH SPECIAL. (De 11h à 15h * 15S or less Cash only). A table with 6 rows. Row 1: Boulettes - Dumplings• 煎餃類 （Fntr- Frtod, 15 Boniettes 15 Dumping. Row 2: 猪肉大白菜水仪 Porc et Chou Chinois / Pork & Chinese Cabbage, $7.49. Row 3: 10. 牛肉咖喱洋葱水饺 Boeuf et oignon au curry / Beef & curry onion, $8.99.",
+    "found" : 10,
+    "kind" : "menu",
+    "language" : "fr",
+    "missing" : [
+
+    ],
+    "order" : 1,
+    "parts" : 3,
+    "phrases" : 10,
+    "seconds" : 3.5933029651641846,
+    "spokenLanguage" : "en",
+    "titleOK" : true,
+    "words" : 167
+  },
+  {
+    "advice" : "moveBack",
+    "duplicateUnits" : 0,
+    "file" : "documents/page_ar_1.jpg",
+    "firstPart" : "١٢. HeA d'a TT LLY. ITw. 訂R. شتة ١٩٧٥ : سلايم ويشارة لعلا. رجل بشارة تتاد (٦٥٤٣ - ١٩١٢. • حركة جبراتيل تمثلا. ريد :عند ن مو. الأهْرَان. ١٠. ملمات. دار الأهرام. م.ماموم 1616). Al-Ahram -as в ш. \" بعوك. 66. «قامت الجمهوريّة العربيّة المتحدة». جمال عبد الناصر بيتكلم لأول مرة بعد انتخابه رئيسًا للجمهورية العربية المتحدة. ٩٩,٩٩ ٪ نتيجة الاستفتاء في إقليم مصر.",
+    "found" : 6,
+    "kind" : "page",
+    "language" : "ar",
+    "missing" : [
+      "بعون الله",
+      "دول العالم تتسابق",
+      "بالجمهورية الجديدة"
+    ],
+    "order" : 1,
+    "parts" : 2,
+    "phrases" : 9,
+    "seconds" : 0.32267308235168457,
+    "spokenLanguage" : "ar",
+    "titleOK" : false,
+    "words" : 119
+  },
+  {
+    "advice" : "moveBack",
+    "duplicateUnits" : 0,
+    "file" : "documents/page_ar_2.jpg",
+    "firstPart" : "JAL. الخطوط الجوي اليابايت. ٧٤٧. جاردن جيت. حديه. رحلات يومية. من اليابات الى الولايات المتحدة. ١٢. الانوار. Sorrel 1030 13 As nie N. Toshiba توشيبا. الجيش السوري يطيح بالبعث المدني. الفريق الاسد يتسلم السّلطة. جديد وزعين بالسّجن والائاسي بالاقامة الجبرية بعثيون موالون للمعتقلين يهاجمون الاسد في بيروت. قيادة الفريق حافظ الأن. وزير الدماع وقائد السلاح لحوي ، وأستلم السلطة ق. مقورات المؤتمر القومي للاتحاد الاشتراكي بالقاهرة : سوريا امى.",
+    "found" : 8,
+    "kind" : "page",
+    "language" : "ar",
+    "missing" : [
+
+    ],
+    "order" : 1,
+    "parts" : 3,
+    "phrases" : 8,
+    "seconds" : 0.4137120246887207,
+    "spokenLanguage" : "ar",
+    "titleOK" : false,
+    "words" : 187
+  },
+  {
+    "advice" : "none",
+    "duplicateUnits" : 1,
+    "file" : "documents/receipt_en_1.jpg",
+    "firstPart" : "ON DASH. THIS SIDE UP. ON DASH. San José. 'SAN JOSE STA. SOUTH GA ALL DAY. Meter: 0000. Trans: 035920. Purchase Time: 8: 50AM. Dec 10 2011. Price: $ 5.00. THIS SIDE UP. ON DASH. Dec 10 2011 1:59PM Sat. PERMIT VALID ONLY ON. DATE ISSUED. EXCEPT FOR OVERNIGHT PARKING PERMIT. SIDE. THIS SIDE. Dates: 8: 50AM, Dec 10 2011, Dec 10 2011 1:59PM. Prices: $ 5.00.",
+    "found" : 9,
+    "kind" : "receipt",
+    "language" : "en",
+    "missing" : [
+      "VALID UNTIL:"
+    ],
+    "order" : 0.9444444444444444,
+    "parts" : 1,
+    "phrases" : 10,
+    "seconds" : 0.26438701152801514,
+    "spokenLanguage" : "en",
+    "words" : 67
+  },
+  {
+    "advice" : "none",
+    "duplicateUnits" : 0,
+    "file" : "documents/receipt_en_2.jpg",
+    "firstPart" : "SERIES 1. D. 1a12 1918. Washington. Nº. 49726. THE NATIONAL WAR FINANCE COMMITTEE. OF. THE. AMERICAN RED CROSS. acknowledzes with thanks, the receipt of s fouNde. which you have generously contributed to the SECOND RED CROSS WAR FUND. -. M.S Men. For Local War Finance. ommittee. To. Otto Carlson. 3009 31. 60s0. Seattle, Wash.",
+    "found" : 9,
+    "kind" : "receipt",
+    "language" : "en",
+    "missing" : [
+
+    ],
+    "order" : 1,
+    "parts" : 1,
+    "phrases" : 9,
+    "seconds" : 0.22889399528503418,
+    "spokenLanguage" : "en",
+    "titleOK" : false,
+    "words" : 54
+  },
+  {
+    "advice" : "moveBack",
+    "duplicateUnits" : 0,
+    "file" : "documents/receipt_fr_1.jpg",
+    "firstPart" : "TOCTE LA MODL POUR. TOCTE LA MODL POUR FEMMES NOMMES ET ENFANTS. الدعم. echange ou Komboursement Ticket exige - Mai 15 jours. A table with 8 rows. Row 1: -7101 18605, I PUS000.450.00 +. Row 2: -71W818615, 1 Poseo. 095.00+. Row 3: - 7NDV1862= 1 A 000.220.00+. Row 4: - 7N015518632, 1 A 000.099.00+. Row 5: -7N0Y8 18643, A 00o.190.00+. Row 6: -7N0V@1865, 1 Posoco.000.00+.",
+    "found" : 4,
+    "kind" : "receipt",
+    "language" : "fr",
+    "missing" : [
+      "délai 15 jours",
+      "7NOV81",
+      "1.054.00"
+    ],
+    "order" : 1,
+    "parts" : 2,
+    "phrases" : 7,
+    "seconds" : 0.4308159351348877,
+    "spokenLanguage" : "fr",
+    "titleOK" : true,
+    "words" : 110
+  },
+  {
+    "advice" : "none",
+    "duplicateUnits" : 0,
+    "file" : "documents/receipt_fr_2.jpg",
+    "firstPart" : "RAPPEL DE TOUTES LES PIZZAS SURGELéES FRAI. CH'UP BUITONI. /!\\. **. *. Si vous êtes encore en possession de ce pr oduit, ne le consommez pas.27 Plus d'informations au service client BUIT ONI : 0800 22 32 42. (service et appel gratuits). /!\\. Phone numbers: 0800 22 32 42.",
+    "found" : 9,
+    "kind" : "receipt",
+    "language" : "fr",
+    "missing" : [
+
+    ],
+    "order" : 1,
+    "parts" : 1,
+    "phrases" : 9,
+    "seconds" : 0.27230095863342285,
+    "spokenLanguage" : "fr",
+    "words" : 49
+  },
+  {
+    "advice" : "none",
+    "duplicateUnits" : 0,
+    "file" : "documents/sign_ar_1.jpg",
+    "firstPart" : "شارع المعزلدين اتد. النحاسين ا بقا.",
+    "found" : 2,
+    "kind" : "sign",
+    "language" : "ar",
+    "missing" : [
+
+    ],
+    "order" : 1,
+    "parts" : 1,
+    "phrases" : 2,
+    "seconds" : 0.14367997646331787,
+    "spokenLanguage" : "ar",
+    "titleOK" : true,
+    "words" : 6
+  },
+  {
+    "advice" : "none",
+    "duplicateUnits" : 0,
+    "file" : "documents/sign_ar_2.jpg",
+    "firstPart" : "جميع القاعات. All Lounges. فندق المطار. Airport Hotel. Gates 3-8. Gates. Gates 9-11. Gates. منفذ طوارئ. Emergency Exit. مبنى الركاب 3. Terminal 3. Gates 20-61. Gates.",
+    "found" : 9,
+    "kind" : "sign",
+    "language" : "ar",
+    "missing" : [
+      "بوابات"
+    ],
+    "order" : 0.7777777777777778,
+    "parts" : 1,
+    "phrases" : 10,
+    "seconds" : 0.35871994495391846,
+    "spokenLanguage" : "ar",
+    "words" : 26
+  },
+  {
+    "advice" : "none",
+    "duplicateUnits" : 0,
+    "file" : "documents/sign_ar_3.jpg",
+    "firstPart" : "Information استعلامات. Informaffon الاتعالمات.",
+    "found" : 2,
+    "kind" : "sign",
+    "language" : "ar",
+    "missing" : [
+
+    ],
+    "order" : 0,
+    "parts" : 1,
+    "phrases" : 2,
+    "seconds" : 0.1375129222869873,
+    "spokenLanguage" : "fr",
+    "titleOK" : true,
+    "words" : 4
+  },
+  {
+    "advice" : "none",
+    "duplicateUnits" : 0,
+    "file" : "documents/sign_fr_1.jpg",
+    "firstPart" : "Départ. 16 h 10. Voie. 15. MANTES LA JOLIE. BREVAL. BUEIL. EVREUX. LA BONNEVILLE S/ITON CONCHES. ROMILLY LA PUTHENAYE BEAUMONT LE ROGER. SERQUIGNY. Dates: 16 h 10.",
+    "found" : 10,
+    "kind" : "sign",
+    "language" : "fr",
+    "missing" : [
+
+    ],
+    "order" : 1,
+    "parts" : 1,
+    "phrases" : 10,
+    "seconds" : 0.15898191928863525,
+    "spokenLanguage" : "fr",
+    "titleOK" : true,
+    "words" : 27
+  },
+  {
+    "advice" : "none",
+    "duplicateUnits" : 0,
+    "file" : "documents/sign_fr_2.jpg",
+    "firstPart" : "Porte donnée par François ler pour l'entrée de la Grotte.",
+    "found" : 10,
+    "kind" : "sign",
+    "language" : "fr",
+    "missing" : [
+
+    ],
+    "order" : 1,
+    "parts" : 4,
+    "phrases" : 10,
+    "seconds" : 0.23976004123687744,
+    "spokenLanguage" : "fr",
+    "words" : 145
+  }
+]

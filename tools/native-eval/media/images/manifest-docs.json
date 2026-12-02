@@ -1,0 +1,798 @@
+[
+  {
+    "file": "documents/menu_ar_1.jpg",
+    "feature": "document",
+    "source": "https://commons.wikimedia.org/wiki/File:Focacceria_behind_the_Opera,_Alexandria_-_menu.jpg",
+    "author": "Marsupium",
+    "licence": "CC BY 4.0",
+    "label": {
+      "language": "ar",
+      "kind": "menu",
+      "clean_scan": false,
+      "title": "PIZZA",
+      "phrases": [
+        "PIZZA",
+        "مارينارا",
+        "مرجريتا سادة",
+        "مشكل لحوم",
+        "خضار مشوي",
+        "PASTA",
+        "فواكه البحر",
+        "فراخ باربكيو",
+        "بيكون بقري",
+        "إضافة جبن"
+      ],
+      "first_words": "PIZZA مارينارا صلصة زيت زيتون"
+    },
+    "notes": "Printed Arabic restaurant menu (Alexandria) photographed under warm uneven light with a shadow band; English section headings PIZZA/PASTA/POTATOS/RICE/ADDITIONS, Arabic dish names, prices like 65.00. Small text in the left columns is low-contrast orange."
+  },
+  {
+    "file": "documents/menu_en_1.jpg",
+    "feature": "document",
+    "source": "https://www.flickr.com/photos/33661083@N06/10088726254",
+    "author": "StreetsofWashington",
+    "licence": "CC BY-NC 2.0",
+    "label": {
+      "language": "en",
+      "kind": "menu",
+      "clean_scan": true,
+      "title": "Linda's",
+      "phrases": [
+        "Linda's",
+        "OF 1125 FOURTEENTH ST. N.W.",
+        "SANDWICHES",
+        "Home Baked Va. Ham Sandwich",
+        "OUR OWN SPECIALTIES",
+        "Chicken Salad",
+        "COMBINATION SPECIALTIES",
+        "DRINKS & SODAS",
+        "DESSERTS",
+        "Your Inspection of Our Modern Kitchen is Invited"
+      ],
+      "first_words": "Linda's of 1125 Fourteenth St. N.W."
+    },
+    "notes": "Flat, slightly yellowed 1950s diner menu (Washington DC), two columns of typewriter-style items with dotted leaders and cent prices; green header with a photo and script title. Licence is non-commercial (BY-NC), acceptable for this non-commercial course evaluation."
+  },
+  {
+    "file": "documents/menu_en_2.jpg",
+    "feature": "document",
+    "source": "https://commons.wikimedia.org/wiki/File:Billy_Goat_Tavern_and_Grill_Menu_Board,_Original_Location,_430_North_Michigan_Avenue,_Chicago.jpg",
+    "author": "Spatms",
+    "licence": "CC BY-SA 4.0",
+    "label": {
+      "language": "en",
+      "kind": "menu",
+      "clean_scan": false,
+      "title": null,
+      "phrases": [
+        "CHEEZBORGER",
+        "HAM OR SAUSAGE",
+        "BACON & EGG",
+        "EGG SANDWICH",
+        "GRILLED CHEESE",
+        "RIBEYE",
+        "TRIPLE",
+        "ROAST",
+        "HAMBURGER"
+      ],
+      "first_words": "CHEEZBORGER DOUBLE HAM OR SAUSAGE"
+    },
+    "notes": "Billy Goat Tavern, Chicago: two lit letter-board menus hanging from the ceiling, shot from below at an angle; prices in red with no decimal point (599 = 5.99)."
+  },
+  {
+    "file": "documents/menu_en_3.jpg",
+    "feature": "document",
+    "source": "https://commons.wikimedia.org/wiki/File:Malt_Pier_Bistro_menu_board,_Newstead,_Queensland.jpg",
+    "author": "Kgbo",
+    "licence": "CC BY-SA 4.0",
+    "label": {
+      "language": "en",
+      "kind": "sign",
+      "clean_scan": false,
+      "title": "Malt PIER",
+      "phrases": [
+        "Malt PIER",
+        "15% Public Holiday",
+        "surcharge applies on",
+        "Anzac Day",
+        "25th April",
+        "Thank you for your",
+        "understanding and support"
+      ],
+      "first_words": "Malt PIER 15% Public Holiday"
+    },
+    "notes": "Framed printed surcharge notice on a bar counter, in front of a partly hidden handwritten chalk menu (Breakfast/lunch). Phrases are from the printed notice only; the chalk text is handwriting."
+  },
+  {
+    "file": "documents/menu_fr_1.jpg",
+    "feature": "document",
+    "source": "https://www.flickr.com/photos/71266843@N03/6650385139",
+    "author": "C John Thompson",
+    "licence": "CC BY-SA 2.0",
+    "label": {
+      "language": "fr",
+      "kind": "menu",
+      "clean_scan": false,
+      "title": "SPECIAL MIDI - LUNCH SPECIAL",
+      "phrases": [
+        "SPECIAL MIDI - LUNCH SPECIAL",
+        "Cash only",
+        "Boulettes - Dumplings",
+        "Porc et Chou Chinois",
+        "Boeuf et oignon au curry",
+        "Porc, crevettes et coriandre",
+        "Agneau et oignon",
+        "SOUPE DE BOULETTES",
+        "DUMPLINGS IN SOUP",
+        "Porc et baicai dans notre soupe maison"
+      ],
+      "first_words": "SPECIAL MIDI - LUNCH SPECIAL"
+    },
+    "notes": "Camera photo of a printed table-tent menu in a Montreal dumpling restaurant: French first, English in italics, Chinese dish names above each line; slight angle, busy food-photo background behind the text, prices like $7.49."
+  },
+  {
+    "file": "documents/page_ar_1.jpg",
+    "feature": "document",
+    "source": "https://commons.wikimedia.org/wiki/File:Arabic_newspaper_declare_formation_of_the_UAR,_1958.jpg",
+    "author": "Unknown author",
+    "licence": "Public domain",
+    "label": {
+      "language": "ar",
+      "kind": "page",
+      "clean_scan": true,
+      "title": "قامت الجمهورية العربية المتحدة",
+      "phrases": [
+        "الأهرام",
+        "بعون الله",
+        "قامت الجمهورية العربية المتحدة",
+        "يتكلم لأول مرة",
+        "نتيجة الاستفتاء",
+        "إقليم مصر",
+        "إقليم سوريا",
+        "دول العالم تتسابق",
+        "بالجمهورية الجديدة"
+      ],
+      "first_words": "الأهرام بعون الله قامت الجمهورية"
+    },
+    "notes": "Black-and-white scan of Al-Ahram front page, 1958 (formation of the UAR). Low resolution (~740 px); only the big headlines are legible, body text is too small. Print uses dotless final ya (فى)."
+  },
+  {
+    "file": "documents/page_ar_2.jpg",
+    "feature": "document",
+    "source": "https://commons.wikimedia.org/wiki/File:Newspaper_announces_military_coup_in_Syria_in_1970.jpg",
+    "author": "Unknown author",
+    "licence": "Public domain",
+    "label": {
+      "language": "ar",
+      "kind": "page",
+      "clean_scan": false,
+      "title": "الفريق الاسد يتسلم السلطة",
+      "phrases": [
+        "الأنوار",
+        "الجيش السوري يطيح",
+        "بالبعث المدني",
+        "الفريق الاسد يتسلم السلطة",
+        "بالاقامة الجبرية",
+        "يهاجمون الاسد في بيروت",
+        "القوة وحدها تحرر",
+        "الاراضي المحتلة"
+      ],
+      "first_words": "الأنوار الجيش السوري يطيح بالبعث"
+    },
+    "notes": "Camera photo of an aged Al-Anwar (Beirut) front page, 14 Nov 1970. Headlines carry some tashkeel (الاسَد, السّلطة) omitted in the phrases; Toshiba and JAL ads at the top."
+  },
+  {
+    "file": "documents/receipt_en_1.jpg",
+    "feature": "document",
+    "source": "https://www.flickr.com/photos/14913305@N00/6495633487",
+    "author": "Chris Hunkeler",
+    "licence": "CC BY-SA 2.0",
+    "label": {
+      "language": "en",
+      "kind": "receipt",
+      "clean_scan": false,
+      "title": null,
+      "phrases": [
+        "THIS SIDE UP",
+        "ON DASH",
+        "Price:",
+        "VALID UNTIL:",
+        "Dec10 2011",
+        "11:59PM Sat",
+        "PERMIT VALID ONLY ON",
+        "DATE ISSUED",
+        "EXCEPT FOR OVERNIGHT",
+        "PARKING PERMIT"
+      ],
+      "first_words": "San José State SAN JOSE STATE"
+    },
+    "notes": "Thermal parking receipt (San José State University, South Garage, all day, $5.00) tucked under a motorbike fuel-cap tab; the cap's tab hides part of the top lines; orange 'THIS SIDE UP / ON DASH' borders run vertically."
+  },
+  {
+    "file": "documents/receipt_en_2.jpg",
+    "feature": "document",
+    "source": "https://www.flickr.com/photos/24256351@N04/3466086426",
+    "author": "Seattle Municipal Archives",
+    "licence": "CC BY 2.0",
+    "label": {
+      "language": "en",
+      "kind": "receipt",
+      "clean_scan": true,
+      "title": "AMERICAN RED CROSS",
+      "phrases": [
+        "SERIES D",
+        "Washington",
+        "49726",
+        "THE NATIONAL WAR FINANCE COMMITTEE",
+        "AMERICAN RED CROSS",
+        "acknowledges with thanks, the receipt of",
+        "which you have generously contributed",
+        "SECOND RED CROSS WAR FUND.",
+        "For Local War Finance Committee"
+      ],
+      "first_words": "June 12 1918 Series D Washington"
+    },
+    "notes": "Flat scan of a 1918 American Red Cross donation receipt on pale blue card; printed form text with handwritten fill-ins (date, amount 'Four', signature, donor name and Seattle address). Phrases are printed text only."
+  },
+  {
+    "file": "documents/receipt_fr_1.jpg",
+    "feature": "document",
+    "source": "https://commons.wikimedia.org/wiki/File:Ticket_de_caisse_d%27un_magasin_de_v%C3%AAtements_C%26A.jpg",
+    "author": "C&A",
+    "licence": "Public domain",
+    "label": {
+      "language": "fr",
+      "kind": "receipt",
+      "clean_scan": true,
+      "title": "TOUTE LA MODE POUR FEMMES HOMMES ET ENFANTS",
+      "phrases": [
+        "TOUTE LA MODE POUR",
+        "FEMMES HOMMES ET ENFANTS",
+        "Echange ou Remboursement",
+        "Ticket exigé",
+        "délai 15 jours",
+        "7NOV81",
+        "1.054.00"
+      ],
+      "first_words": "TOUTE LA MODE POUR FEMMES"
+    },
+    "notes": "Flat scan of a creased 1981 C&A till receipt, faded purple ink; header is faint, then 9 dot-matrix lines dated 7NOV81 ending with the total 001.054.00."
+  },
+  {
+    "file": "documents/receipt_fr_2.jpg",
+    "feature": "document",
+    "source": "https://commons.wikimedia.org/wiki/File:2023-02-19_23-37-01_-_Ticket_de_caisse_rappel_de_produit.jpg",
+    "author": "Baidax",
+    "licence": "CC BY-SA 4.0",
+    "label": {
+      "language": "fr",
+      "kind": "receipt",
+      "clean_scan": false,
+      "title": null,
+      "phrases": [
+        "RAPPEL DE TOUTES LES PIZZAS",
+        "CH'UP BUITONI.",
+        "Si vous êtes encore",
+        "en possession de",
+        "ne le consommez pas.",
+        "Plus d'informations",
+        "au service client",
+        "0800 22 32 42",
+        "(service et appel gratuits)"
+      ],
+      "first_words": "RAPPEL DE TOUTES LES PIZZAS"
+    },
+    "notes": "Close camera photo of a thermal till receipt carrying a product-recall notice (Buitoni frozen pizzas); monospace print with words broken across lines (pr/oduit, BUIT/ONI); FSC logo shows through from the back."
+  },
+  {
+    "file": "documents/sign_ar_1.jpg",
+    "feature": "document",
+    "source": "https://commons.wikimedia.org/wiki/File:Arabic_street_sign_Muizz_Street_in_Cairo.jpg",
+    "author": "Marsupium",
+    "licence": "CC BY 4.0",
+    "label": {
+      "language": "ar",
+      "kind": "sign",
+      "clean_scan": false,
+      "title": "شارع المعز لدين الله",
+      "phrases": [
+        "شارع المعز لدين الله",
+        "النحاسين سابقا"
+      ],
+      "first_words": "شارع المعز لدين الله"
+    },
+    "notes": "Blue enamel street-name plate on a stone wall, Muizz Street, Cairo. Calligraphic (naskh) lettering, two lines only."
+  },
+  {
+    "file": "documents/sign_ar_2.jpg",
+    "feature": "document",
+    "source": "https://www.flickr.com/photos/126639523@N03/21160207252",
+    "author": "Kumpei Shiraishi",
+    "licence": "CC BY 2.0",
+    "label": {
+      "language": "ar",
+      "kind": "sign",
+      "clean_scan": false,
+      "title": null,
+      "phrases": [
+        "بوابات",
+        "Gates 3-8",
+        "Gates 9-11",
+        "جميع القاعات",
+        "All Lounges",
+        "فندق المطار",
+        "Airport Hotel",
+        "منفذ طوارئ",
+        "Emergency Exit",
+        "Terminal 3"
+      ],
+      "first_words": "بوابات Gates 3-8"
+    },
+    "notes": "Bilingual Arabic/English backlit wayfinding signs in an airport hall (Abu Dhabi), photographed from below in dim light with people in the foreground; yellow gate signs, green Emergency Exit sign. Arabic phrases: Gates, All lounges, Airport hotel, Emergency exit, Terminal 3 (مبنى الركاب 3)."
+  },
+  {
+    "file": "documents/sign_ar_3.jpg",
+    "feature": "document",
+    "source": "https://www.flickr.com/photos/126639523@N03/20549432383",
+    "author": "Kumpei Shiraishi",
+    "licence": "CC BY 2.0",
+    "label": {
+      "language": "ar",
+      "kind": "sign",
+      "clean_scan": false,
+      "title": "استعلامات",
+      "phrases": [
+        "استعلامات",
+        "Information"
+      ],
+      "first_words": "استعلامات Information"
+    },
+    "notes": "Hard case: tall white information pillar in an airport with the words 'استعلامات' and 'Information' set VERTICALLY (rotated 90 degrees) on two faces; the text appears twice; busy patterned ceiling."
+  },
+  {
+    "file": "documents/sign_en_1.jpg",
+    "feature": "document",
+    "source": "https://www.flickr.com/photos/39415781@N06/6001701419",
+    "author": "ell brown",
+    "licence": "CC BY 2.0",
+    "label": {
+      "language": "en",
+      "kind": "sign",
+      "clean_scan": false,
+      "title": "DANGER OF DEATH",
+      "phrases": [
+        "DANGER OF DEATH"
+      ],
+      "first_words": "DANGER OF DEATH"
+    },
+    "notes": "Yellow electrical-hazard sign (lightning bolt striking a falling figure in a triangle) screwed to a wooden fence; a single line of bold text at the bottom. Short-text case."
+  },
+  {
+    "file": "documents/sign_en_2.jpg",
+    "feature": "document",
+    "source": "https://www.flickr.com/photos/37996580417@N01/15952860663",
+    "author": "gruntzooki",
+    "licence": "CC BY-SA 2.0",
+    "label": {
+      "language": "en",
+      "kind": "sign",
+      "clean_scan": false,
+      "title": "DEFENCE AREA",
+      "phrases": [
+        "DEFENCE AREA",
+        "NO ADMISSION EXCEPT ON BUSINESS",
+        "ANY PERSON PROCEEDING BEYOND THIS NOTICE",
+        "SUBJECT TO RESTRICTIONS IMPOSED",
+        "DEFENCE REGULATIONS 1990",
+        "COMMANDER JOINT FORCES NEW ZEALAND",
+        "BE DETAINED AND SEARCHED",
+        "SHIP, BOAT, AIRCRAFT, RECEPTACLE",
+        "by order of",
+        "MINISTER OF DEFENCE"
+      ],
+      "first_words": "DEFENCE AREA NO ADMISSION EXCEPT"
+    },
+    "notes": "Dense all-caps yellow notice on a post in front of a chain-link fence (Wellington, NZ army base), bright sun with hard shadows; 11 centred lines of body text plus a signature block."
+  },
+  {
+    "file": "documents/sign_en_3.jpg",
+    "feature": "document",
+    "source": "https://www.flickr.com/photos/22326055@N06/11652988504",
+    "author": "theirhistory",
+    "licence": "CC BY-NC-SA 2.0",
+    "label": {
+      "language": "en",
+      "kind": "sign",
+      "clean_scan": false,
+      "title": "DANGER SINKING MUD",
+      "phrases": [
+        "DANGER",
+        "SINKING MUD"
+      ],
+      "first_words": "DANGER SINKING MUD"
+    },
+    "notes": "Triangular perforated-metal warning sign on a wooden post on a tidal mudflat (Sand Bay, UK) with a pictogram of a sinking person; a small secondary plate below repeats the warning in text too small to read reliably. Licence is non-commercial (BY-NC-SA), acceptable for this non-commercial course evaluation."
+  },
+  {
+    "file": "documents/sign_fr_1.jpg",
+    "feature": "document",
+    "source": "https://commons.wikimedia.org/wiki/File:Panneau_information_quai_sncf.JPG",
+    "author": "KoS",
+    "licence": "CC BY-SA 3.0",
+    "label": {
+      "language": "fr",
+      "kind": "sign",
+      "clean_scan": false,
+      "title": "Départ",
+      "phrases": [
+        "Départ",
+        "Voie",
+        "MANTES LA JOLIE",
+        "BREVAL",
+        "BUEIL",
+        "EVREUX",
+        "LA BONNEVILLE S/ITON CONCHES",
+        "ROMILLY LA PUTHENAYE",
+        "BEAUMONT LE ROGER",
+        "SERQUIGNY"
+      ],
+      "first_words": "Départ 16h10 Voie 15"
+    },
+    "notes": "Split-flap train departure board on a station platform (Paris Saint-Lazare style), shot from below; strong window reflection across the upper right of the glass. Time shown as 16 h 10, platform (Voie) 15."
+  },
+  {
+    "file": "documents/sign_fr_2.jpg",
+    "feature": "document",
+    "source": "https://commons.wikimedia.org/wiki/File:Panneau_information_porte_francois_1er.jpg",
+    "author": "FERNANDES Gilbert",
+    "licence": "CC BY-SA 4.0",
+    "label": {
+      "language": "fr",
+      "kind": "sign",
+      "clean_scan": false,
+      "title": null,
+      "phrases": [
+        "Porte donnée par François Ier",
+        "la Grotte",
+        "Jean GUIRAMAND, sculpteur aixois",
+        "exécutée de 1517 à 1522",
+        "Préfet du Var",
+        "A la fin du XIXème siècle",
+        "la cheminée François Ier",
+        "un nouvel oratoire",
+        "restauré en 1995",
+        "\"monument historique\" en 1979"
+      ],
+      "first_words": "Porte donnée par François Ier"
+    },
+    "notes": "Typed A5 notice behind glass held by four metal clips on a rough wall (Sainte-Baume); two justified paragraphs, glare/reflection on the left side of the glass."
+  },
+  {
+    "file": "documents/sign_fr_3.jpg",
+    "feature": "document",
+    "source": "https://www.flickr.com/photos/40936370@N00/5693047219",
+    "author": "Abode of Chaos",
+    "licence": "CC BY 2.0",
+    "label": {
+      "language": "fr",
+      "kind": "sign",
+      "clean_scan": true,
+      "title": "PORTES OUVERTES SUR L’ÉTRANGE À LA DEMEURE DU CHAOS",
+      "phrases": [
+        "PORTES OUVERTES",
+        "DEMEURE DU CHAOS",
+        "La NUIT des MUSÉES",
+        "Samedi 14 mai 2011 de 19h30 à 23h30",
+        "Visite des lieux privatifs",
+        "projections inédites",
+        "Toutes les infos sur",
+        "demeureduchaos.org",
+        "jours fériés",
+        "Entrée libre et gratuite"
+      ],
+      "first_words": "Portes ouvertes sur l’étrange à la Demeure du Chaos"
+    },
+    "notes": "Born-digital event poster (Nuit européenne des Musées 2011): white small-caps headline on black, a large metal skull sculpture photo in the middle, then several lines of smaller white body text. Clean image, not a camera photo."
+  },
+  {
+    "file": "barcodes/ean_generated_1.jpg",
+    "feature": "barcode",
+    "source": "https://commons.wikimedia.org/wiki/File:EAN13.jpg",
+    "author": "Vương Ngân Hà at vi.wikipedia",
+    "licence": "Public domain",
+    "label": {
+      "digits": "1234567890128",
+      "symbology": "EAN-13",
+      "kind": "generated"
+    },
+    "notes": "Clean generated EAN-13 graphic (640x480 JPEG), serif digits under the bars; very little quiet zone at the left edge. Check digit verified (8)."
+  },
+  {
+    "file": "barcodes/ean_generated_2.jpg",
+    "feature": "barcode",
+    "source": "https://www.flickr.com/photos/21735841@N05/2945789229",
+    "author": "BillPe",
+    "licence": "CC BY 2.0",
+    "label": {
+      "digits": "9780735623873",
+      "symbology": "EAN-13",
+      "kind": "generated"
+    },
+    "notes": "Clean generated EAN-13 graphic (500 px wide, white background) of the same ISBN as ean_package_2; check digit verified."
+  },
+  {
+    "file": "barcodes/ean_package_1.jpg",
+    "feature": "barcode",
+    "source": "https://www.flickr.com/photos/22539273@N00/39253408435",
+    "author": "*_*",
+    "licence": "CC BY 2.0",
+    "label": {
+      "digits": "9781983995330",
+      "symbology": "EAN-13",
+      "kind": "package_photo"
+    },
+    "notes": "ISBN (Bookland EAN-13) barcode on the back cover of a paperback lying on a wooden table, shot at an angle; a separate 5-digit add-on '90000 >' sits to the right and 'ISBN 9781983995330' is printed above. Check digit verified."
+  },
+  {
+    "file": "barcodes/ean_package_2.jpg",
+    "feature": "barcode",
+    "source": "https://www.flickr.com/photos/21735841@N05/2946652050",
+    "author": "BillPe",
+    "licence": "CC BY 2.0",
+    "label": {
+      "digits": "9780735623873",
+      "symbology": "EAN-13",
+      "kind": "package_photo"
+    },
+    "notes": "ISBN-13 barcode on the back of a book/box (Part No. X13-92840), photographed at a slant with soft focus at the edges; 5-digit add-on '90000' at right; 'ISBN-13: 978-0-7356-2387-3' and 'ISBN-10: 0-7356-2387-2' printed above. Check digit verified."
+  },
+  {
+    "file": "barcodes/upc_partial_1.jpg",
+    "feature": "barcode",
+    "source": "https://www.flickr.com/photos/49503155381@N01/2475845791",
+    "author": "incurable_hippie",
+    "licence": "CC BY-NC 2.0",
+    "label": {
+      "digits": null,
+      "symbology": "UPC-A",
+      "kind": "package_photo"
+    },
+    "notes": "Hard case: blue macro shot of a printed barcode cropped on both sides; only the partial digits '014721 11229' are visible, so the full code cannot be read or decoded. Licence is non-commercial (BY-NC), acceptable for this non-commercial course evaluation."
+  },
+  {
+    "file": "pointing/negative_fist_1.jpg",
+    "feature": "pointing",
+    "source": "https://www.flickr.com/photos/122393034@N04/14496866427",
+    "author": "pabak sarkar",
+    "licence": "CC BY 2.0",
+    "label": {
+      "hand": true,
+      "pointing": false,
+      "target_kind": "none",
+      "target": null,
+      "nearby_words": []
+    },
+    "notes": "Negative: a single raised clenched fist in sharp focus against a blurred crowd with more raised arms; no finger extended."
+  },
+  {
+    "file": "pointing/negative_hold_1.jpg",
+    "feature": "pointing",
+    "source": "https://www.flickr.com/photos/29481208@N08/14283260914",
+    "author": "andreasdantz",
+    "licence": "CC BY 2.0",
+    "label": {
+      "hand": true,
+      "pointing": false,
+      "target_kind": "none",
+      "target": null,
+      "nearby_words": []
+    },
+    "notes": "Negative: speaker on a dark stage holds a microphone in one hand and stretches the other arm out holding two books (fingers wrapped around them, no index finger extended). Small hand relative to the frame, low light."
+  },
+  {
+    "file": "pointing/negative_hold_2.jpg",
+    "feature": "pointing",
+    "source": "https://www.flickr.com/photos/51035767928@N01/79965532",
+    "author": "Brett L.",
+    "licence": "CC BY-SA 2.0",
+    "label": {
+      "hand": true,
+      "pointing": false,
+      "target_kind": "none",
+      "target": null,
+      "nearby_words": []
+    },
+    "notes": "Negative: three people on a hillside at sunset seen from behind; one man holds a coloured paper map in his hand without pointing at it."
+  },
+  {
+    "file": "pointing/negative_hold_3.jpg",
+    "feature": "pointing",
+    "source": "https://www.flickr.com/photos/22746936@N02/2211459923",
+    "author": "CoCreatr",
+    "licence": "CC BY-SA 2.0",
+    "label": {
+      "hand": true,
+      "pointing": false,
+      "target_kind": "none",
+      "target": null,
+      "nearby_words": []
+    },
+    "notes": "Negative: close-up of a hand gripping an old candy-bar phone that is scanning a QR code off a monitor showing a Flickr page ('QR Codes in the wild'); fingers wrap the phone, none is extended to point."
+  },
+  {
+    "file": "pointing/negative_nohand_1.jpg",
+    "feature": "pointing",
+    "source": "https://www.flickr.com/photos/38198991@N00/392280534",
+    "author": "ninefish",
+    "licence": "CC BY 2.0",
+    "label": {
+      "hand": false,
+      "pointing": false,
+      "target_kind": "none",
+      "target": null,
+      "nearby_words": []
+    },
+    "notes": "Negative: grey beach and surf at dusk with sun rays through clouds; no person, no hand, no text."
+  },
+  {
+    "file": "pointing/negative_palm_1.jpg",
+    "feature": "pointing",
+    "source": "https://www.flickr.com/photos/90784314@N00/4040660188",
+    "author": "SWoo",
+    "licence": "CC BY-NC-SA 2.0",
+    "label": {
+      "hand": true,
+      "pointing": false,
+      "target_kind": "none",
+      "target": null,
+      "nearby_words": []
+    },
+    "notes": "Negative: road cyclist (tilted wide-angle shot) holds an open palm with all five fingers spread toward the camera; no finger singled out. Text on the jersey and bike frame (STEELMAN). Licence is non-commercial (BY-NC-SA), acceptable for this non-commercial course evaluation."
+  },
+  {
+    "file": "pointing/point_map_1.jpg",
+    "feature": "pointing",
+    "source": "https://www.flickr.com/photos/48039697@N05/10290673676",
+    "author": "Boston City Archives",
+    "licence": "CC BY 2.0",
+    "label": {
+      "hand": true,
+      "pointing": true,
+      "target_kind": "object",
+      "target": "map",
+      "nearby_words": []
+    },
+    "notes": "Archival B&W press photo (Boston, 1960s): Mayor John F. Collins points his right index finger at a large unrolled street map held flat in front of a group of children. Map lettering is not legible, so the target is the map itself; crop marks and handwriting on the print margin."
+  },
+  {
+    "file": "pointing/point_map_2.jpg",
+    "feature": "pointing",
+    "source": "https://www.flickr.com/photos/51035701919@N01/11837006",
+    "author": "teezeh",
+    "licence": "CC BY-SA 2.0",
+    "label": {
+      "hand": true,
+      "pointing": true,
+      "target_kind": "object",
+      "target": "map",
+      "nearby_words": [
+        "Der Forstenrieder Park",
+        "park map",
+        "Buchendorf"
+      ]
+    },
+    "notes": "Person in a patterned cap reaches into the frame and touches a large printed park map (Der Forstenrieder Park, German information board) with the index finger of a fingerless-gloved hand; the fingertip rests on green forest with no label under it. Title and a German rules panel are legible."
+  },
+  {
+    "file": "pointing/point_map_3.jpg",
+    "feature": "pointing",
+    "source": "https://www.flickr.com/photos/45796762@N03/8053607451",
+    "author": "IITA Image Library",
+    "licence": "CC BY-NC 2.0",
+    "label": {
+      "hand": true,
+      "pointing": true,
+      "target_kind": "object",
+      "target": "aerial map",
+      "nearby_words": [
+        "map",
+        "aerial photograph",
+        "satellite image"
+      ]
+    },
+    "notes": "Man leaning over a table points with his right index finger at a large aerial-photo map; other hand flat on the map. Indoor office lighting. Licence is non-commercial (BY-NC), acceptable for this non-commercial course evaluation."
+  },
+  {
+    "file": "pointing/point_map_4.jpg",
+    "feature": "pointing",
+    "source": "https://www.flickr.com/photos/97069641@N00/15753474599",
+    "author": "New Jersey State Library",
+    "licence": "CC BY-NC 2.0",
+    "label": {
+      "hand": true,
+      "pointing": true,
+      "target_kind": "object",
+      "target": "projected map",
+      "nearby_words": [
+        "map",
+        "screen",
+        "New Jersey map",
+        "projection screen"
+      ]
+    },
+    "notes": "Older speaker at the NJ State Library points his left index finger at a faint historical map of New Jersey projected on a screen behind him (fingertip just left of the map, in the air). Licence is non-commercial (BY-NC), acceptable for this non-commercial course evaluation."
+  },
+  {
+    "file": "pointing/point_object_1.jpg",
+    "feature": "pointing",
+    "source": "https://www.flickr.com/photos/35034345586@N01/6847658669",
+    "author": "justin",
+    "licence": "CC BY 2.0",
+    "label": {
+      "hand": true,
+      "pointing": true,
+      "target_kind": "object",
+      "target": "shoulder joint model",
+      "nearby_words": [
+        "anatomical model",
+        "shoulder",
+        "bone model",
+        "skeleton model"
+      ]
+    },
+    "notes": "Man in glasses points with his right index finger at a plastic anatomical shoulder-joint model he holds in his left hand (his left index finger also touches it). Office background with a monitor showing 'Have you washed your hands?' far from the fingertip."
+  },
+  {
+    "file": "pointing/point_object_2.jpg",
+    "feature": "pointing",
+    "source": "https://www.flickr.com/photos/27670134@N05/2587786253",
+    "author": "QuinnDombrowski",
+    "licence": "CC BY-SA 2.0",
+    "label": {
+      "hand": true,
+      "pointing": true,
+      "target_kind": "object",
+      "target": "goat cheese",
+      "nearby_words": [
+        "cheese",
+        "piece of cheese"
+      ]
+    },
+    "notes": "Close-up: one hand holds a small round of white goat cheese while the other hand's index finger points down at it; shallow depth of field, plates with bread at the edges."
+  },
+  {
+    "file": "pointing/point_word_1.jpg",
+    "feature": "pointing",
+    "source": "https://www.flickr.com/photos/28728472@N05/21701091784",
+    "author": "Cre8con",
+    "licence": "CC BY-SA 2.0",
+    "label": {
+      "hand": true,
+      "pointing": true,
+      "target_kind": "word",
+      "target": "300 sculptures",
+      "nearby_words": [
+        "34,000 book illustrations",
+        "sculptures",
+        "100,000 prints and engravings",
+        "13,500 paintings"
+      ]
+    },
+    "notes": "Presenter on a dark stage, seen from behind, raises his right arm and points his index finger straight up at a projected slide; the fingertip sits about a hand's length below the last line of the list ('300 sculptures') next to a B&W portrait of Picasso. Pointing-at-text from a distance."
+  },
+  {
+    "file": "pointing/point_word_2.jpg",
+    "feature": "pointing",
+    "source": "https://www.flickr.com/photos/9872196@N08/42480602371",
+    "author": "John Havery Samuel",
+    "licence": "CC BY-NC 2.0",
+    "label": {
+      "hand": true,
+      "pointing": true,
+      "target_kind": "word",
+      "target": null,
+      "nearby_words": []
+    },
+    "notes": "B&W photo: a toddler sitting on a wooden floor touches a handwritten letter with an extended index finger, fingertip resting on the first line of text. The text is handwritten and upside-down from the camera, so the exact word under the fingertip is not reliably legible (target null); use for hand/pointing detection and fingertip location. Licence is non-commercial (BY-NC), acceptable for this non-commercial course evaluation."
+  }
+]
