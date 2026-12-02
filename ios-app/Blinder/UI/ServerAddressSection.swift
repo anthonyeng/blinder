@@ -9,31 +9,41 @@ struct ServerAddressSection: View {
     var onSave: @MainActor () -> Void = {}
     @State private var draft = ""
     @State private var invalid = false
+    @State private var expanded = false
 
     var body: some View {
         Section {
-            TextField(text: $draft, prompt: Text(verbatim: model.settings.builtInServerURL)) {
+            // Closed by default: only developers and demo set-ups need it.
+            DisclosureGroup(isExpanded: $expanded) {
+                TextField(text: $draft, prompt: Text(verbatim: model.settings.builtInServerURL)) {
+                    Text("Server address")
+                }
+                .textContentType(.URL)
+                .keyboardType(.URL)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .submitLabel(.done)
+                .onSubmit(save)
+                .frame(minHeight: 44)
+                .accessibilityLabel(Text("Server address"))
+                .accessibilityIdentifier("settings.server")
+                if invalid {
+                    Text("The server address is not valid.")
+                        .font(.body.bold())
+                }
+                Text("Leave empty to use the address built into the app: \(model.settings.builtInServerURL)")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            } label: {
                 Text("Server address")
-            }
-            .textContentType(.URL)
-            .keyboardType(.URL)
-            .textInputAutocapitalization(.never)
-            .autocorrectionDisabled()
-            .submitLabel(.done)
-            .onSubmit(save)
-            .frame(minHeight: 44)
-            .accessibilityLabel(Text("Server address"))
-            .accessibilityIdentifier("settings.server")
-            if invalid {
-                Text("The server address is not valid.")
-                    .font(.body.bold())
             }
         } header: {
             Text("Advanced")
-        } footer: {
-            Text("Leave empty to use the address built into the app: \(model.settings.builtInServerURL)")
         }
-        .onAppear { draft = model.settings.serverOverride }
+        .onAppear {
+            draft = model.settings.serverOverride
+            expanded = !draft.isEmpty
+        }
     }
 
     private func save() {

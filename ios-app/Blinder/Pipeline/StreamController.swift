@@ -121,6 +121,15 @@ final class StreamController {
         startFocusUpdates(api: api)
     }
 
+    #if DEBUG
+    /// Screenshots in the simulator (no camera there): pretend to stream, with fixed detections.
+    func showDemo(state: State, detections: DetectionResult?) {
+        self.state = state
+        self.detections = detections
+        doorDetectionActive = true // the model is bundled; only the camera is missing here
+    }
+    #endif
+
     func stop() async {
         focusTask?.cancel()
         focusTask = nil

@@ -65,6 +65,12 @@ final class AppModel {
         UITestHooks.listenForDoorAlerts(stream)
         #endif
         token = keychain.read(Self.tokenAccount)
+        #if DEBUG
+        if DemoMode.isOn { // simulator screenshots: signed in, past the disclaimer, no network
+            token = DemoMode.screen == "account" ? nil : "demo"
+            disclaimerAccepted = DemoMode.screen != "disclaimer"
+        }
+        #endif
         voice.rateMultiplier = settings.speechRate
 
         danger = DangerMonitor(settings: settings, voice: voice, feedback: feedback)
@@ -109,6 +115,12 @@ final class AppModel {
 
     /// After the disclaimer (and signing in): fetch the server config and start the camera stream.
     func startSession() async {
+        #if DEBUG
+        if DemoMode.isOn {
+            DemoMode.apply(to: self)
+            return
+        }
+        #endif
         guard disclaimerAccepted, isSignedIn, let api else { return }
         do {
             serverConfig = try await api.config()

@@ -18,6 +18,9 @@ struct RootView: View {
                 MainView()
             }
         }
+        // Dark everywhere: yellow on black is the highest-contrast pairing for people with low
+        // vision, and the camera screen is dark anyway, so the app reads as one thing.
+        .preferredColorScheme(.dark)
         // Blinder's own language setting wins over the phone's system language.
         .environment(\.locale, Locale(identifier: model.settings.language.rawValue))
         .environment(\.layoutDirection, model.settings.language.layoutDirection)

@@ -23,6 +23,15 @@ final class AskCoordinator {
     private(set) var heard = ""
     /// The last answer, as text.
     private(set) var answer = ""
+
+    #if DEBUG
+    /// Screenshots in the simulator: a fixed phase, question and answer.
+    func showDemo(phase: Phase, heard: String, answer: String) {
+        self.phase = phase
+        self.heard = heard
+        self.answer = answer
+    }
+    #endif
     private(set) var confidence: Double?
     private(set) var saidNotSure = false
     /// Which speech-to-text engine was used last (shown in Settings → Status).

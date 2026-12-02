@@ -1,44 +1,51 @@
 import SwiftUI
 
-/// The main screen: a small status line, what the camera sees, one huge Ask button, what was
-/// heard and what Blinder answered. Designed for VoiceOver first: the camera picture is hidden
-/// from it, so the whole screen is still a handful of elements.
+/// The main screen: the live camera fills the whole screen, with the controls floating on it.
+///
+/// - Top: the stream status (LIVE / Connecting… / Camera off) and Settings.
+/// - Over the picture: the phone's own item detections.
+/// - Bottom: what was asked and answered, and the big Ask button — always a large target,
+///   because a blind user finds it by position, not by looking.
+///
+/// For VoiceOver the picture is hidden, so the screen is still a handful of elements:
+/// status, Settings, the conversation, Ask. A two-finger double tap (magic tap) asks from anywhere.
 struct MainView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dynamicTypeSize) private var typeSize
-    @State private var showSettings = false
+    @State private var showSettings = Self.settingsAtLaunch
+
+    #if DEBUG
+    private static var settingsAtLaunch: Bool { DemoMode.isOn && DemoMode.screen == "settings" }
+    #else
+    private static let settingsAtLaunch = false
+    #endif
 
     var body: some View {
-        VStack(spacing: 16) {
-            HStack(alignment: .center) {
-                StatusLine()
-                Spacer(minLength: 8)
-                SOSButton()
-                Button {
-                    showSettings = true
-                } label: {
-                    Image(systemName: "gearshape.fill")
-                        .font(.title)
-                        .frame(width: 60, height: 60)
+        ZStack {
+            CameraLayer()
+            VStack(spacing: 12) {
+                HStack(alignment: .top, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        StatusLine()
+                        if CameraBadge(model.stream.state) == .live {
+                            PrivacyNote()
+                            SceneChip()
+                        }
+                    }
+                    Spacer(minLength: 0)
+                    SOSButton()
+                    SettingsButton { showSettings = true }
                 }
-                .accessibilityLabel(Text("Settings"))
-                .accessibilityIdentifier("main.settings")
+                Spacer(minLength: 0)
+                ConversationCard()
+                AskButton()
+                    .frame(height: typeSize.isAccessibilitySize ? 220 : 148)
             }
-
-            // About 40% of the screen; less with the largest text sizes, so the Ask button and
-            // the answer keep their room.
-            CameraCard()
-                .containerRelativeFrame(.vertical) { height, _ in
-                    height * (typeSize.isAccessibilitySize ? 0.28 : 0.42)
-                }
-
-            AskButton()
-                .frame(minHeight: 140, maxHeight: .infinity)
-
-            ConversationCard()
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
         }
-        .padding(16)
-        // VoiceOver "magic tap" (two-finger double tap) starts or stops listening from anywhere.
+        // Light text and glass on top of a camera picture, whatever the phone's appearance.
+        .environment(\.colorScheme, .dark)
         .accessibilityAction(.magicTap) { model.ask.toggle() }
         .overlay { DangerOverlay() } // "Are you OK?" / "Family alerted" (Safety/DangerMonitor)
         .sheet(isPresented: $showSettings) {
@@ -50,12 +57,12 @@ struct MainView: View {
     }
 }
 
-/// Which badge the camera card shows for a stream state.
+/// Which badge the camera shows for a stream state.
 enum CameraBadge: Equatable {
     /// Streaming (LiveKit, or HTTP uploads in lite mode).
     case live
     case connecting
-    /// Stopped or failed: a dark "Camera off" placeholder instead of the picture.
+    /// Stopped or failed: a dark "Camera off" screen instead of the picture.
     case off
 
     init(_ state: StreamController.State) {
@@ -67,83 +74,125 @@ enum CameraBadge: Equatable {
     }
 }
 
-/// The camera card on the main screen: the live picture with a LIVE / Connecting… badge, or
-/// "Camera off", and a line saying faces are blurred before anything is sent.
-///
-/// For VoiceOver the picture and its badge are hidden: they say nothing a blind user needs,
-/// and the status line above already reads "Live", "Connecting…" or "Camera off".
-struct CameraCard: View {
+/// The live picture, edge to edge, with the detections on it and soft shades at the top and
+/// bottom so the floating controls stay readable on any scene. Hidden from VoiceOver.
+struct CameraLayer: View {
     @Environment(AppModel.self) private var model
 
     private var badge: CameraBadge { CameraBadge(model.stream.state) }
 
     var body: some View {
-        VStack(spacing: 6) {
-            ZStack(alignment: .topLeading) {
-                CameraPreview(session: model.stream.previewSession, isRunning: model.stream.isRunning)
-                if badge == .live, let detections = model.stream.detections {
-                    DetectionOverlay(result: detections, language: model.settings.language)
-                }
-                if badge == .off {
-                    placeholder
-                } else {
-                    badgeView
-                        .padding(12)
-                }
-            }
-            .clipShape(.rect(cornerRadius: 24))
-            .accessibilityHidden(true)
-
-            Text("Faces are blurred before anything is sent.")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
-                .accessibilityIdentifier("main.privacy")
-        }
-    }
-
-    private var badgeView: some View {
-        HStack(spacing: 6) {
-            if badge == .live {
-                Circle()
-                    .fill(.red)
-                    .frame(width: 10, height: 10)
-                Text("LIVE")
-                    .font(.caption.bold())
-            } else {
-                ProgressView()
-                    .controlSize(.small)
-                    .tint(.white)
-                Text("Connecting…")
-                    .font(.caption.bold())
-            }
-        }
-        .foregroundStyle(.white)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 6)
-        .background(.black.opacity(0.65), in: .capsule)
-    }
-
-    private var placeholder: some View {
         ZStack {
-            Color(white: 0.12)
-            VStack(spacing: 8) {
-                Image(systemName: "video.slash.fill")
-                    .font(.largeTitle)
-                    .accessibilityHidden(true)
-                Text("Camera off")
-                    .font(.title3.bold())
+            Color.black
+            if badge == .off {
+                cameraOff
+            } else {
+                picture
+                if badge == .live, let detections = model.stream.detections {
+                    DetectionOverlay(result: detections, language: model.settings.language, showsSceneNames: false)
+                }
             }
-            .foregroundStyle(.white.opacity(0.85))
-            .padding()
+            VStack(spacing: 0) {
+                LinearGradient(colors: [.black.opacity(0.55), .clear], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 200)
+                Spacer(minLength: 0)
+                LinearGradient(colors: [.clear, .black.opacity(0.65)], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 360)
+            }
+            .allowsHitTesting(false)
         }
+        .ignoresSafeArea()
+        .accessibilityHidden(true)
+    }
+
+    @ViewBuilder private var picture: some View {
+        #if DEBUG
+        if DemoMode.isOn, let image = DemoMode.image {
+            Color.clear
+                .overlay { Image(uiImage: image).resizable().scaledToFill().accessibilityHidden(true) }
+                .clipped()
+        } else {
+            CameraPreview(session: model.stream.previewSession, isRunning: model.stream.isRunning)
+        }
+        #else
+        CameraPreview(session: model.stream.previewSession, isRunning: model.stream.isRunning)
+        #endif
+    }
+
+    private var cameraOff: some View {
+        VStack(spacing: 12) {
+            Image(systemName: "video.slash.fill")
+                .font(.system(size: 44, weight: .semibold))
+                .accessibilityHidden(true)
+            Text("Camera off")
+                .font(.title2.weight(.semibold))
+        }
+        .foregroundStyle(.white.opacity(0.7))
+    }
+}
+
+/// "Faces are blurred before anything is sent." — a small reassurance under the status.
+struct PrivacyNote: View {
+    var body: some View {
+        Label {
+            Text("Faces are blurred before anything is sent.")
+        } icon: {
+            Image(systemName: "eye.slash")
+        }
+        .font(.footnote)
+        .foregroundStyle(.white.opacity(0.85))
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
+        .glassEffect(.regular, in: .capsule)
+        .accessibilityIdentifier("main.privacy")
+    }
+}
+
+/// Where the phone thinks it is ("supermarket"): MobileCLIP's whole-scene matches, as one chip.
+struct SceneChip: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let names = (model.stream.detections?.packet.items ?? [])
+            .filter { $0.box == nil }
+            .map { Vocabulary.bundled.name($0.id, model.settings.language) }
+        if !names.isEmpty {
+            Label {
+                Text(verbatim: names.joined(separator: " · "))
+            } icon: {
+                Image(systemName: "sparkle.magnifyingglass")
+            }
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(.white)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .glassEffect(.regular.tint(.cyan.opacity(0.35)), in: .capsule)
+            .accessibilityHidden(true) // the picture's details are for sighted helpers
+        }
+    }
+}
+
+/// Settings, as a round glass button (60 pt: a large target).
+struct SettingsButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "gearshape.fill")
+                .font(.title2.weight(.semibold))
+                .foregroundStyle(.white)
+                .frame(width: 60, height: 60)
+        }
+        .glassEffect(.regular.interactive(), in: .circle)
+        .accessibilityLabel(Text("Settings"))
+        .accessibilityIdentifier("main.settings")
     }
 }
 
 /// Tap to start, tap again to send — or hold while speaking and let go to send.
 struct AskButton: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var pressStarted: Date?
     @State private var holdTimer: Task<Void, Never>?
     @State private var holding = false
@@ -151,24 +200,28 @@ struct AskButton: View {
     private var phase: AskCoordinator.Phase { model.ask.phase }
 
     var body: some View {
-        VStack(spacing: 20) {
-            Image(systemName: symbol)
-                .font(.system(size: 96, weight: .bold))
-                .symbolEffect(.pulse, isActive: [.preparing, .listening, .thinking].contains(phase))
-                .accessibilityHidden(true)
-            Text(title)
-                .font(.largeTitle.bold())
-                .multilineTextAlignment(.center)
-                .minimumScaleFactor(0.6)
-            Text(subtitle)
-                .font(.title3)
-                .multilineTextAlignment(.center)
+        Group {
+            if typeSize.isAccessibilitySize {
+                VStack(spacing: 10) {
+                    icon
+                    labels(alignment: .center)
+                }
+            } else {
+                HStack(spacing: 18) {
+                    icon
+                    labels(alignment: .leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
         }
-        .foregroundStyle(.black)
-        .padding(24)
+        .foregroundStyle(.white)
+        .padding(.horizontal, 24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(background, in: .rect(cornerRadius: 32))
-        .contentShape(.rect(cornerRadius: 32))
+        // Solid, not glass: the most important control keeps full contrast on any scene.
+        .background(background, in: .rect(cornerRadius: 32, style: .continuous))
+        .scaleEffect(pressStarted == nil ? 1 : 0.97)
+        .animation(.spring(response: 0.3, dampingFraction: 0.8), value: pressStarted == nil)
+        .contentShape(.rect(cornerRadius: 32, style: .continuous))
         .gesture(pressGesture)
         // One accessible element: VoiceOver double tap = tap.
         .accessibilityElement(children: .ignore)
@@ -179,6 +232,29 @@ struct AskButton: View {
         .accessibilityIdentifier("main.ask")
         .onChange(of: phase) { _, newPhase in
             announce(newPhase)
+        }
+    }
+
+    private var icon: some View {
+        Image(systemName: symbol)
+            .font(.system(size: 34, weight: .bold))
+            .symbolEffect(.pulse, isActive: [.preparing, .listening, .thinking].contains(phase))
+            .frame(width: 72, height: 72)
+            .background(.black.opacity(0.12), in: .circle)
+            .accessibilityHidden(true)
+    }
+
+    private func labels(alignment: HorizontalAlignment) -> some View {
+        VStack(alignment: alignment, spacing: 4) {
+            Text(title)
+                .font(.largeTitle.weight(.bold))
+                .minimumScaleFactor(0.7)
+                .lineLimit(1)
+            Text(subtitle)
+                .font(.subheadline.weight(.medium))
+                .opacity(0.75)
+                .multilineTextAlignment(alignment == .leading ? .leading : .center)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -267,29 +343,30 @@ struct ConversationCard: View {
     var body: some View {
         let ask = model.ask
         if !ask.heard.isEmpty || !ask.answer.isEmpty {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 10) {
                 if !ask.heard.isEmpty {
                     LabeledContent {
-                        Text(ask.heard).font(.title3)
+                        Text(ask.heard).font(.body)
                     } label: {
-                        Text("You asked").font(.headline)
+                        Text("You asked").font(.footnote.weight(.semibold))
                     }
                     .labeledContentStyle(.vertical)
                     .accessibilityIdentifier("main.heard")
                 }
                 if !ask.answer.isEmpty {
                     LabeledContent {
-                        Text(ask.answer).font(.title2.bold())
+                        Text(ask.answer).font(.title3.weight(.semibold))
                     } label: {
-                        Text("Blinder").font(.headline)
+                        Text("Blinder").font(.footnote.weight(.semibold))
                     }
                     .labeledContentStyle(.vertical)
                     .accessibilityIdentifier("main.answer")
                 }
             }
+            .foregroundStyle(.white)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(16)
-            .background(.thinMaterial, in: .rect(cornerRadius: 20))
+            .glassEffect(.regular, in: .rect(cornerRadius: 24, style: .continuous))
             .accessibilityElement(children: .combine)
         }
     }
@@ -309,20 +386,31 @@ extension LabeledContentStyle where Self == VerticalLabeledContentStyle {
     static var vertical: VerticalLabeledContentStyle { VerticalLabeledContentStyle() }
 }
 
-/// "Live", "Lite mode", "Connecting…", "Camera off".
+/// "Live", "Lite mode", "Connecting…", "Camera off": a glass pill at the top left.
 struct StatusLine: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
         HStack(spacing: 8) {
-            Circle()
-                .fill(color)
-                .frame(width: 14, height: 14)
-                .accessibilityHidden(true)
+            if model.stream.state == .starting {
+                ProgressView()
+                    .controlSize(.small)
+                    .tint(.white)
+                    .accessibilityHidden(true)
+            } else {
+                Circle()
+                    .fill(color)
+                    .frame(width: 10, height: 10)
+                    .accessibilityHidden(true)
+            }
             Text(text)
                 .font(.headline)
+                .foregroundStyle(.white)
                 .lineLimit(2)
         }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .glassEffect(.regular, in: .capsule)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("main.status")
     }
@@ -339,9 +427,9 @@ struct StatusLine: View {
 
     private var color: Color {
         switch model.stream.state {
-        case .running: .green
+        case .running: .red
         case .starting: .yellow
-        case .failed, .stopped: .red
+        case .failed, .stopped: .gray
         }
     }
 }
