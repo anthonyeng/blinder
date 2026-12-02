@@ -1,0 +1,2039 @@
+[
+ {
+  "file": "colors/bag_pink_1.jpg",
+  "feature": "color",
+  "source": "https://commons.wikimedia.org/wiki/File:A_pink_bag_on_a_white_table.jpg",
+  "author": "Expensivegold2220",
+  "licence": "CC BY-SA 4.0",
+  "label": {
+   "box": [
+    0.28,
+    0.28,
+    0.65,
+    0.24
+   ],
+   "expected": "pink",
+   "acceptable": [
+    "magenta"
+   ],
+   "light": "normal"
+  },
+  "notes": "hot-pink handbag lying on a white table, black plastic bag beside it"
+ },
+ {
+  "file": "colors/bag_pink_2.jpg",
+  "feature": "color",
+  "source": "https://commons.wikimedia.org/wiki/File:Pink_Birkin_bag.jpg",
+  "author": "Yvette Religioso-Ilagan from Philippines",
+  "licence": "CC BY 2.0",
+  "label": {
+   "box": [
+    0.21,
+    0.06,
+    0.59,
+    0.86
+   ],
+   "expected": "pink",
+   "acceptable": [
+    "magenta",
+    "coral"
+   ],
+   "light": "normal"
+  },
+  "notes": "pink leather Birkin-style handbag on white background"
+ },
+ {
+  "file": "colors/car_red_1.jpg",
+  "feature": "color",
+  "source": "https://commons.wikimedia.org/wiki/File:Red_car_Honda.jpg",
+  "author": "Tamilarasi Annadurai",
+  "licence": "CC BY 4.0",
+  "label": {
+   "box": [
+    0.09,
+    0.36,
+    0.89,
+    0.47
+   ],
+   "expected": "red",
+   "acceptable": [
+    "burgundy",
+    "dark red"
+   ],
+   "light": "normal"
+  },
+  "notes": "deep red Honda hatchback under a carport, daylight"
+ },
+ {
+  "file": "colors/car_red_night_1.jpg",
+  "feature": "color",
+  "source": "https://commons.wikimedia.org/wiki/File:Red_Audi_on_a_residential_street_at_night,_Quebec_City.jpg",
+  "author": "Wilfredor",
+  "licence": "CC BY-SA 4.0",
+  "label": {
+   "box": [
+    0.33,
+    0.47,
+    0.35,
+    0.41
+   ],
+   "expected": "red",
+   "acceptable": [
+    "burgundy",
+    "dark red"
+   ],
+   "light": "dim"
+  },
+  "notes": "red Audi parked on a residential street at night under warm street lights (Quebec City)"
+ },
+ {
+  "file": "colors/car_red_night_2.jpg",
+  "feature": "color",
+  "source": "https://commons.wikimedia.org/wiki/File:HK_WC_%E7%81%A3%E4%BB%94_Wan_Chai_%E8%8E%8A%E5%A3%AB%E9%A0%93%E9%81%93_Johnston_Road_red_car_parking_Porsche_night_December_2021_Px3.jpg",
+  "author": "Leung Mi 2021",
+  "licence": "CC BY-SA 4.0",
+  "label": {
+   "box": [
+    0.04,
+    0.34,
+    0.94,
+    0.54
+   ],
+   "expected": "red",
+   "acceptable": [],
+   "light": "dim"
+  },
+  "notes": "red Ford pickup parked on a city street at night (Hong Kong), street-light illumination"
+ },
+ {
+  "file": "colors/car_white_cast_1.jpg",
+  "feature": "color",
+  "source": "https://commons.wikimedia.org/wiki/File:HK_Mongkok_Shantung_Street_night_white_car_Solvency_Oct-2012.JPG",
+  "author": "Honelongra",
+  "licence": "CC BY-SA 3.0",
+  "label": {
+   "box": [
+    0.01,
+    0.33,
+    0.99,
+    0.62
+   ],
+   "expected": "white",
+   "acceptable": [
+    "light grey"
+   ],
+   "light": "cast"
+  },
+  "notes": "STRONG CAST: white Alfa Romeo at night lit by pink/magenta shop lighting; body renders pink (Hong Kong)"
+ },
+ {
+  "file": "colors/car_white_dim_1.jpg",
+  "feature": "color",
+  "source": "https://commons.wikimedia.org/wiki/File:HK_WC_night_Johnston_Road_white_car_parking_July_2021_SS2_02.jpg",
+  "author": "Yasnguwai 65512",
+  "licence": "CC BY-SA 4.0",
+  "label": {
+   "box": [
+    0.05,
+    0.41,
+    0.9,
+    0.45
+   ],
+   "expected": "white",
+   "acceptable": [
+    "light grey",
+    "cream"
+   ],
+   "light": "dim"
+  },
+  "notes": "white Honda roadster parked on a city street at night under street lights"
+ },
+ {
+  "file": "colors/cardigan_burgundy_1.jpg",
+  "feature": "color",
+  "source": "https://commons.wikimedia.org/wiki/File:Purple_February_Lady_Sweater_-_front.jpg",
+  "author": "MissMessie",
+  "licence": "CC BY-SA 2.0",
+  "label": {
+   "box": [
+    0.04,
+    0.33,
+    0.91,
+    0.62
+   ],
+   "expected": "burgundy",
+   "acceptable": [
+    "purple",
+    "dark red"
+   ],
+   "light": "normal"
+  },
+  "notes": "woman wearing plum/burgundy knitted cardigan over grey top, red-brick wall behind"
+ },
+ {
+  "file": "colors/cardigan_darkgrey_1.jpg",
+  "feature": "color",
+  "source": "https://commons.wikimedia.org/wiki/File:Grey_Sweater_1_2019-11-16.jpg",
+  "author": "FASTILY",
+  "licence": "CC BY-SA 4.0",
+  "label": {
+   "box": [
+    0.0,
+    0.2,
+    0.99,
+    0.72
+   ],
+   "expected": "dark grey",
+   "acceptable": [
+    "black",
+    "grey"
+   ],
+   "light": "normal"
+  },
+  "notes": "charcoal knit cardigan laid flat on a pink/grey/cream rug"
+ },
+ {
+  "file": "colors/door_blue_1.jpg",
+  "feature": "color",
+  "source": "https://commons.wikimedia.org/wiki/File:Bright_blue_door.jpg",
+  "author": "Lyxy Lue",
+  "licence": "CC BY-SA 4.0",
+  "label": {
+   "box": [
+    0.0,
+    0.0,
+    1.0,
+    1.0
+   ],
+   "expected": "blue",
+   "acceptable": [
+    "light blue",
+    "turquoise",
+    "teal"
+   ],
+   "light": "normal"
+  },
+  "notes": "close-up of a bright azure-blue painted wooden door filling the frame (Portugal)"
+ },
+ {
+  "file": "colors/door_green_2.jpg",
+  "feature": "color",
+  "source": "https://commons.wikimedia.org/wiki/File:Green_door,_8_Bloomsbury_Square,_London_WC1.jpg",
+  "author": "Richard Smith from Bowen Island, Canada",
+  "licence": "CC BY 2.0",
+  "label": {
+   "box": [
+    0.41,
+    0.25,
+    0.32,
+    0.5
+   ],
+   "expected": "green",
+   "acceptable": [
+    "teal"
+   ],
+   "light": "normal"
+  },
+  "notes": "dark green front door between potted bushes, London"
+ },
+ {
+  "file": "colors/door_olive_1.jpg",
+  "feature": "color",
+  "source": "https://commons.wikimedia.org/wiki/File:Green_door_In_Riga.jpg",
+  "author": "John Samuel",
+  "licence": "CC BY-SA 4.0",
+  "label": {
+   "box": [
+    0.2,
+    0.45,
+    0.54,
+    0.53
+   ],
+   "expected": "olive",
+   "acceptable": [
+    "green",
+    "khaki"
+   ],
+   "light": "normal"
+  },
+  "notes": "sage/olive-green double door in cream facade (box = green panels, glass transom excluded)"
+ },
+ {
+  "file": "colors/door_teal_1.jpg",
+  "feature": "color",
+  "source": "https://commons.wikimedia.org/wiki/File:Turquoise_door_(8058175400)_(2).jpg",
+  "author": "psyberartist",
+  "licence": "CC BY 2.0",
+  "label": {
+   "box": [
+    0.34,
+    0.34,
+    0.4,
+    0.51
+   ],
+   "expected": "teal",
+   "acceptable": [
+    "turquoise",
+    "green"
+   ],
+   "light": "normal"
+  },
+  "notes": "sea-green/teal double door in grey stone doorway (HDR look)"
+ },
+ {
+  "file": "colors/door_turquoise_1.jpg",
+  "feature": "color",
+  "source": "https://commons.wikimedia.org/wiki/File:Turquoise_Door.jpg",
+  "author": "Jocelyn Erskine-Kellie",
+  "licence": "CC BY-SA 2.0",
+  "label": {
+   "box": [
+    0.13,
+    0.05,
+    0.27,
+    0.79
+   ],
+   "expected": "turquoise",
+   "acceptable": [
+    "teal",
+    "light blue"
+   ],
+   "light": "normal"
+  },
+  "notes": "turquoise door in white wall (matching shutters at right), Greek island style"
+ },
+ {
+  "file": "colors/dress_black_1.jpg",
+  "feature": "color",
+  "source": "https://commons.wikimedia.org/wiki/File:Mannequin_Miami_Design_District_-_Little_Black_Dress.jpg",
+  "author": "Phillip Pessar",
+  "licence": "CC BY 2.0",
+  "label": {
+   "box": [
+    0.23,
+    0.57,
+    0.52,
+    0.43
+   ],
+   "expected": "black",
+   "acceptable": [
+    "dark grey"
+   ],
+   "light": "normal"
+  },
+  "notes": "HARD: black sequin top on white mannequin in front of a red curtain"
+ },
+ {
+  "file": "colors/dress_cream_1.jpg",
+  "feature": "color",
+  "source": "https://commons.wikimedia.org/wiki/File:Doll%27s_Ivory_Dress_-_DPLA_-_96831b442a62b2d13fd5686888554ba1_(page_1).jpg",
+  "author": "Unknown (via DPLA; see source page)",
+  "licence": "Public domain",
+  "label": {
+   "box": [
+    0.05,
+    0.18,
+    0.92,
+    0.78
+   ],
+   "expected": "cream",
+   "acceptable": [
+    "white",
+    "beige"
+   ],
+   "light": "normal"
+  },
+  "notes": "ivory/cream sheer doll's dress laid flat on white (low contrast to background)"
+ },
+ {
+  "file": "colors/dress_magenta_1.jpg",
+  "feature": "color",
+  "source": "https://commons.wikimedia.org/wiki/File:1968_Pierre_Cardin_dress,_pink_heat_moulded_Dynel.jpg",
+  "author": "Museum at FIT from USA",
+  "licence": "CC BY-SA 2.0",
+  "label": {
+   "box": [
+    0.21,
+    0.0,
+    0.56,
+    0.85
+   ],
+   "expected": "magenta",
+   "acceptable": [
+    "pink",
+    "burgundy"
+   ],
+   "light": "normal"
+  },
+  "notes": "raspberry/magenta 1968 Pierre Cardin moulded dress on mannequin, grey studio"
+ },
+ {
+  "file": "colors/dress_pink_dim_1.jpg",
+  "feature": "color",
+  "source": "https://commons.wikimedia.org/wiki/File:Pink_silk_dress_by_Christian_Dior,_Paris,_Spring_1948.jpg",
+  "author": "Laura Blanchard from Philadelphia, USA",
+  "licence": "CC BY-SA 2.0",
+  "label": {
+   "box": [
+    0.12,
+    0.22,
+    0.55,
+    0.6
+   ],
+   "expected": "pink",
+   "acceptable": [
+    "beige",
+    "coral",
+    "cream",
+    "tan"
+   ],
+   "light": "dim"
+  },
+  "notes": "pale pink silk Dior dress spot-lit in a dark museum gallery; warm light makes it look peach"
+ },
+ {
+  "file": "colors/dress_turquoise_1.jpg",
+  "feature": "color",
+  "source": "https://commons.wikimedia.org/wiki/File:Short_Teal_Dress.jpg",
+  "author": "Alondra.0415",
+  "licence": "CC BY-SA 4.0",
+  "label": {
+   "box": [
+    0.22,
+    0.05,
+    0.52,
+    0.52
+   ],
+   "expected": "turquoise",
+   "acceptable": [
+    "teal",
+    "light blue"
+   ],
+   "light": "normal"
+  },
+  "notes": "model in aqua/turquoise tulle dress, white studio"
+ },
+ {
+  "file": "colors/jacket_brown_1.jpg",
+  "feature": "color",
+  "source": "https://commons.wikimedia.org/wiki/File:Suede_jacket_on_a_chair.jpg",
+  "author": "Ірина Бучнєва",
+  "licence": "CC0",
+  "label": {
+   "box": [
+    0.04,
+    0.22,
+    0.96,
+    0.64
+   ],
+   "expected": "brown",
+   "acceptable": [
+    "tan",
+    "orange"
+   ],
+   "light": "normal"
+  },
+  "notes": "cognac/rust suede jacket draped on a chair (yellow scarf partly on it)"
+ },
+ {
+  "file": "colors/mug_blue_1.jpg",
+  "feature": "color",
+  "source": "https://commons.wikimedia.org/wiki/File:Mug.jpg",
+  "author": "Filo gèn'",
+  "licence": "CC BY-SA 4.0",
+  "label": {
+   "box": [
+    0.12,
+    0.06,
+    0.47,
+    0.71
+   ],
+   "expected": "blue",
+   "acceptable": [
+    "light blue",
+    "turquoise"
+   ],
+   "light": "normal"
+  },
+  "notes": "glossy blue mug on white background with a hard black shadow"
+ },
+ {
+  "file": "colors/mug_teal_1.jpg",
+  "feature": "color",
+  "source": "https://commons.wikimedia.org/wiki/File:Bright_turquoise_mug_sits_on_a_wooden_table_by_the_window,_reflecting_morning_light,_inviting_a_quiet_moment_of_reflection.jpg",
+  "author": "Shixart1985",
+  "licence": "CC BY 2.0",
+  "label": {
+   "box": [
+    0.35,
+    0.3,
+    0.37,
+    0.58
+   ],
+   "expected": "teal",
+   "acceptable": [
+    "turquoise",
+    "green"
+   ],
+   "light": "normal"
+  },
+  "notes": "teal ceramic mug on wooden table, soft window light, shallow depth of field"
+ },
+ {
+  "file": "colors/mug_white_dim_1.jpg",
+  "feature": "color",
+  "source": "https://commons.wikimedia.org/wiki/File:PlainMug.jpg",
+  "author": "Henning Makholm at English Wikipedia",
+  "licence": "Public domain",
+  "label": {
+   "box": [
+    0.12,
+    0.08,
+    0.84,
+    0.87
+   ],
+   "expected": "white",
+   "acceptable": [
+    "cream",
+    "beige"
+   ],
+   "light": "dim"
+  },
+  "notes": "white mug of tea on wooden table under warm indoor light (looks cream)"
+ },
+ {
+  "file": "colors/raincoat_yellow_1.jpg",
+  "feature": "color",
+  "source": "https://commons.wikimedia.org/wiki/File:Veste_ROSBRAS_cir%C3%A9_jaune_traditionnel_breton_par_Guy_Cotten.jpg",
+  "author": "Arthur Crbz",
+  "licence": "CC BY-SA 4.0",
+  "label": {
+   "box": [
+    0.08,
+    0.04,
+    0.82,
+    0.92
+   ],
+   "expected": "yellow",
+   "acceptable": [],
+   "light": "normal"
+  },
+  "notes": "yellow Breton oilskin raincoat on a mannequin, indoors"
+ },
+ {
+  "file": "colors/shirt_white_dim_1.jpg",
+  "feature": "color",
+  "source": "https://commons.wikimedia.org/wiki/File:Womens_orvis_shirt_white.jpg",
+  "author": "Punker1999",
+  "licence": "CC0",
+  "label": {
+   "box": [
+    0.06,
+    0.13,
+    0.8,
+    0.85
+   ],
+   "expected": "white",
+   "acceptable": [
+    "cream",
+    "beige",
+    "light grey"
+   ],
+   "light": "dim"
+  },
+  "notes": "white blouse on a hanger against a door under warm indoor light (looks cream/beige)"
+ },
+ {
+  "file": "colors/snow_white_cast_1.jpg",
+  "feature": "color",
+  "source": "https://commons.wikimedia.org/wiki/File:Car_tire_tracks_in_snow_under_sodium_light_2.jpg",
+  "author": "W.carter",
+  "licence": "CC0",
+  "label": {
+   "box": [
+    0.0,
+    0.0,
+    1.0,
+    1.0
+   ],
+   "expected": "white",
+   "acceptable": [
+    "light grey"
+   ],
+   "light": "cast"
+  },
+  "notes": "STRONG CAST: tyre-tracked snow (white) filling the frame under orange sodium street light; it renders orange"
+ },
+ {
+  "file": "colors/sweater_lightgrey_1.jpg",
+  "feature": "color",
+  "source": "https://commons.wikimedia.org/wiki/File:Grey_knitted_sweater.jpg",
+  "author": "Ranveig (uploader; see source page)",
+  "licence": "CC BY 2.0",
+  "label": {
+   "box": [
+    0.1,
+    0.17,
+    0.77,
+    0.78
+   ],
+   "expected": "light grey",
+   "acceptable": [
+    "grey",
+    "beige"
+   ],
+   "light": "normal"
+  },
+  "notes": "light grey Fair Isle sweater (red/green patterned yoke) on stone surface"
+ },
+ {
+  "file": "colors/sweater_navy_1.jpg",
+  "feature": "color",
+  "source": "https://commons.wikimedia.org/wiki/File:Ylletr%C3%B6ja_m87.jpg",
+  "author": "Marinmuseum",
+  "licence": "CC BY-SA 4.0",
+  "label": {
+   "box": [
+    0.03,
+    0.04,
+    0.94,
+    0.9
+   ],
+   "expected": "dark blue",
+   "acceptable": [
+    "black"
+   ],
+   "light": "normal"
+  },
+  "notes": "navy ribbed wool sweater on hanger, white background (museum item)"
+ },
+ {
+  "file": "colors/sweater_olive_1.jpg",
+  "feature": "color",
+  "source": "https://commons.wikimedia.org/wiki/File:Olive_Green_V-neck_Sweater_over_a_Floral_Top_(23026754936).jpg",
+  "author": "Jamie",
+  "licence": "CC BY-SA 2.0",
+  "label": {
+   "box": [
+    0.2,
+    0.45,
+    0.45,
+    0.55
+   ],
+   "expected": "olive",
+   "acceptable": [
+    "khaki",
+    "green"
+   ],
+   "light": "normal"
+  },
+  "notes": "woman with red hair in olive-green V-neck sweater, park path"
+ },
+ {
+  "file": "colors/towel_purple_1.jpg",
+  "feature": "color",
+  "source": "https://commons.wikimedia.org/wiki/File:One_big_towel_beside_a_smaller_towel.jpg",
+  "author": "Toad40",
+  "licence": "CC BY-SA 4.0",
+  "label": {
+   "box": [
+    0.13,
+    0.21,
+    0.78,
+    0.65
+   ],
+   "expected": "purple",
+   "acceptable": [
+    "lavender",
+    "grey"
+   ],
+   "light": "normal"
+  },
+  "notes": "two folded muted-purple towels side by side on a white counter (box covers both)"
+ },
+ {
+  "file": "colors/trousers_khaki_1.jpg",
+  "feature": "color",
+  "source": "https://commons.wikimedia.org/wiki/File:Trousers,_KD_(AM_1979.59-2).jpg",
+  "author": "Auckland Museum",
+  "licence": "CC BY 4.0",
+  "label": {
+   "box": [
+    0.15,
+    0.0,
+    0.8,
+    0.98
+   ],
+   "expected": "khaki",
+   "acceptable": [
+    "olive",
+    "grey",
+    "dark grey"
+   ],
+   "light": "normal"
+  },
+  "notes": "khaki-drill trousers (greyish olive) on white background, museum item"
+ },
+ {
+  "file": "colors/umbrella_beige_1.jpg",
+  "feature": "color",
+  "source": "https://commons.wikimedia.org/wiki/File:Beige_and_brown_oil-paper_umbrella_on_the_edge_of_a_wooden_house_in_Luang_Prabang_Laos.jpg",
+  "author": "Basile Morin",
+  "licence": "CC BY-SA 4.0",
+  "label": {
+   "box": [
+    0.22,
+    0.11,
+    0.48,
+    0.72
+   ],
+   "expected": "beige",
+   "acceptable": [
+    "tan",
+    "khaki",
+    "cream",
+    "yellow"
+   ],
+   "light": "normal"
+  },
+  "notes": "beige oil-paper parasol with brown rim against weathered wood"
+ },
+ {
+  "file": "colors/umbrella_orange_1.jpg",
+  "feature": "color",
+  "source": "https://commons.wikimedia.org/wiki/File:202602_Orange_umbrella_at_the_emergency_stairs.jpg",
+  "author": "Junyu-K",
+  "licence": "CC BY-SA 4.0",
+  "label": {
+   "box": [
+    0.43,
+    0.24,
+    0.34,
+    0.51
+   ],
+   "expected": "orange",
+   "acceptable": [
+    "coral",
+    "red"
+   ],
+   "light": "normal"
+  },
+  "notes": "orange folding umbrella lying in a stairwell"
+ },
+ {
+  "file": "colors/umbrella_red_1.jpg",
+  "feature": "color",
+  "source": "https://commons.wikimedia.org/wiki/File:Red_Umbrella_1.jpg",
+  "author": "DLG Images",
+  "licence": "CC BY 2.0",
+  "label": {
+   "box": [
+    0.26,
+    0.21,
+    0.49,
+    0.7
+   ],
+   "expected": "red",
+   "acceptable": [],
+   "light": "normal"
+  },
+  "notes": "open red umbrella on white studio background"
+ },
+ {
+  "file": "colors/van_lightblue_1.jpg",
+  "feature": "color",
+  "source": "https://commons.wikimedia.org/wiki/File:Light_blue_car.jpg",
+  "author": "Tiia Monto",
+  "licence": "CC BY-SA 3.0",
+  "label": {
+   "box": [
+    0.07,
+    0.17,
+    0.83,
+    0.75
+   ],
+   "expected": "light blue",
+   "acceptable": [
+    "blue",
+    "grey"
+   ],
+   "light": "normal"
+  },
+  "notes": "pale/light blue VW van parked in front of a stone building"
+ },
+ {
+  "file": "light/light_bright_classroom_1.jpg",
+  "feature": "light",
+  "source": "https://commons.wikimedia.org/wiki/File:Queen%27s_College_Classroom_interior_2018.jpg",
+  "author": "Wpcpey",
+  "licence": "CC BY-SA 4.0",
+  "label": {
+   "expected": "bright",
+   "scene": "classroom",
+   "iso": 125,
+   "exposure_s": 0.033333,
+   "fnumber": 4.0
+  },
+  "notes": "classroom with large windows and tube lights (EV100=8.6, ~837 lux est.)"
+ },
+ {
+  "file": "light/light_bright_hall_1.jpg",
+  "feature": "light",
+  "source": "https://commons.wikimedia.org/wiki/File:Interior_of_General_Post_Office,_Pune.jpg",
+  "author": "DesiBoy101",
+  "licence": "CC BY 4.0",
+  "label": {
+   "expected": "bright",
+   "scene": "public hall",
+   "iso": 160,
+   "exposure_s": 0.02,
+   "fnumber": 1.8
+  },
+  "notes": "General Post Office hall, Pune; daylight + tube lights (EV100=6.7, ~221 lux est.)"
+ },
+ {
+  "file": "light/light_bright_office_1.jpg",
+  "feature": "light",
+  "source": "https://commons.wikimedia.org/wiki/File:Interior_of_office_building,_Novosibirsk_01.jpg",
+  "author": "К.Артём.1",
+  "licence": "CC BY-SA 4.0",
+  "label": {
+   "expected": "bright",
+   "scene": "office corridor",
+   "iso": 125,
+   "exposure_s": 0.02,
+   "fnumber": 1.7
+  },
+  "notes": "fluorescent-lit office building interior (EV100=6.9, ~252 lux est.)"
+ },
+ {
+  "file": "light/light_bright_office_2.jpg",
+  "feature": "light",
+  "source": "https://commons.wikimedia.org/wiki/File:Doctor_office_interior_medical_02.jpg",
+  "author": "Usernet123u",
+  "licence": "CC BY-SA 4.0",
+  "label": {
+   "expected": "bright",
+   "scene": "doctor's office",
+   "iso": 125,
+   "exposure_s": 0.033333,
+   "fnumber": 1.9
+  },
+  "notes": "medical exam room, ceiling lights (EV100=6.4, ~189 lux est.)"
+ },
+ {
+  "file": "light/light_bright_overcast_street_1.jpg",
+  "feature": "light",
+  "source": "https://commons.wikimedia.org/wiki/File:Overcast_morning_24-02-2026._V%C5%A9_Ph%E1%BA%A1m_H%C3%A0m_Street_E2.jpg",
+  "author": "Bohdan Phúc Đan",
+  "licence": "CC BY-SA 4.0",
+  "label": {
+   "expected": "bright",
+   "scene": "overcast street",
+   "iso": 200,
+   "exposure_s": 0.02,
+   "fnumber": 1.8
+  },
+  "notes": "city street on an overcast morning (Hanoi) (EV100=6.3, ~177 lux est.)"
+ },
+ {
+  "file": "light/light_bright_postoffice_1.jpg",
+  "feature": "light",
+  "source": "https://commons.wikimedia.org/wiki/File:Tallulah_Post_Office_interior_03.jpg",
+  "author": "Ktkvtsh",
+  "licence": "CC BY 4.0",
+  "label": {
+   "expected": "bright",
+   "scene": "post office lobby",
+   "iso": 32,
+   "exposure_s": 0.002427,
+   "fnumber": 1.6
+  },
+  "notes": "daylit post office lobby with mail slots (EV100=11.7, ~7185 lux est.)"
+ },
+ {
+  "file": "light/light_bright_postoffice_2.jpg",
+  "feature": "light",
+  "source": "https://commons.wikimedia.org/wiki/File:Rifle_Colorado_post_office_interior_1.jpg",
+  "author": "Doncram",
+  "licence": "Public domain",
+  "label": {
+   "expected": "bright",
+   "scene": "post office interior",
+   "iso": 64,
+   "exposure_s": 0.033333,
+   "fnumber": 2.2
+  },
+  "notes": "post office interior with mural, normal indoor lighting (EV100=7.8, ~495 lux est.)"
+ },
+ {
+  "file": "light/light_bright_sunny_street_1.jpg",
+  "feature": "light",
+  "source": "https://commons.wikimedia.org/wiki/File:Sunny_Kingston_Street_-_geograph.org.uk_-_7986379.jpg",
+  "author": "John Sutton",
+  "licence": "CC BY-SA 2.0",
+  "label": {
+   "expected": "bright",
+   "scene": "sunny residential street",
+   "iso": 200,
+   "exposure_s": 0.001,
+   "fnumber": 5.6
+  },
+  "notes": "terraced houses, blue sky, cyclist (UK) (EV100=13.9, ~34182 lux est.)"
+ },
+ {
+  "file": "light/light_bright_sunny_street_2.jpg",
+  "feature": "light",
+  "source": "https://commons.wikimedia.org/wiki/File:Kappabashi-dori_streetcorner_(Kitchen_town_-_southern_end)_a_sunny_morning_in_Tokyo_Japan.jpg",
+  "author": "Basile Morin",
+  "licence": "CC BY-SA 4.0",
+  "label": {
+   "expected": "bright",
+   "scene": "sunny city street",
+   "iso": 50,
+   "exposure_s": 0.005,
+   "fnumber": 8.0
+  },
+  "notes": "Kappabashi-dori, Tokyo, sunny morning (EV100=14.6, ~55808 lux est.)"
+ },
+ {
+  "file": "light/light_dark_candle_room_1.jpg",
+  "feature": "light",
+  "source": "https://commons.wikimedia.org/wiki/File:Yom_Hashoah_candle.jpg",
+  "author": "Valley2city",
+  "licence": "CC BY-SA 3.0",
+  "label": {
+   "expected": "dark",
+   "scene": "candle-lit room",
+   "iso": 200,
+   "exposure_s": 0.04,
+   "fnumber": 3.5
+  },
+  "notes": "single memorial candle in an otherwise dark room; exposure set for the flame, so EXIF EV overstates room light (EV100=7.3, ~334 lux est.)"
+ },
+ {
+  "file": "light/light_dark_candles_1.jpg",
+  "feature": "light",
+  "source": "https://commons.wikimedia.org/wiki/File:Candlelight_vigil_for_Renee_Nicole_Good,_Somerville,_NJ-02.jpg",
+  "author": "john m flores",
+  "licence": "CC BY-SA 4.0",
+  "label": {
+   "expected": "dark",
+   "scene": "candlelight vigil at night",
+   "iso": 3200,
+   "exposure_s": 0.016667,
+   "fnumber": 1.4
+  },
+  "notes": "people holding candles outdoors at night (EV100=1.9, ~8 lux est.)"
+ },
+ {
+  "file": "light/light_dark_darkroom_1.jpg",
+  "feature": "light",
+  "source": "https://commons.wikimedia.org/wiki/File:Dark_Room_in_Yl%C3%A4maa.jpg",
+  "author": "Tatu Kosonen",
+  "licence": "CC BY-SA 4.0",
+  "label": {
+   "expected": "dark",
+   "scene": "photographic darkroom (red safelight)",
+   "iso": 1600,
+   "exposure_s": 2.0,
+   "fnumber": 4.0
+  },
+  "notes": "near-black room lit only by a red safelight; strong red cast (EV100=-1.0, ~1 lux est.)"
+ },
+ {
+  "file": "light/light_dark_darkroom_2.jpg",
+  "feature": "light",
+  "source": "https://commons.wikimedia.org/wiki/File:Cuarto_oscuro_del_Cdf_03.jpg",
+  "author": "Ine10",
+  "licence": "CC0",
+  "label": {
+   "expected": "dark",
+   "scene": "camera-obscura room",
+   "iso": 4000,
+   "exposure_s": 1.0,
+   "fnumber": 1.6
+  },
+  "notes": "people sitting in a darkened room with a projected street image on the walls; 1 s exposure at ISO 4000 (EV100=-4.0, ~0 lux est.)"
+ },
+ {
+  "file": "light/light_dark_night_1.jpg",
+  "feature": "light",
+  "source": "https://commons.wikimedia.org/wiki/File:Snowfall_at_night_over_Brofjorden_and_Preemraff_oil_refinery.jpg",
+  "author": "W.carter",
+  "licence": "CC0",
+  "label": {
+   "expected": "dark",
+   "scene": "fjord at night",
+   "iso": 125,
+   "exposure_s": 20.0,
+   "fnumber": 6.3
+  },
+  "notes": "20 s long exposure; looks brighter than the real scene (EV100=0.7, ~3 lux est.)"
+ },
+ {
+  "file": "light/light_dark_night_2.jpg",
+  "feature": "light",
+  "source": "https://commons.wikimedia.org/wiki/File:Museum_in_Docklands_at_night_2005-01-10.JPG",
+  "author": "Gordon Joly",
+  "licence": "CC BY 2.5",
+  "label": {
+   "expected": "dark",
+   "scene": "waterfront at night",
+   "iso": 100,
+   "exposure_s": 2.0,
+   "fnumber": 3.5
+  },
+  "notes": "lit museum building across dark water, 2 s exposure (EV100=2.6, ~13 lux est.)"
+ },
+ {
+  "file": "light/light_dark_night_road_1.jpg",
+  "feature": "light",
+  "source": "https://commons.wikimedia.org/wiki/File:The_Night_Road_of_Singapore.jpg",
+  "author": "Fairuzyusoff",
+  "licence": "CC BY 4.0",
+  "label": {
+   "expected": "dark",
+   "scene": "night road",
+   "iso": 5000,
+   "exposure_s": 0.086081,
+   "fnumber": 1.65
+  },
+  "notes": "tree-lined road at night with sparse street lamps; phone night mode makes it look brighter (EV100=-0.7, ~1 lux est.)"
+ },
+ {
+  "file": "light/light_dark_night_road_2.jpg",
+  "feature": "light",
+  "source": "https://commons.wikimedia.org/wiki/File:Road_at_night_3.jpg",
+  "author": "Harpreet 712",
+  "licence": "CC BY-SA 4.0",
+  "label": {
+   "expected": "dark",
+   "scene": "night street",
+   "iso": 1250,
+   "exposure_s": 0.142857,
+   "fnumber": 1.8
+  },
+  "notes": "village street at night, a few street lamps (EV100=0.9, ~4 lux est.)"
+ },
+ {
+  "file": "light/light_dim_bar_1.jpg",
+  "feature": "light",
+  "source": "https://commons.wikimedia.org/wiki/File:Seattle_-_the_New_Orleans_-_interior.jpg",
+  "author": "Joe Mabel",
+  "licence": "CC BY-SA 3.0",
+  "label": {
+   "expected": "dim",
+   "scene": "bar interior",
+   "iso": 200,
+   "exposure_s": 0.833333,
+   "fnumber": 2.7
+  },
+  "notes": "old wood-panelled bar, warm lamps; borderline dim/dark (EV100=2.1, ~10 lux est.)"
+ },
+ {
+  "file": "light/light_dim_chapel_1.jpg",
+  "feature": "light",
+  "source": "https://commons.wikimedia.org/wiki/File:Ostern2020_letztes_Abschiedsfoto_am_Karfreitagabend_an_der_Waldkapelle_Christ_im_Stamm_im_Lochhamer_Schlag_Gr%C3%A4felfing.jpg",
+  "author": "no bias — קיין אומוויסנדיקע פּרעפֿערענצן — keyn umvisndike preferentsn",
+  "licence": "CC BY-SA 4.0",
+  "label": {
+   "expected": "dim",
+   "scene": "forest chapel at dusk with candles",
+   "iso": 1000,
+   "exposure_s": 0.05,
+   "fnumber": 1.7
+  },
+  "notes": "outdoor at dusk; candles lit; borderline dim/dark (EV100=2.5, ~13 lux est.)"
+ },
+ {
+  "file": "light/light_dim_club_1.jpg",
+  "feature": "light",
+  "source": "https://commons.wikimedia.org/wiki/File:Interior_image_of_Eagle_LA.jpg",
+  "author": "Jackg98",
+  "licence": "CC BY-SA 4.0",
+  "label": {
+   "expected": "dim",
+   "scene": "nightclub",
+   "iso": 713,
+   "exposure_s": 0.03,
+   "fnumber": 1.85
+  },
+  "notes": "crowded bar/club, red coloured lights, strong colour cast (EV100=4.0, ~35 lux est.)"
+ },
+ {
+  "file": "light/light_dim_corridor_1.jpg",
+  "feature": "light",
+  "source": "https://commons.wikimedia.org/wiki/File:Dark_east_corridor_-_mausoleum_-_Mayfield_Cemetery_(27293752084).jpg",
+  "author": "Tim Evanson from Cleveland Heights, Ohio, USA",
+  "licence": "CC BY-SA 2.0",
+  "label": {
+   "expected": "dim",
+   "scene": "mausoleum corridor",
+   "iso": 1000,
+   "exposure_s": 0.033333,
+   "fnumber": 3.5
+  },
+  "notes": "long corridor with a few pendant lamps (EV100=5.2, ~80 lux est.)"
+ },
+ {
+  "file": "light/light_dim_restaurant_1.jpg",
+  "feature": "light",
+  "source": "https://commons.wikimedia.org/wiki/File:HK_Disneyland_USA_Main_Street_Halloween_night_Oct-2013_restaurant_interior_visitors.JPG",
+  "author": "Lotues Wosheang",
+  "licence": "CC BY-SA 3.0",
+  "label": {
+   "expected": "dim",
+   "scene": "restaurant at night",
+   "iso": 800,
+   "exposure_s": 0.04,
+   "fnumber": 3.0
+  },
+  "notes": "crowded restaurant, warm decorative lighting (HK Disneyland) (EV100=4.8, ~61 lux est.)"
+ },
+ {
+  "file": "light/light_dim_restaurant_2.jpg",
+  "feature": "light",
+  "source": "https://commons.wikimedia.org/wiki/File:HK_Sheung_Wan_night_CentreStage_Bridges_Street_sidewalk_shop_Oolaa_restaurant_interior_March-2011.JPG",
+  "author": "Aiovolam",
+  "licence": "CC BY-SA 3.0",
+  "label": {
+   "expected": "dim",
+   "scene": "restaurant at night",
+   "iso": 200,
+   "exposure_s": 0.2,
+   "fnumber": 3.3
+  },
+  "notes": "bistro interior at night with pendant lamps; long-ish exposure makes it look brighter (EV100=4.8, ~59 lux est.)"
+ },
+ {
+  "file": "light/light_dim_restaurant_3.jpg",
+  "feature": "light",
+  "source": "https://commons.wikimedia.org/wiki/File:Restaurant_Interior_at_Night_-_La_Paz_-_Baja_California_Sur_-_Mexico_(23819856745).jpg",
+  "author": "Adam Jones from Kelowna, BC, Canada",
+  "licence": "CC BY-SA 2.0",
+  "label": {
+   "expected": "dim",
+   "scene": "restaurant at night",
+   "iso": 2500,
+   "exposure_s": 0.125,
+   "fnumber": 2.8
+  },
+  "notes": "small restaurant at dusk, warm lamps (La Paz); borderline dim/dark (EV100=1.3, ~5 lux est.)"
+ },
+ {
+  "file": "light/light_dim_room_1.jpg",
+  "feature": "light",
+  "source": "https://commons.wikimedia.org/wiki/File:USVI_IMG_5226_-_Dimly_lit_room_with_exposed_beams_a_fan_and_scattered_furniture_leading_to_a_bright_doorway.jpg",
+  "author": "Category:Government of the United States Virgin Islands",
+  "licence": "Public domain",
+  "label": {
+   "expected": "dim",
+   "scene": "dimly lit room",
+   "iso": 1600,
+   "exposure_s": 0.016667,
+   "fnumber": 2.8
+  },
+  "notes": "room with exposed beams lit mainly by a bright doorway (EV100=4.9, ~64 lux est.)"
+ },
+ {
+  "file": "traffic/neg_greensign_2.jpg",
+  "feature": "traffic",
+  "source": "https://commons.wikimedia.org/wiki/File:Neon_Open_green.jpg",
+  "author": "Justinc (uploader; see source page)",
+  "licence": "CC BY-SA 2.0",
+  "label": {
+   "box": [
+    0.1,
+    0.18,
+    0.82,
+    0.67
+   ],
+   "color": null,
+   "shape": "other",
+   "country": "US",
+   "kind": "negative"
+  },
+  "notes": "NEGATIVE: green neon 'OPEN' shop sign on dark background, no traffic light"
+ },
+ {
+  "file": "traffic/neg_off_fr_1.jpg",
+  "feature": "traffic",
+  "source": "https://commons.wikimedia.org/wiki/File:Gare_de_Schweighouse,_feu_pi%C3%A9tons.jpg",
+  "author": "Amaury67",
+  "licence": "CC BY-SA 4.0",
+  "label": {
+   "box": [
+    0.42,
+    0.22,
+    0.28,
+    0.23
+   ],
+   "color": null,
+   "shape": "figure",
+   "country": "FR",
+   "kind": "negative"
+  },
+  "notes": "NEGATIVE: unlit pedestrian signal (figure + 'STOP' text, nothing lit) at a rail crossing, yellow danger sign below"
+ },
+ {
+  "file": "traffic/neg_off_x_1.jpg",
+  "feature": "traffic",
+  "source": "https://commons.wikimedia.org/wiki/File:Ernesto_Richmond_traffic_signal.JPG",
+  "author": "w:User:Coredesat",
+  "licence": "Public domain",
+  "label": {
+   "box": [
+    0.49,
+    0.3,
+    0.08,
+    0.26
+   ],
+   "color": null,
+   "shape": "round",
+   "country": "US",
+   "kind": "negative"
+  },
+  "notes": "NEGATIVE: traffic signals dark (power outage, Richmond VA); three unlit heads, box = middle head on the mast arm"
+ },
+ {
+  "file": "traffic/neg_taillights_us_1.jpg",
+  "feature": "traffic",
+  "source": "https://commons.wikimedia.org/wiki/File:Car_Tail_Lights_on_a_Nighttime_Road_(51834252411).jpg",
+  "author": "ShenandoahNPS",
+  "licence": "Public domain",
+  "label": {
+   "box": [
+    0.45,
+    0.64,
+    0.44,
+    0.15
+   ],
+   "color": null,
+   "shape": "other",
+   "country": "US",
+   "kind": "negative"
+  },
+  "notes": "NEGATIVE: red car tail-light streak on a dark road at night (long exposure), no traffic light"
+ },
+ {
+  "file": "traffic/neg_unlit_jp_1.jpg",
+  "feature": "traffic",
+  "source": "https://commons.wikimedia.org/wiki/File:Polarized_traffic_signal_-_Ichihara.jpg",
+  "author": "運動会プロテインパワー",
+  "licence": "CC BY-SA 4.0",
+  "label": {
+   "box": [
+    0.07,
+    0.12,
+    0.77,
+    0.33
+   ],
+   "color": null,
+   "shape": "round",
+   "country": "JP",
+   "kind": "negative"
+  },
+  "notes": "HARD NEGATIVE: Japanese polarized (view-limited) head seen off-axis; coloured lenses visible but no lamp appears lit"
+ },
+ {
+  "file": "traffic/ped_amber_ie_1.jpg",
+  "feature": "traffic",
+  "source": "https://commons.wikimedia.org/wiki/File:Amber_Man_Pelican_Crossing_in_Dublin.jpg",
+  "author": "Billy Hicks",
+  "licence": "CC BY-SA 3.0",
+  "label": {
+   "box": [
+    0.41,
+    0.12,
+    0.18,
+    0.58
+   ],
+   "color": "amber",
+   "shape": "figure",
+   "country": "IE",
+   "kind": "pedestrian"
+  },
+  "notes": "Dublin pelican crossing: amber lamp lit (Irish 'amber man' phase), brick building behind"
+ },
+ {
+  "file": "traffic/ped_green_at_1.jpg",
+  "feature": "traffic",
+  "source": "https://commons.wikimedia.org/wiki/File:Traffic_Light,_Vienna.jpg",
+  "author": "John Samuel",
+  "licence": "CC BY-SA 4.0",
+  "label": {
+   "box": [
+    0.52,
+    0.31,
+    0.1,
+    0.28
+   ],
+   "color": "green",
+   "shape": "figure",
+   "country": "AT",
+   "kind": "pedestrian"
+  },
+  "notes": "Vienna 'Ampelpärchen' (two-figure couple) green walk signal, street scene"
+ },
+ {
+  "file": "traffic/ped_green_at_2.jpg",
+  "feature": "traffic",
+  "source": "https://commons.wikimedia.org/wiki/File:Traffic_light,_Vienna,_Austria.jpg",
+  "author": "John Samuel",
+  "licence": "CC BY-SA 4.0",
+  "label": {
+   "box": [
+    0.47,
+    0.13,
+    0.18,
+    0.6
+   ],
+   "color": "green",
+   "shape": "figure",
+   "country": "AT",
+   "kind": "pedestrian"
+  },
+  "notes": "Vienna ped head with green two-figure (Ampelpärchen) walk symbol, trees behind"
+ },
+ {
+  "file": "traffic/ped_green_de_2.jpg",
+  "feature": "traffic",
+  "source": "https://commons.wikimedia.org/wiki/File:20241025-Berlin-Ampelm%C3%A4nnchen-2.jpg",
+  "author": "MHM55",
+  "licence": "CC BY-SA 4.0",
+  "label": {
+   "box": [
+    0.32,
+    0.04,
+    0.11,
+    0.31
+   ],
+   "color": "green",
+   "shape": "figure",
+   "country": "DE",
+   "kind": "pedestrian"
+  },
+  "notes": "Ampelmännchen green walker (top-centre-left); more green ped signals farther away; a vehicle head at far left partly cut off"
+ },
+ {
+  "file": "traffic/ped_green_de_6.jpg",
+  "feature": "traffic",
+  "source": "https://commons.wikimedia.org/wiki/File:Green_traffic_light_Berlin.jpg",
+  "author": "Shadowowl",
+  "licence": "CC BY-SA 4.0",
+  "label": {
+   "box": [
+    0.32,
+    0.21,
+    0.27,
+    0.45
+   ],
+   "color": "green",
+   "shape": "figure",
+   "country": "DE",
+   "kind": "pedestrian"
+  },
+  "notes": "Berlin green Ampelmännchen on left; large unlit car heads on right"
+ },
+ {
+  "file": "traffic/ped_green_fr_2.jpg",
+  "feature": "traffic",
+  "source": "https://commons.wikimedia.org/wiki/File:Feu-pietons-IMG_0776.jpg",
+  "author": "Rama",
+  "licence": "CC BY-SA 2.0 fr",
+  "label": {
+   "box": [
+    0.37,
+    0.39,
+    0.09,
+    0.17
+   ],
+   "color": "green",
+   "shape": "figure",
+   "country": "FR",
+   "kind": "pedestrian"
+  },
+  "notes": "Paris at night: green walking figure, housing barely visible; red/white road signs nearby"
+ },
+ {
+  "file": "traffic/ped_green_jp_1.jpg",
+  "feature": "traffic",
+  "source": "https://commons.wikimedia.org/wiki/File:Pedestrian_signal_in_Japan_(7053755201).jpg",
+  "author": "Luca Mascaro",
+  "licence": "CC BY-SA 2.0",
+  "label": {
+   "box": [
+    0.3,
+    0.11,
+    0.31,
+    0.73
+   ],
+   "color": "green",
+   "shape": "figure",
+   "country": "JP",
+   "kind": "pedestrian"
+  },
+  "notes": "Japanese ped head: green walking figure lit (lower), green waiting-time bars lit on upper lens; Tokyo"
+ },
+ {
+  "file": "traffic/ped_green_ru_1.jpg",
+  "feature": "traffic",
+  "source": "https://commons.wikimedia.org/wiki/File:Moscow,_pedestrian-cycling_traffic_signals_Sept_2025_01.jpg",
+  "author": "Retired electrician",
+  "licence": "CC0",
+  "label": {
+   "box": [
+    0.3,
+    0.44,
+    0.28,
+    0.41
+   ],
+   "color": "green",
+   "shape": "figure",
+   "country": "RU",
+   "kind": "pedestrian"
+  },
+  "notes": "Moscow ped head: green walking figure + green countdown '24'; green bicycle signal at right"
+ },
+ {
+  "file": "traffic/ped_green_sr_1.jpg",
+  "feature": "traffic",
+  "source": "https://commons.wikimedia.org/wiki/File:Traffic_light,_green,_Paramaribo.JPG",
+  "author": "Mark Ahsmann",
+  "licence": "CC BY-SA 3.0",
+  "label": {
+   "box": [
+    0.41,
+    0.37,
+    0.16,
+    0.13
+   ],
+   "color": "green",
+   "shape": "figure",
+   "country": "SR",
+   "kind": "pedestrian"
+  },
+  "notes": "Paramaribo: small ped head with green walking figure under an unlit car head"
+ },
+ {
+  "file": "traffic/ped_green_us_1.jpg",
+  "feature": "traffic",
+  "source": "https://commons.wikimedia.org/wiki/File:2023-07-08_21_18_37_%22Walk%22_symbol_illuminated_on_a_crosswalk_at_Mercer_County_Route_579_(Bear_Tavern_Road)_and_Mountain_View_Road_in_the_Mountainview_section_of_Ewing_Township,_Mercer_County,_New_Jersey.jpg",
+  "author": "Famartin",
+  "licence": "CC BY-SA 4.0",
+  "label": {
+   "box": [
+    0.36,
+    0.31,
+    0.26,
+    0.31
+   ],
+   "color": "green",
+   "shape": "figure",
+   "country": "US",
+   "kind": "pedestrian"
+  },
+  "notes": "US 'Walk' walking-person at night; lamp is lunar WHITE (means go), housing invisible, box is lit lens area"
+ },
+ {
+  "file": "traffic/ped_green_uz_1.jpg",
+  "feature": "traffic",
+  "source": "https://commons.wikimedia.org/wiki/File:Pedestrian_traffic_light.jpg",
+  "author": "Tahrirchiqiz",
+  "licence": "CC BY 4.0",
+  "label": {
+   "box": [
+    0.49,
+    0.27,
+    0.06,
+    0.09
+   ],
+   "color": "green",
+   "shape": "figure",
+   "country": "UZ",
+   "kind": "pedestrian"
+  },
+  "notes": "HARD: small distant ped head with green figure above a zebra crossing (Tashkent)"
+ },
+ {
+  "file": "traffic/ped_red_de_1.jpg",
+  "feature": "traffic",
+  "source": "https://commons.wikimedia.org/wiki/File:Ampelm%C3%A4nnchen_stop.jpg",
+  "author": "Gorkaazk",
+  "licence": "CC0",
+  "label": {
+   "box": [
+    0.18,
+    0.65,
+    0.12,
+    0.2
+   ],
+   "color": "red",
+   "shape": "figure",
+   "country": "DE",
+   "kind": "pedestrian"
+  },
+  "notes": "Berlin Ampelmännchen red standing figure, backlit against church silhouette, signal lower-left"
+ },
+ {
+  "file": "traffic/ped_red_de_4.jpg",
+  "feature": "traffic",
+  "source": "https://commons.wikimedia.org/wiki/File:Red_traffic_light_Berlin.jpg",
+  "author": "Shadowowl",
+  "licence": "CC BY-SA 4.0",
+  "label": {
+   "box": [
+    0.2,
+    0.0,
+    0.62,
+    1.0
+   ],
+   "color": "red",
+   "shape": "figure",
+   "country": "DE",
+   "kind": "pedestrian"
+  },
+  "notes": "Berlin Ampelmännchen red standing figure close-up, trees behind"
+ },
+ {
+  "file": "traffic/ped_red_de_5.jpg",
+  "feature": "traffic",
+  "source": "https://commons.wikimedia.org/wiki/File:2022-12-31_rotes_Ampelmaennchen_02.jpg",
+  "author": "Bärbel Miemietz",
+  "licence": "CC BY-SA 4.0",
+  "label": {
+   "box": [
+    0.19,
+    0.0,
+    0.36,
+    1.0
+   ],
+   "color": "red",
+   "shape": "figure",
+   "country": "DE",
+   "kind": "pedestrian"
+  },
+  "notes": "Gladbeck red ped figure holding a miner's lamp, close-up"
+ },
+ {
+  "file": "traffic/ped_red_dk_1.jpg",
+  "feature": "traffic",
+  "source": "https://commons.wikimedia.org/wiki/File:HC_Andersen_traffic_light_Odense_01.jpg",
+  "author": "Ciara Ní Riain",
+  "licence": "CC BY-SA 4.0",
+  "label": {
+   "box": [
+    0.47,
+    0.29,
+    0.12,
+    0.4
+   ],
+   "color": "red",
+   "shape": "figure",
+   "country": "DK",
+   "kind": "pedestrian"
+  },
+  "notes": "Odense: red H.C. Andersen figure (top hat) ped signal, small lit figure, overcast"
+ },
+ {
+  "file": "traffic/ped_red_jp_1.jpg",
+  "feature": "traffic",
+  "source": "https://commons.wikimedia.org/wiki/File:%E9%95%B7%E3%81%84%E4%B8%8A%E4%B8%8B%E3%82%A2%E3%83%BC%E3%83%A0%E4%B8%8B%E9%83%A8%E3%82%92%E6%96%9C%E3%82%81%E3%81%AE%E9%8B%BC%E6%A3%92%E3%81%A7%E5%90%8A%E3%81%A3%E3%81%9F%E6%AD%A9%E8%A1%8C%E8%80%85%E7%94%A8%E4%BF%A1%E5%8F%B7%E6%A9%9F%EF%BC%88%E8%B5%A4%EF%BC%89.jpg",
+  "author": "BATACHAN",
+  "licence": "CC BY-SA 4.0",
+  "label": {
+   "box": [
+    0.2,
+    0.36,
+    0.1,
+    0.2
+   ],
+   "color": "red",
+   "shape": "figure",
+   "country": "JP",
+   "kind": "pedestrian"
+  },
+  "notes": "small Japanese ped head on an arm, red figure lit, tiled building behind"
+ },
+ {
+  "file": "traffic/ped_red_jp_2.jpg",
+  "feature": "traffic",
+  "source": "https://commons.wikimedia.org/wiki/File:LED_pedestrian_signal_in_Nagoya_20060923.jpg",
+  "author": "RadioActive~commonswiki",
+  "licence": "CC BY-SA 3.0",
+  "label": {
+   "box": [
+    0.51,
+    0.14,
+    0.32,
+    0.72
+   ],
+   "color": "red",
+   "shape": "figure",
+   "country": "JP",
+   "kind": "pedestrian"
+  },
+  "notes": "Japanese LED ped head (Nagoya): red standing figure lit on top lens"
+ },
+ {
+  "file": "traffic/ped_red_us_3.jpg",
+  "feature": "traffic",
+  "source": "https://commons.wikimedia.org/wiki/File:Don%27t_Walk_Sign_Traffic_Signal_4413403149.jpg",
+  "author": "Tony Webster",
+  "licence": "CC BY-SA 4.0",
+  "label": {
+   "box": [
+    0.4,
+    0.33,
+    0.24,
+    0.38
+   ],
+   "color": "red",
+   "shape": "other",
+   "country": "US",
+   "kind": "pedestrian"
+  },
+  "notes": "US orange LED raised hand (Don't Walk), black background, housing not visible (Minneapolis)"
+ },
+ {
+  "file": "traffic/ped_red_us_4.jpg",
+  "feature": "traffic",
+  "source": "https://commons.wikimedia.org/wiki/File:Pedestrian_LED_Traffic_Light_NYC.jpg",
+  "author": "Freier Denker",
+  "licence": "CC0",
+  "label": {
+   "box": [
+    0.23,
+    0.34,
+    0.7,
+    0.5
+   ],
+   "color": "red",
+   "shape": "other",
+   "country": "US",
+   "kind": "pedestrian"
+  },
+  "notes": "NYC ped head close-up, orange-red raised hand (Don't Walk) lit"
+ },
+ {
+  "file": "traffic/road_amber_es_1.jpg",
+  "feature": "traffic",
+  "source": "https://commons.wikimedia.org/wiki/File:Semaforo_en_ambar_-_Traffic_light_at_yellow_state_-_01.jpg",
+  "author": "Xosema",
+  "licence": "CC BY-SA 4.0",
+  "label": {
+   "box": [
+    0.62,
+    0.0,
+    0.22,
+    0.38
+   ],
+   "color": "amber",
+   "shape": "round",
+   "country": "ES",
+   "kind": "road"
+  },
+  "notes": "portable roadworks signal (Spain) amber lit, red traffic cone in foreground"
+ },
+ {
+  "file": "traffic/road_amber_jp_1.jpg",
+  "feature": "traffic",
+  "source": "https://commons.wikimedia.org/wiki/File:Traffic_light_in_yellow_with_back_plate_in_Nakamizo-cho.jpg",
+  "author": "IXTA9839",
+  "licence": "CC BY-SA 4.0",
+  "label": {
+   "box": [
+    0.38,
+    0.41,
+    0.235,
+    0.175
+   ],
+   "color": "amber",
+   "shape": "round",
+   "country": "JP",
+   "kind": "road"
+  },
+  "notes": "Japanese horizontal head with striped backplate, amber (middle) lit, overcast"
+ },
+ {
+  "file": "traffic/road_amber_no_1.jpg",
+  "feature": "traffic",
+  "source": "https://commons.wikimedia.org/wiki/File:Traffic_light_yellow_Drammen.jpg",
+  "author": "Peulle",
+  "licence": "CC0",
+  "label": {
+   "box": [
+    0.38,
+    0.0,
+    0.42,
+    0.88
+   ],
+   "color": "amber",
+   "shape": "round",
+   "country": "NO",
+   "kind": "road"
+  },
+  "notes": "Drammen (Norway) close-up head, amber lit, overcast"
+ },
+ {
+  "file": "traffic/road_amber_sg_1.jpg",
+  "feature": "traffic",
+  "source": "https://commons.wikimedia.org/wiki/File:Amber_traffic_signal,_Stamford_Road,_Singapore_-_20111210-02.jpg",
+  "author": "Jacklee.",
+  "licence": "CC BY-SA 3.0",
+  "label": {
+   "box": [
+    0.29,
+    0.14,
+    0.34,
+    0.72
+   ],
+   "color": "amber",
+   "shape": "round",
+   "country": "SG",
+   "kind": "road"
+  },
+  "notes": "Singapore LED head close-up, amber lit"
+ },
+ {
+  "file": "traffic/road_amber_tw_1.jpg",
+  "feature": "traffic",
+  "source": "https://commons.wikimedia.org/wiki/File:Yellow_traffic_light_seen_at_the_junction_of_Huaxin_Street_and_Xingnan_Road_Section_2.jpg",
+  "author": "Kai3952",
+  "licence": "CC BY-SA 4.0",
+  "label": {
+   "box": [
+    0.28,
+    0.255,
+    0.11,
+    0.075
+   ],
+   "color": "amber",
+   "shape": "round",
+   "country": "TW",
+   "kind": "road"
+  },
+  "notes": "HARD: small horizontal head amber lit over busy Taipei street full of red signs"
+ },
+ {
+  "file": "traffic/road_amber_uk_1.jpg",
+  "feature": "traffic",
+  "source": "https://commons.wikimedia.org/wiki/File:UK_Amber_Traffic_Light_Signal_-_geograph.org.uk_-_5114935.jpg",
+  "author": "Gary",
+  "licence": "CC BY-SA 2.0",
+  "label": {
+   "box": [
+    0.345,
+    0.3,
+    0.3,
+    0.48
+   ],
+   "color": "amber",
+   "shape": "round",
+   "country": "UK",
+   "kind": "road"
+  },
+  "notes": "UK head, amber (middle) lit, overcast sky"
+ },
+ {
+  "file": "traffic/road_amber_us_1.jpg",
+  "feature": "traffic",
+  "source": "https://commons.wikimedia.org/wiki/File:2024-03-11_14_22_06_Yellow_traffic_light_and_no-walk_crosswalk_signal_at_the_intersection_of_Mercer_County_Route_627_(Prospect_Street),_Buttonwood_Drive_and_Columbia_Avenue_in_Ewing_Township,_Mercer_County,_New_Jersey.jpg",
+  "author": "Famartin",
+  "licence": "CC BY-SA 4.0",
+  "label": {
+   "box": [
+    0.41,
+    0.1,
+    0.15,
+    0.3
+   ],
+   "color": "amber",
+   "shape": "round",
+   "country": "US",
+   "kind": "road"
+  },
+  "notes": "yellow US 3-lamp head, amber lit; orange Don't-Walk hand lit on ped head below (NJ, daylight)"
+ },
+ {
+  "file": "traffic/road_green_au_1.jpg",
+  "feature": "traffic",
+  "source": "https://commons.wikimedia.org/wiki/File:Darwin_(AU),_Knuckey_St-Mitchell_St,_Traffic_Light_--_2019_--_4328.jpg",
+  "author": "Dietmar Rabich",
+  "licence": "CC BY-SA 4.0",
+  "label": {
+   "box": [
+    0.27,
+    0.09,
+    0.16,
+    0.22
+   ],
+   "color": "green",
+   "shape": "round",
+   "country": "AU",
+   "kind": "road"
+  },
+  "notes": "HARD: Darwin intersection; boxed head (top-left) green lit, other heads nearby show red"
+ },
+ {
+  "file": "traffic/road_green_cn_1.jpg",
+  "feature": "traffic",
+  "source": "https://commons.wikimedia.org/wiki/File:Chinese_traffic_lights_with_countdown_timer.jpg",
+  "author": "Benlisquare",
+  "licence": "CC BY-SA 4.0",
+  "label": {
+   "box": [
+    0.31,
+    0.41,
+    0.38,
+    0.19
+   ],
+   "color": "green",
+   "shape": "round",
+   "country": "CN",
+   "kind": "road"
+  },
+  "notes": "Chinese horizontal head at night, green (right) lit, green countdown digit '3' at left"
+ },
+ {
+  "file": "traffic/road_green_jp_1.jpg",
+  "feature": "traffic",
+  "source": "https://commons.wikimedia.org/wiki/File:Japan_Signal_3_green.JPG",
+  "author": "hyolee2",
+  "licence": "CC BY-SA 3.0",
+  "label": {
+   "box": [
+    0.4,
+    0.27,
+    0.28,
+    0.14
+   ],
+   "color": "green",
+   "shape": "round",
+   "country": "JP",
+   "kind": "road"
+  },
+  "notes": "Japanese horizontal 3-lamp head, green (left) lit, deep blue sky (Kumamoto)"
+ },
+ {
+  "file": "traffic/road_green_th_1.jpg",
+  "feature": "traffic",
+  "source": "https://commons.wikimedia.org/wiki/File:Traffic_light_in_Thailand,_green_light_9_s_left.JPG",
+  "author": "User:Mattes",
+  "licence": "CC BY-SA 4.0",
+  "label": {
+   "box": [
+    0.51,
+    0.12,
+    0.23,
+    0.44
+   ],
+   "color": "green",
+   "shape": "arrow",
+   "country": "TH",
+   "kind": "road"
+  },
+  "notes": "Thai head with green straight + right arrows lit; countdown display left, green direction sign below"
+ },
+ {
+  "file": "traffic/road_green_uk_1.jpg",
+  "feature": "traffic",
+  "source": "https://commons.wikimedia.org/wiki/File:UK_Green_Traffic_Light_Signal_-_geograph.org.uk_-_5264298.jpg",
+  "author": "Gary",
+  "licence": "CC BY-SA 2.0",
+  "label": {
+   "box": [
+    0.47,
+    0.5,
+    0.31,
+    0.49
+   ],
+   "color": "green",
+   "shape": "round",
+   "country": "UK",
+   "kind": "road"
+  },
+  "notes": "UK 3-lamp head, green lit, against white overcast sky, bottom-centre"
+ },
+ {
+  "file": "traffic/road_green_uk_2.jpg",
+  "feature": "traffic",
+  "source": "https://commons.wikimedia.org/wiki/File:UK_Green_Traffic_Light_Signal_-_geograph.org.uk_-_5094587.jpg",
+  "author": "Gary",
+  "licence": "CC BY-SA 2.0",
+  "label": {
+   "box": [
+    0.5,
+    0.21,
+    0.25,
+    0.38
+   ],
+   "color": "green",
+   "shape": "round",
+   "country": "UK",
+   "kind": "road"
+  },
+  "notes": "UK 3-lamp head, green lit, grey sky; a small red signal visible far right"
+ },
+ {
+  "file": "traffic/road_green_us_1.jpg",
+  "feature": "traffic",
+  "source": "https://commons.wikimedia.org/wiki/File:2024-03-11_14_21_37_Green_traffic_light_and_no-walk_crosswalk_signal_at_the_intersection_of_Mercer_County_Route_627_(Prospect_Street),_Buttonwood_Drive_and_Columbia_Avenue_in_Ewing_Township,_Mercer_County,_New_Jersey.jpg",
+  "author": "Famartin",
+  "licence": "CC BY-SA 4.0",
+  "label": {
+   "box": [
+    0.44,
+    0.09,
+    0.14,
+    0.3
+   ],
+   "color": "green",
+   "shape": "round",
+   "country": "US",
+   "kind": "road"
+  },
+  "notes": "HARD: yellow US 3-lamp head, green lit; the ped head below shows a lit orange Don't-Walk hand (NJ, daylight)"
+ },
+ {
+  "file": "traffic/road_red_ca_1.jpg",
+  "feature": "traffic",
+  "source": "https://commons.wikimedia.org/wiki/File:Montreal_Double_Red_Traffic_Light.jpg",
+  "author": "Emma0mb",
+  "licence": "CC BY 4.0",
+  "label": {
+   "box": [
+    0.25,
+    0.34,
+    0.44,
+    0.22
+   ],
+   "color": "red",
+   "shape": "round",
+   "country": "CA",
+   "kind": "road"
+  },
+  "notes": "horizontal Montreal head with two red lamps lit (double red), overcast sky"
+ },
+ {
+  "file": "traffic/road_red_jp_1.jpg",
+  "feature": "traffic",
+  "source": "https://commons.wikimedia.org/wiki/File:Japan_Signal_2_red.JPG",
+  "author": "hyolee2",
+  "licence": "CC BY-SA 3.0",
+  "label": {
+   "box": [
+    0.35,
+    0.07,
+    0.13,
+    0.17
+   ],
+   "color": "red",
+   "shape": "round",
+   "country": "JP",
+   "kind": "road"
+  },
+  "notes": "Japanese vertical two-lamp head, red (top) lit, blue sky (Kumamoto)"
+ },
+ {
+  "file": "traffic/road_red_pl_1.jpg",
+  "feature": "traffic",
+  "source": "https://commons.wikimedia.org/wiki/File:Red_traffic_light_in_Poland.jpg",
+  "author": "MOs810",
+  "licence": "CC BY-SA 4.0",
+  "label": {
+   "box": [
+    0.735,
+    0.62,
+    0.05,
+    0.16
+   ],
+   "color": "red",
+   "shape": "round",
+   "country": "PL",
+   "kind": "road"
+  },
+  "notes": "small portable roadworks signal showing red on a foggy rural road (Poland), far right"
+ },
+ {
+  "file": "traffic/road_red_tw_1.jpg",
+  "feature": "traffic",
+  "source": "https://commons.wikimedia.org/wiki/File:Red_traffic_light_seen_at_the_north_end_of_Mingzhu_Bridge.jpg",
+  "author": "Kai3952",
+  "licence": "CC BY-SA 4.0",
+  "label": {
+   "box": [
+    0.32,
+    0.27,
+    0.07,
+    0.04
+   ],
+   "color": "red",
+   "shape": "round",
+   "country": "TW",
+   "kind": "road"
+  },
+  "notes": "HARD: small horizontal head showing red on a mast arm over a bridge road, overcast; green road sign at right"
+ },
+ {
+  "file": "traffic/road_red_uk_1.jpg",
+  "feature": "traffic",
+  "source": "https://commons.wikimedia.org/wiki/File:UK_Red_Traffic_Light_Signal_-_geograph.org.uk_-_5264304.jpg",
+  "author": "Gary",
+  "licence": "CC BY-SA 2.0",
+  "label": {
+   "box": [
+    0.45,
+    0.53,
+    0.1,
+    0.16
+   ],
+   "color": "red",
+   "shape": "round",
+   "country": "UK",
+   "kind": "road"
+  },
+  "notes": "HARD: distant UK 3-lamp head showing red, seen through windscreen; a car's red tail light also visible lower-left"
+ },
+ {
+  "file": "traffic/road_red_uk_2.jpg",
+  "feature": "traffic",
+  "source": "https://commons.wikimedia.org/wiki/File:UK_Red_Traffic_Light_-_geograph.org.uk_-_5092920.jpg",
+  "author": "Gary",
+  "licence": "CC BY-SA 2.0",
+  "label": {
+   "box": [
+    0.63,
+    0.0,
+    0.35,
+    0.49
+   ],
+   "color": "red",
+   "shape": "round",
+   "country": "UK",
+   "kind": "road"
+  },
+  "notes": "UK 3-lamp head with white backboard, red lit, top-right, scaffolding behind"
+ },
+ {
+  "file": "traffic/road_red_us_1.jpg",
+  "feature": "traffic",
+  "source": "https://commons.wikimedia.org/wiki/File:2024-03-11_14_22_10_Red_traffic_light_and_no-walk_crosswalk_signal_at_the_intersection_of_Mercer_County_Route_627_(Prospect_Street),_Buttonwood_Drive_and_Columbia_Avenue_in_Ewing_Township,_Mercer_County,_New_Jersey.jpg",
+  "author": "Famartin",
+  "licence": "CC BY-SA 4.0",
+  "label": {
+   "box": [
+    0.43,
+    0.11,
+    0.15,
+    0.29
+   ],
+   "color": "red",
+   "shape": "round",
+   "country": "US",
+   "kind": "road"
+  },
+  "notes": "yellow US 3-lamp head, red lit (top-centre); orange Don't-Walk hand also lit on ped head below (NJ, daylight)"
+ }
+]

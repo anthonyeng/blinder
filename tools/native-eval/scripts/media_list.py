@@ -3,7 +3,7 @@ Usage: python3 -I scripts/media_list.py <tools/native-eval dir>"""
 import glob, json, os, sys
 root = sys.argv[1]
 lines = ["# Test media: sources and licences", "",
-         "The media are not in git (media/ is ignored): `scripts/fetch_*.py` download the audio again; the images are listed",
+         "The media files are not in git (only their manifests, with the labels, are): `scripts/fetch_*.py` download the audio again; the images are listed",
          "here with their Wikimedia Commons pages. Labels (what each file shows) are in the manifests next to them.", ""]
 audio = []
 for path in sorted(glob.glob(os.path.join(root, "media", "audio", "manifest*.json"))):

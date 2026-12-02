@@ -1,0 +1,101 @@
+[
+ {
+  "file": "siren__American_police_siren_i.wav",
+  "kind": "siren",
+  "title": "American police siren i.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:American_police_siren_i.ogg",
+  "licence": "Public domain",
+  "author": "lezer",
+  "seconds_kept": 30
+ },
+ {
+  "file": "siren__Siren.wav",
+  "kind": "siren",
+  "title": "Siren.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Siren.ogg",
+  "licence": "Public domain",
+  "author": "mastermesh",
+  "seconds_kept": 30
+ },
+ {
+  "file": "siren__Ambulance_Sounds2.wav",
+  "kind": "siren",
+  "title": "Ambulance Sounds2.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:Ambulance_Sounds2.wav",
+  "licence": "CC BY-SA 4.0",
+  "author": "Demircimehmed",
+  "seconds_kept": 30
+ },
+ {
+  "file": "siren__Het_voorbijrijden_van_een_ambulance_met_sirene_SoundCloud_Be.wav",
+  "kind": "siren",
+  "title": "Het voorbijrijden van een ambulance met sirene - SoundCloud - Beeld en Geluid.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Het_voorbijrijden_van_een_ambulance_met_sirene_-_SoundCloud_-_Beeld_en_Geluid.ogg",
+  "licence": "CC BY-SA 3.0",
+  "author": "Beeld en Geluid",
+  "seconds_kept": 30
+ },
+ {
+  "file": "siren__Het_aankomen_en_stoppen_van_een_ambulance_met_sirene_SoundCl.wav",
+  "kind": "siren",
+  "title": "Het aankomen en stoppen van een ambulance met sirene - SoundCloud - Beeld en Geluid.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Het_aankomen_en_stoppen_van_een_ambulance_met_sirene_-_SoundCloud_-_Beeld_en_Geluid.ogg",
+  "licence": "CC BY-SA 3.0",
+  "author": "Beeld en Geluid",
+  "seconds_kept": 30
+ },
+ {
+  "file": "siren__Whelen.wav",
+  "kind": "siren",
+  "title": "Whelen.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Whelen.ogg",
+  "licence": "CC0",
+  "author": "Heggyhomolit",
+  "seconds_kept": 30
+ },
+ {
+  "file": "doorbell__Doorbell_cheap_dingdong.wav",
+  "kind": "doorbell",
+  "title": "Doorbell-cheap-dingdong.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Doorbell-cheap-dingdong.ogg",
+  "licence": "Public domain",
+  "author": "",
+  "seconds_kept": 30
+ },
+ {
+  "file": "doorbell__Doorbell_classic_dingdong.wav",
+  "kind": "doorbell",
+  "title": "Doorbell-classic-dingdong.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Doorbell-classic-dingdong.ogg",
+  "licence": "Public domain",
+  "author": "",
+  "seconds_kept": 30
+ },
+ {
+  "file": "doorbell__Doorbell.wav",
+  "kind": "doorbell",
+  "title": "Doorbell.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:Doorbell.wav",
+  "licence": "CC BY 4.0",
+  "author": "Are shyde",
+  "seconds_kept": 30
+ },
+ {
+  "file": "doorbell__Mechanical_doorbel.wav",
+  "kind": "doorbell",
+  "title": "Mechanical doorbel.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Mechanical_doorbel.ogg",
+  "licence": "CC0",
+  "author": "drb400atx",
+  "seconds_kept": 30
+ },
+ {
+  "file": "doorbell__Ladenklingel.wav",
+  "kind": "doorbell",
+  "title": "Ladenklingel.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Ladenklingel.ogg",
+  "licence": "CC BY-SA 3.0",
+  "author": "Manfred Heyde.",
+  "seconds_kept": 30
+ }
+]

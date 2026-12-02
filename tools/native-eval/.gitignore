@@ -1,2 +1,5 @@
 .build/
-media/
+# The media files themselves are not committed (licences: MEDIA.md); their labels (manifests) are.
+media/audio/*
+!media/audio/manifest*.json
+media/images/*/

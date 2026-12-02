@@ -81,6 +81,7 @@ do {
         for pixel in hsv where pixel.v >= lit && pixel.s >= 0.2 { hues[Int(pixel.h / 10) % 36] += 1 }
         print("lit threshold \(lit); lit hue histogram (10° bins):", hues.enumerated().filter { $0.element > 0 }.map { "\($0.offset * 10):\($0.element)" }.joined(separator: " "))
         print(TrafficLightReader.read(crop))
+        print(lampShapeNumbers(crop))
     case "regress":
         // native-eval regress <ios-app/BlinderTests/Resources>: the reader on the unit tests' own photos.
         for name in ["traffic-red-figure", "traffic-green-figures", "traffic-red-overexposed", "traffic-green-small",

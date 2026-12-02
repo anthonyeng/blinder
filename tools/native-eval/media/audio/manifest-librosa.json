@@ -1,0 +1,101 @@
+[
+ {
+  "file": "librosa_negative_speech__198-209-0000.wav",
+  "kind": "negative:speech",
+  "title": "Sense and Sensibility / Chapter 18 / Jane Austen / Read by Heather Barnett",
+  "page": "https://github.com/librosa/data/blob/main/audio/198-209-0000.txt",
+  "licence": "CC-BY 4.0 https://creativecommons.org/licenses/by/4.0/",
+  "author": "Sense and Sensibility / Chapter 18 / Jane Austen / Read by Heather Barnett",
+  "seconds_kept": 60
+ },
+ {
+  "file": "librosa_negative_speech__3436-172162-0000.wav",
+  "kind": "negative:speech",
+  "title": "The Age of Chivalry / Chapter 18: Perceval / Read by Anders Lankford",
+  "page": "https://github.com/librosa/data/blob/main/audio/3436-172162-0000.txt",
+  "licence": "CC-BY 4.0 https://creativecommons.org/licenses/by/4.0/",
+  "author": "The Age of Chivalry / Chapter 18: Perceval / Read by Anders Lankford",
+  "seconds_kept": 60
+ },
+ {
+  "file": "librosa_negative_speech__5703-47212-0000.wav",
+  "kind": "negative:speech",
+  "title": "Ashiel Mystery - A Detective Story, chapter 2, narrated by Garth Comira",
+  "page": "https://github.com/librosa/data/blob/main/audio/5703-47212-0000.txt",
+  "licence": "CC-BY 4.0 https://creativecommons.org/licenses/by/4.0/",
+  "author": "Ashiel Mystery - A Detective Story, chapter 2, narrated by Garth Comira",
+  "seconds_kept": 60
+ },
+ {
+  "file": "librosa_negative_music__147793__setuniman__sweet-waltz-0i-22mi.wav",
+  "kind": "negative:music",
+  "title": "sweet waltz 0I_22mi by Setuniman",
+  "page": "https://github.com/librosa/data/blob/main/audio/147793__setuniman__sweet-waltz-0i-22mi.txt",
+  "licence": "CC BY-NC 3.0: https://creativecommons.org/licenses/by-nc/3.0/",
+  "author": "sweet waltz 0I_22mi by Setuniman",
+  "seconds_kept": 60
+ },
+ {
+  "file": "librosa_negative_music__442789__lena-orsa__happy-music-pistachio.wav",
+  "kind": "negative:music",
+  "title": "Pistachio Ice Cream Ragtime by The Piano Lady (Lena Orsa)",
+  "page": "https://github.com/librosa/data/blob/main/audio/442789__lena-orsa__happy-music-pistachio-ice-cream-ragtime.txt",
+  "licence": "CC-BY NC 3.0: https://creativecommons.org/licenses/by-nc/3.0/",
+  "author": "Pistachio Ice Cream Ragtime by The Piano Lady (Lena Orsa)",
+  "seconds_kept": 60
+ },
+ {
+  "file": "librosa_negative_music__Hungarian_Dance_number_5_-_Allegro_in_F_.wav",
+  "kind": "negative:music",
+  "title": "Hungarian Dance number 5 by Johannes Brahms / US Army Strings is in the Public Domain. ",
+  "page": "https://github.com/librosa/data/blob/main/audio/Hungarian_Dance_number_5_-_Allegro_in_F_sharp_minor_(string_orchestra).txt",
+  "licence": "Hungarian Dance number 5 by Johannes Brahms / US Army Strings is in the Public D",
+  "author": "Hungarian Dance number 5 by Johannes Brahms / US Army Strings is in the Public D",
+  "seconds_kept": 60
+ },
+ {
+  "file": "librosa_negative_music__Karissa_Hobbs_-_Lets_Go_Fishin.wav",
+  "kind": "negative:music",
+  "title": "Let's Go Fishin' by Karissa Hobbs is licensed under a Creative Commons Attribution License.",
+  "page": "https://github.com/librosa/data/blob/main/audio/Karissa_Hobbs_-_Lets_Go_Fishin.txt",
+  "licence": "CC-BY https://creativecommons.org/licenses/by/3.0/",
+  "author": "Let's Go Fishin' by Karissa Hobbs is licensed under a Creative Commons Attributi",
+  "seconds_kept": 60
+ },
+ {
+  "file": "librosa_negative_music__Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of.wav",
+  "kind": "negative:music",
+  "title": "P. I. Tchaikovsky: Dance of the Sugar Plum Fairy by Kevin MacLeod is licensed under a Creative Commons Attribution Licen",
+  "page": "https://github.com/librosa/data/blob/main/audio/Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of_the_Sugar_Plum_Fairy.txt",
+  "licence": "CC-BY https://creativecommons.org/licenses/by/3.0/",
+  "author": "P. I. Tchaikovsky: Dance of the Sugar Plum Fairy by Kevin MacLeod is licensed un",
+  "seconds_kept": 60
+ },
+ {
+  "file": "librosa_negative_music__Kevin_MacLeod_-_Vibe_Ace.wav",
+  "kind": "negative:music",
+  "title": "Vibe Ace by Kevin MacLeod is licensed under a Creative Commons Attribution License.",
+  "page": "https://github.com/librosa/data/blob/main/audio/Kevin_MacLeod_-_Vibe_Ace.txt",
+  "licence": "CC-BY https://creativecommons.org/licenses/by/3.0/",
+  "author": "Vibe Ace by Kevin MacLeod is licensed under a Creative Commons Attribution Licen",
+  "seconds_kept": 60
+ },
+ {
+  "file": "librosa_negative_music__admiralbob77_-_Choice_-_Drum-bass.wav",
+  "kind": "negative:music",
+  "title": "Choice by Admiral Bob (c) copyright 2020 Licensed under a Creative Commons Attribution Noncommercial  (3.0) license. htt",
+  "page": "https://github.com/librosa/data/blob/main/audio/admiralbob77_-_Choice_-_Drum-bass.txt",
+  "licence": "see source",
+  "author": "Choice by Admiral Bob (c) copyright 2020 Licensed under a Creative Commons Attri",
+  "seconds_kept": 60
+ },
+ {
+  "file": "librosa_negative_music__sorohanro_-_solo-trumpet-06.wav",
+  "kind": "negative:music",
+  "title": "Part of \"Jazz Trumpet Loops Pack in F 90 bpm\" by Mihai Sorohan",
+  "page": "https://github.com/librosa/data/blob/main/audio/sorohanro_-_solo-trumpet-06.txt",
+  "licence": "CC-BY https://creativecommons.org/licenses/by/3.0/",
+  "author": "Part of \"Jazz Trumpet Loops Pack in F 90 bpm\" by Mihai Sorohan",
+  "seconds_kept": 60
+ }
+]
