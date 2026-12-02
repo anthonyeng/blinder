@@ -18,7 +18,7 @@ from fastapi import APIRouter, HTTPException, Request, Response, WebSocket, WebS
 
 from blinder.accounts.service import AccountError
 from blinder.api.deps import FamilyAuth, ServicesDep, client_ip, rate_limit
-from blinder.api.routes.streaming import livekit_token, proxy_hls
+from blinder.api.routes.streaming import livekit_token, proxy_hls, require_hls
 from blinder.api.schemas import AddPersonBody, CheckoutBody, FamilyRegisterBody, FamilySignInBody, ProfileBody
 from blinder.api.security import (
     FAMILY_COOKIE,
@@ -228,15 +228,17 @@ async def _linked_person(services: Services, who: uuid.UUID, person_id: uuid.UUI
 
 async def _watchable(services: Services, who: uuid.UUID, person_id: uuid.UUID) -> Person:
     person = await _linked_person(services, who, person_id)
-    if services.settings.is_lite:
-        raise HTTPException(status.HTTP_409_CONFLICT, "live video is off: the server runs in lite mode")
+    if not services.settings.live_video:  # lite mode, or cloud mode without LiveKit Cloud
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, f"live video is off: the server runs in {services.settings.mode} mode"
+        )
     if not subscription_allows_use(person.subscription, datetime.now(UTC)):
         raise HTTPException(status.HTTP_402_PAYMENT_REQUIRED, "the plan for this person has ended")
     return person
 
 
 @router.post("/people/{person_id}/live-token")
-async def live_token(person_id: uuid.UUID, who: FamilyAuth, services: ServicesDep) -> dict[str, str]:
+async def live_token(person_id: uuid.UUID, who: FamilyAuth, services: ServicesDep) -> dict[str, Any]:
     """A LiveKit token to watch this person's camera: their room only (`person-<id>`), subscribe
     only (no camera, microphone or data from the browser), hidden from the phone and the other
     viewers, valid FAMILY_TOKEN_TTL to join. Every phone in that room is this person's (the
@@ -263,6 +265,7 @@ async def live_hls(
     """The person's LL-HLS replay of the last minute (and the backup player): the same files as
     the team's GET /api/live/hls/<user_id>/..., for a linked person only."""
     await _watchable(services, who, person_id)
+    require_hls(services.settings)
     return await proxy_hls(person_id, name, request.url.query)
 
 

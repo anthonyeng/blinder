@@ -142,12 +142,13 @@ publish into that account's own LiveKit room, `person-<account id>`; a family me
 room of a person linked to them and for no other room, so their browser can only ever receive that
 person's video, detection packets and Claude's verdicts.
 
-- `POST /api/family/people/{id}/live-token` → `{"url":"ws://...:7880","token":"<jwt>","room":"person-<id>","identity":"family-<8 hex>-<random>"}`.
+- `POST /api/family/people/{id}/live-token` → `{"url":"ws://...:7880","token":"<jwt>","room":"person-<id>","identity":"family-<8 hex>-<random>","hls":true}`
+  (`url` = LiveKit Cloud's `wss://` address in cloud mode with LiveKit Cloud, where `hls` is `false`: no backup player).
   The token may join that one room, **subscribe only** (no camera, microphone or data from the browser,
   no metadata changes), is **hidden** (the phone and the other viewers do not see it), and is valid for
   15 minutes to join (the page asks for a new one on every reconnect). `404` for a person not linked to
   this family member (the same answer whether or not they exist), `402` when the person's plan has ended,
-  `409` in lite mode (no LiveKit), `401` without the family cookie (the team cookie or a phone token do
+  `409` in lite mode and in cloud mode without LiveKit Cloud (no LiveKit), `401` without the family cookie (the team cookie or a phone token do
   not count). Rate limit 30/min per family member.
 - `GET /api/family/people/{id}/hls/{file}` → the person's LL-HLS replay of the last minute (and the backup
   player when WebRTC can't connect): the same files and rules as the team's `GET /api/live/hls/<user_id>/…`
@@ -181,9 +182,9 @@ the family website; an account made on the phone has no family member, so nothin
 - `GET /api/config` (**admin|device**) →
 ```json
 {
-  "mode": "full",                 // "full" | "lite" | "cloud" (no models, Render's free plan: stream "http", tts "device")
-  "stream": "livekit",            // "livekit": publish video to LiveKit; "http": POST /api/frames
-  "livekit_url": "ws://172.16.186.59:7880",
+  "mode": "full",                 // "full" | "lite" | "cloud" (no models, Render's free plan: stream "http" or "livekit+http", tts "device")
+  "stream": "livekit",            // "livekit" | "http" | "livekit+http" (below)
+  "livekit_url": "ws://172.16.186.59:7880",  // always a string; only meaningful when stream contains "livekit"
   "room": "person-<account id>",  // a phone: its account's own room (also in its token); the dashboard: null
   "languages": ["en", "fr", "ar"],
   "retention_seconds": 600,
@@ -192,6 +193,40 @@ the family website; an account made on the phone has no family member, so nothin
   "door_alerts": true,
   "confidence_threshold": 0.20    // calibrated (tests/report/results.md); below this the server says "I'm not sure" without calling Claude
 }
+```
+
+**`stream`, what the phone does with its camera** (the phone switches on this value, nothing else):
+
+| `stream` | when | live video | kept frames (`POST /api/frames`) |
+|---|---|---|---|
+| `"livekit"` | `full` mode | publish to LiveKit (below) | no (the server's ingest reads the video) |
+| `"http"` | `lite` mode; `cloud` mode without LiveKit Cloud | none | yes, the only path |
+| `"livekit+http"` | `cloud` mode **with LiveKit Cloud** configured (since 2026-12-02) | publish to LiveKit Cloud, exactly as for `"livekit"` | **yes, at the same time, exactly as for `"http"`** |
+
+`"livekit+http"` = **both paths at once, independently** (cloud mode, Render: 0.5 CPU / 512 MB, so the
+server cannot decode video; it never joins the room):
+1. **Live video for the website**: `POST /api/livekit/token` (device token, the same call as in `"livekit"`)
+   → join the room in the response (`person-<account id>`, also `room` above) at the response's `url`
+   (`wss://<project>.livekit.cloud`; the same value as `livekit_url` here). Publish what the phone publishes
+   in `"livekit"` mode: one video track `camera`, the `stats` packets, the `detections` packets (the website
+   draws the boxes from these, as today). No server reads them: no `verified` packets come back.
+2. **Memory and answers**: upload the kept frames to `POST /api/frames` exactly as in `"http"` mode (same
+   picking, same rate `max_kept_fps`, same fields). `/api/ask` answers from these frames only.
+
+The two must not depend on each other: if LiveKit cannot connect (or drops, or the token call fails), the
+phone keeps uploading frames and retries LiveKit with backoff (a new token on each try; tokens last 6 h);
+an upload error never stops the video. A phone that does not know `"livekit+http"` should treat it as `"http"`.
+When LiveKit Cloud is not configured, cloud mode sends `"stream": "http"` exactly as before.
+
+```json
+// GET /api/config, cloud mode WITH LiveKit Cloud (LIVEKIT_URL/LIVEKIT_API_KEY/LIVEKIT_API_SECRET set)
+{"mode": "cloud", "stream": "livekit+http", "livekit_url": "wss://<project>.livekit.cloud",
+ "room": "person-<account id>", "languages": ["en", "fr", "ar"], "retention_seconds": 600,
+ "max_kept_fps": 1.0, "tts": "device", "door_alerts": true, "confidence_threshold": 0.20}
+// GET /api/config, cloud mode WITHOUT LiveKit Cloud (unchanged)
+{"mode": "cloud", "stream": "http", "livekit_url": "ws://<PUBLIC_HOST>:7880",
+ "room": "person-<account id>", "languages": ["en", "fr", "ar"], "retention_seconds": 600,
+ "max_kept_fps": 1.0, "tts": "device", "door_alerts": true, "confidence_threshold": 0.20}
 ```
 
 In `cloud` mode (no OCR, detector or SigLIP 2) `/api/ask` sends Claude 2–6 frames picked by time and intent
@@ -204,7 +239,11 @@ The NDJSON events are the same, text only (no `audio`: the phone speaks).
 account's own room, `person-<account id>`, and every token names exactly one room. A viewer can only
 receive what is in the room its token names, so isolation is enforced by the SFU, not by the browser.
 
-- `POST /api/livekit/token` (**admin|device**) → `{"url":"ws://...:7880","token":"<jwt>","room":"person-<account id>","identity":"phone-<device_id>"}`
+- `POST /api/livekit/token` (**admin|device**) → `{"url":"ws://...:7880","token":"<jwt>","room":"person-<account id>","identity":"phone-<device_id>","hls":true}`
+  - `url` is where to connect: the local LiveKit in `full` mode, `wss://<project>.livekit.cloud` in cloud
+    mode with LiveKit Cloud (signed with that project's key). `hls`: whether the LL-HLS backup/replay
+    exists (`false` in cloud mode: no server-side readers). `409` in cloud mode without LiveKit Cloud
+    (no LiveKit to join).
   - device token: the phone's own account's room; may publish video + data, **cannot subscribe** (no
     phone can watch another); valid 6 h. The app joins the room named in the token.
   - admin token: the dashboard must say which account it watches, `{"user_id": "<account id>"}` (JSON body
@@ -228,7 +267,8 @@ receive what is in the room its token names, so isolation is enforced by the SFU
 
 ## Frames
 
-- `POST /api/frames` (**device**) — used when `stream == "http"` (lite mode) or as a fallback.
+- `POST /api/frames` (**device**) — used when `stream` is `"http"` (lite mode, cloud mode) or
+  `"livekit+http"` (cloud mode with LiveKit Cloud, alongside the video), or as a fallback.
   `multipart/form-data`: `image` (JPEG, ≤ 2 MB, faces already blurred), `captured_at`, `session_id`,
   optional `sharpness`, `brightness`, `novelty` (phone Metal scores). Stored under the phone's account.
   → `202 {"accepted":true,"kept":true,"frame_id":"uuid"|null}`

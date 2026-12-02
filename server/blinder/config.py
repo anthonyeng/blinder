@@ -27,6 +27,10 @@ SHARED_DIR = REPO_ROOT / "shared"
 Language = Literal["en", "fr", "ar"]
 LANGUAGES: tuple[Language, ...] = ("en", "fr", "ar")
 
+# The local LiveKit server's defaults (docker-compose, `make up`): not a hosted LiveKit.
+LIVEKIT_LOCAL_URL = "ws://localhost:7880"
+LIVEKIT_LOCAL_KEY = "blinder"
+
 
 def current_lan_ip() -> str:
     """This machine's current network address: the Mac's Wi-Fi (en0, then en1), else the address
@@ -157,9 +161,11 @@ class Settings(BaseSettings):
     apple_audience: str = ""
 
     # ------------------------------------------------------------------ LiveKit
-    livekit_url: str = "ws://localhost:7880"
+    # Cloud mode with LiveKit Cloud: LIVEKIT_URL=wss://<project>.livekit.cloud plus that project's
+    # LIVEKIT_API_KEY / LIVEKIT_API_SECRET. The API then only signs tokens (`livekit_cloud`).
+    livekit_url: str = LIVEKIT_LOCAL_URL
     livekit_public_url: str | None = None  # what the phone and browser use; default ws://PUBLIC_HOST:7880
-    livekit_api_key: str = "blinder"
+    livekit_api_key: str = LIVEKIT_LOCAL_KEY
     livekit_api_secret: SecretStr = SecretStr("change-me-at-least-32-characters-long-secret")
     livekit_room: str = "blinder"
 
@@ -335,7 +341,42 @@ class Settings(BaseSettings):
         return self.mode == "cloud"
 
     @property
+    def livekit_cloud(self) -> bool:
+        """Cloud mode with a hosted LiveKit (LiveKit Cloud): LIVEKIT_URL and LIVEKIT_API_KEY set away
+        from the local defaults, and a LIVEKIT_API_SECRET. The API only signs tokens for it: no
+        server-side reader joins a room (no ingest, Claude verifier or HLS bridge in cloud mode)."""
+        url = self.livekit_url.strip()
+        return (
+            self.mode == "cloud"
+            and url.startswith(("wss://", "ws://"))
+            and url.rstrip("/") != LIVEKIT_LOCAL_URL
+            and self.livekit_api_key.strip() not in ("", LIVEKIT_LOCAL_KEY)
+            and bool(self.livekit_api_secret.get_secret_value().strip())
+        )
+
+    @property
+    def stream_mode(self) -> Literal["livekit", "http", "livekit+http"]:
+        """What the phone does with its camera (/api/config `stream`, docs/API.md): full mode
+        publishes to LiveKit; lite mode, and cloud mode without LiveKit Cloud, upload frames over
+        HTTP; cloud mode with LiveKit Cloud does both (video for the website, frames for answers)."""
+        if not self.is_lite:
+            return "livekit"
+        return "livekit+http" if self.livekit_cloud else "http"
+
+    @property
+    def live_video(self) -> bool:
+        """Viewers (team and family) can watch the phone's live video: there is a LiveKit to join."""
+        return self.stream_mode != "http"
+
+    @property
+    def hls_available(self) -> bool:
+        """The LL-HLS replay/backup player (MediaMTX fed by the HLS bridge): full mode only."""
+        return not self.is_lite
+
+    @property
     def livekit_url_for_clients(self) -> str:
+        if self.livekit_cloud:
+            return self.livekit_public_url or self.livekit_url.strip()
         return self.livekit_public_url or f"ws://{self.public_host}:7880"
 
     @property
