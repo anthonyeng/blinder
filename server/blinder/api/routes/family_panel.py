@@ -130,6 +130,11 @@ async def _linked(services: Services, who: uuid.UUID, person_id: uuid.UUID) -> U
     return person
 
 
+def _round(value: float | None, digits: int) -> float | None:
+    """REAL columns come back as 0.6200000047683716: send what the phone sent."""
+    return None if value is None else round(value, digits)
+
+
 def _linked_people(who: uuid.UUID) -> Any:
     return select(CareLink.person_user_id).where(CareLink.family_user_id == who)
 
@@ -153,7 +158,7 @@ async def person_status(person_id: uuid.UUID, who: FamilyAuth, services: Service
             {
                 "device_id": str(st.device_id),
                 "device_name": name,
-                "battery_level": st.battery_level,
+                "battery_level": _round(st.battery_level, 3),
                 "battery_state": st.battery_state,
                 "camera_on": st.camera_on,
                 "streaming": st.streaming,
@@ -173,7 +178,7 @@ def _point(row: Any) -> dict[str, Any]:
     return {
         "latitude": row.latitude,
         "longitude": row.longitude,
-        "accuracy_m": row.accuracy_m,
+        "accuracy_m": _round(row.accuracy_m, 1),
         "recorded_at": iso(row.recorded_at),
     }
 
@@ -228,7 +233,7 @@ def _place(p: FamilyPlace) -> dict[str, Any]:
         "kind": p.kind,
         "latitude": p.latitude,
         "longitude": p.longitude,
-        "radius_m": p.radius_m,
+        "radius_m": _round(p.radius_m, 1),
         "notify_leave": p.notify_leave,
         "notify_arrive": p.notify_arrive,
         "is_inside": p.is_inside,

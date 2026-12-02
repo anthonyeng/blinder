@@ -104,7 +104,7 @@ def _ids(who: Principal) -> tuple[uuid.UUID, uuid.UUID]:
 @router.post("/status", status_code=status.HTTP_204_NO_CONTENT)
 async def device_status(body: StatusBody, who: PersonPhone, services: ServicesDep) -> Response:
     person_id, device_id = _ids(who)
-    rate_limit(services, "device-status", str(device_id), per_minute=20, burst=10)
+    rate_limit(services, "device-status", str(device_id), per_minute=30, burst=20)
     report = StatusReport(
         battery_level=body.battery_level,
         battery_state=body.battery_state,
