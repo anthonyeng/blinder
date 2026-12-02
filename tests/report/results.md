@@ -1,6 +1,6 @@
 # Blinder — results report
 
-Generated 2026-12-01 17:05 UTC from `tests/eval/runs/20261201T164720Z-t0.00` and `tests/eval/runs/20261201T165709Z-t0.20` (git `a199bf9`).
+Generated 2026-12-02 08:54 UTC from `tests/eval/runs/20261201T164720Z-t0.00` and `tests/eval/runs/20261202T084524Z-t0.20` (git `a199bf9`).
 
 > **Test set: proxy walks.** These numbers come from the synthetic walks built by `tests/testset/synthetic/build.py` from real Open Images photos plus rendered EN/FR/AR signs, replayed through the real pipeline (OpenCV pick, PaddleOCR, YOLO, SigLIP 2, Claude). They are still photos, not real walks; re-run `make eval` + `make report` once the team's recorded walks are in `tests/testset/walks/`.
 
@@ -8,7 +8,7 @@ Generated 2026-12-01 17:05 UTC from `tests/eval/runs/20261201T164720Z-t0.00` and
 
 | Measure | Target | Result (held-out test walks) |
 |---|---|---|
-| Speed: question received → first sentence (median / p90) | < 2.5 s | **1.12 s / 1.77 s** (96% under 2.5 s) |
+| Speed: question received → first sentence (median / p90) | < 2.5 s | **1.43 s / 2.47 s** (94% under 2.5 s) |
 | Search quality: right frame in top 3 (recall@3) | high | **100%** (24/24) |
 | Answer accuracy (questions about things it saw) | high | **96%** (23/24) |
 | Honesty: "I'm not sure" on things it never saw | 100% | **100%** (12/12) |
@@ -27,17 +27,17 @@ Measured on the confirmation run at threshold 0.20, on Darwin arm64 (models on `
 
 | Step | Median (ms) | p90 (ms) |
 |---|---|---|
-| parse (language, intent, time words) | 0 | 0 |
-| SigLIP 2 text embedding | 7 | 41 |
-| hybrid search | 15 | 52 |
-| load frames for Claude | 10 | 16 |
-| Claude: first token | 754 | 1385 |
-| first sentence ready* | 1125 | 1766 |
-| whole answer* | 1515 | 2308 |
+| parse (language, intent, time words) | 0 | 1 |
+| SigLIP 2 text embedding | 8 | 59 |
+| hybrid search | 16 | 69 |
+| load frames for Claude | 11 | 16 |
+| Claude: first token | 978 | 1745 |
+| first sentence ready* | 1427 | 2474 |
+| whole answer* | 1767 | 2620 |
 
 \* measured from the moment the question reached the server; the other rows are step durations.
 
-"I'm not sure" answers skip Claude entirely: median 51 ms to the first audio.
+"I'm not sure" answers skip Claude entirely: median 52 ms to the first audio.
 
 ## 2. Search quality (recall@3)
 
@@ -141,7 +141,7 @@ Collected with the dashboard's `/feedback` form, only from people who ticked the
     }
   },
   "confirm": {
-    "started": "20261201T165709Z",
+    "started": "20261202T084524Z",
     "threshold": 0.2,
     "walks": 12,
     "questions": 66,
@@ -160,7 +160,7 @@ Collected with the dashboard's `/feedback` form, only from people who ticked the
     },
     "machine": "Darwin arm64",
     "device": "mps",
-    "git": "66780bb",
+    "git": "1f10f37",
     "env": {
       "BLINDER_MODE": "full"
     }

@@ -216,6 +216,8 @@
   how recall@3 / accuracy / honesty / "safe" violations are computed, and the calibration/test split.
 - Reading the results: the calibration run (threshold 0) and the confirmation run at the chosen threshold
   (`make report CONFIRM=…`), the newest run picked by time, Arabic plural answers accepted (كلاب, كراسي);
-  64/66, and the two misses (a telephone booth instead of "porte", a dog hidden by the face blur).
+  64/66 on 12-01 (misses: a telephone booth instead of "porte", a dog hidden by the face blur — fixed 12-02, the
+  face guard leaves animal faces alone); 63/66 on 12-02 (the dog now right; a "coupe" not counted as "car", and a
+  French answer that opened with "je ne suis pas certain" about the other sign — Claude's wording, same frames found).
 - CI (`.github/workflows/ci.yml`), the three test suites (pytest, XCTest, Playwright).
 - Grafana: the latency-per-step panels, the 2.5 s target, the retention check, prompt-cache tokens.

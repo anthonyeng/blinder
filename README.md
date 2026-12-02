@@ -24,15 +24,15 @@ through the real pipeline and real Claude), not on recorded walks: 66 questions 
 
 | Measure | Result |
 |---|---|
-| Questions answered correctly, all 12 walks | **64 / 66** |
+| Questions answered correctly, all 12 walks | **63 / 66** (64 / 66 on 12-01; Claude's wording varies by one between runs) |
 | Right frame in the top 3 (recall@3), test walks | **100%** (24/24) |
 | Answer accuracy on things it saw, test walks | **96%** (23/24) |
 | Honesty: "I'm not sure" on things it never saw, test walks | **100%** (12/12) |
-| Question reaches the server → first sentence ready (median / p90) | **1.12 s / 1.77 s** (target < 2.5 s) |
+| Question reaches the server → first sentence ready (median / p90) | **1.43 s / 2.47 s** (target < 2.5 s; 1.12 s / 1.77 s on 12-01 — our steps are unchanged, Claude's first token was 978 ms vs 754 ms) |
 | "Safe" spoken | **0** |
 
 Full report with charts: [`tests/report/results.md`](tests/report/results.md). Sonnet 5.5 vs Opus 5.5 as the
-answering model (same 64/66, Sonnet twice as fast): [`tests/report/model_comparison.md`](tests/report/model_comparison.md).
+answering model (12-01: same 64/66, Sonnet twice as fast): [`tests/report/model_comparison.md`](tests/report/model_comparison.md).
 
 ## How it works
 
