@@ -467,6 +467,32 @@ same ElevenLabs voice and style as the answers. The phone plays `ready` ("Blinde
 - `404` for a key that is not in `phrases.json` (no free text), `422` for a language other than `en`/`fr`/`ar`,
   `503` when ElevenLabs could not record it.
 
+## Any line in the server's voice
+
+`POST /api/tts/say` (**device**, since 2026-12-02) `{"text": "Door, about 1 metre ahead.", "language": "en"}`
+— any line the phone would otherwise say with its own voice (warnings, sound alerts, colours, reading,
+family messages, finder lines, offline answers), spoken in the same ElevenLabs voice and style as the
+answers. `text` is 1–500 characters (the phone sends long texts sentence by sentence); `language` is
+`en`, `fr` or `ar` (`en-US` etc. accepted).
+
+- `200`, `Content-Type: audio/wav`: the same 16-bit mono PCM at 22 050 Hz in a WAV header as
+  `/api/tts/phrase`. Each (text, language, voice id, model, voice settings) is recorded **once**, then
+  served from memory (LRU, 8 MB) and the data dir (at most 3,000 lines): a repeated line costs no
+  characters, and plays even while ElevenLabs is paused. New lines are counted in `ai_usage`
+  (`provider` `elevenlabs`, `purpose` `say`, `characters`, the account).
+- The **"safe" filter** runs first, as for `/api/ask`: a sentence that says safe / clear / "you can go"
+  is dropped and only the rest is spoken; if nothing is left: `422 {"code": "filtered"}`.
+- `503 {"detail": "...", "code": "..."}` — the phone says the line (and the rest of that utterance) with its
+  own voice:
+  - `voice_off`: the server has no voice (no ElevenLabs key, lite mode; `"tts": "device"`).
+  - `voice_paused`: ElevenLabs refused (wrong key, `quota_exceeded`, 429, outage), with `Retry-After`
+    = seconds left in the pause; no ElevenLabs call until then.
+  - `voice_budget`: this account's new characters for the hour are used up (`TTS_SAY_CHARS_PER_HOUR`,
+    default 4,000; `Retry-After: 600`), so one long document cannot use up the free plan's 10,000.
+  - `voice_failed`: this one recording failed.
+- `429` over `TTS_SAY_PER_MINUTE` (default 60) requests a minute per account; `422` for empty or
+  too long text, or another language; `401` without a device token.
+
 ## Door alerts
 
 - `POST /api/alerts` (**device**) `{"kind":"door","confidence":0.82,"box":[0.3,0.1,0.6,0.95],"at":"..."}` → `202 {"id":"uuid"}`

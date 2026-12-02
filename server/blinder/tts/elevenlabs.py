@@ -6,6 +6,9 @@
 - The fixed phrases ("I'm not sure", the apology, "Blinder is ready.") are synthesized once and
   cached on disk, so the "not sure" answer starts playing instantly. GET /api/tts/phrase hands
   them to the phone as WAV ("Blinder is ready." after "Hey Siri, open Blinder").
+- Any line the phone says itself (warnings, colours, reading, messages...) can be spoken in the
+  same voice through POST /api/tts/say (`say`): each (text, language, voice, style) is recorded once,
+  then served from a small in-memory LRU and the data dir, so a repeated line costs no characters.
 """
 
 from __future__ import annotations
@@ -14,7 +17,9 @@ import asyncio
 import hashlib
 import io
 import time
+import uuid
 import wave
+from collections import OrderedDict
 from collections.abc import AsyncIterator
 from pathlib import Path
 
@@ -41,6 +46,11 @@ CACHED_PHRASES = ("not_sure", "nothing_seen_yet", "error", "ready")
 PAUSE_REFUSED_SECONDS = 3600.0  # 401 / 402 / 403 / quota: nothing changes for a while
 PAUSE_RATE_LIMITED_SECONDS = 300.0  # 429
 PAUSE_FAILED_SECONDS = 60.0  # 5xx, timeouts, network: ElevenLabs is down, do not wait on it each answer
+
+# POST /api/tts/say: free text from the phone, recorded once per (text, language, voice, style).
+SAY_MAX_CHARS = 500
+SAY_MEMORY_BYTES = 8 * 1024 * 1024  # ~3 minutes of 22 kHz speech in memory, least recently used out first
+SAY_DISK_FILES = 3000  # the data dir keeps at most this many lines (oldest removed first)
 
 
 class TTSError(RuntimeError):
@@ -89,6 +99,9 @@ class ElevenLabs:
         self._memory: dict[str, bytes] = {}
         self._recording: dict[str, asyncio.Lock] = {}  # one recording per phrase, however many ask
         self._paused_until = 0.0  # time.monotonic(): no ElevenLabs call before this (pause_for)
+        self._say_memory: OrderedDict[str, bytes] = OrderedDict()  # LRU of /api/tts/say lines
+        self._say_memory_bytes = 0
+        self._say_writes = 0
 
     @property
     def available(self) -> bool:
@@ -97,6 +110,11 @@ class ElevenLabs:
     @property
     def paused(self) -> bool:
         return self._key is not None and time.monotonic() < self._paused_until
+
+    @property
+    def paused_seconds(self) -> int:
+        """Seconds left in the current pause (0 when not paused), for Retry-After."""
+        return max(0, int(self._paused_until - time.monotonic() + 0.999)) if self.paused else 0
 
     def _pause(self, exc: Exception) -> None:
         seconds = pause_for(exc)
@@ -107,7 +125,9 @@ class ElevenLabs:
         assert self._key is not None
         return {"xi-api-key": self._key}
 
-    async def stream_pcm(self, text: str, language: Language, purpose: str = "tts") -> AsyncIterator[bytes]:
+    async def stream_pcm(
+        self, text: str, language: Language, purpose: str = "tts", user_id: uuid.UUID | None = None
+    ) -> AsyncIterator[bytes]:
         """Yield PCM chunks (always an even number of bytes = whole 16-bit samples)."""
         if not self.available:
             raise TTSError(
@@ -128,6 +148,7 @@ class ElevenLabs:
                 provider="elevenlabs",
                 model=self.model_id,
                 purpose=purpose,
+                user_id=user_id,
                 characters=len(text),
                 latency_ms=(time.perf_counter() - started) * 1000,
                 ok=ok,
@@ -158,8 +179,10 @@ class ElevenLabs:
                 if cut:
                     yield data[:cut]
 
-    async def synthesize(self, text: str, language: Language, purpose: str = "tts") -> bytes:
-        return b"".join([chunk async for chunk in self.stream_pcm(text, language, purpose)])
+    async def synthesize(
+        self, text: str, language: Language, purpose: str = "tts", user_id: uuid.UUID | None = None
+    ) -> bytes:
+        return b"".join([chunk async for chunk in self.stream_pcm(text, language, purpose, user_id)])
 
     def _cache_path(self, text: str, language: Language) -> Path:
         # The style is part of the key, so a new style re-records the fixed phrases.
@@ -196,6 +219,77 @@ class ElevenLabs:
             except OSError as exc:
                 log.warning("tts.cache_write_failed", error=str(exc)[:200])
             return audio
+
+    # ------------------------------------------------------------------ POST /api/tts/say
+    def _say_path(self, text: str, language: Language) -> Path:
+        path = self._cache_path(text, language)  # voice, model and style are part of the name
+        return path.parent / "say" / path.name
+
+    def _remember_say(self, name: str, audio: bytes) -> None:
+        if len(audio) > SAY_MEMORY_BYTES:
+            return
+        old = self._say_memory.pop(name, None)
+        if old is not None:
+            self._say_memory_bytes -= len(old)
+        self._say_memory[name] = audio
+        self._say_memory_bytes += len(audio)
+        while self._say_memory_bytes > SAY_MEMORY_BYTES and self._say_memory:
+            _, dropped = self._say_memory.popitem(last=False)
+            self._say_memory_bytes -= len(dropped)
+
+    def cached_say(self, text: str, language: Language) -> bytes | None:
+        """A line recorded before (memory, then disk), without calling ElevenLabs, even while paused."""
+        path = self._say_path(text, language)
+        audio = self._say_memory.get(path.name)
+        if audio is not None:
+            self._say_memory.move_to_end(path.name)
+            return audio
+        try:
+            audio = path.read_bytes()
+        except OSError:
+            return None
+        if not audio:
+            return None
+        self._remember_say(path.name, audio)
+        return audio
+
+    def _prune_say_disk(self, folder: Path) -> None:
+        try:
+            files = sorted(folder.glob("*.pcm"), key=lambda f: f.stat().st_mtime)
+            for old in files[: max(0, len(files) - SAY_DISK_FILES)]:
+                old.unlink(missing_ok=True)
+        except OSError as exc:
+            log.warning("tts.say_prune_failed", error=str(exc)[:200])
+
+    async def say(self, text: str, language: Language, user_id: uuid.UUID | None = None) -> bytes:
+        """Any line in the server's voice: from the cache, else recorded once by ElevenLabs (counted
+        in ai_usage as purpose "say"). Raises TTSError (or httpx.HTTPError) when it cannot."""
+        hit = self.cached_say(text, language)
+        if hit is not None:
+            return hit
+        path = self._say_path(text, language)
+        lock = self._recording.setdefault(path.name, asyncio.Lock())
+        try:
+            async with lock:  # the same line asked twice at once: one recording
+                hit = self.cached_say(text, language)
+                if hit is not None:
+                    return hit
+                audio = await self.synthesize(text, language, purpose="say", user_id=user_id)
+                if not audio:
+                    raise TTSError("ElevenLabs sent no audio")
+                self._remember_say(path.name, audio)
+                try:
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_bytes(audio)
+                    self._say_writes += 1
+                    if self._say_writes % 100 == 0:
+                        self._prune_say_disk(path.parent)
+                except OSError as exc:
+                    log.warning("tts.say_write_failed", error=str(exc)[:200])
+                return audio
+        finally:
+            if not lock.locked():
+                self._recording.pop(path.name, None)
 
     async def warm_cache(self) -> None:
         for key in CACHED_PHRASES:

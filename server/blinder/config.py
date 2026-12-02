@@ -154,6 +154,12 @@ class Settings(BaseSettings):
     elevenlabs_style: float = 0.25
     elevenlabs_speed: float = 1.0
     elevenlabs_speaker_boost: bool = True
+    # POST /api/tts/say (every line the phone says in the server's voice), per account: requests a
+    # minute, and NEW characters an hour (lines already recorded cost nothing and are not counted).
+    # Over the character budget the phone hears 503 "voice_budget" and speaks with its own voice,
+    # so one long document cannot use up the free plan's 10,000 characters. 0 = no character cap.
+    tts_say_per_minute: int = 60
+    tts_say_chars_per_hour: int = 4000
     dashboard_password: SecretStr = SecretStr("change-me")
     session_secret: SecretStr = SecretStr("dev-session-secret-change-me")
     cookie_secure: bool = False  # True when the dashboard is served over HTTPS
